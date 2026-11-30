@@ -25,19 +25,15 @@ type ProfileData = {
     racket_model: string | null
     profile_image: string | null
     stats_hidden: boolean
-    /** 0085 — null이면 아직 없다 */
-    login_id: string | null
 }
 
 type Props = {
     initialProfile: ProfileData
     /** 본인 행을 닉네임 중복으로 세지 않기 위해 NicknameField로 내려준다 */
     userId: string
-    /** 비밀번호 identity가 있는 계정만 아이디를 1회 설정할 수 있다(페이지가 판정해 내려준다) */
-    canSetLoginId: boolean
 }
 
-export function ProfileSettingsForm({ initialProfile, userId, canSetLoginId }: Props) {
+export function ProfileSettingsForm({ initialProfile, userId }: Props) {
     const router = useRouter()
     const [state, formAction, isPending] = useActionState(updateProfileAction, null)
     // 사진이 한계를 넘어 거절된 동안(F-15) — 필드가 input을 비우고 사유를 말한다
@@ -60,8 +56,6 @@ export function ProfileSettingsForm({ initialProfile, userId, canSetLoginId }: P
             <ProfileIdentityFields
                 name={initialProfile.name}
                 nickname={initialProfile.nickname}
-                loginId={initialProfile.login_id}
-                canSetLoginId={canSetLoginId}
                 userId={userId}
                 onNicknameTakenChange={setNicknameTaken}
             />

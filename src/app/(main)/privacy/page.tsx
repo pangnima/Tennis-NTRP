@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { LegalPage } from '@/components/legal/legal-page'
-import { ADMIN_CONTACT_EMAIL } from '@/lib/auth/password-reset-mode'
+import { ADMIN_CONTACT_EMAIL } from '@/lib/auth/auth-mail-mode'
 import { TEXT_LINK, TYPO } from '@/lib/design/tokens'
 import { PRIVACY_SECTIONS } from '@/lib/legal/privacy'
 

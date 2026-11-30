@@ -3,7 +3,7 @@
 import { useActionState } from 'react'
 import { ActionButton } from '@/components/common/action-button'
 import { FindIdResultCard } from '@/components/auth/find-id-result'
-import { findLoginIdAction } from '@/lib/actions/auth'
+import { findLoginIdAction } from '@/lib/actions/recovery'
 import { TextField } from '@/components/common/text-field'
 
 /**
@@ -16,7 +16,7 @@ export function FindIdForm() {
     const [state, formAction, isPending] = useActionState(findLoginIdAction, null)
 
     if (state?.result && state.result.kind !== 'none') {
-        return <FindIdResultCard result={state.result} />
+        return <FindIdResultCard result={state.result} query={state.query} />
     }
 
     const notFound = state?.result?.kind === 'none'

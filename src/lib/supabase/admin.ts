@@ -6,10 +6,14 @@ import { supabaseEnv } from '@/lib/supabase/env'
 import type { Database } from '@/types/supabase'
 
 /**
- * service_role 클라이언트 — RLS를 우회한다. **서버 액션 안에서, 방금 성공한 쓰기의 뒷정리에만** 쓴다
- * (지금은 게임 참가 회원 전원의 레이팅 캐시 재계산 하나). 사용자 입력으로 대상을 고르는 조회·쓰기에 쓰지 않는다.
+ * service_role 클라이언트 — RLS를 우회한다. 쓰는 곳은 **둘뿐**이다:
+ *   ① 서버 액션 안에서 방금 성공한 쓰기의 뒷정리(게임 참가 회원 전원의 레이팅 캐시 재계산, `lib/games/recompute.ts`)
+ *   ② 로그인 전 조회(`lib/auth/server-lookup.ts`, 0113) — service_role 전용 RPC(`resolve_login_email`·`find_login_id`·
+ *      `throttle_hit`)만 `.rpc()`로 부른다. 아이디로 이메일을 찾는 일을 anon에게 열지 않기 위해서다.
+ * 그 밖에, 사용자 입력으로 대상을 고르는 테이블 조회·쓰기(`.from()`)에 쓰지 않는다.
  *
- * 키(`SUPABASE_SERVICE_ROLE_KEY`)가 없으면 null — 호출부는 아무것도 하지 않는다(레이팅 캐시는 회원 세션으로 쓸 수 없다, 0103).
+ * 키(`SUPABASE_SERVICE_ROLE_KEY`)가 없으면 null — ①은 아무것도 하지 않고(레이팅 캐시는 회원 세션으로 쓸 수 없다, 0103)
+ * ②는 로그인을 처리하지 못한다(화면에 한 줄 + 서버 로그).
  * 로컬 `.env.local`은 dev 키, prod 키는 Vercel Production env에만 둔다. `NEXT_PUBLIC_`을 붙이지 않는다.
  */
 export function createAdminClient(): SupabaseClient<Database> | null {

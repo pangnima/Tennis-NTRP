@@ -4,13 +4,15 @@ import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { resolveRacketBrand, normalizeRacketModel } from '@/lib/profile/signup-fields'
 import { parseYearMonth, toStartDateString } from '@/lib/format/year-month'
-import { checkIdentityFields, isLoginIdConflict, isNicknameConflict } from '@/lib/profile/identity-fields'
+import { checkIdentityFields, isNicknameConflict } from '@/lib/profile/identity-fields'
 import { NICKNAME_TAKEN_MESSAGE } from '@/lib/profile/nickname'
 import { AVATAR_UPLOAD_FAILED, avatarExtension, avatarFileError } from '@/lib/profile/avatar-limits'
 import { hasPasswordIdentity } from '@/lib/auth/account-providers'
 import { validatePassword } from '@/lib/auth/password-policy'
-import { LOGIN_ID_TAKEN_MESSAGE, normalizeLoginId, validateLoginId } from '@/lib/auth/login-id'
+import { validateEmailChange } from '@/lib/auth/email-change'
+import { AUTH_MAIL_ENABLED } from '@/lib/auth/auth-mail-mode'
 import { mapAuthError } from '@/lib/auth/auth-error-messages'
+import type { ActionResult } from '@/lib/actions/result'
 
 export type ProfileActionState = { error?: string; success?: boolean }
 
@@ -71,22 +73,6 @@ export async function updateProfileAction(
         tennisStartDate = toStartDateString(parsed)
     }
 
-    // 아이디(0085)도 같은 관용구 — **비어 있을 때 1회**. 0085 이전 회원과 소셜 가입자는 null이라
-    // 이메일로만 로그인하는데, 프로필에서 한 번 정할 수 있어야 한다. 값이 있으면 폼에 필드가 없고
-    // 서버도 받지 않는다(이름과 같은 "입력 후 변경 불가"). 비밀번호 없는 계정은 화면이 열지 않지만
-    // 서버는 그 조건을 따로 보지 않는다 — 아이디가 있어도 로그인할 방법이 없을 뿐 해롭지 않다.
-    const loginIdRaw = normalizeLoginId(formData.get('login_id') as string | null)
-    let loginId: string | null = null
-    if (loginIdRaw) {
-        const invalid = validateLoginId(loginIdRaw)
-        if (invalid) return { error: invalid }
-        const { data: current } = await supabase.rpc('get_my_account').maybeSingle()
-        if (current?.login_id != null) return { error: '아이디는 이미 설정되어 변경할 수 없습니다.' }
-        const { data: taken } = await supabase.rpc('is_login_id_taken', { p_login_id: loginIdRaw })
-        if (taken) return { error: LOGIN_ID_TAKEN_MESSAGE }
-        loginId = loginIdRaw
-    }
-
     // 이름·성별·주력손·NTRP는 가입 시 1회 입력, 변경 불가 정책 —
     // update 대상에서 제외해 서버에서 무시한다. (ntrp를 여기 남기면 폼에 필드가 없어 매 저장마다 NULL로 덮이므로 주의)
     // 시작일도 **값이 있을 때만** 조건부로 넣는다 — 같은 이유로 무조건 넣으면 매 저장마다 NULL이 된다.
@@ -101,13 +87,11 @@ export async function updateProfileAction(
         stats_hidden: formData.get('stats_hidden') === 'true',
         ...(profileImage ? { profile_image: profileImage } : {}),
         ...(tennisStartDate ? { tennis_start_date: tennisStartDate } : {}),
-        ...(loginId ? { login_id: loginId } : {}),
     }
 
     const { error } = await supabase.from('users').update(updates).eq('id', user.id)
     // 화면 검사를 통과한 뒤 남이 같은 닉네임을 먼저 저장한 경우 — 인덱스가 잡는다(0079).
     if (isNicknameConflict(error)) return { error: NICKNAME_TAKEN_MESSAGE }
-    if (isLoginIdConflict(error)) return { error: LOGIN_ID_TAKEN_MESSAGE }
     if (error) return { error: error.message }
 
     revalidatePath('/profile/settings')
@@ -163,4 +147,32 @@ export async function updatePasswordAction(
     if (error) return { error: mapAuthError(error.message) }
 
     return { error: '', success: true }
+}
+
+/**
+ * 이메일 변경(11-30) — 이메일은 아이디·비밀번호 찾기 메일을 받는 주소다. 가입 때 확인하지 않으므로 오타를 스스로 고치는 문.
+ * 즉시 바뀌지 않는다 — Supabase가 **새 주소로 확인 메일**을 보내고, 그 링크(`/auth/confirm?type=email_change`)를 눌러야 바뀐다.
+ * 그래서 메일을 보낼 수 있을 때만 연다(`AUTH_MAIL_ENABLED` — 화면이 버튼을 감춘 동안 액션도 거절한다).
+ * 현재 비밀번호도 다시 받는다(열려 있는 기기에서 남이 주소를 바꾸지 못하게). 소셜 계정의 이메일은 그쪽 것이라 받지 않는다.
+ * 확인이 끝나 auth.users.email이 바뀌면 public.users.email은 트리거가 따라 쓴다(0114).
+ */
+export async function changeEmailAction(newEmail: string, currentPassword: string): Promise<ActionResult> {
+    if (!AUTH_MAIL_ENABLED) return { error: '지금은 이메일을 바꿀 수 없습니다. 운영자에게 문의해 주세요.' }
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user?.email) return { error: '로그인이 필요합니다' }
+    if (!hasPasswordIdentity({ identities: user.identities, providers: user.app_metadata?.providers })) {
+        return { error: '소셜 계정의 이메일은 여기서 바꿀 수 없습니다.' }
+    }
+
+    const check = validateEmailChange(user.email, newEmail)
+    if (!check.ok) return { error: check.error }
+
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: user.email, password: currentPassword })
+    if (signInError) return { error: '현재 비밀번호가 올바르지 않습니다' }
+
+    const { error } = await supabase.auth.updateUser({ email: check.email })
+    if (error) return { error: mapAuthError(error.message) }
+
+    return { error: null }
 }

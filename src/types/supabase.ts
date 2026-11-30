@@ -551,7 +551,7 @@ export type Database = {
     }
     Functions: {
       find_login_id: {
-        Args: { p_email: string; p_name: string }
+        Args: { p_email: string; p_name: string; p_subject: string }
         Returns: Json
       }
       is_active_member: { Args: { p_user_id: string }; Returns: boolean }
@@ -682,11 +682,24 @@ export type Database = {
         Returns: undefined
       }
       mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
-      resolve_login_email: { Args: { p_login_id: string }; Returns: string }
-      throttle_hit: {
-        Args: { p_bucket: string; p_limit: number; p_window: string }
-        Returns: undefined
+      resolve_login_email: {
+        Args: { p_login_id: string; p_subject: string }
+        Returns: string
       }
+      throttle_hit:
+        | {
+            Args: { p_bucket: string; p_limit: number; p_window: string }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              p_bucket: string
+              p_limit: number
+              p_subject: string
+              p_window: string
+            }
+            Returns: undefined
+          }
       throttle_subject: { Args: never; Returns: string }
     }
     Enums: {

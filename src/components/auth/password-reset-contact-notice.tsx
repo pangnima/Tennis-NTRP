@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import { authButtonClass } from '@/components/auth/auth-button-class'
-import { ADMIN_CONTACT_EMAIL } from '@/lib/auth/password-reset-mode'
+import { ADMIN_CONTACT_EMAIL } from '@/lib/auth/auth-mail-mode'
 
 /**
- * 메일 재설정이 꺼져 있는 동안(`PASSWORD_RESET_MAIL_ENABLED = false`) `/forgot-password`가 보이는 안내.
+ * 메일 재설정이 꺼져 있는 동안(`AUTH_MAIL_ENABLED = false`) `/forgot-password`가 보이는 안내.
  * 운영자가 임시 비밀번호로 초기화해 주는 절차라, 사용자가 준비할 것(아이디·이름)을 말한다.
  */
 export function PasswordResetContactNotice() {

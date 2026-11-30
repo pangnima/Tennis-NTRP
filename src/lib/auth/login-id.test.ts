@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { LOGIN_ID_MAX_LEN, LOGIN_ID_PATTERN, normalizeLoginId, validateLoginId } from './login-id'
+import { classifyLoginInput, LOGIN_ID_MAX_LEN, LOGIN_ID_PATTERN, normalizeLoginId, validateLoginId } from './login-id'
 import { looksLikeEmail } from './email'
 
 describe('normalizeLoginId', () => {
@@ -40,7 +40,22 @@ describe('validateLoginId', () => {
     })
 })
 
-describe('로그인 칸의 분기 — 아이디와 이메일이 겹치지 않는다', () => {
+describe('classifyLoginInput — 로그인은 아이디만(0113)', () => {
+    it('앞뒤 공백·대문자는 정규화된 아이디로', () => {
+        expect(classifyLoginInput('NAMJA01 ')).toEqual({ kind: 'login_id', loginId: 'namja01' })
+    })
+
+    it('@가 있으면 이메일 — 안내 문구로 바로잡는다', () => {
+        expect(classifyLoginInput('aaa@aaa.com')).toEqual({ kind: 'email' })
+        expect(classifyLoginInput(' a@b ')).toEqual({ kind: 'email' })
+    })
+
+    it.each(['', '   ', 'ab', '한글아이디', null, undefined])('%s → invalid', (input) => {
+        expect(classifyLoginInput(input)).toEqual({ kind: 'invalid' })
+    })
+})
+
+describe('아이디와 이메일은 모양이 겹치지 않는다', () => {
     it('유효한 아이디는 이메일처럼 보이지 않는다', () => {
         for (const id of ['abcd', 'tennis_01', 'a1_b2']) {
             expect(validateLoginId(id)).toBeNull()

@@ -40,7 +40,7 @@ export function EmailField({ onTakenChange }: Props) {
             {' · '}
             <Link href="/forgot-password" className="underline underline-offset-2">비밀번호 찾기</Link>
         </>
-    ) : checking ? '확인 중...' : '비밀번호 찾기와 안내에 사용됩니다.'
+    ) : checking ? '확인 중...' : '아이디·비밀번호 찾기 메일을 받는 주소입니다. 정확히 적어 주세요.'
 
     return (
         <TextField

@@ -18,7 +18,7 @@
 
 **브랜치·릴리스**: 개발은 `dev`에서 커밋·push(Vercel 프리뷰 = dev DB). 릴리스는 ① 마이그레이션을 **prod DB에 먼저** 적용 → ② `git checkout main && git merge dev && git push` → ③ Vercel Production 배포 → ④ `git checkout dev`. `main`에 직접 커밋하지 않는다.
 **마이그레이션**: dev 롤백 스모크 → dev 적용 → prod 적용. 재현 정본은 `supabase/history/`(원격 `schema_migrations` 사본) — 적용 뒤 `scripts/db-history.ts export`로 갱신한다. 히스토리 밖에서 `execute_sql`로만 한 DDL·권한 변경은 prod에 재현되지 않는다. Auth 설정(Google provider·Site URL·Redirect URLs)은 두 대시보드에서 각각.
-**Week 72 릴리스**: 11-27 완료 — prod에 0096~0112 적용, `main` = `7667afb`. 두 DB의 스키마가 같다. ⚠ Vercel 환경변수는 **Production(prod 값)·Preview(dev 값)를 따로** 둔다: `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_ANON_KEY`(공개용 — 빌드 때 코드에 박히므로 바꾸면 재배포) + `SUPABASE_SERVICE_ROLE_KEY`(비밀 — `NEXT_PUBLIC_` 금지, 없으면 레이팅 캐시가 멈춘다). 앞의 둘이 빠지면 미들웨어가 모든 요청에서 죽는다(`MIDDLEWARE_INVOCATION_FAILED` — 11-27에 실제로 겪었다). `docs/history/week-72-rebuild.md` 「릴리스」.
+**Week 72 릴리스**: 11-27 완료 — prod에 0096~0112 적용, `main` = `7667afb`. 두 DB의 스키마가 같다. ⚠ Vercel 환경변수는 **Production(prod 값)·Preview(dev 값)를 따로** 둔다: `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_ANON_KEY`(공개용 — 빌드 때 코드에 박히므로 바꾸면 재배포) + `SUPABASE_SERVICE_ROLE_KEY`(비밀 — `NEXT_PUBLIC_` 금지, **없으면 아이디 로그인·아이디 찾기가 안 되고**(0113) 레이팅 캐시가 멈춘다 — 로컬 `.env.local`에도 dev 키가 있어야 한다). 앞의 둘이 빠지면 미들웨어가 모든 요청에서 죽는다(`MIDDLEWARE_INVOCATION_FAILED` — 11-27에 실제로 겪었다). `docs/history/week-72-rebuild.md` 「릴리스」.
 
 ## 기술 스택
 Next.js 16 (App Router) · React 19 · TypeScript strict · shadcn/ui(@base-ui/react) + Tailwind v4 · Supabase(Auth + PostgreSQL + Storage) · Vercel · vitest(순수 함수만)
@@ -28,7 +28,7 @@ Next.js 16 (App Router) · React 19 · TypeScript strict · shadcn/ui(@base-ui/r
 src/
 ├── app/
 │   ├── (auth)/                  login · signup · find-id · forgot-password · reset-password
-│   ├── auth/confirm · callback  재설정 메일 토큰 / 소셜 로그인 착지
+│   ├── auth/confirm · callback  계정 메일 링크(재설정 `recovery` · 이메일 변경 `email_change`만 받는다) / 소셜 로그인 착지
 │   ├── onboarding/profile/      소셜 가입자 프로필 완성 — (main) 밖(게이트가 그 레이아웃에 있어 안에 두면 루프)
 │   ├── matches/join/[token]/    초대 링크 착지(route handler, **보호 라우트 아님**) — 로그인 회원은 참가시키고 매칭으로, 비로그인은 `/invite/<token>`으로
 │   ├── api/keepalive/           Vercel Cron(매일 1회) — prod 무활동 정지 방지
@@ -58,7 +58,7 @@ src/
 ├── lib/
 │   ├── games/                   게임 규칙(순수, vitest) — perspective(관점 변환)·input(직접 기록 입력·검증)·permissions·summary·**list(묶음·필터·구분·월 묶기)**·**history(수정 기록 문구)**·**lineup(자동 대진표)**·**board(보드 편집·저장 차이)**·errors·map·defaults / recompute(레이팅 캐시, server-only)
 │   ├── matches/                 when.ts — 시간 표기·종료 시각·상태(DB `match_end_at`의 거울) · court.ts(코트명 찾기 규칙) · court-clusters.ts(관리자 화면의 「합칠 만한 묶음」 제안) · **invite.ts**(초대 링크로 읽는 매칭 — `toInviteView`) · invite-landing.ts(로그인·가입 직후의 초대 링크 착지, server-only)
-│   ├── actions/                 Server Actions — 쓰기는 전부 여기(games·matches·auth·profile·onboarding·notifications·admin-courts)
+│   ├── actions/                 Server Actions — 쓰기는 전부 여기(games·matches·auth·**recovery**(아이디·비밀번호 찾기)·profile·onboarding·notifications·admin-courts)
 │   ├── queries/                 read-only(games·matches·invite·analytics·notifications·users·courts)
 │   ├── analytics/ rating/       통계 집계·레이팅 엔진(순수) — 입력은 `PersonalMatch` 관점 모양
 │   ├── personal-matches/        analytics가 읽는 관점 타입의 도우미(explode·winner·result-badge·ntrp)
@@ -128,7 +128,8 @@ Client Component (read)  → lib/supabase/client.ts — RLS로 보호된 read-on
 - 읽기: `get_user_games(user)`(본인은 언제나, 타인은 통계 비공개·탈퇴가 아니면 — 통계·전적의 재료, **예정 게임은 빼고**) · `get_member_rankings(kind, min_games, limit)`
 - 알림: `send_notifications`(행위자·탈퇴자 제외 — 알림을 넣는 유일한 문) · `mark_notifications_read`
 - 예약(pg_cron): `match_jobs` */30 → `run_match_jobs()` = 전날 20시 리마인드 + **경기 시작이 지난 매칭의 신청 삭제** + **종료 7일 뒤 자동 확정**(매칭 — 스코어 있는 게임이 있을 때만, 예정 게임은 지운다) + 경기일 +8일 **자동 잠금**(매칭 밖 게임) · `notification_cleanup`(읽은 지 30일)
-- 가입·로그인(anon 허용, 시도 제한): `is_nickname_taken`·`is_email_taken`·`is_login_id_taken`·`resolve_login_email`·`find_login_id`
+- 가입(anon 허용, 시도 제한): `is_nickname_taken`·`is_email_taken`·`is_login_id_taken`
+- **로그인 전 조회(0113 — service_role 전용, anon·회원은 못 부른다)**: `resolve_login_email(login_id, subject)`(아이디 → 로그인 이메일) · `find_login_id(name, email, subject)`(가린 아이디 `na*****` 또는 소셜 가입 표시). 서버의 `lib/auth/server-lookup.ts`만 부르고, 시도 제한(분당 10회)의 주체 `subject`는 서버가 요청 헤더에서 읽은 접속 IP(`lib/auth/client-ip.ts`)다 — `throttle_hit`의 4인자판이 주체를 받는다(3인자판은 `throttle_subject()`를 넘기는 래퍼). `auth.users.email`이 바뀌면 트리거 `sync_user_email`이 `public.users.email`을 따라 쓴다(0114)
 
 ## 도메인 어휘
 | 용어 | 규칙 |
@@ -149,7 +150,9 @@ Client Component (read)  → lib/supabase/client.ts — RLS로 보호된 read-on
 | **NTRP 3종** | 자가선언 `users.ntrp`(가입 1회, 불변) / 레이팅 = 개인 경기로 오르내리는 값(통계·홈은 매번 계산, **`users.personal_ntrp`는 그 캐시**로 랭킹과 다음 게임의 스냅샷이 읽는다) / `game_players.ntrp` = 기록 시점 스냅샷(상대 강도 — **비회원 상대도 넣을 때 적은 NTRP로 레이팅에 반영된다**, 비회원 본인은 레이팅이 없다). **티어**(아이언~챌린저)는 레이팅을 0.5 폭으로 묶은 이름이라 NTRP와 같은 숫자다 — 참가자 표에서는 NTRP 칸에 붙이고, 개인 레이팅이 없거나 통계 비공개면 그리지 않는다 |
 | **레이팅 캐시** | 게임을 기록·수정·삭제하면 액션이 **참가 회원 전원**의 캐시를 다시 계산한다(`lib/games/recompute.ts`). **`SUPABASE_SERVICE_ROLE_KEY`가 꼭 있어야 한다**(0103 — `personal_ntrp`는 회원 세션으로 쓸 수 없게 잠겼다. 키가 없으면 아무것도 갱신되지 않는다). 일괄 보정은 `npm run db:backfill-personal-ntrp` |
 | **알림** | "일어난 일" 13종 — 매칭에 추가됨·참가·나감·확정·삭제·내일 매칭 / **참가 신청(호스트)·승인·거절·내보내짐** / 게임 기록·수정·삭제. 독촉 알림은 없다. 비회원이 명단에 오른 것도 「참가」다(`match_joined` + `payload.guestName` — 타입을 늘리지 않는다, 0108). 문구는 `labels.ts`가 type·스냅샷에서 만든다(금지어: 수락·강퇴 — 내보낼 때는 「내보내기」) |
-| **아이디 / 이메일** | 로그인 식별자는 아이디(`login_id`), 이메일은 비밀번호 찾기 채널. 비밀번호 8자 + 영문 + 숫자 + 특수(`password-policy.ts`). 메일 재설정은 스위치 off(운영자 문의) |
+| **아이디 / 이메일** | **로그인은 아이디만**(`login_id`, 0113 — 로그인 칸에 이메일을 넣으면 「아이디로 로그인합니다」로 바로잡는다, `classifyLoginInput`). 이메일은 가입 때 받되 확인하지 않고, **아이디·비밀번호 찾기 메일을 받는 주소**로만 쓴다(본인에게만 보인다 — 내 정보의 「로그인 정보」 카드). 비밀번호 8자 + 영문 + 숫자 + 특수(`password-policy.ts`) |
+| **계정 메일 스위치** | `lib/auth/auth-mail-mode.ts`의 `AUTH_MAIL_ENABLED`(지금 **false** — 발신 도메인이 없어 메일을 못 보낸다, ROADMAP 「도메인 산 날」). 켜지면 셋이 열린다: 비밀번호 찾기 폼 · 아이디 찾기의 [메일로 전체 아이디 받기] · 내 정보의 [이메일 변경](새 주소로 확인 메일). 꺼진 동안은 운영자 문의 안내. **메일은 한 종류**(Supabase의 재설정 메일) — 링크를 열면 `/reset-password`가 전체 아이디와 새 비밀번호 칸을 함께 보인다 |
+| **재설정 세션** | `/reset-password`와 `resetPasswordAction`은 **재설정 링크로 들어온 세션만** 받는다(서명된 JWT `amr`에 메일 링크 검증 기록 `otp`가 30분 안 — `lib/auth/recovery-session.ts`·`recovery-guard.ts`. ⚠ `token_hash` 검증은 `recovery`가 아니라 `otp`로 기록된다, dev 실측). 평소 로그인 세션은 내 정보의 비밀번호 변경(현재 비밀번호 확인)으로 보낸다. 저장하면 모든 기기에서 로그아웃 |
 | **탈퇴 회원** | `deleted_at` soft delete(익명화). 게임에는 스냅샷 이름 + `탈퇴` 배지(`DeletedBadge`), 랭킹 제외 |
 
 ## 코딩 규칙
@@ -169,7 +172,7 @@ Client Component (read)  → lib/supabase/client.ts — RLS로 보호된 read-on
 - 순수 규칙은 `lib/`의 순수 함수 + vitest. 앱 술어는 DB RPC 가드의 거울
 - ⚠ 한 이벤트에서 같은 state를 두 번 고칠 수 있는 자리는 **함수형 갱신**(`prev => …`)으로 — 선수 선택 직후 NTRP 채움이 회원 연결을 덮어 지운 버그가 있었다(`game-form-players.tsx`)
 - ⚠ **서버 액션의 `redirect()`를 라우트 핸들러 주소로 보내지 않는다** — 클라이언트 내비게이션이라 핸들러의 307을 따라가 화면은 바뀌는데 주소창에는 핸들러 주소가 남는다(새로 그리면 핸들러가 다시 돈다). 로그인·가입 뒤의 초대 링크 착지는 액션이 직접 참가시키고 매칭 주소로 보낸다(`lib/matches/invite-landing.ts`)
-- Supabase: 읽기는 Server Component, 쓰기는 Server Action → RPC. `service_role`은 `lib/supabase/admin.ts`로만, 방금 성공한 쓰기의 뒷정리에만. 정책식의 `auth.uid()`는 `(select auth.uid())`. pg_cron 잡은 `cron.unschedule` 선행. RLS/RPC 검증은 롤백 스모크(`set_config('request.jwt.claims', …)`)
+- Supabase: 읽기는 Server Component, 쓰기는 Server Action → RPC. `service_role`은 `lib/supabase/admin.ts`로만 — 쓰는 곳은 둘: ① 방금 성공한 쓰기의 뒷정리(레이팅 캐시) ② 로그인 전 조회(`lib/auth/server-lookup.ts` — service_role 전용 RPC만 `.rpc()`로, `.from()` 금지). 정책식의 `auth.uid()`는 `(select auth.uid())`. pg_cron 잡은 `cron.unschedule` 선행. RLS/RPC 검증은 롤백 스모크(`set_config('request.jwt.claims', …)`)
 
 ## 자주 쓰는 커맨드
 ```bash

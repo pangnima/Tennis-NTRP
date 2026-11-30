@@ -27,6 +27,8 @@
 - [x] prod 덤프 — 생략(계정 1·옛 테이블 행 0건을 확인하고 진행)
 - [x] prod 0096 → `main` 배포(`7667afb`) → prod 0097~0112 — 11-27. prod의 함수 68개·컬럼·정책·권한·제약이 dev와 같음을 해시로 대조(`docs/history/week-72-rebuild.md` 「릴리스」)
 - [ ] 개인정보처리방침 개정 공지(성별 표시 + 비회원·초대 링크로 보이는 범위, 시행 12-04) — 문구는 오너 확인
+- [x] **로그인은 아이디만 · 로그인 전 조회 서버 전용**(11-30, 0113·0114 — dev 적용, **prod 미적용**) — 아이디로 회원 이메일을 알아내던 anon RPC를 닫고, `/reset-password`가 재설정 링크 세션만 받게, 내 정보에 「로그인 정보」 카드
+- [ ] 0113·0114 prod 적용 → `main` 릴리스(prod 마이그레이션과 배포 사이에는 옛 코드가 지워진 시그니처를 부른다 — prod는 구글 계정 1명이라 영향 없음, 릴리스 기록에 남긴다)
 - [x] 릴리스 뒤 prod `users` 컬럼 권한 확인 — authenticated에게 email·phone·login_id 권한 0, anon은 users·matches 조회 자체가 거부(11-27)
 
 ## P1 · 삭제 · 정리 (동작 불변)
@@ -116,6 +118,19 @@
 
 ---
 
+## 도메인 산 날 — 계정 메일 켜기 (코드는 준비됨, 스위치 `AUTH_MAIL_ENABLED`)
+
+메일을 보낼 수단(발신 도메인)이 없어 꺼 둔 셋 — **비밀번호 찾기 · 아이디 찾기의 [메일로 전체 아이디 받기] · 내 정보의 [이메일 변경]**. 순서:
+
+- [ ] 도메인 구매 → Resend에 도메인 추가 → DNS에 SPF·DKIM·DMARC(`p=none`). Resend의 클릭·열람 추적은 끈다
+- [ ] Supabase **dev·prod 둘 다** Authentication › SMTP Settings: `smtp.resend.com:465` · user `resend` · password = API 키 · sender `noreply@도메인`. 메일 시간당 한도는 Resend 무료(하루 100통)에 맞춘다
+- [ ] 한글 템플릿 둘 — Reset Password(제목 「[BASELINE] 아이디 확인·비밀번호 재설정」, 링크 `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`) · Change Email Address(`…&type=email_change`). 「Password changed」 알림 켜기
+- [ ] **Secure email change 끄기**(켜 두면 옛 주소도 확인해야 해서, 오타 난 주소를 고치려는 사람이 못 바꾼다)
+- [ ] Site URL — prod = 운영 주소, dev = `http://localhost:3000`(템플릿이 Site URL로 링크를 만든다)
+- [ ] `AUTH_MAIL_ENABLED = true` → 배포 → Gmail·Naver로 실제 수신 확인(auth logs `mail_from`). E2E A3.8 · A4.5 · A6.7b(**이메일 변경 확인 링크는 11-30에 미검증** — 관리자 API로는 같은 토큰을 만들 수 없었다)
+- [ ] 운영자 문의 카드(`PasswordResetContactNotice`)를 「메일이 오지 않으면 운영자에게 문의」 한 줄로
+- [ ] 개인정보처리방침 — 처리 위탁·국외 이전에 Resend(미국) 추가, 이메일 목적에 「아이디·비밀번호 찾기 메일」. 약관 29조의 「운영자에게 문의」. 문구는 오너 확인, 시행 7일 전 공지
+
 ## 후보 (순서 미정 — 권장 시점)
 
 | 항목 | 왜 | 권장 시점 |
@@ -125,7 +140,7 @@
 | 대타 요청 | 나가는 참가자가 [대타 구함] → 모집 재개 + 커뮤니티 글 | P7과 함께 |
 | 일정 내보내기(.ics) | 매칭을 캘린더에 | 작음, 아무 때나 |
 | 매너·노쇼 기록 | 공개 매칭의 신뢰 — 기다리는 단계 없이 경기 뒤 한 번 | 오너 판단 |
-| 비밀번호 복구 메일 · 카카오 로그인 | 오픈 전 과제(도메인·Resend) | 오픈 전 |
+| 카카오 로그인 | 오픈 전 과제(비즈 앱 전환) | 오픈 전 |
 | 목록 페이지네이션(`/matches` 100건) · 초대 링크 재발급 | 기존 잔여 | P1~P3 사이 |
 | 비회원 기록을 가입 계정과 잇기 | 오너 보류 | — |
 | Supabase 플랜 점검 | Realtime 동시 접속·Storage 1GB·DB 500MB — 대화·이미지가 걸린다 | P4 전 |

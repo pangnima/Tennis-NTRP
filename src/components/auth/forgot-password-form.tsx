@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react'
 import { ActionButton } from '@/components/common/action-button'
-import { requestPasswordResetAction } from '@/lib/actions/auth'
+import { requestPasswordResetAction } from '@/lib/actions/recovery'
 import { TextField } from '@/components/common/text-field'
 
 export function ForgotPasswordForm() {
@@ -20,7 +20,7 @@ export function ForgotPasswordForm() {
 
     return (
         <form action={formAction} className="space-y-4">
-            {/* 로그인 칸과 같은 해석(Week 61) — 아이디면 서버가 가입 이메일로 풀어 그쪽으로 보낸다 */}
+            {/* 아이디만 받는다(0113) — 서버가 가입 이메일을 찾아 그쪽으로 보낸다 */}
             <TextField
                 id="identifier" name="identifier" type="text" label="아이디" placeholder="아이디를 입력하세요"
                 required autoComplete="username" autoCapitalize="none" spellCheck={false}

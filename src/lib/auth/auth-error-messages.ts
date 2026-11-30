@@ -32,12 +32,20 @@ const ERROR_RULES: ReadonlyArray<{ match: string; message: string }> = [
 
 const FALLBACK_MESSAGE = '오류가 발생했습니다. 잠시 후 다시 시도해 주세요.'
 
-/** anon RPC 시도 제한(0093)에 걸렸을 때 — DB가 `rate_limited`를 raise하고 PostgREST가 그 문자열을 message로 돌려준다 */
+/** RPC 시도 제한(0093·0113)에 걸렸을 때 — DB가 `rate_limited`를 raise하고 PostgREST가 그 문자열을 message로 돌려준다 */
 export const RATE_LIMITED_MESSAGE = '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.'
 
 /** PostgREST 에러가 0093의 raise인지 — 서버 액션이 "없는 아이디"와 구분해 말하기 위해 */
 export function isRateLimited(error: { message?: string } | null | undefined): boolean {
     return Boolean(error?.message?.includes('rate_limited'))
+}
+
+/** 로그인 전 조회(0113, `lib/auth/server-lookup.ts`)를 할 수 없을 때 — 서버 설정 문제라 사용자가 고칠 수 없다 */
+export const LOOKUP_UNAVAILABLE_MESSAGE = '지금은 로그인을 처리할 수 없습니다. 잠시 후 다시 시도해 주세요.'
+
+/** 조회 실패 → 화면 문구. 시도 제한과 서버 문제를 구분해 말한다 */
+export function lookupFailureMessage(f: { failure: 'rate_limited' | 'unavailable' }): string {
+    return f.failure === 'rate_limited' ? RATE_LIMITED_MESSAGE : LOOKUP_UNAVAILABLE_MESSAGE
 }
 
 /** Supabase 영문 에러 메시지를 한글로 변환한다. 미매칭 시 일반 폴백 메시지 반환. */

@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { ProfileSettingsForm } from '@/components/profile/profile-settings-form'
+import { AccountLoginCard } from '@/components/profile/account-login-card'
 import { PasswordChangeForm } from '@/components/profile/password-change-form'
 import { SocialAccountNotice } from '@/components/profile/social-account-notice'
 import { hasPasswordIdentity, socialProviderLabel } from '@/lib/auth/account-providers'
@@ -27,11 +28,12 @@ export default async function ProfileSettingsPage() {
     ])
 
     if (!row) redirect('/login')
-    const data = { ...row, phone: account?.phone ?? null, login_id: account?.login_id ?? null }
+    const data = { ...row, phone: account?.phone ?? null }
 
     const signals = { identities: user.identities, providers: user.app_metadata?.providers }
-    // 아이디(0085)는 비밀번호로 로그인하는 계정에만 뜻이 있다 — 소셜 전용 계정에는 설정란을 열지 않는다
-    const canSetLoginId = data.login_id == null && hasPasswordIdentity(signals)
+    // 비밀번호로 로그인하는 계정인가 — 이메일·비밀번호 변경이 여기에 달렸다(판정은 이미 받아 둔 user에서, 쿼리 0 추가)
+    const hasPassword = hasPasswordIdentity(signals)
+    const providerLabel = socialProviderLabel(signals)
 
     return (
         <PageContainer>
@@ -39,7 +41,7 @@ export default async function ProfileSettingsPage() {
             <PageHeader
                 className="mx-auto w-full max-w-2xl"
                 title="내 정보 수정"
-                description="닉네임, 휴대폰 번호, 주력 라켓, 프로필 사진, 통계 공개 여부를 수정합니다."
+                description="닉네임, 휴대폰 번호, 주력 라켓, 프로필 사진, 통계 공개 여부를 수정하고 로그인 정보를 확인합니다."
             />
             <div className="mx-auto w-full max-w-2xl space-y-6">
                 {/* 관리자 화면은 메뉴에 없다 — 관리자에게만 여기 한 줄(PC는 헤더 아바타, 모바일은 하단 탭이 이 화면으로 온다) */}
@@ -52,11 +54,15 @@ export default async function ProfileSettingsPage() {
                         <ActionButton href="/admin/courts" size="sm">코트명 정리</ActionButton>
                     </div>
                 )}
-                <ProfileSettingsForm initialProfile={data} userId={user.id} canSetLoginId={canSetLoginId} />
-                {/* 비밀번호가 없는 계정에는 폼 대신 이유를 말한다 — 판정은 이미 받아 둔 user에서 나온다(쿼리 0 추가) */}
-                {hasPasswordIdentity(signals)
+                <ProfileSettingsForm initialProfile={data} userId={user.id} />
+                <AccountLoginCard
+                    loginId={account?.login_id ?? null} email={account?.email ?? user.email ?? null}
+                    hasPassword={hasPassword} providerLabel={providerLabel}
+                />
+                {/* 비밀번호가 없는 계정에는 폼 대신 이유를 말한다 */}
+                {hasPassword
                     ? <PasswordChangeForm />
-                    : <SocialAccountNotice providerLabel={socialProviderLabel(signals) ?? '소셜'} />}
+                    : <SocialAccountNotice providerLabel={providerLabel ?? '소셜'} />}
                 <DeleteAccountButton />
             </div>
         </PageContainer>

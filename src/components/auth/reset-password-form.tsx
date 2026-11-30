@@ -6,7 +6,7 @@ import { Eye, EyeOff } from 'lucide-react'
 
 import { PasswordRulesHint } from '@/components/auth/password-rules-hint'
 import { ActionButton } from '@/components/common/action-button'
-import { resetPasswordAction } from '@/lib/actions/auth'
+import { resetPasswordAction } from '@/lib/actions/recovery'
 import { PASSWORD_MIN_LEN } from '@/lib/auth/password-policy'
 import { TextField } from '@/components/common/text-field'
 import { cn } from '@/lib/utils'

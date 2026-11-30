@@ -11,8 +11,6 @@ import {
 } from '@/lib/auth/login-id'
 
 type Props = {
-    /** 가입은 필수, 프로필 설정의 1회 입력은 선택 */
-    required?: boolean
     /** 제출 버튼을 잠글 때 쓴다. 참조가 고정된 함수를 넘길 것(effect 의존성) */
     onTakenChange?: (taken: boolean) => void
 }
@@ -23,7 +21,7 @@ type Props = {
  * 대문자는 오류가 아니라 정규화 대상이다 — 서버·트리거가 소문자로 저장하므로 **입력 중에 소문자로 보여준다**(U-1).
  * 화면은 대문자인데 저장은 소문자면 "입력한 값과 저장된 값이 다른" 칸이 된다. trim은 타이핑 중엔 하지 않는다.
  */
-export function LoginIdField({ required = true, onTakenChange }: Props) {
+export function LoginIdField({ onTakenChange }: Props) {
     const [value, setValue] = useState('')
 
     const loginId = normalizeLoginId(value)
@@ -47,8 +45,8 @@ export function LoginIdField({ required = true, onTakenChange }: Props) {
     return (
         <TextField
             id="login_id" name="login_id" placeholder="영문 소문자·숫자·_ 4~20자"
-            label={`아이디${required ? ' *' : ''}`}
-            required={required} maxLength={LOGIN_ID_MAX_LEN}
+            label="아이디 *"
+            required maxLength={LOGIN_ID_MAX_LEN}
             autoComplete="username" autoCapitalize="none" spellCheck={false}
             value={value} onChange={(e) => setValue(e.target.value.toLowerCase())}
             aria-invalid={bad}

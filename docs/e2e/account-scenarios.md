@@ -9,7 +9,7 @@
 | 축 | 값 | 시나리오 |
 |---|---|---|
 | 진입 상태 | 비로그인 / 로그인 / 탈퇴자 / 온보딩 미완성(ntrp null) | A0 / A0·A2 / A9 / A5 |
-| 식별자 | 아이디 / 이메일 / 대문자·공백 정규화 / 없는 아이디 / 소셜 전용 | A2·A3 |
+| 식별자 | 아이디만(0113) / 대문자·공백 정규화 / 이메일을 넣으면 안내 / 없는 아이디 / 소셜 전용 | A2·A3 |
 | 가입 필드 | 아이디·이메일·비밀번호·확인·이름·닉네임·휴대폰·성별·주력손·시작일·NTRP·라켓·동의·사진 | A1 (전수) |
 | 유일성 | 아이디·닉네임·이메일 실시간 + 서버 + 인덱스 / 탈퇴자 재사용 | A1 / A9 |
 | 1회 입력 | 아이디(null이면) · 시작일(null이면) · NTRP·성별·주력손(가입 시) | A6 / A5 |
@@ -54,9 +54,9 @@
 | # | 계정 | 조작 | 기대 | 검증 | 수단 |
 |---|---|---|---|---|---|
 | 2.1 | — | `/login` | 라벨 `아이디`(placeholder `아이디를 입력하세요`), `비밀번호` + 눈 아이콘(`비밀번호 표시`/`비밀번호 숨기기`), 「로그인 상태 유지」, 링크 `아이디 찾기`·`비밀번호 찾기`·[회원가입], `OR` + [Google로 계속하기] | `login-form.tsx` | B |
-| 2.2 | A | `namja01` / `NAMJA01 ` / `aaa@aaa.com` / `AAA@AAA.COM` + `123123` | 네 경우 모두 로그인 → `/home`(테스트 계정은 비밀번호가 정책 미달이라 실제로는 2.7의 착지) | `resolveLoginEmail`·`normalizeLoginId` | B |
-| 2.3 | — | `nobody99`+`123123` / `namja01`+`wrong` / `aaa@aaa.com`+`wrong` / `ab`(형식 오류) | 전부 **같은 문구** `아이디 또는 비밀번호가 올바르지 않습니다.` | `INVALID_CREDENTIALS_MESSAGE` | B |
-| 2.4 | — | anon SQL `resolve_login_email('namja01')` / `('nobody99')` | 이메일 반환 / null — **아이디→이메일 열거**가 열려 있음을 기록(K 후보 아님, 0085 결정) | 0085 | S |
+| 2.2 | A·E | `namja01` / `NAMJA01 ` / `yeoja01` + `123123` | 로그인 → `/home`(테스트 계정은 비밀번호가 정책 미달이라 실제로는 2.7의 착지). **`aaa@aaa.com`(이메일)** → 로그인하지 않고 `이메일이 아니라 아이디로 로그인합니다. 아이디가 기억나지 않으면 아이디 찾기를 이용해 주세요.` | `classifyLoginInput`·`lookupLoginEmail`(0113) | B |
+| 2.3 | — | `nobody99`+`123123` / `namja01`+`wrong` / `ab`(형식 오류) | 전부 **같은 문구** `아이디 또는 비밀번호가 올바르지 않습니다.` | `INVALID_CREDENTIALS_MESSAGE` | B |
+| 2.4 | — | 롤백 스모크: `set local role anon` / `authenticated`로 `resolve_login_email('namja01','ip:x')` · service_role로 `('NAMJA01 ','ip:203.0.113.9')` · 같은 subject 11번째 | **42501(권한 없음)** / `aaa@aaa.com` / `rate_limited`(다른 subject는 통과) — 아이디→이메일 열거가 닫혔다(0113). `pg_proc`에 옛 1인자 시그니처 없음 | 0113 | S |
 | 2.5 | A | `/login?next=%2Fmatch-rooms%3Ftab%3Dpast` → 로그인 | `/match-rooms?tab=past` | hidden `next` | B |
 | 2.6 | — | `/login?error=oauth` / `?error=deleted` | 배너 `소셜 로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.` / `탈퇴한 계정입니다.` | `mapAuthQueryError` | B |
 | 2.7 | A | 비밀번호 `123123`(정책 미달)으로 로그인 | 대시보드 최소 길이 8이 **켜져 있으면** `/profile/<A>?notice=weak_password` + 배너 `비밀번호 규칙이 강화되었습니다.` … / 꺼져 있으면 배너 없음 → **SKIP(사유: 대시보드 설정)**으로 기록하고 Week 60 잔여 유지 | `data.weakPassword` | B |
@@ -68,22 +68,26 @@
 | # | 계정 | 조작 | 기대 | 검증 | 수단 |
 |---|---|---|---|---|---|
 | 3.1 | 비로그인 | `/find-id` | 필드 `이름`(placeholder `가입할 때 적은 이름`)·`이메일`, 버튼 [아이디 찾기], 하단 링크 | — | B |
-| 3.2 | — | `남자01` + ` AAA@AAA.COM ` | 카드 `회원님의 아이디는 **na******* 입니다.`(앞 2자 + 길이만큼 `*`) + [로그인] [비밀번호 찾기] | `find_login_id` 마스킹 | B |
-| 3.3 | — | `남자04` + `ddd@ddd.com`(아이디 없는 계정 — 남자03은 A6.7에서 아이디를 정했다) | `이 계정은 아직 아이디가 없고 **이메일로 로그인**합니다.` + 안내 | `email_only` | B |
+| 3.2 | — | `남자01` + ` AAA@AAA.COM ` | 카드 `회원님의 아이디는 **na******* 입니다.`(앞 2자 + 길이만큼 `*`) + `뒷부분은 가려져 있습니다. 아이디가 떠오르지 않으면 운영자에게 문의해 주세요.` + [로그인] [비밀번호 찾기]. 스위치가 꺼진 동안 [메일로 전체 아이디 받기] **없음** | `find_login_id` 마스킹 | B |
+| 3.3 | — | `남자04` + `ddd@ddd.com` | `회원님의 아이디는 **na******* 입니다.` — 11-30에 모든 테스트 계정에 아이디를 붙였다(`scripts/dev-login-ids.sql`). 「아이디 없이 이메일로 로그인」 카드(`email_only`)는 없어졌다 | 0113 | B |
 | 3.4 | — | `장평우` + `pangnima@gmail.com` | `이 계정은 **구글** 계정으로 가입했습니다…` + [Google로 계속하기] | `social` | B |
 | 3.5 | — | `남자01` + `bbb@bbb.com` / 빈 이름 / `abc`(이메일 형식) | `입력한 이름과 이메일이 일치하는 회원이 없습니다.` / `이름을 입력해 주세요.` / `이메일 형식이 올바르지 않습니다.` | 어느 쪽이 틀렸는지 말하지 않는다 | B |
 | 3.6 | — | 이름 칸 `남자01`(숫자 포함) | 통과(가입 규칙 미적용 — 의도) | plain input | B |
-| 3.7 | — | anon SQL `find_login_id('남자01','aaa@aaa.com')` | jsonb에 `masked`만, `login_id` 원문 **없음** | 0086 | S |
+| 3.7 | — | 롤백 스모크: anon·authenticated로 `find_login_id('남자01','aaa@aaa.com','ip:x')` / service_role로 호출 | 42501 / jsonb에 `masked`만, `login_id` 원문 **없음** | 0113 | S |
+| 3.8 | — | (스위치 true일 때) 3.2의 카드에서 [메일로 전체 아이디 받기] | `가입한 이메일로 링크를 보냈습니다. 링크를 열면 전체 아이디를 보여 드리고, 비밀번호도 새로 정할 수 있습니다.` — 메일의 링크 = 4.6의 재설정 링크. 한 주소에 시간당 3통(`recovery_mail`) | `sendLoginIdMailAction` | **도메인 산 날** |
 
-## A4 비밀번호 찾기 — 스위치 `PASSWORD_RESET_MAIL_ENABLED = false`
+## A4 비밀번호 찾기 — 스위치 `AUTH_MAIL_ENABLED = false`(`lib/auth/auth-mail-mode.ts`)
 
 | # | 계정 | 조작 | 기대 | 검증 | 수단 |
 |---|---|---|---|---|---|
 | 4.1 | 비로그인 | `/forgot-password` | 폼 없음. `PasswordResetContactNotice`: `지금은 이메일로 비밀번호를 재설정하는 기능을 준비 중입니다. **운영자에게 문의**하시면 임시 비밀번호로 초기화해 드립니다.` + 준비물 2줄 + mailto 버튼(`pangnima@gmail.com로 문의하기`, subject `[BASELINE] 비밀번호 초기화 요청`) + [아이디 찾기] 링크 | `password-reset-mode.ts:13` | B |
-| 4.2 | — | `requestPasswordResetAction` 직접 호출 경로 | 코드: 스위치 false면 `지금은 이메일 재설정을 제공하지 않습니다. 운영자에게 문의해 주세요.` 반환 | `auth.ts:295` | 코드 |
-| 4.3 | — | `/reset-password` 세션 없이 | `/forgot-password`로 리다이렉트 | `reset-password/page.tsx:15` | B |
-| 4.4 | — | `/auth/confirm?token_hash=bogus&type=recovery&next=//evil.example` | `/forgot-password?error=expired` + 배너 `재설정 링크가 만료되었거나 이미 사용되었습니다. 다시 요청해 주세요.` | `isSafeNext`, Week 61 | B |
+| 4.2 | — | `requestPasswordResetAction`·`sendLoginIdMailAction` 직접 호출 경로 | 코드: 스위치 false면 `지금은 메일을 보내지 않습니다. 운영자에게 문의해 주세요.` 반환 | `lib/actions/recovery.ts` | 코드 |
+| 4.3 | — / A | `/reset-password` 세션 없이 / **평소 로그인 세션으로** | `/forgot-password`로 / **`/profile/settings`로**(11-30 — 재설정 링크로 들어온 세션만 연다. 전에는 로그인만 되어 있으면 현재 비밀번호 없이 바꿀 수 있었다) | `recoveryState` | B |
+| 4.4 | — | `/auth/confirm?token_hash=bogus&type=recovery` / `?type=signup&token_hash=x`(받지 않는 종류) | 둘 다 `/forgot-password?error=expired` + 배너 `재설정 링크가 만료되었거나 이미 사용되었습니다. 다시 요청해 주세요.`(로그인 상태면 미들웨어가 `/home`으로 보낸다) | `parseConfirmType` | B |
 | 4.5 | — | true 경로(`ForgotPasswordForm` → success 카드) | **코드 확인만**(SMTP 없음) | `forgot-password-form.tsx` | 코드 |
+| 4.6 | 남자20 | **메일 없이 재설정 흐름**: dev service_role로 `auth.admin.generateLink({ type: 'recovery', email })`의 `hashed_token` → 새 브라우저 컨텍스트에서 `/auth/confirm?token_hash=…&type=recovery` | `/reset-password` + `회원님의 아이디는 **namja20** 입니다.`(전체 아이디) + 새 비밀번호 폼. 불일치 → `새 비밀번호가 일치하지 않습니다`. 저장 → `/login`, 세션 쿠키 0. 새 비밀번호로 로그인된다 | `/auth/confirm` → `recoveryState` | B+S |
+| 4.7 | 남자20 | 4.6을 두 기기로: 기기 1 로그인 상태 → 기기 2에서 재설정 | 기기 1의 다음 이동이 `/login?next=…`(전 기기 로그아웃 `signOut({ scope: 'global' })`). 같은 링크 재사용 → `?error=expired` | `resetPasswordAction` | B |
+| 4.8 | — | 뒷정리 | `update auth.users set encrypted_password = extensions.crypt('123123', extensions.gen_salt('bf'))`로 비밀번호 복구. ⚠ 재설정 세션의 JWT `amr`은 `recovery`가 아니라 **`otp`**다(11-30 실측 — `isRecentRecovery`가 둘 다 받는다) | — | S |
 
 ## A5 온보딩 프로필 완성 게이트 (신규 계정 e2e1)
 
@@ -104,13 +108,14 @@
 
 | # | 계정 | 조작 | 기대 | 검증 | 수단 |
 |---|---|---|---|---|---|
-| 6.1 | A | 진입 | 헤더 `내 정보 수정`, 이름 `이름 (변경 불가)` 회색, 아이디 `아이디 (변경 불가)` `namja01`, 성별·주력손·시작일·NTRP 읽기 전용, 편집 가능: 사진·닉네임·휴대폰·라켓·통계 공개 | `profile-identity-fields.tsx` | B |
+| 6.1 | A | 진입 | 헤더 `내 정보 수정`, 이름 `이름 (변경 불가)` 회색, 성별·주력손·시작일·NTRP 읽기 전용, 편집 가능: 사진·닉네임·휴대폰·라켓·통계 공개. 폼 아래 카드 **「로그인 정보」**: `아이디 (변경 불가)` `namja01` · `이메일` `aaa@aaa.com` + `아이디·비밀번호 찾기에 쓰는 주소입니다. 주소가 틀렸으면 운영자에게 문의해 주세요.`(스위치 off — [이메일 변경] 없음) | `account-login-card.tsx` | B |
 | 6.2 | A | 닉네임 `남자닉네임02` → 저장 / `남자닉네임01임시` → 저장 → 원복 | 실시간 `이미 사용 중인 닉네임입니다.` + 잠금 / 저장 후 헤더 닉네임 갱신, **성공 메시지 유무 기록**(U-pre-3) | `checkIdentityFields`, 23505 | B |
 | 6.3 | A | 휴대폰 `010-1` 저장 시도 / 비움 저장 | 형식 문구 / 저장되고 SQL `phone null`(빈 문자열 아님 — 0079) | `isBlankPhone` | B+S |
 | 6.4 | A | 라켓 `바볼랏` + 모델 `퓨어 드라이브` 저장 → 원복 | SQL 반영 | — | B+S |
 | 6.5 | A | 통계 공개 `비공개` 저장 | SQL `stats_hidden=true`; R4에서 타인 화면 확인 후 원복 | `toggleStatsHiddenAction` | B+S |
 | 6.6 | A | 사진 [기본 이미지로 변경] 저장 / [이미지 변경] **6MB** png / **11MB** png | 기본 아바타 경로 변경(고른 파일은 버려진다) / 6MB: 고르는 즉시 `줄이는 중…` → input의 파일이 512px webp(≈170KB)로 바뀌고 저장 후 `profile_image`가 버킷 URL, `storage.objects` size < 300KB / 11MB: 필드 문구 `사진이 너무 큽니다. 10MB 이하로 골라 주세요.` + [저장하기] 비활성 + input 비움 | `use-avatar-file.ts`·`avatar-limits.ts`·0087 버킷(Week 63 F-15·F-27) | B+S |
-| 6.7 | C | 아이디 칸 | `login_id null` + 비밀번호 identity → **입력란 1회**(안내 `한 번만…`류). `namja01` → `이미 사용 중인 아이디입니다.`; `Namja03` 저장 → 읽기 전용 `namja03` → 그 아이디로 로그인 | `canSetLoginId`, `updateProfileAction` | B+S |
+| 6.7 | — | (없어짐, 11-30) 아이디 1회 설정 | 로그인이 아이디만이라 아이디 없는 비밀번호 계정은 들어올 수 없다 — 설정란·`canSetLoginId`를 걷어냈다. 폼에 `#login_id` 없음 | 0113 | B |
+| 6.7b | A | (스위치 true일 때) 「로그인 정보」의 [이메일 변경] | 팝업 `새 이메일`·`현재 비밀번호` → 틀린 비밀번호 `현재 비밀번호가 올바르지 않습니다` / 형식 `이메일 형식이 올바르지 않습니다.` / 같은 주소 `지금 쓰는 이메일과 같습니다.` / 남의 주소 `이미 가입된 이메일입니다.` / 성공 = 토스트 `새 주소로 확인 메일을 보냈습니다…` → 메일의 링크(`/auth/confirm?type=email_change`) → `/profile/settings`에 새 주소, `auth.users.email` = `public.users.email`(0114). 11-30: 거절 넷은 B로 확인, 확인 링크는 SMTP가 없어 미검증 | `changeEmailAction`, 0114 | **도메인 산 날** |
 | 6.8 | C | SQL(C 컨텍스트) `update users set login_id='namja03x'` | **정책 `users_update`가 통과시키는지** 확인(앱 가드만 있고 DB 거울 없음 — Week 56 잔여) → rollback. 통과하면 K 후보 등록 | `begin; … rollback;` | S |
 | 6.9 | D | 시작일 null 만들기(SQL) → 설정 화면 | `YearMonthField` 1회 입력란 + hint `한 번만 입력할 수 있습니다` → `2019/12` 저장 → 읽기 전용. 다시 SQL로 `updateProfileAction` 경로 → `테니스 시작일은 이미 입력되어 변경할 수 없습니다.`(코드) | 입력 후 불변 | B+S |
 | 6.10 | A | 구글 사진 URL 계정(G)의 설정 화면 | **M**: 사용자가 G로 진입 → 크래시 없이 사진 표시(Week 56 ① 잔여) | `<img>` 폴백 | M |
@@ -131,7 +136,7 @@
 | 8.1 | G | `/login` → [Google로 계속하기] → 재로그인 | 계정 선택 없이 바로 `/home`(구글 세션 잔존 — 정상) | `auth_logs`: `/authorize` referer가 `…/auth/callback` 전체 경로 + `/token grant_type=pkce 200` | M+S |
 | 8.2 | G | 로그아웃 → `/login?next=%2Fmatch-rooms` → 구글 | `/match-rooms` 복귀(소셜 버튼에 next 전달, Week 55 ⑤) | — | M |
 | 8.3 | G | 헤더 아바타 | 구글 사진(`lh3.googleusercontent.com`)이 `<img>`로 표시 | SQL `profile_image` 호스트 | M+S |
-| 8.4 | G | `/profile/settings` | 크래시 없음(Week 56 ①), 사진 표시, 아이디 칸 **없음**(소셜 전용), 비밀번호 안내 카드 | `canSetLoginId=false` | M |
+| 8.4 | G | `/profile/settings` | 크래시 없음(Week 56 ①), 사진 표시, 「로그인 정보」에 아이디 줄 **없음**(소셜 전용)·이메일 + `구글 계정의 이메일입니다.`·[이메일 변경] 없음, 비밀번호 안내 카드 | `AccountLoginCard` | M |
 | 8.5 | G | **재가입**(사용자 확인 후): 실행자가 SQL로 `auth.users`·`public.users` 두 행 삭제 → 사용자가 구글 로그인 | `/onboarding/profile`로(ntrp null). 완성 화면이 **사진(구글 URL 유지)·이름(구글 표시명 프리필)·닉네임·휴대폰·테니스·동의**를 받는다. 사진에 손대지 않고 저장 → `profile_image` 구글 URL 그대로 | 0084 트리거 `full_name`/`avatar_url` 사슬, `AvatarUploadField initialImage` | M+S |
 | 8.6 | G | 같은 이메일 병합(Week 55 ④) | 코드 확인만 — `users.email` UNIQUE 없음, 유일성은 `auth.users`. 실측은 이메일 가입 계정과 같은 주소의 구글 계정이 없어 SKIP | — | 코드 |
 | 8.7 | G | 탈퇴 차단(Week 55 ⑥) | **A9.9로 이월**(실제 구글 계정을 탈퇴시키므로 사용자 확인 필수) | — | M |
@@ -146,7 +151,7 @@
 | 9.2 | e2e1 | [회원 탈퇴] → 다이얼로그 | `정말 탈퇴하시겠습니까? 계정 정보가 삭제됩니다. 과거 경기 기록은 "탈퇴한 회원"으로 남으며, 이 작업은 되돌릴 수 없습니다.` [탈퇴하기]/[취소]. [취소] → 닫힘 | — | B |
 | 9.3 | e2e1 | 미확정 게임(제안 대기)이 있는 방에 참가한 채로 [탈퇴하기] | **가드 없음** → 탈퇴 성공 → `/login`. 그 방의 협상 분모에서 빠지는지(S14.13 거울) — 남은 좌석만으로 확정되는지 S로 확인 | `deleteAccountAction`에 방 가드 없음 → K 후보 | B+S |
 | 9.4 | — | SQL `public.users` | `name='탈퇴한 회원'`, `nickname='탈퇴한 회원'`, `email='deleted+<uid>@deleted.local'`, `login_id null`, `phone·profile_image·gender·dominant_hand·tennis_start_date·racket_brand·racket_model null`, `stats_hidden=true`, `deleted_at` 세팅. `auth.users` 행 **잔존**(email 원본), `club_members` 0행 | 익명화 12컬럼 | S |
-| 9.5 | — | 옛 아이디 `e2esignup1`+비번 / 옛 이메일 `e2e1@e2e.test`+비번 | `아이디 또는 비밀번호가 올바르지 않습니다.`(login_id null → resolve 실패) / **`탈퇴한 계정입니다.`**(auth 이메일 잔존 → signIn 성공 → deleted_at 검사 → signOut) | `auth.ts:54-65` | B |
+| 9.5 | — | 옛 아이디 `e2esignup1`+비번 / 옛 이메일 `e2e1@e2e.test`+비번 | `아이디 또는 비밀번호가 올바르지 않습니다.`(login_id null → 조회 실패) / `이메일이 아니라 아이디로 로그인합니다…`(0113 — 이메일로는 로그인을 시도하지 않는다. `탈퇴한 계정입니다.`는 구글 재로그인 경로에서만 본다) | `loginAction` | B |
 | 9.6 | — | `/find-id` `테스트가입자`+`e2e1@e2e.test` | `일치하는 회원이 없습니다`(탈퇴 제외) | `find_login_id` `deleted_at is null` | B |
 | 9.7 | — | e2e2 가입에 **e2e1의 옛 닉네임·아이디** 재사용 | 실시간 `사용 가능`, 가입 성공(부분 유니크 인덱스가 탈퇴 행을 뺀다) | 0079·0085 | B+S |
 | 9.8 | A | 탈퇴자가 있던 방 명단·게임 행·개인 카드 / 탈퇴자 프로필 URL `/profile/<e2e1 uid>` | 명단 `탈퇴한 회원(탈퇴)` / 게임 행·개인 카드는 **스냅샷 이름 그대로 + `탈퇴` 배지**(F-25 규칙, 0089) / 프로필: 헤더 `탈퇴한 회원` + `탈퇴` 배지, 성별·주력손·NTRP 줄 **없음**, 본문 `탈퇴한 회원입니다.`(F-pre-8). SQL: `personal_ntrp null`(`ntrp`는 게이트 술어라 남긴다) | `member-profile-header.tsx`·`deleted-badge.tsx` | B+S |

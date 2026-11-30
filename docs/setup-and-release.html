@@ -292,7 +292,7 @@ li:has(> input[type=checkbox]){list-style:none;margin-left:-20px}
 </tr>
 <tr>
 <td><code>SUPABASE_SERVICE_ROLE_KEY</code></td>
-<td>서버 전용 만능 열쇠. 게임을 기록할 때 레이팅을 다시 계산한다. <strong>없으면 랭킹·레이팅이 멈춘다</strong></td>
+<td>서버 전용 만능 열쇠. ① 아이디로 로그인할 때 가입 이메일을 찾는다(아이디 찾기도) ② 게임을 기록할 때 레이팅을 다시 계산한다. <strong>없으면 아이디 로그인이 안 되고 랭킹·레이팅이 멈춘다</strong></td>
 <td><strong>Project Settings → API Keys</strong> → 「Legacy API Keys」 탭의 <code>service_role</code><a href="%60eyJ%E2%80%A6%60">Reveal</a> — 또는 같은 화면 「Secret keys」의 <code>sb_secret_…</code>(Legacy가 폐지되면 이쪽으로 바꾼다, Supabase 예고는 2026년 말·미확정)</td>
 <td>위와 같음</td>
 <td><strong>비밀</strong></td>
@@ -878,6 +878,11 @@ git checkout dev
 <td>로컬 화면에 「NEXT_PUBLIC_SUPABASE_URL이(가) 설정되어 있지 않습니다」</td>
 <td><code>.env.local</code>이 없거나 이름이 틀렸다</td>
 <td>§3.6. 파일 이름이 <code>.env.local.txt</code>가 되지 않았는지(Windows 메모장 주의)</td>
+</tr>
+<tr>
+<td>로그인하면 「지금은 로그인을 처리할 수 없습니다」</td>
+<td><code>SUPABASE_SERVICE_ROLE_KEY</code>가 없다(또는 폐지된 Legacy 키) — 아이디로 이메일을 찾는 조회는 이 키로만 한다</td>
+<td>§2 — 해당 환경(로컬은 <code>.env.local</code>)에 넣고 dev 서버 재시작·Redeploy</td>
 </tr>
 <tr>
 <td>랭킹·레이팅이 기록해도 안 바뀐다</td>

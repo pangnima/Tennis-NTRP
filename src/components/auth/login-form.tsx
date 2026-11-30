@@ -28,7 +28,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
                 {next && <input type="hidden" name="next" value={next} />}
                 <div>
                     <label htmlFor="identifier" className={labelCls}>아이디</label>
-                    {/* 라벨은 아이디지만 서버는 이메일도 받는다(looksLikeEmail 분기) — 이메일 가입 계정은 전부 테스트 계정이라 화면에서는 말하지 않는다 */}
+                    {/* 로그인은 아이디만(0113) — 이메일을 넣으면 서버가 「아이디로 로그인합니다」라고 바로잡는다 */}
                     <input
                         id="identifier" name="identifier" type="text"
                         placeholder="아이디를 입력하세요"

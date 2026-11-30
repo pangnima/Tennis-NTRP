@@ -115,7 +115,7 @@
 |---|---|---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | DB·로그인 서버 주소 | 프로젝트 화면 위쪽 **[Connect]** 버튼, 또는 **Project Settings → Data API**의 Project URL. 모양: `https://<프로젝트ID>.supabase.co` | 로컬 = dev · Vercel Preview = dev · Vercel Production = prod | 공개 |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 브라우저가 쓰는 공개 키(권한은 DB의 RLS가 막는다) | **Project Settings → API Keys** → 「Publishable and secret API keys」 탭의 **Publishable key**(`sb_publishable_…`). 옛 「Legacy API Keys」 탭의 `anon`(`eyJ…`)도 동작한다 | 위와 같음 | 공개 |
-| `SUPABASE_SERVICE_ROLE_KEY` | 서버 전용 만능 열쇠. 게임을 기록할 때 레이팅을 다시 계산한다. **없으면 랭킹·레이팅이 멈춘다** | **Project Settings → API Keys** → 「Legacy API Keys」 탭의 `service_role`[Reveal](`eyJ…`) — 또는 같은 화면 「Secret keys」의 `sb_secret_…`(Legacy가 폐지되면 이쪽으로 바꾼다, Supabase 예고는 2026년 말·미확정) | 위와 같음 | **비밀** |
+| `SUPABASE_SERVICE_ROLE_KEY` | 서버 전용 만능 열쇠. ① 아이디로 로그인할 때 가입 이메일을 찾는다(아이디 찾기도) ② 게임을 기록할 때 레이팅을 다시 계산한다. **없으면 아이디 로그인이 안 되고 랭킹·레이팅이 멈춘다** | **Project Settings → API Keys** → 「Legacy API Keys」 탭의 `service_role`[Reveal](`eyJ…`) — 또는 같은 화면 「Secret keys」의 `sb_secret_…`(Legacy가 폐지되면 이쪽으로 바꾼다, Supabase 예고는 2026년 말·미확정) | 위와 같음 | **비밀** |
 | `NEXT_PUBLIC_SITE_URL` | 링크 미리보기(OG)·로그인 복귀에 쓰는 사이트 주소 | 값은 `https://baselineplay.vercel.app` | **Vercel Production에만**. 로컬·Preview는 비워 둔다 | 공개 |
 | `CRON_SECRET` | 매일 1회 prod DB를 깨우는 예약 작업(`/api/keepalive`)의 열쇠. 없어도 동작한다 | 아무 긴 무작위 문자열(직접 만든다) | Vercel Production에만(선택) | 비밀 |
 | `DATABASE_URL` | DB 직접 연결 문자열 — `scripts/db-history.ts` 같은 도구 전용. 앱은 쓰지 않는다 | 프로젝트 **[Connect]** → Direct connection. `[YOUR-PASSWORD]`는 DB 비밀번호(모르면 Project Settings → Database → Reset database password) | 로컬 `.env.local`(선택, dev 것만) | 비밀 |
@@ -591,6 +591,7 @@ https://baselineplay.vercel.app 에서:
 | `npm run dev` 때 `Port 3000 is in use` | 다른 창에서 이미 켜져 있다 | 그 창에서 `Ctrl + C`. 못 찾으면 PC 재시작 |
 | `npm install`에서 빨간 `ERR!` / `Unsupported engine` | Node 버전이 너무 낮거나 설치가 꼬였다 | `node -v` 확인 → §3.2 LTS 재설치 → `node_modules` 폴더 삭제 후 `npm install` |
 | 로컬 화면에 「NEXT_PUBLIC_SUPABASE_URL이(가) 설정되어 있지 않습니다」 | `.env.local`이 없거나 이름이 틀렸다 | §3.6. 파일 이름이 `.env.local.txt`가 되지 않았는지(Windows 메모장 주의) |
+| 로그인하면 「지금은 로그인을 처리할 수 없습니다」 | `SUPABASE_SERVICE_ROLE_KEY`가 없다(또는 폐지된 Legacy 키) — 아이디로 이메일을 찾는 조회는 이 키로만 한다 | §2 — 해당 환경(로컬은 `.env.local`)에 넣고 dev 서버 재시작·Redeploy |
 | 랭킹·레이팅이 기록해도 안 바뀐다 | `SUPABASE_SERVICE_ROLE_KEY`가 없다(또는 폐지된 Legacy 키) | §2 — 해당 환경에 넣고 Redeploy. Legacy 폐지 뒤에는 `sb_secret_…`로 교체 |
 | `claude` 명령을 못 찾는다 | 설치 뒤 창을 새로 열지 않았다 | PowerShell·터미널을 닫고 다시 연다. 그래도 안 되면 `claude doctor` |
 

@@ -6,10 +6,6 @@ describe('parseFindIdResult', () => {
         expect(parseFindIdResult({ kind: 'login_id', masked: 'na*****' })).toEqual({ kind: 'login_id', masked: 'na*****' })
     })
 
-    it('아이디 없는 비밀번호 계정', () => {
-        expect(parseFindIdResult({ kind: 'email_only' })).toEqual({ kind: 'email_only' })
-    })
-
     it('소셜 전용 계정 — provider 보존', () => {
         expect(parseFindIdResult({ kind: 'social', provider: 'google' })).toEqual({ kind: 'social', provider: 'google' })
     })
@@ -22,6 +18,7 @@ describe('parseFindIdResult', () => {
         { input: { kind: 'login_id' }, why: 'masked 없음' },
         { input: { kind: 'login_id', masked: '' }, why: 'masked 빈 문자열' },
         { input: { kind: 'unknown' }, why: '모르는 kind' },
+        { input: { kind: 'email_only' }, why: '0113에서 없어진 옛 모양' },
     ])('$why → none', ({ input }) => {
         expect(parseFindIdResult(input)).toEqual({ kind: 'none' })
     })

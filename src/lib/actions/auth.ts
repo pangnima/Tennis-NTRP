@@ -5,59 +5,37 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { randomAvatarPath } from '@/lib/default-images'
-import { DELETED_ACCOUNT_MESSAGE, INVALID_CREDENTIALS_MESSAGE, isRateLimited, mapAuthError, OAUTH_ERROR_PARAM, RATE_LIMITED_MESSAGE } from '@/lib/auth/auth-error-messages'
+import { DELETED_ACCOUNT_MESSAGE, INVALID_CREDENTIALS_MESSAGE, isRateLimited, lookupFailureMessage, mapAuthError, OAUTH_ERROR_PARAM, RATE_LIMITED_MESSAGE } from '@/lib/auth/auth-error-messages'
 import { isSafeNext } from '@/lib/supabase/middleware'
 import { parseYearMonth, toStartDateString } from '@/lib/format/year-month'
 import { isGenderValue, isHandValue, isSignupNtrp, resolveRacketBrand, normalizeRacketModel } from '@/lib/profile/signup-fields'
 import { checkIdentityFields } from '@/lib/profile/identity-fields'
 import { NICKNAME_TAKEN_MESSAGE } from '@/lib/profile/nickname'
 import { avatarExtension, avatarFileError } from '@/lib/profile/avatar-limits'
-import { EMAIL_TAKEN_MESSAGE, looksLikeEmail, normalizeEmail } from '@/lib/auth/email'
+import { EMAIL_TAKEN_MESSAGE, normalizeEmail } from '@/lib/auth/email'
 import { validatePassword, WEAK_PASSWORD_NOTICE } from '@/lib/auth/password-policy'
-import { LOGIN_ID_TAKEN_MESSAGE, normalizeLoginId, validateLoginId } from '@/lib/auth/login-id'
-import { parseFindIdResult, type FindIdResult } from '@/lib/auth/find-id'
-import { PASSWORD_RESET_MAIL_ENABLED } from '@/lib/auth/password-reset-mode'
+import { classifyLoginInput, LOGIN_ID_TAKEN_MESSAGE, LOGIN_WITH_EMAIL_MESSAGE, normalizeLoginId, validateLoginId } from '@/lib/auth/login-id'
+import { lookupLoginEmail } from '@/lib/auth/server-lookup'
 import { resolveInviteLanding } from '@/lib/matches/invite-landing'
 import { HOME_PATH, statsHref } from '@/lib/nav-items'
-
-/**
- * 로그인 칸의 값을 signInWithPassword가 받을 이메일로 바꾼다.
- * 이메일이면 정규화만, 아이디면 `resolve_login_email`(0085, anon RPC)로 해석 — 이 함수는 서버 액션
- * 안에서만 불려 해석된 이메일이 브라우저에 실리지 않는다. 형식이 틀리거나 없는 아이디면 null.
- */
-async function resolveLoginEmail(
-    supabase: Awaited<ReturnType<typeof createClient>>,
-    identifier: string | null
-): Promise<string | null> {
-    const raw = (identifier ?? '').trim()
-    if (looksLikeEmail(raw)) return normalizeEmail(raw)
-    const loginId = normalizeLoginId(raw)
-    if (validateLoginId(loginId)) return null
-    const { data, error } = await supabase.rpc('resolve_login_email', { p_login_id: loginId })
-    // 시도 제한(0093)은 "없는 아이디"와 다른 답이다 — null로 뭉개면 사용자가 비밀번호를 의심한다
-    if (isRateLimited(error)) throw new RateLimitedError()
-    return data ?? null
-}
-
-/** 0093 시도 제한 신호 — resolveLoginEmail의 두 호출부가 같은 문구로 잡는다 */
-class RateLimitedError extends Error {}
 
 export async function loginAction(
     _prevState: { error: string } | null,
     formData: FormData
 ): Promise<{ error: string } | null> {
-    const supabase = await createClient()
-
-    // 「아이디 또는 이메일」 한 칸(0085). 아이디에는 @가 들어갈 수 없으므로 looksLikeEmail로 갈린다.
+    // 로그인은 아이디만(0113). 이메일을 넣었으면 형식만 보고 바로잡는다(가입 여부는 말하지 않는다).
     // 아이디가 없어도 비밀번호 오류와 **같은 문구**를 준다 — 존재 여부를 화면에서 구분하지 않는다.
-    let email: string | null
-    try {
-        email = await resolveLoginEmail(supabase, formData.get('identifier') as string | null)
-    } catch (e) {
-        if (e instanceof RateLimitedError) return { error: RATE_LIMITED_MESSAGE }
-        throw e
-    }
+    const input = classifyLoginInput(formData.get('identifier') as string | null)
+    if (input.kind === 'email') return { error: LOGIN_WITH_EMAIL_MESSAGE }
+    if (input.kind === 'invalid') return { error: INVALID_CREDENTIALS_MESSAGE }
+
+    const lookup = await lookupLoginEmail(input.loginId)
+    // 시도 제한은 "없는 아이디"와 다른 답이다 — 뭉개면 사용자가 비밀번호를 의심한다
+    if ('failure' in lookup) return { error: lookupFailureMessage(lookup) }
+    const email = lookup.email
     if (!email) return { error: INVALID_CREDENTIALS_MESSAGE }
+
+    const supabase = await createClient()
 
     const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -276,95 +254,6 @@ export async function deleteAccountAction(): Promise<{ error: string } | null> {
         })
         .eq('id', user.id)
     if (error) return { error: error.message }
-
-    await supabase.auth.signOut()
-    revalidatePath('/', 'layout')
-    redirect('/login')
-}
-
-export type FindIdActionState = { error?: string; result?: FindIdResult }
-
-/**
- * 아이디 찾기(0086) — 이름 + 이메일이 맞으면 **마스킹된** 아이디나 계정 종류를 돌려준다.
- * 마스킹은 RPC 안에서 끝나므로 서버에도 원문이 오지 않는다. 메일을 보내지 않는 이유는 0086 머리말.
- * 이름은 `validateName`(숫자 금지)을 보지 않는다 — 이름에 숫자가 있는 기존 계정도 찾아야 한다.
- */
-export async function findLoginIdAction(
-    _prevState: FindIdActionState | null,
-    formData: FormData
-): Promise<FindIdActionState> {
-    const name = ((formData.get('name') as string | null) ?? '').trim()
-    const email = normalizeEmail(formData.get('email') as string | null)
-    if (!name) return { error: '이름을 입력해 주세요.' }
-    if (!looksLikeEmail(email)) return { error: '이메일 형식이 올바르지 않습니다.' }
-
-    const supabase = await createClient()
-    const { data, error } = await supabase.rpc('find_login_id', { p_name: name, p_email: email })
-    if (isRateLimited(error)) return { error: RATE_LIMITED_MESSAGE }
-    if (error) return { error: mapAuthError(null) }
-    return { result: parseFindIdResult(data) }
-}
-
-// 비밀번호 재설정 메일 요청 — 「아이디 또는 이메일」 한 칸(Week 61, 로그인 칸과 같은 해석).
-// 존재 여부를 노출하지 않기 위해 성공/실패·아이디 미존재와 무관하게 동일한 안내 결과를 반환한다.
-// ⚠ 메일이 실제로 가는지는 SMTP에 달려 있다 — Supabase 기본 SMTP는 조직 팀원 주소에만 보낸다(CLAUDE.md 백로그).
-export async function requestPasswordResetAction(
-    _prevState: { error?: string; success?: boolean } | null,
-    formData: FormData
-): Promise<{ error?: string; success?: boolean }> {
-    // 노출 조건과 짝을 맞춘 가드(0072) — 화면이 폼을 감춘 동안 액션도 거절한다
-    if (!PASSWORD_RESET_MAIL_ENABLED) return { error: '지금은 이메일 재설정을 제공하지 않습니다. 운영자에게 문의해 주세요.' }
-
-    const identifier = ((formData.get('identifier') as string | null) ?? '').trim()
-    if (!identifier) return { error: '아이디를 입력해 주세요.' }
-
-    const supabase = await createClient()
-    let email: string | null
-    try {
-        email = await resolveLoginEmail(supabase, identifier)
-    } catch (e) {
-        if (e instanceof RateLimitedError) return { error: RATE_LIMITED_MESSAGE }
-        throw e
-    }
-    // 아이디가 없거나 형식이 틀려도 같은 화면 — "없는 아이디"를 말하면 열거가 된다
-    if (!email) return { success: true }
-
-    // redirectTo 베이스 URL: 환경변수 우선, 없으면 요청 origin 헤더 사용
-    const headerStore = await headers()
-    const origin =
-        process.env.NEXT_PUBLIC_SITE_URL ||
-        headerStore.get('origin') ||
-        `https://${headerStore.get('host')}`
-
-    await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${origin}/auth/confirm?next=/reset-password`,
-    })
-
-    // 메일 발송 결과를 그대로 노출하지 않고 항상 동일 안내 (이메일 존재 여부 보호)
-    return { success: true }
-}
-
-// 재설정 링크를 통해 임시 세션이 설정된 상태에서 새 비밀번호를 저장한다.
-// 저장 후 보안을 위해 로그아웃 → /login 으로 이동.
-export async function resetPasswordAction(
-    _prevState: { error: string } | null,
-    formData: FormData
-): Promise<{ error: string } | null> {
-    const supabase = await createClient()
-    const {
-        data: { user },
-    } = await supabase.auth.getUser()
-    if (!user) return { error: '재설정 세션이 만료되었습니다. 다시 시도해 주세요.' }
-
-    const newPassword = formData.get('new_password') as string
-    const confirmPassword = formData.get('confirm_password') as string
-
-    const weak = validatePassword(newPassword)
-    if (weak) return { error: weak }
-    if (newPassword !== confirmPassword) return { error: '새 비밀번호가 일치하지 않습니다' }
-
-    const { error } = await supabase.auth.updateUser({ password: newPassword })
-    if (error) return { error: mapAuthError(error.message) }
 
     await supabase.auth.signOut()
     revalidatePath('/', 'layout')

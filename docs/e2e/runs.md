@@ -624,3 +624,29 @@ Playwright MCP(스크립트 실행 — 계정마다 새 브라우저 컨텍스�
 - **F-72-5 (관찰)**: 관리자가 아닌 회원의 `/admin/courts`는 404 화면을 그리지만 HTTP 상태는 200이다(스트리밍 뒤 not-found). 데이터 노출은 없다.
 
 **도구 메모**: 로그인 직후 바로 본문을 읽으면 빈 화면을 읽어 **거짓 통과**가 나온다 — `waitForLoadState('networkidle')` + `main h1` 대기를 둔다(이번에 R5가 한 번 그렇게 통과했다가 다시 돌렸다). 칩·보드 줄은 글자 사이에 「승」 같은 꼬리표가 끼므로 점수는 정규식보다 DB로 대조한다.
+
+## 2026-11-30 — 계정: 로그인은 아이디만 · 재설정 세션 가드 · 로그인 정보 카드 (0113·0114, dev)
+
+- 환경: dev(`xiwwbgltkbvxdzxxxoba`), `npm run dev`, 1280×900. 스위치 `AUTH_MAIL_ENABLED = false`. 준비: `scripts/dev-login-ids.sql`(테스트 계정 55개에 아이디).
+
+| 시나리오 | 결과 | 본 것 |
+|---|---|---|
+| A2.2 아이디 로그인 | PASS | `NAMJA01`·`namja20`·`yeoja01`(새로 붙인 아이디) 로그인. `aaa@aaa.com` → 「이메일이 아니라 아이디로 로그인합니다…」(로그인 안 됨) |
+| A2.3 같은 문구 | PASS | 없는 아이디 · 틀린 비밀번호 모두 「아이디 또는 비밀번호가 올바르지 않습니다.」 |
+| A2.4 · A3.7 권한(SQL) | PASS | anon·authenticated의 `resolve_login_email`·`find_login_id`·`throttle_hit`(4인자) = 42501, service_role은 통과. 같은 subject 11번째 `rate_limited`·다른 subject 통과. 옛 시그니처 없음. `is_login_id_taken`(3인자 래퍼 경로) 정상 |
+| A3.2 · A3.3 · A3.5 아이디 찾기 | PASS | 남자04 → `na*****` + 운영자 문의 문구, [메일로 전체 아이디 받기] 없음(스위치 off). 불일치 → 「일치하는 회원이 없습니다」 |
+| A4.3 · A4.4 재설정 가드 | PASS | 세션 없음 → `/forgot-password`, **평소 로그인 세션 → `/profile/settings`**. `type=signup`·가짜 토큰 → `?error=expired` |
+| A4.6 메일 없는 재설정 | PASS | `generateLink(recovery)` → `/reset-password`에 「회원님의 아이디는 namja20 입니다.」 → 불일치 거절 → 저장 → `/login`, 쿠키 0 → 새 비밀번호 로그인 |
+| A4.7 전 기기 로그아웃 | PASS | 기기 1 로그인 상태에서 기기 2가 재설정 → 기기 1의 다음 이동이 `/login?next=…`. 같은 링크 재사용 → expired |
+| A6.1 로그인 정보 카드 | PASS | 아이디(변경 불가)·이메일·「주소가 틀렸으면 운영자에게 문의」, [이메일 변경] 없음(스위치 off). 폼에 `#login_id` 없음 |
+| A6.7b 이메일 변경 | **부분** | 스위치를 켠 것과 같은 코드로 거절 넷(틀린 비밀번호·형식·같은 주소·이미 가입된 주소) PASS. 성공 경로는 SMTP가 없어 미검증(아래 F-73-1) |
+| 0114 트리거(SQL) | PASS | `auth.users.email` 변경 → `public.users.email` 동기, 탈퇴 행은 그대로(롤백 스모크) |
+| 정적 검사 | PASS | tsc · lint 0 · vitest 686 |
+
+**발견**
+- **F-73-1 (계획 수정)**: 「Confirm email이 꺼져 있으니 이메일 변경은 즉시 반영된다」는 전제가 틀렸다 — dev의 auth logs에 `mail_type: email_change` 발송 시도 + `email_address_invalid`(기본 SMTP가 팀원 외 주소를 거절). 그래서 [이메일 변경]을 `AUTH_MAIL_ENABLED` 뒤로 옮기고 확인 메일 방식(`/auth/confirm?type=email_change`)으로 맞췄다. 확인 링크 자체는 미검증: `generateLink(email_change_new)`의 토큰은 `/verify`가 「One-time token not found」로 거절한다(관리자 API의 한계 — 실제 메일로만 확인된다).
+- **F-73-2 (계획 수정)**: 재설정 링크를 `verifyOtp({ token_hash })`로 검증한 세션의 JWT `amr`은 문서의 `recovery`가 아니라 **`otp`**다(실측: `[{"method":"otp",…}]`, ES256). 처음 구현은 `recovery`만 봐서 유효한 링크가 `/profile/settings`로 튕겼다 → `isRecentRecovery`가 `otp`·`recovery`를 받게 고침.
+- **뒷정리**: 남자20의 비밀번호를 `123123`으로 복구(`extensions.crypt`), `email_change` 흔적·`rpc_rate_limits`의 시험 행 삭제. `public.users.email` ≠ `auth.users.email`인 행 0.
+
+**도구 메모**: Playwright MCP에서 팝업을 여러 번 열고 닫으면 그 브라우저의 **마우스 클릭이 React에 닿지 않는 상태**가 된다(새로 고쳐도 지속, 기존 「회원 탈퇴」 팝업도 같이 안 열린다 — 앱 문제가 아니다: DOM `click()`으로는 열리고 브라우저를 새로 열면 실제 클릭도 된다). 그 상태가 되면 `locator.dispatchEvent('click')`으로 우회하거나 브라우저를 닫고 다시 연다. 스크립트 하나가 2분을 넘으면 백그라운드로 넘어가므로 긴 흐름은 나눠 돌린다.
+
