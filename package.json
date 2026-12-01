@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "db:backfill-personal-ntrp": "tsx scripts/backfill-personal-ntrp.ts"
+    "db:backfill-personal-ntrp": "tsx scripts/backfill-personal-ntrp.ts",
+    "db:reset-dev": "tsx scripts/reset-dev.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",

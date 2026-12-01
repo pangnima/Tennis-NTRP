@@ -1,14 +1,24 @@
--- dev 시드 — 매칭 12개 · 직접 기록 38게임 · 수정 기록 몇 줄. **dev(테스트) DB 전용**이다(prod에 돌리지 않는다).
+-- dev 시드 — 견본 매칭 12개 + **3달 치 기록**(90일 전 ~ 그저께, 직접 기록과 지난 매칭). **dev(테스트) DB 전용**이다(prod에 돌리지 않는다).
 --
--- 쓰는 법: 먼저 비운다 →
+-- 쓰는 법(셋 다 dev에서):
+--   1) npm run db:reset-dev             ← 전부 비우고 테스트 계정 53개를 다시 만든다(scripts/reset-dev.ts)
+--   2) 이 파일을 통째로 실행             ← Supabase SQL Editor 또는 MCP execute_sql
+--   3) npm run db:backfill-personal-ntrp ← 레이팅 캐시
+-- 기록만 다시 넣고 싶으면 1) 대신:
 --   delete from public.notifications; delete from public.game_edits; delete from public.games; delete from public.matches;
 --   update public.users set personal_ntrp = null;
--- 그다음 이 파일을 통째로 실행하고(Supabase SQL Editor 또는 MCP execute_sql), `npm run db:backfill-personal-ntrp`로 레이팅 캐시를 채운다.
 --
 -- 테이블에 직접 넣지 않고 **RPC를 회원 권한으로 부른다**(request.jwt.claims) — 화면과 같은 검증을 통과한 데이터만 들어간다.
--- 남자01(aaa@aaa.com) · 여자01(aaaa@aaaa.com) · 관리자 · 실명 계정은 어떤 매칭·게임에도 넣지 않는다(빈 상태 유지).
+-- 계정은 **이름**(남자NN·여자NN)으로 찾는다 — 아이디(`aaaa`…)가 바뀌어도 이 파일은 그대로다.
+--
+-- 눈여겨볼 계정
+--   남자01(`aaaa`) · 여자01(`aaaaa`) · 관리자(`admin`) — **기록 0건**. 어떤 매칭·게임에도 넣지 않는다(빈 화면 확인용)
+--   남자10(`jjjj`) — 주인공. 견본 매칭 대부분에 들어 있고 기록이 가장 많다
+--   남자26(`zzzz`) · 여자26(`zzzzz`) — 3게임뿐(랭킹 기준 5게임 미달)
+--   남자25(`yyyy`) — 통계 비공개(reset-dev.ts가 켠다)
+--
 -- 날짜는 실행한 날 기준(current_date ± n)이라 언제 돌려도 「지난 매칭 / 다가오는 매칭」이 섞여 나온다.
--- 지난 지 7일 넘은 매칭·8일 넘은 직접 기록은 30분 안에 예약 작업(match_jobs)이 확정·잠금한다 — 그것도 견본이다.
+-- 3달 치는 난수가 아니라 번호로 계산한다 — 다시 돌려도 같은 대진·같은 스코어가 나온다.
 
 create or replace function pg_temp.uid(p_name text) returns uuid language sql stable as $$
     select id from public.users where name = p_name and deleted_at is null and role = 'member' and name ~ '^(남자|여자)[0-9]{2}$' limit 1;
@@ -61,18 +71,103 @@ begin
 end;
 $$;
 
+-- ── 3달 치 생성용 ──
+-- 자가선언 NTRP(없으면 3.0)
+create or replace function pg_temp.ntrp(p_name text) returns numeric language sql stable as $$
+    select coalesce((select ntrp from public.users where id = pg_temp.uid(p_name)), 3.0);
+$$;
+-- 스코어 — 번호(seed)로 정한다. NTRP 합이 높은 쪽이 더 자주 이긴다(차이 1.0 이상 80% · 0.5 이상 70% · 비슷하면 반반)
+create or replace function pg_temp.score(p_a numeric, p_b numeric, p_seed integer) returns integer[] language plpgsql immutable as $$
+declare
+    pairs integer[] := array[6,4, 6,3, 7,5, 6,2, 7,6, 6,1];
+    i integer := (p_seed % 6) * 2 + 1;
+    upset integer := case when abs(p_a - p_b) >= 1 then 2 when abs(p_a - p_b) >= 0.5 then 3 else 5 end;
+    t1_wins boolean := (p_a >= p_b) = (((p_seed * 7 + 3) % 10) >= upset);
+begin
+    return case when t1_wins then array[pairs[i], pairs[i + 1]] else array[pairs[i + 1], pairs[i]] end;
+end;
+$$;
+create or replace function pg_temp.gs(a text, b text, p_seed integer) returns jsonb language plpgsql stable as $$
+declare sc integer[] := pg_temp.score(pg_temp.ntrp(a), pg_temp.ntrp(b), p_seed);
+begin
+    return pg_temp.s(a, b, sc[1], sc[2]);
+end;
+$$;
+create or replace function pg_temp.gd(a1 text, a2 text, b1 text, b2 text, p_seed integer) returns jsonb language plpgsql stable as $$
+declare sc integer[] := pg_temp.score(pg_temp.ntrp(a1) + pg_temp.ntrp(a2), pg_temp.ntrp(b1) + pg_temp.ntrp(b2), p_seed);
+begin
+    return pg_temp.d(a1, a2, b1, b2, sc[1], sc[2]);
+end;
+$$;
+
 do $seed$
 declare
     m uuid;
     v jsonb;
-    g jsonb;
+    -- 3달 치
+    men text[] := array(select '남자' || lpad(i::text, 2, '0') from generate_series(2, 25) i);     -- 24명(01은 빈 계정, 26은 3게임만)
+    women text[] := array(select '여자' || lpad(i::text, 2, '0') from generate_series(2, 25) i);
+    courts text[] := array['양재 시민의숲', '올림픽공원', '목동 실내코트', '장충 테니스장', '반포 종합운동장', '서남물재생센터'];
+    surfaces text[] := array['hard', 'clay', 'grass'];
+    times time[] := array['07:00', '10:00', '14:00', '19:00', '20:00']::time[];
+    titles text[] := array['주중 저녁 정기전', '주말 아침 모임', '퇴근 후 한 게임', '동네 클럽 연습', '가볍게 몸풀기'];
+    pool text[];
+    k integer := 0;
+    cs integer := 0; cm integer := 0; cw integer := 0; cx integer := 0;
+    i0 integer;
+    a text; b text; c text; e text;
+    games jsonb; mtype text; others text[]; cap integer;
 begin
-    if pg_temp.uid('남자10') is null then raise exception 'seed: 테스트 계정이 없다 — dev DB가 아니다'; end if;
+    if pg_temp.uid('남자10') is null then raise exception 'seed: 테스트 계정이 없다 — 먼저 npm run db:reset-dev(dev에서만)'; end if;
     if exists (select 1 from public.games) or exists (select 1 from public.matches) then
-        raise exception 'seed: 먼저 비운다(파일 머리의 delete 문)';
+        raise exception 'seed: 먼저 비운다(파일 머리의 안내)';
     end if;
 
-    -- ═══ 지난 매칭 — 게임이 있다 ═══════════════════════════════════════════════
+    -- ═══ 3달 치 기록 — 90일 전부터 그저께까지 ════════════════════════════════════
+    -- 하루에 한두 자리. 종목 넷을 돌아가며, 선수는 남자02~25·여자02~25를 순서대로 돈다(모두 들어간다).
+    -- 다섯 자리에 하나는 지난 매칭(호스트가 만들고 게임을 적는다 — 8일 넘은 것은 호스트가 확정), 나머지는 직접 기록.
+    for dday in -90 .. -2 loop
+        for sidx in 0 .. (abs(dday) % 2) loop
+            k := k + 1;
+            if k % 4 = 0 then            -- 단식 — 남자·여자 번갈아
+                cs := cs + 1;
+                pool := case when cs % 2 = 1 then men else women end;
+                i0 := ((cs / 2) * 7) % 24;
+                a := pool[i0 + 1]; b := pool[((i0 + 1 + (cs % 11)) % 24) + 1];
+                mtype := 'singles'; others := array[b]; cap := 2;
+                games := jsonb_build_array(pg_temp.gs(a, b, k * 31 + 1), pg_temp.gs(a, b, k * 31 + 2));
+            elsif k % 4 = 3 then         -- 혼복
+                cx := cx + 1;
+                a := men[((cx * 7) % 24) + 1]; c := men[((cx * 7 + 9) % 24) + 1];
+                b := women[((cx * 5 + 3) % 24) + 1]; e := women[((cx * 5 + 14) % 24) + 1];
+                mtype := 'mixed_doubles'; others := array[b, c, e]; cap := 4;
+                games := jsonb_build_array(pg_temp.gd(a, b, c, e, k * 31 + 1), pg_temp.gd(a, e, c, b, k * 31 + 2));
+            else                         -- 남복 · 여복 — 파트너를 바꿔 가며 3게임
+                if k % 4 = 1 then cm := cm + 1; pool := men; i0 := (cm * 7) % 24; mtype := 'men_doubles';
+                else cw := cw + 1; pool := women; i0 := (cw * 7) % 24; mtype := 'women_doubles'; end if;
+                a := pool[i0 + 1]; b := pool[((i0 + 7) % 24) + 1]; c := pool[((i0 + 13) % 24) + 1]; e := pool[((i0 + 18) % 24) + 1];
+                others := array[b, c, e]; cap := 4;
+                games := jsonb_build_array(pg_temp.gd(a, b, c, e, k * 31 + 1), pg_temp.gd(a, c, b, e, k * 31 + 2), pg_temp.gd(a, e, b, c, k * 31 + 3));
+            end if;
+
+            if k % 5 = 0 then
+                m := pg_temp.mk(a, titles[(k / 5) % 5 + 1], mtype, dday, times[k % 5 + 1], 120, surfaces[k % 3 + 1], courts[k % 6 + 1],
+                                ((k % 4) + 1)::text, 20000 + (k % 3) * 10000, cap, true, others);
+                perform public.save_match_games(m, games);
+                if dday <= -8 then perform public.set_match_confirmed(m, true); end if;
+            else
+                perform pg_temp.rec(a, mtype, dday, times[k % 5 + 1], 120, surfaces[k % 3 + 1], courts[k % 6 + 1], ((k % 4) + 1)::text, games);
+            end if;
+        end loop;
+    end loop;
+
+    -- 남자26 · 여자26 — 3게임뿐(랭킹 기준 5게임에 못 미치는 계정)
+    perform pg_temp.rec('남자26', 'singles', -21, '18:00', 90, 'hard', '올림픽공원', '2', jsonb_build_array(
+        pg_temp.gs('남자26', '남자25', 901), pg_temp.gs('남자26', '남자24', 902), pg_temp.gs('남자26', '남자25', 903)));
+    perform pg_temp.rec('여자26', 'singles', -45, '11:00', 90, 'clay', '장충 테니스장', '1', jsonb_build_array(
+        pg_temp.gs('여자26', '여자25', 911), pg_temp.gs('여자26', '여자24', 912), pg_temp.gs('여자26', '여자25', 913)));
+
+    -- ═══ 견본 — 지난 매칭(게임이 있다) ══════════════════════════════════════════
     -- M1 그저께 남복 4명 · 4게임(파트너를 바꿔 가며) + 수정 기록(스코어 수정 1 · 삭제 1)
     m := pg_temp.mk('남자10', '목요 저녁 남복 — 게임 돌려 가며 쳐요', 'men_doubles', -2, '20:00', 120, 'hard', '양재 시민의숲', '3', 40000, 4, true,
                     array['남자02', '남자03', '남자04'], '주차 가능 · 공은 호스트가 가져갑니다');
@@ -94,7 +189,7 @@ begin
         pg_temp.d('남자06', '여자05', '남자09', '여자09', 6, 4), pg_temp.d('남자10', '여자09', '남자06', '여자05', 3, 6),
         pg_temp.d('남자09', '여자07', '남자10', '여자05', 4, 6)));
 
-    -- M3 아흐레 전 단식 3명(비공개) · 3게임 — 곧 자동 확정된다
+    -- M3 아흐레 전 단식 3명(비공개) · 3게임 — 아래 예약 작업이 자동 확정한다
     m := pg_temp.mk('남자13', '평일 저녁 단식 돌리기', 'singles', -9, '19:00', 120, 'hard', '목동 실내코트', null, null, 3, false, array['남자10', '남자12']);
     perform public.save_match_games(m, jsonb_build_array(
         pg_temp.s('남자13', '남자10', 6, 3), pg_temp.s('남자10', '남자12', 6, 4), pg_temp.s('남자13', '남자12', 7, 6)));
@@ -116,7 +211,7 @@ begin
     perform public.add_match_guest(m, '김민수', 3.0, 'male', 'right');
     perform public.set_match_confirmed(m, true);
 
-    -- ═══ 다가오는 매칭 ═══════════════════════════════════════════════════════
+    -- ═══ 견본 — 다가오는 매칭 ═════════════════════════════════════════════════
     -- M6 내일 아침 남복 — 2/4명, 신청 대기 2명
     m := pg_temp.mk('남자10', '내일 아침 남복 2명 구합니다', 'men_doubles', 1, '07:00', 120, 'hard', '올공', null, 20000, 4, true, array['남자05']);
     perform pg_temp.act('남자07'); perform public.apply_match(m);
@@ -148,52 +243,31 @@ begin
     -- M12 내일 남복(비공개) — 남자10은 참가하지 않았다(자물쇠 · 「-/4명」)
     perform pg_temp.mk('남자02', '회사 동호회 연습', 'men_doubles', 1, '20:00', 120, 'grass', '반포 종합운동장', '1', 30000, 4, false, array['남자03']);
 
-    -- ═══ 직접 기록(매칭 없이) ═════════════════════════════════════════════════
+    -- ═══ 견본 — 남자10의 직접 기록(매칭 없이) ═══════════════════════════════════
     -- R1 어제 단식 — 셋이 번갈아(비회원 포함). 남자10이 뛰지 않은 게임도 함께 적는다 + 스코어 수정 기록
     v := pg_temp.rec('남자10', 'singles', -1, '16:00', 120, 'hard', '목동 실내코트', '2', jsonb_build_array(
         pg_temp.s('남자10', '남자12', 6, 3), pg_temp.s('남자12', '최유진', 4, 6), pg_temp.s('남자10', '최유진', 6, 4)));
     perform pg_temp.act('남자12');
     perform public.update_game((v->'gameIds'->>0)::uuid, '[{"t1": 6, "t2": 4}]'::jsonb, null, current_date - 1, '16:00', 'hard', '목동 실내코트', 120, '2');
 
-    -- R2 사흘 전 남복 — 파트너를 바꿔 가며 4게임
-    perform pg_temp.rec('남자10', 'men_doubles', -3, '20:00', 120, 'hard', '양재 시민의숲', '1', jsonb_build_array(
+    -- R2 사흘 전 남복 — 파트너를 바꿔 가며 4게임(비회원 포함)
+    perform pg_temp.rec('남자10', 'men_doubles', -3, '21:00', 120, 'hard', '양재 시민의숲', '1', jsonb_build_array(
         pg_temp.d('남자10', '남자02', '남자03', '남자04', 6, 2), pg_temp.d('남자10', '남자03', '남자02', '남자04', 5, 7),
         pg_temp.d('남자10', '남자04', '남자02', '남자03', 6, 4), pg_temp.d('남자10', '이준호', '남자02', '남자03', 3, 6)), '서브가 잘 들어간 날');
-    -- R3 엿새 전 단식 2게임
-    perform pg_temp.rec('남자10', 'singles', -6, '09:00', 90, 'grass', '반포 종합운동장', null, jsonb_build_array(
-        pg_temp.s('남자10', '남자18', 6, 4), pg_temp.s('남자10', '남자18', 3, 6)));
-    -- R4 보름 전 혼복 2게임 → 기록한 사람이 확정
+    -- R3 보름 전 혼복 2게임 → 기록한 사람이 확정
     v := pg_temp.rec('남자10', 'mixed_doubles', -15, '11:00', 120, 'hard', '올림픽공원', '3', jsonb_build_array(
         pg_temp.d('남자10', '여자17', '남자03', '여자03', 7, 5), pg_temp.d('남자10', '여자03', '남자03', '여자17', 6, 0)));
     perform public.set_game_locked((v->'gameIds'->>0)::uuid, true);
     perform public.set_game_locked((v->'gameIds'->>1)::uuid, true);
-    -- R5 20일 전 단식 — 코트명·종료 시각 없이
+    -- R4 20일 전 단식 — 코트명·종료 시각 없이
     perform pg_temp.rec('남자10', 'singles', -20, '21:00', null, 'other', null, null, jsonb_build_array(pg_temp.s('남자10', '여자12', 4, 6)));
-    -- R6·R7 지난달
-    perform pg_temp.rec('남자10', 'singles', -33, '15:00', 120, 'clay', '장충 테니스장', null, jsonb_build_array(
-        pg_temp.s('남자10', '남자17', 6, 2), pg_temp.s('남자10', '남자17', 4, 6), pg_temp.s('남자10', '남자17', 7, 6)));
-    perform pg_temp.rec('남자10', 'men_doubles', -40, '20:00', 120, 'clay', '양재 시민의숲', null, jsonb_build_array(
+    -- R5 40일 전 남복 — 비회원 상대
+    perform pg_temp.rec('남자10', 'men_doubles', -40, '21:00', 120, 'clay', '양재 시민의숲', null, jsonb_build_array(
         pg_temp.d('남자08', '남자10', '남자17', '관리인 아저씨', 0, 6), pg_temp.d('남자08', '남자10', '남자17', '관리인 아저씨', 3, 6)));
 
-    -- 다른 계정들
-    perform pg_temp.rec('남자02', 'singles', -2, '07:00', 60, 'hard', '양재 시민의숲', '2', jsonb_build_array(
-        pg_temp.s('남자02', '남자03', 6, 4), pg_temp.s('남자02', '남자03', 2, 6)));
-    perform pg_temp.rec('여자05', 'women_doubles', -4, '19:00', 120, 'hard', '올림픽공원', '2', jsonb_build_array(
-        pg_temp.d('여자05', '여자07', '여자09', '여자11', 6, 3), pg_temp.d('여자05', '여자09', '여자07', '여자11', 6, 4),
-        pg_temp.d('여자05', '여자11', '여자07', '여자09', 5, 7)));
-    perform pg_temp.rec('남자06', 'singles', -8, '18:00', 120, 'hard', '목동 실내코트', '1', jsonb_build_array(
-        pg_temp.s('남자06', '남자07', 6, 1), pg_temp.s('남자07', '남자08', 6, 4), pg_temp.s('남자06', '남자08', 7, 5)));
-    perform pg_temp.rec('여자04', 'mixed_doubles', -10, '10:00', 120, 'clay', '장충 테니스장', '1', jsonb_build_array(
-        pg_temp.d('남자14', '여자04', '남자16', '여자16', 6, 4), pg_temp.d('남자16', '여자04', '남자14', '여자16', 4, 6)));
-    perform pg_temp.rec('남자19', 'singles', -18, '08:00', 60, 'hard', '서남물재생센터', null, jsonb_build_array(
-        pg_temp.s('남자19', '박코치', 2, 6), pg_temp.s('남자19', '박코치', 4, 6)));
-    perform pg_temp.rec('남자13', 'men_doubles', -25, '20:00', 120, 'grass', '반포 종합운동장', '3', jsonb_build_array(
-        pg_temp.d('남자13', '남자14', '남자15', '남자16', 6, 2), pg_temp.d('남자13', '남자15', '남자14', '남자16', 6, 4),
-        pg_temp.d('남자13', '남자16', '남자14', '남자15', 3, 6), pg_temp.d('남자13', '남자14', '남자15', '남자16', 6, 5)));
-    perform pg_temp.rec('여자09', 'singles', -30, '17:00', 90, 'hard', '목동 실내코트', null, jsonb_build_array(
-        pg_temp.s('여자09', '여자10', 6, 0), pg_temp.s('여자09', '여자10', 6, 3)));
-    perform pg_temp.rec('남자24', 'singles', -7, '13:00', 120, 'hard', '올림픽공원', '4', jsonb_build_array(
-        pg_temp.s('남자24', '남자25', 6, 2), pg_temp.s('남자25', '남자26', 6, 7), pg_temp.s('남자24', '남자26', 6, 3)));
+    -- 예약 작업을 한 번 돌린다 — 오래된 매칭은 확정, 8일 넘은 직접 기록은 잠금(평소에는 30분마다 돈다)
+    perform set_config('request.jwt.claims', '', true);
+    perform public.run_match_jobs();
 
     -- 시드가 만든 알림은 지운다(테스트 계정의 종이 가득 차지 않게)
     delete from public.notifications;
@@ -201,8 +275,18 @@ end;
 $seed$;
 
 select (select count(*) from public.matches) as matches,
+       (select count(*) from public.matches where confirmed_at is not null) as confirmed_matches,
        (select count(*) from public.games where match_id is not null) as match_games,
        (select count(*) from public.games where match_id is null) as direct_games,
        (select count(*) from public.game_edits) as edits,
        (select count(*) from public.match_applications) as applications,
-       (select count(*) from public.game_players gp join public.users u on u.id = gp.user_id where u.email in ('aaa@aaa.com', 'aaaa@aaaa.com')) as empty_account_games;
+       (select min(played_at) || ' ~ ' || max(played_at) from public.games where jsonb_array_length(sets) > 0) as game_range,
+       (select string_agg(mon || ' ' || n, ' · ' order by mon) from (
+            select to_char(played_at, 'YYYY-MM') as mon, count(*) as n from public.games where jsonb_array_length(sets) > 0 group by 1) t) as games_by_month,
+       -- 0이어야 한다 — 빈 계정(남자01·여자01·관리자)
+       (select count(*) from public.game_players gp join public.users u on u.id = gp.user_id where u.login_id in ('aaaa', 'aaaaa', 'admin')) as empty_account_games,
+       -- 나머지 50명의 게임 수 — 최소가 1 이상이어야 한다(남자26·여자26은 3)
+       (select min(n) || ' ~ ' || max(n) from (
+            select (select count(*) from public.game_players gp join public.games g on g.id = gp.game_id
+                    where gp.user_id = u.id and jsonb_array_length(g.sets) > 0) as n
+            from public.users u where u.role = 'member' and u.login_id not in ('aaaa', 'aaaaa')) t) as games_per_member;

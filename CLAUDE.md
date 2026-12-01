@@ -12,7 +12,7 @@
 |---|---|---|
 | Supabase ref | `xiwwbgltkbvxdzxxxoba` (Tennis-NTRP-dev, 서울) | `rjuhydxaoizgfiatyfpo` (Tennis-NTRP-prod, 서울) |
 | 누가 붙나 | 로컬 `npm run dev`(`.env.local`) · E2E · Vercel **Preview/Development** | Vercel **Production**(baselineplay.vercel.app)만 |
-| 계정 | 남자01~·여자01~·관리자 등 테스트 계정 57명(비밀번호 123123, `docs/e2e/README.md`). **남자01(`aaa@aaa.com`)·여자01(`aaaa@aaaa.com`)은 기록 0건의 초기 상태 계정**, 나머지 일부는 시드 기록이 있다(`scripts/seed-dev.sql` — 11-26에 경기·매칭을 전부 지우고 다시 넣었다) | 실사용자만 |
+| 계정 | 테스트 계정 **53개**(12-01 초기화 — `npm run db:reset-dev`): 남자01~26 = 아이디 `aaaa`~`zzzz`(4글자) · 여자01~26 = `aaaaa`~`zzzzz`(5글자) · 관리자 = `admin`, 비밀번호 전부 `123123`, 이메일 `<아이디>@dev.test`. **`aaaa`·`aaaaa`·`admin`은 기록 0건**, 나머지 50명은 3달 치 기록이 있다(`scripts/seed-dev.sql` — 견본 매칭 12 + 90일 치). 눈여겨볼 계정(주인공 `jjjj` · 3게임뿐 `zzzz`·`zzzzz` · 통계 비공개 `yyyy`)은 `docs/e2e/README.md` | 실사용자만 |
 | git 브랜치 | **`dev`** — 평소 작업·커밋은 전부 여기 | **`main`** — 릴리스 전용. `dev`를 merge할 때만 움직인다 |
 | MCP | `apply_migration`·`execute_sql` 쓰기 자유 | **읽기 조회 + 마이그레이션 적용만** — `execute_sql`로 데이터를 만들거나 고치지 않는다, E2E·시드 금지 |
 
@@ -70,7 +70,7 @@ src/
 │   └── nav-items.ts(메뉴 단일 출처) · stats.ts(승률 winRateOf·PlayerStats) · auth/ profile/ format/ legal/ image/ og/
 ├── middleware.ts                세션 갱신 + 보호 라우트(POST는 통과)
 └── types/                       index.ts(도메인 타입) · supabase.ts(DB 타입)
-scripts/                         db-history.ts · backfill-personal-ntrp.ts · e2e-cleanup.sql · **seed-dev.sql**(dev 시드 — 비우고 통째로 실행, RPC로 넣는다)
+scripts/                         db-history.ts · backfill-personal-ntrp.ts · e2e-cleanup.sql · **reset-dev.ts**(dev 전용 — 전부 비우고 테스트 계정 53개를 다시 만든다, dev가 아니면 멈춘다) · **seed-dev.sql**(dev 시드 — 견본 매칭 + 90일 치 기록, RPC로 넣는다)
 supabase/                        migrations/(00NN_slug) · history/(재현 정본)
 ```
 
@@ -182,6 +182,7 @@ Client Component (read)  → lib/supabase/client.ts — RLS로 보호된 read-on
 ## 자주 쓰는 커맨드
 ```bash
 npm run dev · npm run build · npm run lint · npx tsc --noEmit · npx vitest run · npm run db:backfill-personal-ntrp
+npm run db:reset-dev   # dev 초기화(계정 53개) → scripts/seed-dev.sql 실행 → db:backfill-personal-ntrp. dev 서버가 도는 동안 build를 돌리지 않는다(dev 서버가 깨진다)
 ```
 
 ## 절대 하지 말 것

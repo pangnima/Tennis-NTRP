@@ -35,8 +35,8 @@
 | # | 계정 | 조작 | 기대 | 검증 | 수단 |
 |---|---|---|---|---|---|
 | 1.1 | 비로그인 | `/signup` | 제목 `계정 만들기`, 폼 밖 `OR` + [Google로 계속하기], 「이미 계정이 있으신가요? 로그인」. **[회원가입] 비활성**(빈 폼) | `pwWeak`·`tennisMissing` 초기 true | B |
-| 1.2 | — | 아이디 `abc` / `ABC_1` / `한글아이디` / `namja01` / `e2esignup1` | `아이디는 4자 이상이어야 합니다.` / 입력 중 소문자로 바뀌거나 `영문 소문자·숫자·밑줄(_)만…` / 같은 문구 / `이미 사용 중인 아이디입니다.`(400ms 뒤) / `사용 가능한 아이디입니다.` | `validateLoginId`, RPC `is_login_id_taken` | B |
-| 1.3 | — | 이메일 `abc` / `aaa@aaa.com` / `e2e1@e2e.test` | 형식 오류(브라우저 type=email + 앱) / `이미 가입된 이메일입니다.` + 같은 줄 [로그인]·[비밀번호 찾기] / 통과 | RPC `is_email_taken`(auth.users 기준) | B |
+| 1.2 | — | 아이디 `abc` / `ABC_1` / `한글아이디` / `aaaa` / `e2esignup1` | `아이디는 4자 이상이어야 합니다.` / 입력 중 소문자로 바뀌거나 `영문 소문자·숫자·밑줄(_)만…` / 같은 문구 / `이미 사용 중인 아이디입니다.`(400ms 뒤) / `사용 가능한 아이디입니다.` | `validateLoginId`, RPC `is_login_id_taken` | B |
+| 1.3 | — | 이메일 `abc` / `aaaa@dev.test` / `e2e1@e2e.test` | 형식 오류(브라우저 type=email + 앱) / `이미 가입된 이메일입니다.` + 같은 줄 [로그인]·[비밀번호 찾기] / 통과 | RPC `is_email_taken`(auth.users 기준) | B |
 | 1.4 | — | 비밀번호 `abcdefgh` → `abcdefg1` → `E2e!pass1` | 체크리스트 `8자 이상`·`영문 포함`·`숫자 포함`·`특수문자 포함`이 2/4 → 3/4 → 4/4로 바뀜. 확인 칸 `E2e!pass2` → `비밀번호가 일치하지 않습니다.` | `PasswordRulesHint`, `validatePassword` | B |
 | 1.5 | — | 이름 `홍길동1` / 21자 / `테스트가입자` | blur 후 `이름에는 숫자를 넣을 수 없습니다.` / `maxLength=20`이 잘라 21자 불가(문구 없음) / 통과 | `validateName`(DB 거울 없음 — 앱 전용) | B |
 | 1.6 | — | 닉네임 `a` / `남자닉네임01`(A의 닉네임 — 이름 `남자01`은 닉네임이 아니다) / `e2e_signup1` | `닉네임은 2자 이상이어야 합니다.` / `이미 사용 중인 닉네임입니다.` / `사용 가능한 닉네임입니다.` | RPC `is_nickname_taken`(`lower(btrim)`) | B |
@@ -56,9 +56,9 @@
 | # | 계정 | 조작 | 기대 | 검증 | 수단 |
 |---|---|---|---|---|---|
 | 2.1 | — | `/login` | 라벨 `아이디`(placeholder `아이디를 입력하세요`), `비밀번호` + 눈 아이콘(`비밀번호 표시`/`비밀번호 숨기기`), 「로그인 상태 유지」, 링크 `아이디 찾기`·`비밀번호 찾기`·[회원가입], `OR` + [Google로 계속하기] | `login-form.tsx` | B |
-| 2.2 | A·E | `namja01` / `NAMJA01 ` / `yeoja01` + `123123` | 로그인 → `/home`(테스트 계정은 비밀번호가 정책 미달이라 실제로는 2.7의 착지). **`aaa@aaa.com`(이메일)** → 로그인하지 않고 `이메일이 아니라 아이디로 로그인합니다. 아이디가 기억나지 않으면 아이디 찾기를 이용해 주세요.` | `classifyLoginInput`·`lookupLoginEmail`(0113) | B |
-| 2.3 | — | `nobody99`+`123123` / `namja01`+`wrong` / `ab`(형식 오류) | 전부 **같은 문구** `아이디 또는 비밀번호가 올바르지 않습니다.` | `INVALID_CREDENTIALS_MESSAGE` | B |
-| 2.4 | — | 롤백 스모크: `set local role anon` / `authenticated`로 `resolve_login_email('namja01','ip:x')` · service_role로 `('NAMJA01 ','ip:203.0.113.9')` · 같은 subject 11번째 | **42501(권한 없음)** / `aaa@aaa.com` / `rate_limited`(다른 subject는 통과) — 아이디→이메일 열거가 닫혔다(0113). `pg_proc`에 옛 1인자 시그니처 없음 | 0113 | S |
+| 2.2 | A·E | `aaaa` / `AAAA ` / `aaaaa` + `123123` | 로그인 → `/home`(테스트 계정은 비밀번호가 정책 미달이라 실제로는 2.7의 착지). **`aaaa@dev.test`(이메일)** → 로그인하지 않고 `이메일이 아니라 아이디로 로그인합니다. 아이디가 기억나지 않으면 아이디 찾기를 이용해 주세요.` | `classifyLoginInput`·`lookupLoginEmail`(0113) | B |
+| 2.3 | — | `nobody99`+`123123` / `aaaa`+`wrong` / `ab`(형식 오류) | 전부 **같은 문구** `아이디 또는 비밀번호가 올바르지 않습니다.` | `INVALID_CREDENTIALS_MESSAGE` | B |
+| 2.4 | — | 롤백 스모크: `set local role anon` / `authenticated`로 `resolve_login_email('aaaa','ip:x')` · service_role로 `('AAAA ','ip:203.0.113.9')` · 같은 subject 11번째 | **42501(권한 없음)** / `aaaa@dev.test` / `rate_limited`(다른 subject는 통과) — 아이디→이메일 열거가 닫혔다(0113). `pg_proc`에 옛 1인자 시그니처 없음 | 0113 | S |
 | 2.5 | A | `/login?next=%2Fmatch-rooms%3Ftab%3Dpast` → 로그인 | `/match-rooms?tab=past` | hidden `next` | B |
 | 2.6 | — | `/login?error=oauth` / `?error=deleted` | 배너 `소셜 로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.` / `탈퇴한 계정입니다.` | `mapAuthQueryError` | B |
 | 2.7 | A | 비밀번호 `123123`(정책 미달)으로 로그인 | 대시보드 최소 길이 8이 **켜져 있으면** `/profile/<A>?notice=weak_password` + 배너 `비밀번호 규칙이 강화되었습니다.` … / 꺼져 있으면 배너 없음 → **SKIP(사유: 대시보드 설정)**으로 기록하고 Week 60 잔여 유지 | `data.weakPassword` | B |
@@ -70,12 +70,12 @@
 | # | 계정 | 조작 | 기대 | 검증 | 수단 |
 |---|---|---|---|---|---|
 | 3.1 | 비로그인 | `/find-id` | 필드 `이름`(placeholder `가입할 때 적은 이름`)·`이메일`, 버튼 [아이디 찾기], 하단 링크 | — | B |
-| 3.2 | — | `남자01` + ` AAA@AAA.COM ` | 카드 `회원님의 아이디는 **na******* 입니다.`(앞 2자 + 길이만큼 `*`) + `뒷부분은 가려져 있습니다. 아이디가 떠오르지 않으면 운영자에게 문의해 주세요.` + [로그인] [비밀번호 찾기]. 스위치가 꺼진 동안 [메일로 전체 아이디 받기] **없음** | `find_login_id` 마스킹 | B |
-| 3.3 | — | `남자04` + `ddd@ddd.com` | `회원님의 아이디는 **na******* 입니다.` — 11-30에 모든 테스트 계정에 아이디를 붙였다(`scripts/dev-login-ids.sql`). 「아이디 없이 이메일로 로그인」 카드(`email_only`)는 없어졌다 | 0113 | B |
+| 3.2 | — | `남자01` + ` AAA@AAA.COM ` | 카드 `회원님의 아이디는 **dd** 입니다.`(앞 2자 + 길이만큼 `*`) + `뒷부분은 가려져 있습니다. 아이디가 떠오르지 않으면 운영자에게 문의해 주세요.` + [로그인] [비밀번호 찾기]. 스위치가 꺼진 동안 [메일로 전체 아이디 받기] **없음** | `find_login_id` 마스킹 | B |
+| 3.3 | — | `남자04` + `dddd@dev.test` | `회원님의 아이디는 **dd** 입니다.` — 11-30에 모든 테스트 계정에 아이디를 붙였다(`scripts/dev-login-ids.sql`). 「아이디 없이 이메일로 로그인」 카드(`email_only`)는 없어졌다 | 0113 | B |
 | 3.4 | — | `장평우` + `pangnima@gmail.com` | `이 계정은 **구글** 계정으로 가입했습니다…` + [Google로 계속하기] | `social` | B |
 | 3.5 | — | `남자01` + `bbb@bbb.com` / 빈 이름 / `abc`(이메일 형식) | `입력한 이름과 이메일이 일치하는 회원이 없습니다.` / `이름을 입력해 주세요.` / `이메일 형식이 올바르지 않습니다.` | 어느 쪽이 틀렸는지 말하지 않는다 | B |
 | 3.6 | — | 이름 칸 `남자01`(숫자 포함) | 통과(가입 규칙 미적용 — 의도) | plain input | B |
-| 3.7 | — | 롤백 스모크: anon·authenticated로 `find_login_id('남자01','aaa@aaa.com','ip:x')` / service_role로 호출 | 42501 / jsonb에 `masked`만, `login_id` 원문 **없음** | 0113 | S |
+| 3.7 | — | 롤백 스모크: anon·authenticated로 `find_login_id('남자01','aaaa@dev.test','ip:x')` / service_role로 호출 | 42501 / jsonb에 `masked`만, `login_id` 원문 **없음** | 0113 | S |
 | 3.8 | — | (스위치 true일 때) 3.2의 카드에서 [메일로 전체 아이디 받기] | `가입한 이메일로 링크를 보냈습니다. 링크를 열면 전체 아이디를 보여 드리고, 비밀번호도 새로 정할 수 있습니다.` — 메일의 링크 = 4.6의 재설정 링크. 한 주소에 시간당 3통(`recovery_mail`) | `sendLoginIdMailAction` | **도메인 산 날** |
 
 ## A4 비밀번호 찾기 — 스위치 `AUTH_MAIL_ENABLED = false`(`lib/auth/auth-mail-mode.ts`)
@@ -110,7 +110,7 @@
 
 | # | 계정 | 조작 | 기대 | 검증 | 수단 |
 |---|---|---|---|---|---|
-| 6.1 | A | 진입 | 헤더 `내 정보 수정`, 이름 `이름 (변경 불가)` 회색, 성별·주력손·시작일·NTRP 읽기 전용, 편집 가능: 사진·닉네임·휴대폰·라켓·통계 공개. 폼 아래 카드 **「로그인 정보」**: `아이디 (변경 불가)` `namja01` · `이메일` `aaa@aaa.com` + `아이디·비밀번호 찾기에 쓰는 주소입니다. 주소가 틀렸으면 운영자에게 문의해 주세요.`(스위치 off — [이메일 변경] 없음) | `account-login-card.tsx` | B |
+| 6.1 | A | 진입 | 헤더 `내 정보 수정`, 이름 `이름 (변경 불가)` 회색, 성별·주력손·시작일·NTRP 읽기 전용, 편집 가능: 사진·닉네임·휴대폰·라켓·통계 공개. 폼 아래 카드 **「로그인 정보」**: `아이디 (변경 불가)` `aaaa` · `이메일` `aaaa@dev.test` + `아이디·비밀번호 찾기에 쓰는 주소입니다. 주소가 틀렸으면 운영자에게 문의해 주세요.`(스위치 off — [이메일 변경] 없음) | `account-login-card.tsx` | B |
 | 6.2 | A | 닉네임 `남자닉네임02` → 저장 / `남자닉네임01임시` → 저장 → 원복 | 실시간 `이미 사용 중인 닉네임입니다.` + 잠금 / 저장 후 헤더 닉네임 갱신, **성공 메시지 유무 기록**(U-pre-3) | `checkIdentityFields`, 23505 | B |
 | 6.3 | A | 휴대폰 `010-1` 저장 시도 / 비움 저장 | 형식 문구 / 저장되고 SQL `phone null`(빈 문자열 아님 — 0079) | `isBlankPhone` | B+S |
 | 6.4 | A | 라켓 `바볼랏` + 모델 `퓨어 드라이브` 저장 → 원복 | SQL 반영 | — | B+S |
@@ -118,7 +118,7 @@
 | 6.6 | A | 사진 [기본 이미지로 변경] 저장 / [이미지 변경] **6MB** png / **11MB** png | 기본 아바타 경로 변경(고른 파일은 버려진다) / 6MB: 고르는 즉시 `줄이는 중…` → input의 파일이 512px webp(≈170KB)로 바뀌고 저장 후 `profile_image`가 버킷 URL, `storage.objects` size < 300KB / 11MB: 필드 문구 `사진이 너무 큽니다. 10MB 이하로 골라 주세요.` + [저장하기] 비활성 + input 비움 | `use-avatar-file.ts`·`avatar-limits.ts`·0087 버킷(Week 63 F-15·F-27) | B+S |
 | 6.7 | — | (없어짐, 11-30) 아이디 1회 설정 | 로그인이 아이디만이라 아이디 없는 비밀번호 계정은 들어올 수 없다 — 설정란·`canSetLoginId`를 걷어냈다. 폼에 `#login_id` 없음 | 0113 | B |
 | 6.7b | A | (스위치 true일 때) 「로그인 정보」의 [이메일 변경] | 팝업 `새 이메일`·`현재 비밀번호` → 틀린 비밀번호 `현재 비밀번호가 올바르지 않습니다` / 형식 `이메일 형식이 올바르지 않습니다.` / 같은 주소 `지금 쓰는 이메일과 같습니다.` / 남의 주소 `이미 가입된 이메일입니다.` / 성공 = 토스트 `새 주소로 확인 메일을 보냈습니다…` → 메일의 링크(`/auth/confirm?type=email_change`) → `/profile/settings`에 새 주소, `auth.users.email` = `public.users.email`(0114). 11-30: 거절 넷은 B로 확인, 확인 링크는 SMTP가 없어 미검증 | `changeEmailAction`, 0114 | **도메인 산 날** |
-| 6.8 | C | SQL(C 컨텍스트) `update users set login_id='namja03x'` | **정책 `users_update`가 통과시키는지** 확인(앱 가드만 있고 DB 거울 없음 — Week 56 잔여) → rollback. 통과하면 K 후보 등록 | `begin; … rollback;` | S |
+| 6.8 | C | SQL(C 컨텍스트) `update users set login_id='cccc_x'` | **정책 `users_update`가 통과시키는지** 확인(앱 가드만 있고 DB 거울 없음 — Week 56 잔여) → rollback. 통과하면 K 후보 등록 | `begin; … rollback;` | S |
 | 6.9 | D | 시작일 null 만들기(SQL) → 설정 화면 | `YearMonthField` 1회 입력란 + hint `한 번만 입력할 수 있습니다` → `2019/12` 저장 → 읽기 전용. 다시 SQL로 `updateProfileAction` 경로 → `테니스 시작일은 이미 입력되어 변경할 수 없습니다.`(코드) | 입력 후 불변 | B+S |
 | 6.10 | A | 구글 사진 URL 계정(G)의 설정 화면 | **M**: 사용자가 G로 진입 → 크래시 없이 사진 표시(Week 56 ① 잔여) | `<img>` 폴백 | M |
 
