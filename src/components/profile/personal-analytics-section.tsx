@@ -59,7 +59,7 @@ export async function PersonalAnalyticsSection({ bundle, me, viewer = 'self' }: 
                 size="md"
                 image="/empty/record-empty.svg"
                 title={isSelf ? '아직 기록한 경기가 없습니다' : '아직 기록된 경기가 없습니다'}
-                description={isSelf ? '경기를 기록하면 승률·강약점·맞대결·레이팅 추이가 여기에 채워집니다' : undefined}
+                description={isSelf ? '경기를 기록하면 승률·강약점·맞대결·NTRP 추이가 여기에 채워집니다' : undefined}
                 actions={isSelf ? <ActionButton href={RECORD_PATH} variant="solid" size="md">+ {NAV_LABEL.record}</ActionButton> : undefined}
             />
         )

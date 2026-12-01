@@ -4,6 +4,7 @@ import { CalendarDays } from 'lucide-react'
 import type { MatchType } from '@/types'
 import { getMatchTypeStyle, MATCH_TYPE_LABELS } from '@/lib/design/match-type-style'
 import { CARD_BASE } from '@/lib/design/tokens'
+import { NAV_LABEL } from '@/lib/nav-items'
 import { actionButtonClass } from '@/components/common/action-button-class'
 
 type Props = {
@@ -14,7 +15,7 @@ type Props = {
 /**
  * 특정 매치타입만 0경기일 때의 카드 빈 상태 (레벨2).
  * 상단 pill은 일반 카드(StatsQuadCard)와 동일 위치로 유지해 그리드 정렬을 맞춘다.
- * [경기 기록] CTA(recordHref — 본인 화면만)는 헤더 우측(일반 카드의 승률 위치)에 두어 빈 카드가 세로로 늘어나지 않게 한다.
+ * [게임 기록하기] CTA(recordHref — 본인 화면만)는 헤더 우측(일반 카드의 승률 위치)에 두어 빈 카드가 세로로 늘어나지 않게 한다.
  */
 export function StatsQuadCardEmpty({ matchType, recordHref }: Props) {
     const style = getMatchTypeStyle(matchType)
@@ -33,7 +34,7 @@ export function StatsQuadCardEmpty({ matchType, recordHref }: Props) {
                         className={actionButtonClass({ variant: 'solid', size: 'xs' })}
                     >
                         <CalendarDays className="w-3 h-3" />
-                        경기 기록
+                        {NAV_LABEL.record}
                     </Link>
                 )}
             </div>

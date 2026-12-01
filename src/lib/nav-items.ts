@@ -3,7 +3,7 @@ import { BarChart3, BookOpen, CalendarDays, ClipboardList, Home, PlusCircle, Tro
 /**
  * 메뉴의 단일 출처(Week 72 재구축).
  *
- * 모바일은 하단 탭 다섯(홈 · 매칭 · 경기 기록 · 통계 · 내 정보), PC 사이드바는 **1뎁스 목록**이다:
+ * 모바일은 하단 탭 다섯(홈 · 매칭 · 기록하기 · 통계 · 내 정보), PC 사이드바는 **1뎁스 목록**이다:
  * 홈 · 매칭 리스트 · 경기 결과 · 통계 · 랭킹(+ 구분선 아래 사용 가이드). 묶음 제목은 두지 않는다 —
  * 항목이 다섯이라 갈래를 나누면 오히려 읽을 것이 는다(이름이 갈래를 말하게 한다: 「매칭 리스트」「경기 결과」).
  *
@@ -15,7 +15,7 @@ import { BarChart3, BookOpen, CalendarDays, ClipboardList, Home, PlusCircle, Tro
 export const NAV_LABEL = {
     home: '홈',
     matches: '매칭 리스트',
-    record: '경기 기록',
+    record: '게임 기록하기',
     games: '경기 결과',
     stats: '통계',
     ranking: '랭킹',
@@ -46,7 +46,7 @@ export function statsHref(userId: string): string {
 
 const home: NavItem = { href: HOME_PATH, label: NAV_LABEL.home, icon: Home, prefixes: [HOME_PATH] }
 const matches: NavItem = { href: '/matches', label: NAV_LABEL.matches, tabLabel: '매칭', icon: CalendarDays, prefixes: ['/matches'] }
-const record: NavItem = { href: RECORD_PATH, label: NAV_LABEL.record, icon: PlusCircle, prefixes: [RECORD_PATH] }
+const record: NavItem = { href: RECORD_PATH, label: NAV_LABEL.record, tabLabel: '기록하기', icon: PlusCircle, prefixes: [RECORD_PATH] }
 const games: NavItem = { href: '/games', label: NAV_LABEL.games, icon: ClipboardList, prefixes: ['/games'] }
 const ranking: NavItem = { href: '/ranking', label: NAV_LABEL.ranking, icon: Trophy, prefixes: ['/ranking'] }
 const settings: NavItem = { href: SETTINGS_PATH, label: NAV_LABEL.settings, icon: UserRound }

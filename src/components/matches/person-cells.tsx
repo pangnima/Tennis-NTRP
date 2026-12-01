@@ -43,8 +43,8 @@ export function PersonCell({ person }: { person: Person }) {
 }
 
 /**
- * NTRP + 티어 — 티어는 개인 레이팅을 0.5 폭으로 묶은 이름이라 NTRP와 같은 숫자다. 그래서 열을 따로 두지 않고 한 칸에 붙인다.
- * 개인 레이팅이 없는 회원(자가선언 값뿐 — 티어가 뜻이 없다)과 통계 비공개 회원(레이팅이 새면 안 된다)은 티어를 그리지 않는다.
+ * NTRP + 티어 — 티어는 경기로 움직인 NTRP를 0.5 폭으로 묶은 이름이라 NTRP와 같은 숫자다. 그래서 열을 따로 두지 않고 한 칸에 붙인다.
+ * 경기 기록이 없는 회원(가입 때 고른 값뿐 — 티어가 뜻이 없다)과 통계 비공개 회원(개인 NTRP가 새면 안 된다)은 티어를 그리지 않는다.
  */
 export function NtrpTierCell({ person, label = false }: { person: Person; label?: boolean }) {
     const ntrp = derivePublicNtrp(person)

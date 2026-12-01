@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { EnumSelect } from '@/components/common/enum-select'
 import { Field } from '@/components/common/field'
-import { fieldClass, fieldMessageClass } from '@/components/common/field-class'
+import { fieldClass } from '@/components/common/field-class'
 import { FieldToggle } from '@/components/common/field-toggle'
 import { CourtNameAutocomplete } from '@/components/personal-matches/court-name-autocomplete'
 import { SURFACE_OPTIONS } from '@/lib/design/surface'
@@ -31,8 +31,6 @@ type MatchMetaSectionProps = {
     scheduleNote?: ReactNode
     /** 시각 칸 라벨 — 직접 기록은 「경기 시각」, 매칭은 「시작」 */
     timeLabel?: string
-    /** 코트 표면 아래 NTRP 안내 — 직접 기록 폼에서만(매칭과 무관하다) */
-    surfaceHint?: boolean
     /** 매칭 — 코트명 필수(신청하는 사람이 어디서 치는지 알아야 한다). 직접 기록은 선택 */
     courtRequired?: boolean
     /** 넘기면 코트명(3칸) │ 코트 번호(1칸, 선택) 한 줄 — 매칭 폼만 */
@@ -45,7 +43,7 @@ type MatchMetaSectionProps = {
  */
 export function MatchMetaSection({
     playedAt, onPlayedAtChange, playedTime, onPlayedTimeChange, surface, onSurfaceChange,
-    courtName, onCourtNameChange, recentCourtNames, scheduleExtra, scheduleNote, timeLabel = '경기 시각', surfaceHint = true,
+    courtName, onCourtNameChange, recentCourtNames, scheduleExtra, scheduleNote, timeLabel = '경기 시각',
     courtRequired = false, courtNo,
 }: MatchMetaSectionProps) {
     const court = (
@@ -68,10 +66,7 @@ export function MatchMetaSection({
                 </div>
                 {scheduleNote}
             </div>
-            <div>
-                <FieldToggle label="코트 표면" required options={SURFACE_OPTIONS} value={surface || undefined} onChange={onSurfaceChange} />
-                {surfaceHint && <p className={fieldMessageClass()}>선수별 NTRP는 개인 레이팅(NTRP) 계산에 사용됩니다.</p>}
-            </div>
+            <FieldToggle label="코트 표면" required options={SURFACE_OPTIONS} value={surface || undefined} onChange={onSurfaceChange} />
             {courtNo ? (
                 // 코트명(3칸) │ 코트 번호(1칸) — 칸 사이 6px로 위 토글의 열에 맞춘다
                 <div className="grid grid-cols-4 items-start gap-x-1.5">

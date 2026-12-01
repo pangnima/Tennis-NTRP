@@ -5,7 +5,7 @@ import { NAV_LABEL, RECORD_PATH } from '@/lib/nav-items'
 
 type NavCreateLinkProps = { collapsed?: boolean; onNavigate?: () => void }
 
-/** 사이드바 맨 위의 채움 버튼 — 「경기 기록」. 접힌 사이드바에서는 + 아이콘만(정사각). */
+/** 사이드바 맨 위의 채움 버튼 — 「게임 기록하기」. 접힌 사이드바에서는 + 아이콘만(정사각). */
 export function NavCreateLink({ collapsed = false, onNavigate }: NavCreateLinkProps) {
     return (
         <ActionButton

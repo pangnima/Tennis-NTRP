@@ -7,7 +7,7 @@ import { EnumSelect } from '@/components/common/enum-select'
 import { Field } from '@/components/common/field'
 import { fieldMessageClass } from '@/components/common/field-class'
 import { endTimeOptions, hasStarted } from '@/lib/matches/when'
-import { RECORD_PATH } from '@/lib/nav-items'
+import { NAV_LABEL, RECORD_PATH } from '@/lib/nav-items'
 import { cn } from '@/lib/utils'
 
 /**
@@ -34,7 +34,7 @@ export function MatchStartWarning({ playedAt, playedTime, show = true }: { playe
             <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
             <span>
                 이미 시작한 시각입니다. 이대로 만들면 참가 신청을 받을 수 없고, 경기가 끝나면 목록에서 사라집니다.
-                지난 경기는 <Link href={RECORD_PATH} className="underline underline-offset-2">경기 기록</Link>으로 남길 수 있습니다.
+                지난 경기는 <Link href={RECORD_PATH} className="underline underline-offset-2">{NAV_LABEL.record}</Link>에서 남길 수 있습니다.
             </span>
         </p>
     )

@@ -82,7 +82,7 @@ export function GameEditForm({ game, viewerId, recentCourtNames, returnTo }: Pro
                         surface={surface} onSurfaceChange={setSurface}
                         courtName={courtName} onCourtNameChange={setCourtName}
                         recentCourtNames={recentCourtNames}
-                        timeLabel="시작" surfaceHint={false}
+                        timeLabel="시작"
                         courtNo={{ value: courtNo, onChange: setCourtNo }}
                         scheduleExtra={<MatchEndField start={playedTime} duration={duration} onChange={setDuration} />}
                     />

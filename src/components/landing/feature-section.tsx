@@ -17,8 +17,8 @@ const FEATURES = [
     },
     {
         icon: TrendingUp,
-        title: '통계 · 레이팅 · 랭킹',
-        description: `기록이 「${NAV_LABEL.games}」에 쌓이고, 승률·강약점·맞대결과 레이팅 순위로 정리됩니다.`,
+        title: '통계 · NTRP · 랭킹',
+        description: `기록이 「${NAV_LABEL.games}」에 쌓이고, 승률·강약점·맞대결과 티어 순위로 정리됩니다.`,
     },
 ] as const
 

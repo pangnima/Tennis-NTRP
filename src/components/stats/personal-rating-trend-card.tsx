@@ -10,14 +10,14 @@ type Props = {
     provisional?: boolean
 }
 
-// 개인 경기 레이팅 시간순 추세 (SVG 스파크라인, 무의존).
+// 경기로 움직인 NTRP의 시간순 추세 (SVG 스파크라인, 무의존). 화면 이름은 「NTRP 추세」 — 숫자 대신 티어 + 점수(P)로 말한다.
 // docs/rating.md §3.
 export function PersonalRatingTrendCard({ points, provisional }: Props) {
     const isEmpty = points.length === 0
 
     return (
         <SectionCard
-            title="개인 레이팅 추세"
+            title="NTRP 추세"
             isEmpty={isEmpty}
             emptyMessage="기록된 개인 경기가 없습니다"
             headerRight={<span className={`text-caption ${TEXT_MUTED}`}>개인전 기준</span>}
@@ -32,7 +32,7 @@ function TrendBody({ points, provisional }: { points: PersonalRatingPoint[]; pro
     const current = points[points.length - 1].ratingAfter
     const matchesPlayed = points.length
 
-    // 시작 레이팅 → 각 경기 후 레이팅을 잇는 시계열.
+    // 시작 값 → 각 경기 후 값을 잇는 시계열.
     const series = [start, ...points.map((p) => p.ratingAfter)]
     const min = Math.min(...series)
     const max = Math.max(...series)
@@ -62,7 +62,7 @@ function TrendBody({ points, provisional }: { points: PersonalRatingPoint[]; pro
                 </div>
                 <span className="text-caption text-foreground">{matchesPlayed}경기</span>
             </div>
-            <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-16" preserveAspectRatio="none" role="img" aria-label="개인 레이팅 추세">
+            <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-16" preserveAspectRatio="none" role="img" aria-label="NTRP 추세">
                 <defs>
                     <linearGradient id="personal-trend-area" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="var(--win)" stopOpacity={0.25} />

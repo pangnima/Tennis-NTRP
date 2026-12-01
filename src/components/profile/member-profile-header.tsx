@@ -9,7 +9,8 @@ import { ProfileEmptyGuide } from '@/components/profile/profile-empty-guide'
 import { WinRateRing } from '@/components/stats/win-rate-ring'
 import { RecentFormStrip } from '@/components/stats/recent-form-strip'
 import { getTier, TIER_LABELS, TIER_TEXT } from '@/lib/rating/tier'
-import { effectiveNtrp, formatNtrp } from '@/lib/rating/display'
+import { derivePublicNtrp } from '@/lib/personal-matches/ntrp'
+import { formatNtrp } from '@/lib/rating/display'
 import { CARD_BASE } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
 import type { RecentFormResult } from '@/lib/analytics/form'
@@ -21,7 +22,7 @@ type Props = {
     summary?: ProfileSummary
     /** 최근 경기 폼 — W/L/D 박스 스트립 */
     recentForm?: RecentFormResult
-    /** 개인 레이팅 — 게임이 있을 때만. 있으면 티어 방패가 승률 링 자리를 맡는다 */
+    /** 경기로 움직인 NTRP — 게임이 있을 때만. 있으면 티어 방패가 승률 링 자리를 맡는다 */
     personalRating?: { rating: number; provisional: boolean }
 }
 
@@ -31,13 +32,14 @@ export function MemberProfileHeader({ user, summary, recentForm, personalRating 
     const tier = personalRating ? getTier(personalRating.rating) : null
     // 0경기면 '0 경기' 대신 빈 상태 안내 + CTA
     const isEmptyGuide = !!summary && summary.wins + summary.losses + summary.draws === 0
-    // NTRP 배지: 레이팅이 있으면 그 값(소수 3자리), 없으면 캐시(있으면)→가입 시드
-    const ntrpDisplay = personalRating ? formatNtrp(personalRating.rating, 3) : formatNtrp(effectiveNtrp(user))
+    // NTRP 배지: 경기로 움직인 값이 넘어오면 그 값(소수 2자리 — 홈과 같다), 없으면 공개 NTRP(1자리).
+    // 값이 안 넘어오는 경우에 통계 비공개 회원의 남의 화면이 있다 — 캐시(개인 NTRP)가 새지 않게 `derivePublicNtrp`로 가입 값만 보인다
+    const ntrpDisplay = personalRating ? formatNtrp(personalRating.rating, 2) : formatNtrp(derivePublicNtrp(user) ?? user.ntrp)
 
     return (
         <div className={cn(CARD_BASE, 'p-5 sm:p-6')}>
             <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-6">
-                {/* 왼쪽 히어로 — 레이팅이 있으면 티어 방패(+승패), 없으면 승률 링. 모바일=상단 중앙 */}
+                {/* 왼쪽 히어로 — 경기로 움직인 NTRP가 있으면 티어 방패(+승패), 없으면 승률 링. 모바일=상단 중앙 */}
                 {tier ? (
                     <div className="flex flex-col items-center gap-1 shrink-0 self-center sm:self-auto">
                         <TierIcon tier={tier} className="h-[100px] sm:h-[124px]" />
@@ -82,7 +84,7 @@ export function MemberProfileHeader({ user, summary, recentForm, personalRating 
 
                     {personalRating && (
                         <div className="space-y-1">
-                            <p className="text-caption font-medium text-muted-foreground">개인 경기 레이팅</p>
+                            <p className="text-caption font-medium text-muted-foreground">티어</p>
                             <ProfileTierProgress rating={personalRating.rating} provisional={personalRating.provisional} />
                         </div>
                     )}

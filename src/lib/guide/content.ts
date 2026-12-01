@@ -14,10 +14,10 @@ export const GUIDE_FLOW: { title: string; summary: string; steps: GuideStep[] } 
     title: '이렇게 씁니다',
     summary: '경기를 기록하면 바로 전적에 쌓이고, 쌓인 기록이 통계와 랭킹이 됩니다.',
     steps: [
-        { title: '경기 기록', body: `「${NAV_LABEL.record}」에서 상대와 스코어를 한 장에 넣습니다. 상대가 회원이 아니어도 됩니다.` },
+        { title: NAV_LABEL.record, body: `「${NAV_LABEL.record}」에서 상대와 스코어를 한 장에 넣습니다. 상대가 회원이 아니어도 됩니다.` },
         { title: '바로 반영', body: '저장하면 참가한 회원 모두의 전적에 곧바로 들어갑니다. 확인이나 승인을 기다리지 않습니다.' },
         { title: '틀리면 수정', body: '스코어가 틀렸으면 참가자 누구나 고칩니다. 고치면 다른 참가자에게 알림이 갑니다.' },
-        { title: '통계 · 랭킹', body: `「${NAV_LABEL.stats}」에서 승률·강약점·맞대결을, 「${NAV_LABEL.ranking}」에서 레이팅 순위를 봅니다.` },
+        { title: '통계 · 랭킹', body: `「${NAV_LABEL.stats}」에서 승률·강약점·맞대결을, 「${NAV_LABEL.ranking}」에서 티어 순위를 봅니다.` },
     ],
 }
 
@@ -65,7 +65,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
         summary: '기록이 쌓이면 채워집니다.',
         points: [
             '게임 하나(스코어 하나)를 한 경기로 셉니다. 6:4, 3:6으로 두 게임을 쳤으면 1승 1패입니다.',
-            '레이팅은 상대의 실력(NTRP)과 승패로 경기마다 오르내립니다.',
+            'NTRP는 가입 때 고른 값에서 출발해 상대의 NTRP와 승패로 경기마다 오르내립니다.',
+            '티어는 그 NTRP를 0.5씩 묶은 이름이고, 점수(P)는 티어 안에서의 위치입니다 — 100P가 되면 다음 티어로 올라갑니다.',
             `랭킹에는 5경기 이상 뛴 회원이 오릅니다. 「${NAV_LABEL.settings}」에서 통계를 비공개로 두면 순위와 타인 화면에서 빠집니다.`,
         ],
     },

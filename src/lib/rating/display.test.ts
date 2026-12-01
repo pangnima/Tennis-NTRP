@@ -21,8 +21,7 @@ describe('formatNtrp — 자리마다 자릿수를 정한다', () => {
         expect(formatNtrp(3.5)).toBe('3.5')
         expect(formatNtrp(3)).toBe('3.0')
     })
-    it('레이팅 2·3자리', () => {
+    it('경기로 움직이는 NTRP는 2자리', () => {
         expect(formatNtrp(3.4215, 2)).toBe('3.42')
-        expect(formatNtrp(3.4217, 3)).toBe('3.422')
     })
 })

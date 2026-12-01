@@ -64,7 +64,7 @@ export function MatchForm({ viewerId, initial, recentCourtNames, edit }: Props) 
                     surface={v.surface} onSurfaceChange={set('surface')}
                     courtName={v.courtName} onCourtNameChange={set('courtName')}
                     recentCourtNames={recentCourtNames}
-                    timeLabel="시작" surfaceHint={false} courtRequired
+                    timeLabel="시작" courtRequired
                     courtNo={{ value: v.courtNo, onChange: set('courtNo') }}
                     scheduleExtra={<MatchEndField start={v.playedTime} duration={v.duration} onChange={set('duration')} />}
                     scheduleNote={<MatchStartWarning playedAt={v.playedAt} playedTime={v.playedTime} show={!edit || scheduleChanged} />}

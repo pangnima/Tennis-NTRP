@@ -2,11 +2,11 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { CalendarPlus, PlusCircle } from 'lucide-react'
 
-import { ActionButton } from '@/components/common/action-button'
 import { DataList } from '@/components/common/data-list'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { GameSessionBlock } from '@/components/games/game-session'
+import { HomeEntryCard } from '@/components/home/home-entry-card'
 import { MATCH_HEAD, MatchCard } from '@/components/matches/match-card'
 import { CARD_BASE, CARD_HOVER, TEXT_LINK, TYPO } from '@/lib/design/tokens'
 import { groupGamesIntoSessions } from '@/lib/games/list'
@@ -35,7 +35,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 /**
- * 홈 — 들어오면 **할 수 있는 일**이 먼저 보인다: 경기 기록 · 매칭 만들기. 그 아래 숫자 셋, 내 다가오는 매칭, 최근 경기.
+ * 홈 — 들어오면 **할 수 있는 일**이 먼저 보인다: 게임 기록하기 · 매칭 만들기(같은 무게의 진입 카드 둘). 그 아래 숫자 셋, 내 다가오는 매칭, 최근 경기.
  * 자세한 통계는 「통계」의 일이다(기록이 없는 사람에게 빈 카드 열두 장을 먼저 보이지 않는다).
  */
 export default async function HomePage() {
@@ -52,7 +52,7 @@ export default async function HomePage() {
     const sessions = groupGamesIntoSessions(recent, recentMatches, hosted, headcounts).slice(0, 3)
     const summary = summarizeGames(games, user.id)
     const upcoming = splitMatchesByEnd(myMatches.filter((m) => !m.confirmedAt)).upcoming.slice(0, 3)
-    // 레이팅은 통계 화면과 같은 식으로 그 자리에서 계산한다 — 캐시(users.personal_ntrp)를 읽으면 두 화면의 숫자가 갈릴 수 있다
+    // NTRP(경기로 움직이는 값)는 통계 화면과 같은 식으로 그 자리에서 계산한다 — 캐시(users.personal_ntrp)를 읽으면 두 화면의 숫자가 갈릴 수 있다
     const snapshot = replayPersonalRatings(explodePersonalMatchSets(toPersonalMatches(games, user.id)), me?.ntrp ?? null, () => undefined)
     const rating = snapshot.matchesPlayed > 0 ? snapshot.rating : me?.ntrp
 
@@ -61,17 +61,13 @@ export default async function HomePage() {
             <PageHeader title={`${me?.name ?? ''}님, 오늘은 어떤 경기를 했나요?`} />
 
             <div className="grid grid-cols-2 gap-3">
-                <ActionButton href={RECORD_PATH} size="xl" variant="solid">
-                    <PlusCircle className="h-5 w-5" aria-hidden />{NAV_LABEL.record}
-                </ActionButton>
-                <ActionButton href="/matches/new" size="xl">
-                    <CalendarPlus className="h-5 w-5" aria-hidden />매칭 만들기
-                </ActionButton>
+                <HomeEntryCard href={RECORD_PATH} icon={PlusCircle} tone="record" title={NAV_LABEL.record} description="이미 친 경기의 스코어를 적습니다" />
+                <HomeEntryCard href="/matches/new" icon={CalendarPlus} tone="match" title="매칭 만들기" description="일정을 잡고 함께 칠 사람을 모읍니다" />
             </div>
 
             {summary.games === 0 ? (
                 <div className={cn(CARD_BASE, 'p-5')}>
-                    <p className={TYPO.h4}>첫 경기를 기록해 보세요</p>
+                    <p className={TYPO.h4}>첫 게임을 기록해 보세요</p>
                     <p className={cn(TYPO.body2Muted, 'mt-1 break-keep')}>
                         상대와 스코어만 넣으면 됩니다. 기록이 쌓이면 승률·강약점·랭킹이 채워집니다. 상대가 회원이 아니어도 괜찮습니다.
                     </p>
@@ -80,7 +76,7 @@ export default async function HomePage() {
                 <div className="grid grid-cols-3 gap-3">
                     <Stat label="경기" value={String(summary.games)} />
                     <Stat label="승률" value={summary.winRate == null ? '-' : `${summary.winRate}%`} />
-                    <Stat label="레이팅" value={rating == null ? '-' : formatNtrp(rating, 2)} />
+                    <Stat label="NTRP" value={rating == null ? '-' : formatNtrp(rating, 2)} />
                 </div>
             )}
 

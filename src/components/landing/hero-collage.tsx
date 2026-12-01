@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 const PILLS = [
     { label: '한 장으로 기록', position: 'lg:absolute lg:-left-10 lg:top-6' },
     { label: '저장 즉시 반영', position: 'lg:absolute lg:-left-4 lg:bottom-16' },
-    { label: '승률 · 레이팅 · 랭킹', position: 'lg:absolute lg:-right-4 lg:-bottom-4' },
+    { label: '승률 · NTRP · 랭킹', position: 'lg:absolute lg:-right-4 lg:-bottom-4' },
 ] as const
 
 /**

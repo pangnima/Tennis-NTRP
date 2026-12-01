@@ -55,7 +55,7 @@ export default async function ProfileOnboardingPage({ searchParams }: Props) {
                         <p className={TYPO.eyebrow}>ALMOST THERE</p>
                         <h1 className={`${TYPO.h2} mt-2`}>프로필을 완성해 주세요</h1>
                         <p className="mt-1.5 text-body2 text-muted-foreground break-keep">
-                            경기 통계와 레이팅에 쓰이는 정보입니다. 이름·성별·주력손·테니스 시작일·NTRP는 <b className="font-semibold text-foreground">한 번만 입력</b>하고 이후에는 바꿀 수 없습니다.
+                            경기 통계와 티어에 쓰이는 정보입니다. 이름·성별·주력손·테니스 시작일·NTRP는 <b className="font-semibold text-foreground">한 번만 입력</b>하고 이후에는 바꿀 수 없습니다.
                         </p>
                     </div>
 

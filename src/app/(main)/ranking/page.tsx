@@ -6,11 +6,11 @@ import { EmptyState } from '@/components/common/empty-state'
 import { LinkTabs } from '@/components/common/link-tabs'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
+import { TierEmblem } from '@/components/common/tier-emblem'
 import { TYPO } from '@/lib/design/tokens'
 import { NAV_LABEL } from '@/lib/nav-items'
 import { createClient } from '@/lib/supabase/server'
 import { cn } from '@/lib/utils'
-import { formatNtrp } from '@/lib/rating/display'
 
 export const metadata = { title: NAV_LABEL.ranking }
 
@@ -25,17 +25,25 @@ const TABS = [
     { key: 'doubles', label: '복식', href: '/ranking?kind=doubles' },
 ]
 
-const RANK_COLS = '@4xl:grid-cols-[3rem_minmax(0,1fr)_4.5rem_4.5rem_4.5rem_5rem]'
-const RANK_HEAD = { cols: RANK_COLS, labels: ['순위', '회원', '경기', '승', '승률', '레이팅'] } as const
+// 마지막 칸 = 아이콘 + 가장 긴 티어 이름(「다이아몬드」) + 「99P」가 한 줄에 서는 고정 폭
+const RANK_COLS = '@4xl:grid-cols-[3rem_minmax(0,1fr)_4.5rem_4.5rem_4.5rem_10rem]'
+const RANK_HEAD = { cols: RANK_COLS, labels: ['순위', '회원', '경기', '승', '승률', '티어 · 점수'] } as const
 const CARD_ONLY = '@max-4xl:rounded-lg @max-4xl:border @max-4xl:border-border @max-4xl:bg-card @max-4xl:px-4 @max-4xl:py-3'
 /** 숫자 칸 — 표 모드에서만 따로 선다(카드 모드는 이름 아래 한 줄로 합쳐 말한다) */
 const NUM = cn(TYPO.body2, 'hidden tabular-nums @4xl:block')
 /** 카드에서는 16px 굵게, 표에서는 14px */
 const STRONG = cn(TYPO.bodyStrong, 'tabular-nums @4xl:text-body2 @4xl:font-medium')
 
+/** 티어 · 점수 한 칸(「다이아몬드 95P」) — 표에서는 마지막 열, 카드에서는 이름 줄 오른쪽. 값이 없으면 「-」 */
+function RankTier({ rating, className }: { rating: number | null; className?: string }) {
+    if (rating == null) return <span className={cn(STRONG, className)}>-</span>
+    return <TierEmblem rating={Number(rating)} size={20} showProvisional={false} className={cn('shrink-0', className)} />
+}
+
 /**
- * 개인 랭킹 — 레이팅(개인 경기 기반 NTRP) 순. 탭은 "그 종목을 몇 경기 뛰었나"로 명단을 가른다
- * (레이팅은 종목을 가리지 않는 하나의 값이다). 통계를 비공개로 둔 회원은 오르지 않는다.
+ * 개인 랭킹 — **티어 + 점수**로 말한다(「골드 84P」). 순서는 경기로 움직인 NTRP의 내림차순이라 「티어 → 점수」 순서와 언제나 같고,
+ * NTRP 숫자 자체는 여기 그리지 않는다(숫자 = NTRP는 홈·통계, 랭킹 = 티어 + 점수 — 같은 값의 두 표현을 한 줄에 나란히 두지 않는다).
+ * 탭은 "그 종목을 몇 경기 뛰었나"로 명단을 가른다(값은 종목을 가리지 않는 하나다). 통계를 비공개로 둔 회원은 오르지 않는다.
  */
 export default async function RankingPage({ searchParams }: Props) {
     const supabase = await createClient()
@@ -49,7 +57,7 @@ export default async function RankingPage({ searchParams }: Props) {
 
     return (
         <PageContainer>
-            <PageHeader title={NAV_LABEL.ranking} description={`${MIN_GAMES}경기 이상 뛴 회원의 레이팅 순위입니다. 스코어 하나가 한 경기입니다`} />
+            <PageHeader title={NAV_LABEL.ranking} description={`${MIN_GAMES}경기 이상 뛴 회원의 티어 순위입니다. 스코어 하나가 한 경기입니다`} />
             <LinkTabs items={TABS} activeKey={kind} ariaLabel="랭킹 종목" />
             {rows.length === 0 ? (
                 <EmptyState size="md" title="아직 순위에 오른 회원이 없습니다" description={`${MIN_GAMES}경기를 채우면 순위에 오릅니다`} />
@@ -70,13 +78,17 @@ export default async function RankingPage({ searchParams }: Props) {
                             >
                                 <span className={cn(STRONG, 'w-8 shrink-0 text-center @4xl:w-auto @4xl:text-left')}>{i + 1}</span>
                                 <span className="min-w-0 flex-1 @4xl:contents">
-                                    <span className={cn(STRONG, 'block truncate', mine && 'font-semibold')}>{r.name}{mine && ' (나)'}</span>
+                                    {/* 카드에서는 이름 줄 오른쪽에 티어 · 점수 — 옆 칸에 두면 그 폭만큼 전적 줄이 두 줄로 접힌다 */}
+                                    <span className="flex items-center justify-between gap-2 @4xl:contents">
+                                        <span className={cn(STRONG, 'block min-w-0 truncate', mine && 'font-semibold')}>{r.name}{mine && ' (나)'}</span>
+                                        <RankTier rating={r.rating} className="@4xl:hidden" />
+                                    </span>
                                     <span className={cn(TYPO.body2, 'block tabular-nums @4xl:hidden')}>{r.games}경기 {r.wins}승 · 승률 {rate}%</span>
                                 </span>
                                 <span className={NUM}>{r.games}</span>
                                 <span className={NUM}>{r.wins}</span>
                                 <span className={NUM}>{rate}%</span>
-                                <span className={STRONG}>{r.rating == null ? '-' : formatNtrp(Number(r.rating), 2)}</span>
+                                <RankTier rating={r.rating} className="hidden @4xl:inline-flex" />
                             </Link>
                         )
                     })}

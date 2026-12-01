@@ -33,7 +33,7 @@ export function GameForm({ defaults, recentCourtNames }: Props) {
                     surface={s.surface} onSurfaceChange={s.setSurface}
                     courtName={s.courtName} onCourtNameChange={s.setCourtName}
                     recentCourtNames={recentCourtNames}
-                    timeLabel="시작" surfaceHint={false}
+                    timeLabel="시작"
                     courtNo={{ value: s.courtNo, onChange: s.setCourtNo }}
                     scheduleExtra={<MatchEndField start={s.playedTime} duration={s.duration} onChange={s.setDuration} />}
                 />

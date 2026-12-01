@@ -15,7 +15,7 @@ type SidebarProps = { userId?: string | null }
 
 /**
  * PC 사이드바(md 이상) — 모바일은 하단 탭(`MobileTabBar`)이 같은 메뉴를 맡는다.
- * 맨 위 노란 버튼이 「경기 기록」이고, 그 아래는 1뎁스 목록, 구분선 아래 사용 가이드.
+ * 맨 위 노란 버튼이 「게임 기록하기」이고, 그 아래는 1뎁스 목록, 구분선 아래 사용 가이드.
  */
 export function Sidebar({ userId }: SidebarProps) {
     const pathname = usePathname()
