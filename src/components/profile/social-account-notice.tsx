@@ -1,5 +1,4 @@
-import { CARD_BASE } from '@/lib/design/tokens'
-import { FIELD_LABEL as labelCls } from '@/components/common/field-class'
+import { CARD_BASE, TYPO } from '@/lib/design/tokens'
 
 type Props = {
     /** '구글' 같은 문장용 이름 */
@@ -16,9 +15,10 @@ type Props = {
  */
 export function SocialAccountNotice({ providerLabel }: Props) {
     return (
-        <div className={`${CARD_BASE} p-5 sm:p-6 space-y-1.5`}>
-            <p className={labelCls}>비밀번호</p>
-            <p className="text-body2 text-muted-foreground break-keep">
+        <div className={`${CARD_BASE} p-5 sm:p-6`}>
+            {/* 제목은 비밀번호 변경 카드와 같은 말·같은 모양 — 같은 자리다 */}
+            <h2 className={TYPO.h4}>비밀번호 변경</h2>
+            <p className={`${TYPO.caption} mt-1 break-keep`}>
                 {providerLabel} 계정으로 로그인하고 있어 이 계정에는 비밀번호가 없습니다.
             </p>
         </div>

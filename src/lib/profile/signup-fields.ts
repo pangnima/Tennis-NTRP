@@ -6,6 +6,8 @@
  * 닉네임은 프로필 설정에서 수정 가능해 이 모듈이 아니라 `nickname.ts`가 규칙을 쥔다.
  */
 
+import { RESERVED_WITHDRAWN_NAME } from '@/lib/profile/nickname'
+
 /** users_name_check(0079)와 동일 — 앞뒤 공백을 뺀 길이 */
 export const NAME_MAX_LEN = 20
 
@@ -22,6 +24,7 @@ export function validateName(value: string | null | undefined): string | null {
     if (name.length === 0) return '이름을 입력해 주세요.'
     if (name.length > NAME_MAX_LEN) return `이름은 ${NAME_MAX_LEN}자 이하여야 합니다.`
     if (/[0-9]/.test(name)) return '이름에는 숫자를 넣을 수 없습니다.'
+    if (name === RESERVED_WITHDRAWN_NAME) return '사용할 수 없는 이름입니다.'
     return null
 }
 

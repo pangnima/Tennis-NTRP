@@ -78,6 +78,24 @@ export function mapAuthQueryError(code: string | null | undefined): string | nul
     return QUERY_ERROR_MESSAGES[code] ?? null
 }
 
+// ── 로그인 화면이 쿼리로 받는 **안내** (`/login?notice=…`) ──────────────────
+// 오류가 아니라 "방금 끝난 일"이다 — 탈퇴·재설정은 끝나면 세션이 사라져 로그인 화면에 떨어지는데, 아무 말이 없으면
+// 됐는지 알 수 없다(12-01). 「페이지 이동이 따르면 알리지 않는다」의 예외: 도착한 화면이 결과를 보여 주지 못한다.
+
+export const PASSWORD_RESET_NOTICE = 'password_reset'
+export const ACCOUNT_DELETED_NOTICE = 'account_deleted'
+
+const QUERY_NOTICE_MESSAGES: Readonly<Record<string, string>> = {
+    [PASSWORD_RESET_NOTICE]: '비밀번호를 바꿨습니다. 새 비밀번호로 로그인해 주세요.',
+    [ACCOUNT_DELETED_NOTICE]: '탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다.',
+}
+
+/** `?notice=` 값 → 화면 문구. 모르는 값이면 null. */
+export function mapAuthQueryNotice(code: string | null | undefined): string | null {
+    if (!code) return null
+    return QUERY_NOTICE_MESSAGES[code] ?? null
+}
+
 // ── 비밀번호 찾기 화면이 쿼리로 받는 신호 (`/forgot-password?error=…`) ────────
 // `/auth/confirm`이 만료·재사용된 재설정 링크를 이곳으로 돌려보낸다(Week 61). 위 QUERY_ERROR_MESSAGES는
 // 로그인 화면 전용이라 섞지 않는다 — 착지 화면이 다르면 상수도 따로 둔다.

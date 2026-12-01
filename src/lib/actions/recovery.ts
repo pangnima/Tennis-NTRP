@@ -4,11 +4,11 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 
 import { AUTH_MAIL_ENABLED } from '@/lib/auth/auth-mail-mode'
-import { lookupFailureMessage, mapAuthError } from '@/lib/auth/auth-error-messages'
+import { lookupFailureMessage, mapAuthError, PASSWORD_RESET_NOTICE } from '@/lib/auth/auth-error-messages'
 import { looksLikeEmail, normalizeEmail } from '@/lib/auth/email'
 import type { FindIdResult } from '@/lib/auth/find-id'
 import { classifyLoginInput } from '@/lib/auth/login-id'
-import { validatePassword } from '@/lib/auth/password-policy'
+import { PASSWORD_MISMATCH_MESSAGE, validatePassword } from '@/lib/auth/password-policy'
 import { recoveryState } from '@/lib/auth/recovery-guard'
 import { lookupFindId, lookupLoginEmail, sendRecoveryMail } from '@/lib/auth/server-lookup'
 import { createClient } from '@/lib/supabase/server'
@@ -91,7 +91,7 @@ export async function resetPasswordAction(_prev: { error: string } | null, formD
     const newPassword = formData.get('new_password') as string
     const weak = validatePassword(newPassword)
     if (weak) return { error: weak }
-    if (newPassword !== formData.get('confirm_password')) return { error: '새 비밀번호가 일치하지 않습니다' }
+    if (newPassword !== formData.get('confirm_password')) return { error: PASSWORD_MISMATCH_MESSAGE }
 
     const { error } = await supabase.auth.updateUser({ password: newPassword })
     if (error) return { error: mapAuthError(error.message) }
@@ -99,5 +99,5 @@ export async function resetPasswordAction(_prev: { error: string } | null, formD
     // 비밀번호를 잃어버린 사람의 다른 기기 세션도 함께 끊는다
     await supabase.auth.signOut({ scope: 'global' })
     revalidatePath('/', 'layout')
-    redirect('/login')
+    redirect(`/login?notice=${PASSWORD_RESET_NOTICE}`)
 }

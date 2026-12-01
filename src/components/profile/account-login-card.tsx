@@ -1,6 +1,7 @@
 import { FIELD_LABEL as labelCls, FIELD_READONLY as readonlyFieldCls } from '@/components/common/field-class'
 import { EmailChangeButton } from '@/components/profile/email-change-button'
 import { AUTH_MAIL_ENABLED } from '@/lib/auth/auth-mail-mode'
+import { isPlaceholderEmail } from '@/lib/auth/email'
 import { CARD_BASE, TYPO } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
 
@@ -21,8 +22,10 @@ type Props = {
  */
 export function AccountLoginCard({ loginId, email, hasPassword, providerLabel }: Props) {
     const canChange = hasPassword && AUTH_MAIL_ENABLED
+    // provider가 이메일을 주지 않은 계정(카카오) — 자리 채움 주소를 진짜처럼 보이지 않는다
+    const noEmail = !email || isPlaceholderEmail(email)
     const hint = !hasPassword
-        ? `${providerLabel ?? '소셜'} 계정의 이메일입니다.`
+        ? noEmail ? `${providerLabel ?? '소셜'} 계정으로 로그인합니다. 받은 이메일이 없습니다.` : `${providerLabel ?? '소셜'} 계정의 이메일입니다.`
         : canChange
             ? '아이디·비밀번호 찾기 메일을 받는 주소입니다.'
             : '아이디·비밀번호 찾기에 쓰는 주소입니다. 주소가 틀렸으면 운영자에게 문의해 주세요.'
@@ -46,7 +49,7 @@ export function AccountLoginCard({ loginId, email, hasPassword, providerLabel }:
             <div>
                 <p className={labelCls}>이메일</p>
                 <div className="flex items-center gap-2">
-                    <div className={cn(readonlyFieldCls, 'min-w-0 flex-1 truncate')}>{email ?? '-'}</div>
+                    <div className={cn(readonlyFieldCls, 'min-w-0 flex-1 truncate')}>{noEmail ? '이메일 없음' : email}</div>
                     {canChange && <EmailChangeButton />}
                 </div>
                 <p className={cn(TYPO.caption, 'mt-1.5 break-keep')}>{hint}</p>

@@ -2,7 +2,8 @@ import { redirect } from 'next/navigation'
 import { ActionButton } from '@/components/common/action-button'
 
 import { createClient } from '@/lib/supabase/server'
-import { isSafeNext } from '@/lib/supabase/middleware'
+import { providesRealName } from '@/lib/auth/account-providers'
+import { isSafeNext } from '@/lib/auth/safe-next'
 import { HOME_PATH } from '@/lib/nav-items'
 import { needsProfileOnboarding } from '@/lib/profile/onboarding-gate'
 import { logoutAction } from '@/lib/actions/auth'
@@ -54,13 +55,14 @@ export default async function ProfileOnboardingPage({ searchParams }: Props) {
                         <p className={TYPO.eyebrow}>ALMOST THERE</p>
                         <h1 className={`${TYPO.h2} mt-2`}>프로필을 완성해 주세요</h1>
                         <p className="mt-1.5 text-body2 text-muted-foreground break-keep">
-                            경기 통계와 레이팅에 쓰이는 정보입니다. NTRP·성별·주력손은 <b className="font-semibold text-foreground">한 번만 입력</b>하고 이후에는 바꿀 수 없습니다.
+                            경기 통계와 레이팅에 쓰이는 정보입니다. 이름·성별·주력손·테니스 시작일·NTRP는 <b className="font-semibold text-foreground">한 번만 입력</b>하고 이후에는 바꿀 수 없습니다.
                         </p>
                     </div>
 
                     <ProfileOnboardingForm
                         next={safeNext}
-                        defaultName={profile?.name ?? ''}
+                        // provider가 준 표시명이 실명일 때만 미리 채운다 — 카카오는 닉네임을 줘서, 그대로 두면 변경 불가인 이름으로 박힌다
+                        defaultName={providesRealName(user.app_metadata?.provider) ? (profile?.name ?? '') : ''}
                         defaultNickname={profile?.nickname ?? ''}
                         defaultProfileImage={profile?.profile_image ?? null}
                         defaultPhone={account?.phone ?? ''}
@@ -70,7 +72,7 @@ export default async function ProfileOnboardingPage({ searchParams }: Props) {
 
                     {/* 다른 계정으로 들어온 사람의 탈출구 — 이 화면에는 헤더가 없다 */}
                     <form action={logoutAction} className="mt-6 text-center">
-                        <ActionButton type="submit" variant="ghost" size="xs">
+                        <ActionButton type="submit" variant="ghost" size="sm">
                             다른 계정으로 로그인
                         </ActionButton>
                     </form>

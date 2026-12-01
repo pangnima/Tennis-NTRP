@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 
 import { createClient } from '@/lib/supabase/server'
-import { isSafeNext } from '@/lib/supabase/middleware'
+import { isSafeNext } from '@/lib/auth/safe-next'
 import { resolveInviteLanding } from '@/lib/matches/invite-landing'
 import { HOME_PATH } from '@/lib/nav-items'
 import { parseYearMonth, toStartDateString } from '@/lib/format/year-month'

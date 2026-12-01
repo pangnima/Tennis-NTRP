@@ -5,12 +5,8 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import type { Database } from '@/types/supabase'
 import { HOME_PATH } from '@/lib/nav-items'
+import { isSafeNext } from '@/lib/auth/safe-next'
 import { supabaseEnv } from '@/lib/supabase/env'
-
-// 오픈 리다이렉트 방지: 같은 사이트 내부 경로(/ 로 시작, // 프로토콜상대 제외)만 허용.
-export function isSafeNext(next: string | null | undefined): next is string {
-    return !!next && next.startsWith('/') && !next.startsWith('//')
-}
 
 export async function updateSession(request: NextRequest) {
     // supabaseResponse를 초기화한 뒤 setAll 내부에서 재생성하는 이유:

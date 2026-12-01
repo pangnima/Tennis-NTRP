@@ -15,3 +15,11 @@ export function looksLikeEmail(value: string | null | undefined): boolean {
 }
 
 export const EMAIL_TAKEN_MESSAGE = '이미 가입된 이메일입니다.'
+
+/**
+ * 진짜 주소가 아닌 자리 채움인가 — provider가 이메일을 주지 않으면(카카오) 트리거 `handle_new_user`가
+ * `<uuid>@no-email.local`을 넣는다(0084, `users.email`이 NOT NULL이라). 화면은 이 값을 주소로 보이지 않는다.
+ */
+export function isPlaceholderEmail(value: string | null | undefined): boolean {
+    return normalizeEmail(value).endsWith('@no-email.local')
+}

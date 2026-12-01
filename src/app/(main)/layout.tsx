@@ -16,7 +16,8 @@ import { createClient } from '@/lib/supabase/server'
  * 화면이든 들어오면 `/onboarding/profile`로 보낸다(그 페이지는 (main) 밖이라 루프가 없다). 헤더용 프로필 조회에
  * `ntrp` 한 컬럼만 더 실어 게이트가 쿼리를 늘리지 않는다.
  *
- * /guide·/terms·/privacy는 보호 라우트가 아니라 비로그인도 이 레이아웃으로 들어온다 — 그때는 메뉴가 비고 탭이 없다.
+ * /guide는 보호 라우트가 아니라 비로그인도 이 레이아웃으로 들어온다 — 그때는 메뉴가 비고 탭이 없다.
+ * /terms·/privacy는 여기 없다(`(legal)` 그룹, 12-01) — 게이트에 걸린 소셜 가입자도 동의 전에 읽을 수 있어야 한다.
  */
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
     const supabase = await createClient()

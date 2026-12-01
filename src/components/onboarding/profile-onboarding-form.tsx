@@ -5,6 +5,7 @@ import { useActionState, useState } from 'react'
 import { ActionButton } from '@/components/common/action-button'
 import { AvatarUploadField } from '@/components/auth/avatar-upload-field'
 import { ConsentCheckbox } from '@/components/auth/consent-checkbox'
+import { FormError } from '@/components/common/form-error'
 import { NameField } from '@/components/auth/name-field'
 import { NicknameField } from '@/components/auth/nickname-field'
 import { NICKNAME_TAKEN_MESSAGE } from '@/lib/profile/nickname'
@@ -45,6 +46,8 @@ export function ProfileOnboardingForm({ next, defaultName, defaultNickname, defa
     const [tennisMissing, setTennisMissing] = useState(true)
     const [avatarError, setAvatarError] = useState(false)
     const [agreed, setAgreed] = useState(false)
+    // 휴대폰 형식이 틀린 동안 잠근다 — 내 정보 화면과 같게(전에는 여기만 안 잠겼다)
+    const [phoneInvalid, setPhoneInvalid] = useState(false)
 
     return (
         <form action={formAction} className="space-y-5">
@@ -66,7 +69,7 @@ export function ProfileOnboardingForm({ next, defaultName, defaultNickname, defa
                 />
             </div>
 
-            <PhoneField defaultValue={defaultPhone} />
+            <PhoneField defaultValue={defaultPhone} onInvalidChange={setPhoneInvalid} />
 
             <div className="h-px bg-border" />
 
@@ -76,19 +79,16 @@ export function ProfileOnboardingForm({ next, defaultName, defaultNickname, defa
             <ConsentCheckbox checked={agreed} onChange={setAgreed} />
 
             {/* 닉네임 충돌은 필드가 자기 자리에서 말한다(F-18) — 여기 공통 줄까지 그리면 「사용 가능」과 「이미 사용 중」이 동시에 보인다 */}
-            {state?.error && state.error !== NICKNAME_TAKEN_MESSAGE && (
-                <p className="text-body2 text-destructive bg-destructive/10 border border-destructive/20 rounded-md px-3 py-2">
-                    {state.error}
-                </p>
-            )}
+            <FormError>{state?.error !== NICKNAME_TAKEN_MESSAGE ? state?.error : null}</FormError>
 
+            {/* 계정은 이미 있다 — 「회원가입」이 아니라 가입을 끝내는 버튼이다 */}
             <ActionButton
                 variant="solid" size="lg"
                 type="submit"
-                disabled={isPending || nicknameTaken || tennisMissing || avatarError}
+                disabled={isPending || nicknameTaken || tennisMissing || avatarError || phoneInvalid}
                 className="w-full mt-2"
             >
-                {isPending ? '가입 중...' : '회원가입'}
+                {isPending ? '저장 중...' : '가입 완료'}
             </ActionButton>
         </form>
     )

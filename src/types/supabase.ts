@@ -489,7 +489,7 @@ export type Database = {
           dominant_hand: string | null
           email: string
           gender: string | null
-          id: string
+          id: string
           login_id: string | null
           name: string
           nickname: string
@@ -509,7 +509,7 @@ export type Database = {
           dominant_hand?: string | null
           email: string
           gender?: string | null
-          id: string
+          id: string
           login_id?: string | null
           name: string
           nickname: string
@@ -529,7 +529,7 @@ export type Database = {
           dominant_hand?: string | null
           email?: string
           gender?: string | null
-          id?: string
+          id?: string
           login_id?: string | null
           name?: string
           nickname?: string
@@ -607,6 +607,7 @@ export type Database = {
       decide_application: { Args: { p_approve: boolean; p_match_id: string; p_user_id: string }; Returns: undefined }
       delete_game: { Args: { p_game_id: string }; Returns: string[] }
       delete_match: { Args: { p_match_id: string }; Returns: undefined }
+      delete_my_account: { Args: never; Returns: undefined }
       get_match_invite_token: { Args: { p_match_id: string }; Returns: string }
       get_member_rankings: {
         Args: { p_kind?: string; p_limit?: number; p_min_games?: number }

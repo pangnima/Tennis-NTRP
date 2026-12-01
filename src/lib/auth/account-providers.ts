@@ -19,9 +19,47 @@ export type ProviderSignals = {
     providers?: readonly string[] | null
 }
 
-const PROVIDER_LABELS: Readonly<Record<string, string>> = {
-    google: '구글',
-    kakao: '카카오',
+export type SocialProviderId = 'kakao' | 'google'
+
+export type SocialProvider = {
+    id: SocialProviderId
+    /** 문장에 넣는 이름 — 「구글 계정으로 가입했습니다」 */
+    label: string
+    /** 버튼 문구 */
+    buttonLabel: string
+    /** 로그인 버튼을 내보이고 액션이 받는가 — 꺼진 provider는 화면에도 액션에도 없다 */
+    enabled: boolean
+    /** provider가 주는 표시명이 실명인가 — 카카오는 닉네임이라 변경 불가인 「이름」 칸에 미리 채우지 않는다 */
+    providesRealName: boolean
+}
+
+/**
+ * **소셜 provider 목록의 단일 출처**(12-01) — 버튼(`SocialLoginButtons`)·액션의 허용 검사(`signInWithOAuthAction`)·
+ * 문장용 이름이 모두 여기서 읽는다. 순서가 곧 버튼 순서다(카카오가 먼저).
+ *
+ * ⚠ `enabled`는 코드 상수라 dev·prod가 함께 켜진다. 카카오를 켜기 전에 **prod 대시보드의 Kakao 설정**이 먼저다
+ * (ROADMAP 「카카오 붙이는 날」). 마크와 버튼 색은 `components/auth/provider-marks.tsx`가 같은 id로 든다.
+ */
+export const SOCIAL_PROVIDERS: readonly SocialProvider[] = [
+    { id: 'kakao', label: '카카오', buttonLabel: '카카오로 계속하기', enabled: false, providesRealName: false },
+    { id: 'google', label: '구글', buttonLabel: 'Google로 계속하기', enabled: true, providesRealName: true },
+]
+
+const findProvider = (id: unknown): SocialProvider | undefined => SOCIAL_PROVIDERS.find((p) => p.id === id)
+
+/** 지금 로그인 버튼을 내보이는 provider — 목록 순서대로 */
+export function enabledSocialProviders(): readonly SocialProvider[] {
+    return SOCIAL_PROVIDERS.filter((p) => p.enabled)
+}
+
+/** 액션이 받아도 되는 provider인가 — 버튼이 없는 provider를 손으로 보낸 요청은 거절한다 */
+export function isEnabledSocialProvider(id: unknown): id is SocialProviderId {
+    return findProvider(id)?.enabled === true
+}
+
+/** 이 provider가 준 이름을 실명으로 믿어도 되는가. 모르는 provider면 false(비워 두고 직접 적게 한다) */
+export function providesRealName(provider: string | null | undefined): boolean {
+    return findProvider(provider)?.providesRealName === true
 }
 
 /** 두 신호를 합친 provider 목록(중복 제거). 둘 다 비면 빈 배열 = "모른다" */
@@ -53,5 +91,5 @@ export function socialProviderLabel(signals: ProviderSignals): string | null {
 
 /** provider 식별자 하나의 표시명 — 아이디 찾기(0086)처럼 신호 없이 이름만 있을 때 */
 export function providerLabel(provider: string): string | null {
-    return PROVIDER_LABELS[provider] ?? null
+    return findProvider(provider)?.label ?? null
 }

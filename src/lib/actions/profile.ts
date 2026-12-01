@@ -8,7 +8,7 @@ import { checkIdentityFields, isNicknameConflict } from '@/lib/profile/identity-
 import { NICKNAME_TAKEN_MESSAGE } from '@/lib/profile/nickname'
 import { AVATAR_UPLOAD_FAILED, avatarExtension, avatarFileError } from '@/lib/profile/avatar-limits'
 import { hasPasswordIdentity } from '@/lib/auth/account-providers'
-import { validatePassword } from '@/lib/auth/password-policy'
+import { PASSWORD_MISMATCH_MESSAGE, validatePassword } from '@/lib/auth/password-policy'
 import { validateEmailChange } from '@/lib/auth/email-change'
 import { AUTH_MAIL_ENABLED } from '@/lib/auth/auth-mail-mode'
 import { mapAuthError } from '@/lib/auth/auth-error-messages'
@@ -24,7 +24,7 @@ export async function updateProfileAction(
     const {
         data: { user },
     } = await supabase.auth.getUser()
-    if (!user) return { error: '로그인이 필요합니다' }
+    if (!user) return { error: '로그인이 필요합니다.' }
 
     // 가입 폼과 같은 검증을 본다 — 여기에 없으면 가입 후 프로필에서 남의 닉네임으로 바꾸는 우회로가 남는다.
     const identity = checkIdentityFields({
@@ -121,7 +121,7 @@ export async function updatePasswordAction(
     const {
         data: { user },
     } = await supabase.auth.getUser()
-    if (!user) return { error: '로그인이 필요합니다' }
+    if (!user) return { error: '로그인이 필요합니다.' }
 
     // 노출 조건과 짝을 맞춘 가드 — 화면에서 폼을 뺐으면 액션도 거절해야 한다(0072).
     // 덤으로 비밀번호 없는 계정에 대한 무의미한 signInWithPassword 시도가 사라진다(시도 제한 소모도).
@@ -135,16 +135,19 @@ export async function updatePasswordAction(
 
     const weak = validatePassword(newPassword)
     if (weak) return { error: weak }
-    if (newPassword !== confirmPassword) return { error: '새 비밀번호가 일치하지 않습니다' }
+    if (newPassword !== confirmPassword) return { error: PASSWORD_MISMATCH_MESSAGE }
 
     const { error: signInError } = await supabase.auth.signInWithPassword({
         email: user.email!,
         password: currentPassword,
     })
-    if (signInError) return { error: '현재 비밀번호가 올바르지 않습니다' }
+    if (signInError) return { error: '현재 비밀번호가 올바르지 않습니다.' }
 
     const { error } = await supabase.auth.updateUser({ password: newPassword })
     if (error) return { error: mapAuthError(error.message) }
+
+    // 비밀번호를 바꿨으면 다른 기기의 세션은 끊는다(12-01) — 지금 이 세션(위에서 다시 로그인한 것)만 남는다
+    await supabase.auth.signOut({ scope: 'others' })
 
     return { error: '', success: true }
 }
@@ -160,7 +163,7 @@ export async function changeEmailAction(newEmail: string, currentPassword: strin
     if (!AUTH_MAIL_ENABLED) return { error: '지금은 이메일을 바꿀 수 없습니다. 운영자에게 문의해 주세요.' }
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user?.email) return { error: '로그인이 필요합니다' }
+    if (!user?.email) return { error: '로그인이 필요합니다.' }
     if (!hasPasswordIdentity({ identities: user.identities, providers: user.app_metadata?.providers })) {
         return { error: '소셜 계정의 이메일은 여기서 바꿀 수 없습니다.' }
     }
@@ -169,7 +172,7 @@ export async function changeEmailAction(newEmail: string, currentPassword: strin
     if (!check.ok) return { error: check.error }
 
     const { error: signInError } = await supabase.auth.signInWithPassword({ email: user.email, password: currentPassword })
-    if (signInError) return { error: '현재 비밀번호가 올바르지 않습니다' }
+    if (signInError) return { error: '현재 비밀번호가 올바르지 않습니다.' }
 
     const { error } = await supabase.auth.updateUser({ email: check.email })
     if (error) return { error: mapAuthError(error.message) }

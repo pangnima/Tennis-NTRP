@@ -2,37 +2,48 @@ import Link from 'next/link'
 
 import { LoginForm } from '@/components/auth/login-form'
 import { LoginHero } from '@/components/auth/login-hero'
-import { mapAuthQueryError } from '@/lib/auth/auth-error-messages'
+import { SocialLoginButtons } from '@/components/auth/social-login-buttons'
+import { BrandLogo } from '@/components/common/brand-logo'
+import { FormError } from '@/components/common/form-error'
+import { Notice } from '@/components/common/notice'
+import { mapAuthQueryError, mapAuthQueryNotice } from '@/lib/auth/auth-error-messages'
+import { readRequestBrowser } from '@/lib/auth/request-browser'
+import { isSafeNext } from '@/lib/auth/safe-next'
 import { TYPO } from '@/lib/design/tokens'
 
 export default async function LoginPage({
     searchParams,
 }: {
-    searchParams: Promise<{ next?: string; error?: string }>
+    searchParams: Promise<{ next?: string; error?: string; notice?: string }>
 }) {
-    const { next, error } = await searchParams
+    const { next, error, notice } = await searchParams
     // 오픈 리다이렉트 방지: 내부 경로만 폼으로 전달
-    const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : undefined
+    const safeNext = isSafeNext(next) ? next : undefined
+    const browser = await readRequestBrowser(safeNext ? `/login?next=${encodeURIComponent(safeNext)}` : '/login')
+    // 폼 밖에서 온 신호 둘 — 오류(소셜 콜백 실패·탈퇴 계정)와 안내(방금 끝난 재설정·탈퇴)
+    const errorMessage = mapAuthQueryError(error)
+    const noticeMessage = mapAuthQueryNotice(notice)
+
     return (
-        <div className="grid h-screen w-full lg:grid-cols-2">
+        <div className="grid h-full w-full lg:grid-cols-2">
             <LoginHero />
 
             <div className="flex items-center justify-center overflow-y-auto bg-background px-6 py-10 lg:justify-start lg:pl-16 xl:pl-24">
                 <div className="w-full max-w-sm">
+                    {/* 모바일에는 왼쪽 패널이 없다 — 로고(랜딩으로 가는 길)를 여기서 보인다 */}
+                    <Link href="/" className="mb-10 inline-flex text-foreground lg:hidden" aria-label="BASELINE 홈">
+                        <BrandLogo size="md" />
+                    </Link>
                     <p className={TYPO.eyebrow}>WELCOME BACK</p>
                     <h1 className={`${TYPO.h2} mt-2`}>다시 만나서 반가워요</h1>
-                    <p className="mt-2 text-body2 text-muted-foreground">
-                        계정이 없으신가요?{' '}
-                        <Link
-                            href={safeNext ? `/signup?next=${encodeURIComponent(safeNext)}` : '/signup'}
-                            className="font-semibold text-foreground underline underline-offset-2 hover:opacity-80"
-                        >
-                            회원가입
-                        </Link>
-                    </p>
 
-                    <div className="mt-8">
-                        <LoginForm next={safeNext} notice={mapAuthQueryError(error) ?? undefined} />
+                    <div className="mt-8 space-y-5">
+                        {noticeMessage && <Notice variant="inline" tone="win">{noticeMessage}</Notice>}
+                        <FormError>{errorMessage}</FormError>
+                        <LoginForm
+                            next={safeNext}
+                            social={<SocialLoginButtons next={safeNext} inApp={browser.inApp} currentUrl={browser.currentUrl} />}
+                        />
                     </div>
                 </div>
             </div>

@@ -5,15 +5,16 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { randomAvatarPath } from '@/lib/default-images'
-import { DELETED_ACCOUNT_MESSAGE, INVALID_CREDENTIALS_MESSAGE, isRateLimited, lookupFailureMessage, mapAuthError, OAUTH_ERROR_PARAM, RATE_LIMITED_MESSAGE } from '@/lib/auth/auth-error-messages'
-import { isSafeNext } from '@/lib/supabase/middleware'
+import { ACCOUNT_DELETED_NOTICE, DELETED_ACCOUNT_MESSAGE, INVALID_CREDENTIALS_MESSAGE, isRateLimited, lookupFailureMessage, mapAuthError, OAUTH_ERROR_PARAM, RATE_LIMITED_MESSAGE } from '@/lib/auth/auth-error-messages'
+import { isEnabledSocialProvider, PASSWORD_PROVIDER } from '@/lib/auth/account-providers'
+import { isSafeNext } from '@/lib/auth/safe-next'
 import { parseYearMonth, toStartDateString } from '@/lib/format/year-month'
 import { isGenderValue, isHandValue, isSignupNtrp, resolveRacketBrand, normalizeRacketModel } from '@/lib/profile/signup-fields'
 import { checkIdentityFields } from '@/lib/profile/identity-fields'
 import { NICKNAME_TAKEN_MESSAGE } from '@/lib/profile/nickname'
 import { avatarExtension, avatarFileError } from '@/lib/profile/avatar-limits'
 import { EMAIL_TAKEN_MESSAGE, normalizeEmail } from '@/lib/auth/email'
-import { validatePassword, WEAK_PASSWORD_NOTICE } from '@/lib/auth/password-policy'
+import { PASSWORD_MISMATCH_MESSAGE, validatePassword, WEAK_PASSWORD_NOTICE } from '@/lib/auth/password-policy'
 import { classifyLoginInput, LOGIN_ID_TAKEN_MESSAGE, LOGIN_WITH_EMAIL_MESSAGE, normalizeLoginId, validateLoginId } from '@/lib/auth/login-id'
 import { lookupLoginEmail } from '@/lib/auth/server-lookup'
 import { resolveInviteLanding } from '@/lib/matches/invite-landing'
@@ -86,7 +87,7 @@ export async function signupAction(
 
     // 비밀번호 확인 일치 검증 (클라이언트 검증의 서버 측 방어선)
     if (passwordConfirm !== null && password !== passwordConfirm) {
-        return { error: '비밀번호가 일치하지 않습니다.' }
+        return { error: PASSWORD_MISMATCH_MESSAGE }
     }
 
     // 개인정보 수집·이용 동의 — 폼의 required는 브라우저가 지키는 것이라 서버에서 한 번 더 본다.
@@ -215,49 +216,45 @@ export async function signupAction(
 
 export async function logoutAction() {
     const supabase = await createClient()
-    await supabase.auth.signOut()
+    // 이 기기만 — `signOut()`의 기본값은 모든 기기(global)라, 휴대폰에서 로그아웃하면 PC까지 끊겼다(12-01)
+    await supabase.auth.signOut({ scope: 'local' })
     revalidatePath('/', 'layout')
     redirect('/login')
 }
 
-// 계정(서비스) 탈퇴 — soft delete(익명화).
-// 물리 삭제는 과거 경기(player FK SET NULL)·레이팅(CASCADE)을 손상시키므로,
-// users 행을 보존하고 개인정보만 익명화한 뒤 deleted_at에 탈퇴 시각을 기록한다.
-export async function deleteAccountAction(): Promise<{ error: string } | null> {
+const AVATAR_EXTENSIONS = ['png', 'jpg', 'webp'] as const
+
+/**
+ * 회원 탈퇴(0115) — RPC `delete_my_account` 하나가 한 트랜잭션으로 한다: 내가 연 매칭 정리(스코어 없으면 삭제 · 있으면 모집 마감)
+ * → 참가만 한 예정 매칭에서 나가기 → `users` 익명화(경기 기록은 '탈퇴한 회원'으로 남는다) → **로그인 계정(auth) 삭제**.
+ * 로그인 계정까지 지우므로 같은 이메일·같은 소셜 계정으로 다시 가입할 수 있다(새 계정 — 기록은 이어지지 않는다).
+ *
+ * 비밀번호 계정은 현재 비밀번호를 다시 받는다(되돌릴 수 없는 일 — 열려 있는 기기에서 남이 누르지 못하게).
+ * 판정은 identity에 `email`이 **있는가**다 — 신호가 비면 true가 되는 `hasPasswordIdentity`를 쓰면 소셜 계정이 탈퇴하지 못한다.
+ */
+export async function deleteAccountAction(currentPassword?: string): Promise<{ error: string } | null> {
     const supabase = await createClient()
-    const {
-        data: { user },
-    } = await supabase.auth.getUser()
-    if (!user) return { error: '로그인이 필요합니다' }
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: '로그인이 필요합니다.' }
 
-    // 개인정보 익명화 + 탈퇴 마킹. 과거 경기/레이팅의 player id는 보존되어 '탈퇴한 회원'으로 표시된다.
-    const { error } = await supabase
-        .from('users')
-        .update({
-            name: '탈퇴한 회원',
-            nickname: '탈퇴한 회원',
-            email: `deleted+${user.id}@deleted.local`,
-            // 부분 유니크 인덱스(0085)에서 빠져 떠난 사람의 아이디를 다음 사람이 쓸 수 있다
-            login_id: null,
-            phone: null,
-            profile_image: null,
-            gender: null,
-            dominant_hand: null,
-            tennis_start_date: null,
-            racket_brand: null,
-            racket_model: null,
-            // 개인 레이팅도 익명화(F-pre-8). `ntrp`는 남긴다 — `ntrp is null`이 온보딩 게이트의 권위 술어라(0084)
-            // 비우면 다른 탭에 남은 세션이 완성 화면으로 밀려 익명화된 행을 되살릴 수 있다. 화면은 deletedAt으로 감춘다
-            personal_ntrp: null,
-            stats_hidden: true,
-            deleted_at: new Date().toISOString(),
-        })
-        .eq('id', user.id)
-    if (error) return { error: error.message }
+    const needsPassword = (user.identities ?? []).some((i) => i.provider === PASSWORD_PROVIDER)
+    if (needsPassword) {
+        if (!currentPassword || !user.email) return { error: '현재 비밀번호를 입력해 주세요.' }
+        const { error: signInError } = await supabase.auth.signInWithPassword({ email: user.email, password: currentPassword })
+        if (signInError) return { error: '현재 비밀번호가 올바르지 않습니다.' }
+    }
 
-    await supabase.auth.signOut()
+    // 올린 프로필 사진 — 로그인 계정이 지워진 뒤에는 토큰이 통할지 알 수 없어 RPC 앞에 둔다. 실패해도 탈퇴는 계속한다
+    await supabase.storage.from('avatars').remove(AVATAR_EXTENSIONS.map((ext) => `${user.id}/avatar.${ext}`))
+
+    const { error } = await supabase.rpc('delete_my_account')
+    // DB 오류 원문(`protected_column` 등)은 화면에 내지 않는다
+    if (error) return { error: '탈퇴를 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' }
+
+    // 서버의 세션은 이미 지워졌다 — 이 기기의 쿠키만 치운다
+    await supabase.auth.signOut({ scope: 'local' })
     revalidatePath('/', 'layout')
-    redirect('/login')
+    redirect(`/login?notice=${ACCOUNT_DELETED_NOTICE}`)
 }
 
 /**
@@ -273,8 +270,8 @@ export async function deleteAccountAction(): Promise<{ error: string } | null> {
  */
 export async function signInWithOAuthAction(formData: FormData): Promise<void> {
     const provider = formData.get('provider')
-    // 카카오는 콘솔 설정(비즈 앱 전환·Client Secret)이 끝나면 버튼만 노출하면 된다 — 배선은 같다.
-    if (provider !== 'google' && provider !== 'kakao') redirect('/login')
+    // 버튼을 내보이는 provider만 받는다(목록의 `enabled` — `lib/auth/account-providers.ts`). 꺼 둔 카카오를 손으로 보낸 요청은 거절
+    if (!isEnabledSocialProvider(provider)) redirect('/login')
 
     const rawNext = formData.get('next')
     const next = typeof rawNext === 'string' && isSafeNext(rawNext) ? rawNext : null

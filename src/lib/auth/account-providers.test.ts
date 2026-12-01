@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-    authProviders, hasPasswordIdentity, socialProviderLabel,
+    authProviders, enabledSocialProviders, hasPasswordIdentity, isEnabledSocialProvider, providesRealName,
+    SOCIAL_PROVIDERS, socialProviderLabel,
 } from './account-providers'
 
 describe('hasPasswordIdentity — 비밀번호 변경 폼을 내보일지 가르는 술어', () => {
@@ -34,6 +35,23 @@ describe('hasPasswordIdentity — 비밀번호 변경 폼을 내보일지 가르
 
     it('모르는 provider만 있으면 비밀번호는 없다고 본다', () => {
         expect(hasPasswordIdentity({ providers: ['apple'] })).toBe(false)
+    })
+})
+
+describe('SOCIAL_PROVIDERS — provider 목록의 단일 출처', () => {
+    it('버튼은 켜진 provider만, 목록 순서대로 — 지금은 구글 하나(카카오는 꺼 둠)', () => {
+        expect(enabledSocialProviders().map((p) => p.id)).toEqual(['google'])
+        expect(SOCIAL_PROVIDERS.map((p) => p.id)).toEqual(['kakao', 'google'])
+    })
+
+    it('액션은 켜진 provider만 받는다 — 꺼 둔 카카오·모르는 값은 거절', () => {
+        expect(isEnabledSocialProvider('google')).toBe(true)
+        for (const v of ['kakao', 'apple', '', null, undefined, 1]) expect(isEnabledSocialProvider(v), String(v)).toBe(false)
+    })
+
+    it('실명을 주는 provider만 이름 칸을 미리 채운다 — 카카오는 닉네임이다', () => {
+        expect(providesRealName('google')).toBe(true)
+        for (const v of ['kakao', 'email', 'apple', null, undefined]) expect(providesRealName(v), String(v)).toBe(false)
     })
 })
 

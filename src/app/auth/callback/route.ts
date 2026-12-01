@@ -6,11 +6,14 @@
 import { type NextRequest } from 'next/server'
 
 import { createClient } from '@/lib/supabase/server'
-import { isSafeNext } from '@/lib/supabase/middleware'
+import { isSafeNext } from '@/lib/auth/safe-next'
 import { DELETED_ERROR_PARAM, OAUTH_ERROR_PARAM } from '@/lib/auth/auth-error-messages'
 import { redirectTo } from '@/lib/auth/route-redirect'
 import { HOME_PATH } from '@/lib/nav-items'
 import { PROFILE_ONBOARDING_PATH } from '@/lib/profile/onboarding-gate'
+
+/** provider 동의 화면에서 사용자가 취소했을 때 돌아오는 값 — 실패가 아니라 본인의 선택이다 */
+const CANCELLED = 'access_denied'
 
 export async function GET(request: NextRequest) {
     const { searchParams } = request.nextUrl
@@ -18,19 +21,28 @@ export async function GET(request: NextRequest) {
     const rawNext = searchParams.get('next')
     const next = isSafeNext(rawNext) ? rawNext : null
 
-    const fail = (reason: string) => redirectTo(request, `/login?error=${reason}`)
+    // 로그인 화면으로 되돌린다 — 가려던 곳(`next`)은 들고 간다(초대 링크로 와서 한 번 실패해도 초대가 끊기지 않게).
+    // reason이 없으면 배너를 그리지 않는다.
+    const back = (reason?: string) => {
+        const query = new URLSearchParams()
+        if (reason) query.set('error', reason)
+        if (next) query.set('next', next)
+        const qs = query.toString()
+        return redirectTo(request, qs ? `/login?${qs}` : '/login')
+    }
 
-    if (!code) return fail(OAUTH_ERROR_PARAM)
+    // 동의 화면에서 취소한 것은 오류로 알리지 않는다(12-01 — 전에는 「소셜 로그인에 실패했습니다」가 떴다)
+    if (!code) return back(searchParams.get('error') === CANCELLED ? undefined : OAUTH_ERROR_PARAM)
 
     const supabase = await createClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
-    if (error) return fail(OAUTH_ERROR_PARAM)
+    if (error) return back(OAUTH_ERROR_PARAM)
 
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return fail(OAUTH_ERROR_PARAM)
+    if (!user) return back(OAUTH_ERROR_PARAM)
 
-    // 탈퇴 차단 — loginAction과 같은 집합을 봐야 한다. 이 검사가 없으면 익명화된
-    // '탈퇴한 회원'이 소셜 경로로 그대로 로그인된다(비밀번호 경로에만 있던 구멍).
+    // 탈퇴 차단 — 0115부터 탈퇴는 로그인 계정까지 지우므로 평소에는 걸리지 않는다. 그 전에 탈퇴한 계정과,
+    // 로그인 계정 삭제가 빠진 행을 위한 안전망이다. 이 검사가 없으면 익명화된 '탈퇴한 회원'이 그대로 로그인된다.
     const { data: profile } = await supabase
         .from('users')
         .select('deleted_at, ntrp')
@@ -39,7 +51,7 @@ export async function GET(request: NextRequest) {
 
     if (profile?.deleted_at) {
         await supabase.auth.signOut()
-        return fail(DELETED_ERROR_PARAM)
+        return back(DELETED_ERROR_PARAM)
     }
 
     // 테니스 정보가 비어 있으면 완성 화면으로. 게이트는 (main) 레이아웃에도 있지만,

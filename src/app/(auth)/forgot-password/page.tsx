@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ForgotPasswordForm } from '@/components/auth/forgot-password-form'
 import { PasswordResetContactNotice } from '@/components/auth/password-reset-contact-notice'
 import { BrandLogo } from '@/components/common/brand-logo'
+import { FormError } from '@/components/common/form-error'
 import { mapResetQueryError } from '@/lib/auth/auth-error-messages'
 import { AUTH_MAIL_ENABLED } from '@/lib/auth/auth-mail-mode'
 
@@ -31,11 +32,7 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
                                 : '비밀번호를 잊으셨나요? 아래 안내를 따라 주세요.'}
                         </p>
                     </div>
-                    {notice && (
-                        <p className="mb-4 text-body2 text-destructive bg-destructive/10 border border-destructive/20 rounded-md px-3 py-2">
-                            {notice}
-                        </p>
-                    )}
+                    <FormError className="mb-4">{notice}</FormError>
                     {AUTH_MAIL_ENABLED ? <ForgotPasswordForm /> : <PasswordResetContactNotice />}
                     <p className="mt-6 text-center text-body2 text-muted-foreground">
                         <Link href="/find-id" className={linkCls}>아이디 찾기</Link>

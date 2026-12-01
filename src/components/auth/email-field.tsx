@@ -14,8 +14,9 @@ type Props = {
 /**
  * 가입용 이메일 입력 — 타이핑이 멈추면 이미 가입된 주소인지 물어 곧바로 말한다.
  *
- * 이미 가입된 주소라면 **[로그인]·[비밀번호 찾기] 탈출구를 함께 준다** — "이미 가입됨"만 말하고
- * 끝내면 비밀번호를 잊은 사람이 막다른 길에 선다.
+ * 이미 가입된 주소라면 **[로그인]·[아이디 찾기] 탈출구를 함께 준다** — "이미 가입됨"만 말하고
+ * 끝내면 막다른 길에 선다. 로그인은 아이디로 하므로(0113) 주소만 기억하는 사람에게 먼저 필요한 것은 아이디다
+ * (비밀번호 찾기는 로그인 화면과 아이디 찾기 결과에 있다).
  */
 export function EmailField({ onTakenChange }: Props) {
     const [value, setValue] = useState('')
@@ -38,7 +39,7 @@ export function EmailField({ onTakenChange }: Props) {
             {EMAIL_TAKEN_MESSAGE}{' '}
             <Link href="/login" className="underline underline-offset-2">로그인</Link>
             {' · '}
-            <Link href="/forgot-password" className="underline underline-offset-2">비밀번호 찾기</Link>
+            <Link href="/find-id" className="underline underline-offset-2">아이디 찾기</Link>
         </>
     ) : checking ? '확인 중...' : '아이디·비밀번호 찾기 메일을 받는 주소입니다. 정확히 적어 주세요.'
 

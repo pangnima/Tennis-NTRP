@@ -5,7 +5,7 @@
 > provider 메타데이터 **실측 결과는 §5의 [실측 완료] 블록**에 적었다.
 > 상태 확인은 `curl "$SUPABASE_URL/auth/v1/settings" -H "apikey: $ANON_KEY"` → `external.google: true`.
 > **카카오는 배선만 있고 버튼을 노출하지 않았다** — 켜려면 §4.2를 마친 뒤
-> `social-login-buttons.tsx`의 `PROVIDERS`에 한 줄을 더한다(액션은 이미 `kakao`를 받아들인다).
+> `lib/auth/account-providers.ts`의 `SOCIAL_PROVIDERS`에서 카카오를 `enabled: true`로 바꾼다(12-01 — 버튼·액션 허용 검사·문장용 이름이 이 목록 하나를 읽는다. 마크와 노랑 버튼은 `provider-marks.tsx`에 준비돼 있다). 그 전에 할 일은 ROADMAP 「카카오 붙이는 날」.
 > 실제 구현이 계획과 갈린 곳은 §5·§6·§7 각 절 머리의 **[구현됨]** 메모에 적었다.
 >
 > 이 문서는 **콘솔에서 손으로 할 일**과 **코드로 할 일**을 갈라 적는다.
@@ -455,7 +455,7 @@ NTRP 3.0이 박히는 창을 아예 만들지 않았기 때문이다 — 원래 
 - `raw_user_meta_data` 실측(§5) — 특히 이메일 미동의 계정에 `email` 키가 **아예 없는지**(0084의 폴백이 도는지).
 - 사진 호스트가 `k.kakaocdn.net`이어도 아바타는 `<img>`라 **config 변경이 필요 없다**(위 1번).
 - `socialProviderLabel`이 `kakao → '카카오'`를 이미 안다.
-- `social-login-buttons.tsx`의 `PROVIDERS`에 한 줄만 더하면 된다(액션은 이미 `kakao`를 받아들인다).
+- `SOCIAL_PROVIDERS`(`lib/auth/account-providers.ts`)의 카카오를 `enabled: true`로 — 꺼져 있는 동안은 액션도 카카오를 거절한다(12-01). 카카오가 주는 표시명은 닉네임이라 완성 화면의 「이름」 칸은 비워 둔다(`providesRealName`).
 
 ### ⚠ 탈퇴로는 재가입 테스트를 할 수 없다
 

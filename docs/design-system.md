@@ -81,7 +81,7 @@
 | `components/ui/*` | shadcn 생성물(수정 금지) |
 | `lib/og/brand.ts` | OG 이미지(Satori)는 CSS 변수를 못 읽는다 — 값이 라이트 토큰과 같은지 테스트가 본다 |
 | `app/layout.tsx` `themeColor` | 브라우저 크롬 색 — 같은 이유, 같은 검사 |
-| `components/auth/provider-marks.tsx` | 구글 브랜드 마크(제3자 가이드) |
+| `components/auth/provider-marks.tsx` | 소셜 provider의 브랜드 마크와 브랜드색 버튼 면(구글 마크 · 카카오 마크와 노랑 — 제3자 가이드의 색이라 우리 토큰으로 옮기지 않는다) |
 | `public/empty/*.svg` | 빈 상태 그림 — 브랜드 옐로우가 박혀 있다. 브랜드색을 바꾸면 함께 바꾼다 |
 
 ---

@@ -1,100 +1,72 @@
 'use client'
 
 import Link from 'next/link'
-import { fieldClass, FIELD_LABEL as labelCls } from '@/components/common/field-class'
-import { useActionState, useState } from 'react'
-import { Eye, EyeOff } from 'lucide-react'
+import { useActionState, useState, type ReactNode } from 'react'
 
-import { SocialLoginButtons } from '@/components/auth/social-login-buttons'
-import { ActionButton } from '@/components/common/action-button'
+import { AuthDivider } from '@/components/auth/auth-divider'
 import { authButtonClass } from '@/components/auth/auth-button-class'
+import { ActionButton } from '@/components/common/action-button'
+import { FormError } from '@/components/common/form-error'
+import { PasswordField } from '@/components/common/password-field'
+import { TextField } from '@/components/common/text-field'
 import { loginAction } from '@/lib/actions/auth'
-import { cn } from '@/lib/utils'
 
-export function LoginForm({ next, notice }: { next?: string; notice?: string }) {
+type Props = {
+    next?: string
+    /** 소셜 버튼 — 페이지(서버)가 앱 안 브라우저를 판정해 그려서 넘긴다 */
+    social: ReactNode
+}
+
+// 누르는 영역을 글자보다 크게(위아래 8px) — 작은 글자 링크를 손가락으로 누른다
+const helpLinkCls = 'inline-block py-2 hover:text-foreground'
+
+/**
+ * 로그인 폼. 순서 = 아이디·비밀번호 → [로그인] → 「또는」 소셜 → 맨 아래 [회원가입](한 번만 말한다).
+ * 아이디는 controlled다 — React 19가 액션 뒤에 폼을 리셋해, 비밀번호만 틀려도 아이디를 다시 적어야 했다(12-01).
+ * 비밀번호는 비워지는 것이 맞다.
+ */
+export function LoginForm({ next, social }: Props) {
     const [state, formAction, isPending] = useActionState(loginAction, null)
-    const [showPassword, setShowPassword] = useState(false)
+    const [identifier, setIdentifier] = useState('')
 
     return (
         <div className="space-y-5">
-            {/* 소셜 콜백 등 **폼 밖에서** 온 실패 신호 — 폼 상태(state.error)와 출처가 달라 자리도 위다 */}
-            {notice && (
-                <p className="text-body2 text-destructive bg-destructive/10 border border-destructive/20 rounded-md px-3 py-2">
-                    {notice}
-                </p>
-            )}
-
             <form action={formAction} className="space-y-4">
                 {next && <input type="hidden" name="next" value={next} />}
-                <div>
-                    <label htmlFor="identifier" className={labelCls}>아이디</label>
-                    {/* 로그인은 아이디만(0113) — 이메일을 넣으면 서버가 「아이디로 로그인합니다」라고 바로잡는다 */}
-                    <input
-                        id="identifier" name="identifier" type="text"
-                        placeholder="아이디를 입력하세요"
-                        required autoComplete="username" autoCapitalize="none" spellCheck={false}
-                        className={fieldClass()}
-                    />
-                </div>
-
-                <div>
-                    <div className="flex items-center justify-between">
-                        <label htmlFor="password" className={labelCls}>비밀번호</label>
-                        <span className="mb-1.5 text-caption text-muted-foreground">
-                            <Link href="/find-id" tabIndex={-1} className="hover:text-foreground">아이디 찾기</Link>
+                {/* 로그인은 아이디만(0113) — 이메일을 넣으면 서버가 「아이디로 로그인합니다」라고 바로잡는다 */}
+                <TextField
+                    id="identifier" name="identifier" type="text" label="아이디" placeholder="아이디를 입력하세요"
+                    required autoComplete="username" autoCapitalize="none" spellCheck={false}
+                    value={identifier} onChange={(e) => setIdentifier(e.target.value)}
+                />
+                <PasswordField
+                    id="password" name="password" label="비밀번호" placeholder="비밀번호를 입력하세요"
+                    required autoComplete="current-password"
+                    labelAside={(
+                        <span className="text-caption text-muted-foreground">
+                            <Link href="/find-id" className={helpLinkCls}>아이디 찾기</Link>
                             {' · '}
-                            <Link href="/forgot-password" tabIndex={-1} className="hover:text-foreground">비밀번호 찾기</Link>
+                            <Link href="/forgot-password" className={helpLinkCls}>비밀번호 찾기</Link>
                         </span>
-                    </div>
-                    <div className="relative">
-                        <input
-                            id="password" name="password"
-                            type={showPassword ? 'text' : 'password'}
-                            placeholder="비밀번호를 입력하세요"
-                            required autoComplete="current-password"
-                            className={cn(fieldClass(), 'pr-10')}
-                        />
-                        <button
-                            type="button"
-                            tabIndex={-1}
-                            onClick={() => setShowPassword((v) => !v)}
-                            aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 표시'}
-                            className="absolute inset-y-0 right-0 grid w-10 place-items-center text-muted-foreground hover:text-foreground"
-                        >
-                            {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                        </button>
-                    </div>
-                </div>
+                    )}
+                />
 
-                {state?.error && (
-                    <p className="text-body2 text-destructive bg-destructive/10 border border-destructive/20 rounded-md px-3 py-2">
-                        {state.error}
-                    </p>
-                )}
+                <FormError>{state?.error}</FormError>
 
                 <ActionButton variant="solid" size="lg" type="submit" disabled={isPending} className="w-full">
                     {isPending ? '로그인 중...' : '로그인'}
                 </ActionButton>
             </form>
 
-            {/* 회원가입 유도 — 시인성을 위해 소셜 로그인 위로 배치 */}
+            <AuthDivider />
+            {social}
+
             <div className="space-y-2 pt-1">
                 <p className="text-center text-caption text-muted-foreground">계정이 없으신가요?</p>
-                <Link
-                    href={next ? `/signup?next=${encodeURIComponent(next)}` : '/signup'}
-                    className={authButtonClass('outline')}
-                >
+                <Link href={next ? `/signup?next=${encodeURIComponent(next)}` : '/signup'} className={authButtonClass('outline')}>
                     회원가입
                 </Link>
             </div>
-
-            <div className="flex items-center gap-3 text-caption text-muted-foreground">
-                <span className="h-px flex-1 bg-border" />
-                OR
-                <span className="h-px flex-1 bg-border" />
-            </div>
-
-            <SocialLoginButtons next={next} />
         </div>
     )
 }

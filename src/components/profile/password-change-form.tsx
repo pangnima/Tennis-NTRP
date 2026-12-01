@@ -1,72 +1,67 @@
 'use client'
 
 import { notify } from '@/lib/feedback/notify'
-import { useActionState, useEffect, useRef, useState } from 'react'
+import { useActionState, useState } from 'react'
 import { PasswordRulesHint } from '@/components/auth/password-rules-hint'
 import { ActionButton } from '@/components/common/action-button'
+import { FormError } from '@/components/common/form-error'
+import { PasswordField } from '@/components/common/password-field'
 import { updatePasswordAction } from '@/lib/actions/profile'
-import { PASSWORD_MIN_LEN } from '@/lib/auth/password-policy'
-import { CARD_BASE } from '@/lib/design/tokens'
-import { TextField } from '@/components/common/text-field'
+import { PASSWORD_MIN_LEN, PASSWORD_MISMATCH_MESSAGE } from '@/lib/auth/password-policy'
+import { CARD_BASE, TYPO } from '@/lib/design/tokens'
+import { cn } from '@/lib/utils'
 
+const EMPTY = { current: '', next: '', confirm: '' }
+type PasswordState = Awaited<ReturnType<typeof updatePasswordAction>>
+
+/**
+ * 내 정보의 비밀번호 변경. 세 칸이 controlled다 — React 19가 액션 뒤에 폼을 리셋해, 현재 비밀번호 하나만 틀려도
+ * 셋을 다 다시 적어야 했다(12-01). **성공했을 때만** 비운다. 바꾸면 다른 기기는 로그아웃된다(`updatePasswordAction`).
+ */
 export function PasswordChangeForm() {
-    const [state, formAction, isPending] = useActionState(updatePasswordAction, null)
-    const formRef = useRef<HTMLFormElement>(null)
-    // 체크리스트가 입력값을 읽어야 하므로 새 비밀번호만 controlled
-    const [newPassword, setNewPassword] = useState('')
+    const [values, setValues] = useState(EMPTY)
+    // 액션을 한 겹 싸서 성공한 그 자리에서 칸을 비우고 알린다(effect로 상태를 뒤따라 고치지 않는다)
+    const [state, formAction, isPending] = useActionState(async (prev: PasswordState, formData: FormData) => {
+        const result = await updatePasswordAction(prev, formData)
+        if (result?.success) {
+            setValues(EMPTY)
+            notify.success('비밀번호를 바꿨습니다. 다른 기기에서는 로그아웃됩니다')
+        }
+        return result
+    }, null)
+    const mismatch = values.confirm.length > 0 && values.next !== values.confirm
 
-    useEffect(() => {
-        if (!state?.success) return
-        formRef.current?.reset()
-        notify.success('비밀번호를 바꿨습니다')
-    }, [state])
+    const set = (key: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement>) => setValues((prev) => ({ ...prev, [key]: e.target.value }))
 
     return (
-        <form
-            ref={formRef}
-            action={formAction}
-            // reset()이 reset 이벤트를 쏘므로 controlled 값도 여기서 비운다
-            onReset={() => setNewPassword('')}
-            className={`${CARD_BASE} p-5 sm:p-6 space-y-4`}
-        >
+        <form action={formAction} className={cn(CARD_BASE, 'p-5 sm:p-6 space-y-4')}>
             <div>
-                <p className="text-body2 font-semibold text-foreground">비밀번호 변경</p>
-                <p className="text-body2 text-muted-foreground mt-0.5">현재 비밀번호를 확인 후 새 비밀번호로 변경합니다.</p>
+                <h2 className={TYPO.h4}>비밀번호 변경</h2>
+                <p className={cn(TYPO.caption, 'mt-1 break-keep')}>현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다.</p>
             </div>
 
-            <div className="h-px bg-border" />
-
-            <TextField
-                id="current_password" name="current_password" type="password" label="현재 비밀번호"
-                placeholder="현재 비밀번호 입력" required autoComplete="current-password"
+            <PasswordField
+                id="current_password" name="current_password" label="현재 비밀번호" placeholder="현재 비밀번호 입력"
+                required autoComplete="current-password" value={values.current} onChange={set('current')}
             />
 
             <div>
-                <TextField
-                    id="new_password" name="new_password" type="password" label="새 비밀번호"
-                    placeholder="영문·숫자·특수문자" required minLength={PASSWORD_MIN_LEN} autoComplete="new-password"
-                    value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
+                <PasswordField
+                    id="new_password" name="new_password" label="새 비밀번호" placeholder="영문·숫자·특수문자"
+                    required minLength={PASSWORD_MIN_LEN} autoComplete="new-password" value={values.next} onChange={set('next')}
                 />
-                <PasswordRulesHint value={newPassword} className="mt-1.5" />
+                <PasswordRulesHint value={values.next} className="mt-1.5" />
             </div>
 
-            <TextField
-                id="confirm_password" name="confirm_password" type="password" label="새 비밀번호 확인"
-                placeholder="새 비밀번호 재입력" required autoComplete="new-password"
+            <PasswordField
+                id="confirm_password" name="confirm_password" label="새 비밀번호 확인" placeholder="새 비밀번호 재입력"
+                required autoComplete="new-password" value={values.confirm} onChange={set('confirm')}
+                aria-invalid={mismatch} message={mismatch ? PASSWORD_MISMATCH_MESSAGE : undefined} messageTone="destructive"
             />
 
-            {state?.error && (
-                <p className="text-body2 text-destructive bg-destructive/10 border border-destructive/20 rounded-md px-3 py-2">
-                    {state.error}
-                </p>
-            )}
+            <FormError>{state?.error}</FormError>
 
-            <ActionButton
-                variant="solid" size="lg"
-                type="submit"
-                disabled={isPending}
-                className="w-full"
-            >
+            <ActionButton variant="solid" size="lg" type="submit" disabled={isPending || mismatch} className="w-full">
                 {isPending ? '변경 중...' : '비밀번호 변경'}
             </ActionButton>
         </form>

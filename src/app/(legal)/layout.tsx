@@ -1,0 +1,22 @@
+import Link from 'next/link'
+
+import { BrandLogo } from '@/components/common/brand-logo'
+
+/**
+ * 약관·개인정보처리방침의 얇은 틀(12-01) — 로고와 본문뿐이다. **`(main)` 밖에 둔다**: 그 레이아웃의 프로필 완성 게이트가
+ * 소셜 가입자를 완성 화면으로 돌려보내, 동의 체크박스의 약관 링크를 눌러도 약관을 읽을 수 없었다.
+ * 라우트 그룹이라 주소(`/terms`·`/privacy`)는 그대로다 — 구글 동의 화면에 등록한 두 주소가 바뀌지 않는다.
+ * 로고는 랜딩으로 가고, 로그인한 사람은 미들웨어가 홈으로 보낸다.
+ */
+export default function LegalLayout({ children }: { children: React.ReactNode }) {
+    return (
+        <div className="h-dvh overflow-y-auto bg-background text-foreground">
+            <header className="border-b border-border px-4 py-4 md:px-6">
+                <Link href="/" className="inline-flex text-foreground" aria-label="BASELINE 홈">
+                    <BrandLogo size="md" />
+                </Link>
+            </header>
+            <main className="p-4 md:p-6">{children}</main>
+        </div>
+    )
+}

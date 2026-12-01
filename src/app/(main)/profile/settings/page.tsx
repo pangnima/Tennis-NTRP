@@ -4,7 +4,8 @@ import { ProfileSettingsForm } from '@/components/profile/profile-settings-form'
 import { AccountLoginCard } from '@/components/profile/account-login-card'
 import { PasswordChangeForm } from '@/components/profile/password-change-form'
 import { SocialAccountNotice } from '@/components/profile/social-account-notice'
-import { hasPasswordIdentity, socialProviderLabel } from '@/lib/auth/account-providers'
+import { hasPasswordIdentity, PASSWORD_PROVIDER, socialProviderLabel } from '@/lib/auth/account-providers'
+import { logoutAction } from '@/lib/actions/auth'
 import { DeleteAccountButton } from '@/components/profile/delete-account-button'
 import { ActionButton } from '@/components/common/action-button'
 import { PageContainer } from '@/components/common/page-container'
@@ -63,7 +64,16 @@ export default async function ProfileSettingsPage() {
                 {hasPassword
                     ? <PasswordChangeForm />
                     : <SocialAccountNotice providerLabel={providerLabel ?? '소셜'} />}
-                <DeleteAccountButton />
+                {/* 로그아웃 — 모바일은 「내 정보」 탭이 이 화면이라 여기 있어야 찾는다(서랍 맨 아래에만 있었다) */}
+                <form action={logoutAction} className={cn(CARD_BASE, 'flex items-center justify-between gap-3 p-5 sm:p-6')}>
+                    <div>
+                        <h2 className={TYPO.h4}>로그아웃</h2>
+                        <p className={cn(TYPO.caption, 'mt-1 break-keep')}>이 기기에서 로그아웃합니다.</p>
+                    </div>
+                    <ActionButton type="submit" size="sm">로그아웃</ActionButton>
+                </form>
+                {/* 탈퇴의 비밀번호 확인은 identity에 `email`이 **있을 때만** — 모르면 묻지 않는다(소셜 계정이 탈퇴하지 못하면 안 된다) */}
+                <DeleteAccountButton hasPassword={(user.identities ?? []).some((i) => i.provider === PASSWORD_PROVIDER)} />
             </div>
         </PageContainer>
     )

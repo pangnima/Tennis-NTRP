@@ -1,62 +1,42 @@
 'use client'
 
 import { useActionState, useState } from 'react'
-import { fieldClass, FIELD_LABEL as labelCls } from '@/components/common/field-class'
-import { Eye, EyeOff } from 'lucide-react'
 
 import { PasswordRulesHint } from '@/components/auth/password-rules-hint'
 import { ActionButton } from '@/components/common/action-button'
+import { FormError } from '@/components/common/form-error'
+import { PasswordField } from '@/components/common/password-field'
 import { resetPasswordAction } from '@/lib/actions/recovery'
-import { PASSWORD_MIN_LEN } from '@/lib/auth/password-policy'
-import { TextField } from '@/components/common/text-field'
-import { cn } from '@/lib/utils'
+import { PASSWORD_MIN_LEN, PASSWORD_MISMATCH_MESSAGE } from '@/lib/auth/password-policy'
 
 export function ResetPasswordForm() {
     const [state, formAction, isPending] = useActionState(resetPasswordAction, null)
-    const [showPassword, setShowPassword] = useState(false)
-    // 체크리스트가 입력값을 읽어야 하므로 controlled — 서버 에러 뒤에도 값이 남는 덤이 있다
+    // 두 칸 모두 controlled — 체크리스트·일치 검사가 값을 읽고, 서버 오류 뒤에도 값이 남는다
     const [password, setPassword] = useState('')
+    const [confirm, setConfirm] = useState('')
+    const mismatch = confirm.length > 0 && password !== confirm
 
     return (
         <form action={formAction} className="space-y-4">
             <div>
-                <label htmlFor="new_password" className={labelCls}>새 비밀번호</label>
-                <div className="relative">
-                    <input
-                        id="new_password" name="new_password"
-                        type={showPassword ? 'text' : 'password'}
-                        placeholder="영문·숫자·특수문자"
-                        required minLength={PASSWORD_MIN_LEN} autoComplete="new-password"
-                        value={password} onChange={(e) => setPassword(e.target.value)}
-                        className={cn(fieldClass(), 'pr-10')}
-                    />
-                    <button
-                        type="button"
-                        tabIndex={-1}
-                        onClick={() => setShowPassword((v) => !v)}
-                        aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 표시'}
-                        className="absolute inset-y-0 right-0 grid w-10 place-items-center text-muted-foreground hover:text-foreground"
-                    >
-                        {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                    </button>
-                </div>
+                <PasswordField
+                    id="new_password" name="new_password" label="새 비밀번호" placeholder="영문·숫자·특수문자"
+                    required minLength={PASSWORD_MIN_LEN} autoComplete="new-password"
+                    value={password} onChange={(e) => setPassword(e.target.value)}
+                />
                 <PasswordRulesHint value={password} className="mt-1.5" />
             </div>
 
-            <TextField
-                id="confirm_password" name="confirm_password" label="새 비밀번호 확인"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="비밀번호를 다시 입력하세요"
+            <PasswordField
+                id="confirm_password" name="confirm_password" label="새 비밀번호 확인" placeholder="비밀번호를 다시 입력하세요"
                 required minLength={PASSWORD_MIN_LEN} autoComplete="new-password"
+                value={confirm} onChange={(e) => setConfirm(e.target.value)}
+                aria-invalid={mismatch} message={mismatch ? PASSWORD_MISMATCH_MESSAGE : undefined} messageTone="destructive"
             />
 
-            {state?.error && (
-                <p className="text-body2 text-destructive bg-destructive/10 border border-destructive/20 rounded-md px-3 py-2">
-                    {state.error}
-                </p>
-            )}
+            <FormError>{state?.error}</FormError>
 
-            <ActionButton variant="solid" size="lg" type="submit" disabled={isPending} className="w-full">
+            <ActionButton variant="solid" size="lg" type="submit" disabled={isPending || mismatch} className="w-full">
                 {isPending ? '변경 중...' : '비밀번호 변경'}
             </ActionButton>
         </form>

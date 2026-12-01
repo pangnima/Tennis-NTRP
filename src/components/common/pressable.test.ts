@@ -35,8 +35,7 @@ const RAW_BUTTON_ALLOWED = new Set([
     'components/common/member-search/member-result-row.tsx',   // 검색 결과 행(행 전체가 선택 영역)
     'components/auth/avatar-upload-field.tsx',                 // 사진 선택 영역
     'components/profile/profile-avatar-field.tsx',             // 사진 선택 영역
-    'components/auth/login-form.tsx',                          // 입력칸 안의 비밀번호 보기 아이콘
-    'components/auth/reset-password-form.tsx',                 // 입력칸 안의 비밀번호 보기 아이콘
+    'components/common/password-field.tsx',                    // 입력칸 안의 비밀번호 보기 아이콘(로그인·가입·재설정·변경 공용)
 ])
 
 /**

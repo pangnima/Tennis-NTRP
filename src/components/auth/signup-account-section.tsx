@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react'
 import { EmailField } from '@/components/auth/email-field'
 import { LoginIdField } from '@/components/auth/login-id-field'
 import { PasswordRulesHint } from '@/components/auth/password-rules-hint'
-import { PASSWORD_MIN_LEN, unmetPasswordRules } from '@/lib/auth/password-policy'
-import { TextField } from '@/components/common/text-field'
+import { PasswordField } from '@/components/common/password-field'
+import { PASSWORD_MIN_LEN, PASSWORD_MISMATCH_MESSAGE, unmetPasswordRules } from '@/lib/auth/password-policy'
 
 type Props = {
     /** 제출 버튼을 잠글 때 쓴다. 참조가 고정된 함수를 넘길 것(effect 의존성) */
@@ -24,6 +24,7 @@ type Props = {
  * 비밀번호 두 칸이 controlled인 이유는 서버 에러로 돌아왔을 때 React 19의 form action이
  * 폼을 리셋하기 때문이다(같은 이유가 `signup-tennis-section.tsx` 주석에도 적혀 있다).
  * 검증이 늘수록 실패가 잦아지므로 다시 적게 하는 대가가 커진다.
+ * 모바일에서는 두 칸을 한 줄씩 놓는다 — 보기 토글이 들어가 반 폭에는 좁다.
  */
 export function SignupAccountSection({ onMismatchChange, onWeakChange, onEmailTakenChange, onLoginIdTakenChange }: Props) {
     const [password, setPassword] = useState('')
@@ -45,23 +46,23 @@ export function SignupAccountSection({ onMismatchChange, onWeakChange, onEmailTa
             <LoginIdField onTakenChange={onLoginIdTakenChange} />
             <EmailField onTakenChange={onEmailTakenChange} />
 
-            <div className="grid grid-cols-2 gap-3">
-                <TextField
-                    id="password" name="password" type="password" label="비밀번호 *"
-                    placeholder="영문·숫자·특수문자" required minLength={PASSWORD_MIN_LEN} autoComplete="new-password"
-                    value={password} onChange={(e) => setPassword(e.target.value)}
-                />
-                <TextField
-                    id="password_confirm" name="password_confirm" type="password" label="비밀번호 확인 *"
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-start">
+                <div>
+                    <PasswordField
+                        id="password" name="password" label="비밀번호 *"
+                        placeholder="영문·숫자·특수문자" required minLength={PASSWORD_MIN_LEN} autoComplete="new-password"
+                        value={password} onChange={(e) => setPassword(e.target.value)}
+                    />
+                    <PasswordRulesHint value={password} className="mt-1.5" />
+                </div>
+                <PasswordField
+                    id="password_confirm" name="password_confirm" label="비밀번호 확인 *"
                     placeholder="다시 입력" required autoComplete="new-password"
                     value={passwordConfirm} onChange={(e) => setPasswordConfirm(e.target.value)}
                     aria-invalid={mismatch}
+                    message={mismatch ? PASSWORD_MISMATCH_MESSAGE : undefined} messageTone="destructive"
                 />
             </div>
-            <PasswordRulesHint value={password} className="-mt-3" />
-            {mismatch && (
-                <p className="-mt-3 text-caption text-destructive">비밀번호가 일치하지 않습니다.</p>
-            )}
         </>
     )
 }

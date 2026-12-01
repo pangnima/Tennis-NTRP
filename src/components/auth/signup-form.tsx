@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react'
 import { ActionButton } from '@/components/common/action-button'
 import { AvatarUploadField } from '@/components/auth/avatar-upload-field'
 import { ConsentCheckbox } from '@/components/auth/consent-checkbox'
+import { FormError } from '@/components/common/form-error'
 import { NameField } from '@/components/auth/name-field'
 import { NicknameField } from '@/components/auth/nickname-field'
 import { NICKNAME_TAKEN_MESSAGE } from '@/lib/profile/nickname'
@@ -31,6 +32,11 @@ export function SignupForm({ next }: { next?: string }) {
     const [avatarError, setAvatarError] = useState(false)
     // 동의 체크도 state로 — 서버 거절 뒤 폼 리셋에 날아가지 않게(F-17)
     const [agreed, setAgreed] = useState(false)
+
+    const blockers = [
+        loginIdTaken && '아이디', emailTaken && '이메일', (pwWeak || pwMismatch) && '비밀번호',
+        nicknameTaken && '닉네임', avatarError && '프로필 사진',
+    ].filter((v): v is string => Boolean(v))
 
     return (
         <form action={formAction} className="space-y-5">
@@ -67,10 +73,11 @@ export function SignupForm({ next }: { next?: string }) {
             <ConsentCheckbox checked={agreed} onChange={setAgreed} />
 
             {/* 닉네임 충돌은 필드가 자기 자리에서 말한다(F-18) — 여기 공통 줄까지 그리면 「사용 가능」과 「이미 사용 중」이 동시에 보인다 */}
-            {state?.error && state.error !== NICKNAME_TAKEN_MESSAGE && (
-                <p className="text-body2 text-destructive bg-destructive/10 border border-destructive/20 rounded-md px-3 py-2">
-                    {state.error}
-                </p>
+            <FormError>{state?.error !== NICKNAME_TAKEN_MESSAGE ? state?.error : null}</FormError>
+
+            {/* 잠긴 이유가 화면 밖(위쪽 칸)에 있을 수 있다 — 버튼 바로 위에서 어느 칸인지 말한다. 테니스 정보는 그 섹션이 말한다 */}
+            {blockers.length > 0 && (
+                <p className="text-caption text-muted-foreground">확인이 필요한 칸: {blockers.join(' · ')}</p>
             )}
 
             <ActionButton

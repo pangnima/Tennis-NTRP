@@ -99,6 +99,7 @@ li:has(> input[type=checkbox]){list-style:none;margin-left:-20px}
 <a class="toc-3" href="#72-supabase--두-프로젝트-각각">7.2 Supabase — 두 프로젝트 각각</a>
 <a class="toc-3" href="#73-google-cloud-console--oauth-클라이언트">7.3 Google Cloud Console — OAuth 클라이언트</a>
 <a class="toc-3" href="#74-도메인을-새로-사서-붙일-때">7.4 도메인을 새로 사서 붙일 때</a>
+<a class="toc-3" href="#75-비밀번호를-잊은-회원이-문의했을-때-메일-재설정을-켜기-전까지">7.5 비밀번호를 잊은 회원이 문의했을 때 (메일 재설정을 켜기 전까지)</a>
 <a class="toc-2" href="#8-문제-해결">8. 문제 해결</a>
 <a class="toc-2" href="#9-용어집">9. 용어집</a>
 </nav>
@@ -810,6 +811,17 @@ git checkout dev
 <h3 id="74-도메인을-새로-사서-붙일-때"><a class="anchor" href="#74-도메인을-새로-사서-붙일-때">#</a>7.4 도메인을 새로 사서 붙일 때</h3>
 <p>바꿀 곳이 다섯이다: Vercel → Settings → <strong>Domains</strong>에 추가 → Vercel Production <code>NEXT_PUBLIC_SITE_URL</code> → Supabase prod <strong>Site URL·Redirect URLs</strong> → Google 「JavaScript 원본」 → 코드 <code>src/lib/site-url.ts</code>의 <code>DEFAULT_SITE_URL</code>. 그리고 Redeploy.</p>
 <hr>
+<h3 id="75-비밀번호를-잊은-회원이-문의했을-때-메일-재설정을-켜기-전까지"><a class="anchor" href="#75-비밀번호를-잊은-회원이-문의했을-때-메일-재설정을-켜기-전까지">#</a>7.5 비밀번호를 잊은 회원이 문의했을 때 (메일 재설정을 켜기 전까지)</h3>
+<p>메일로 재설정하는 기능은 도메인을 살 때까지 꺼져 있다. 그동안은 운영자가 직접 초기화한다.</p>
+<ol>
+<li>회원이 보낸 <strong>아이디</strong>로 Supabase 대시보드(Authentication → Users)에서 계정을 찾는다.</li>
+<li>임시 비밀번호로 바꾼다.</li>
+<li>임시 비밀번호는 <strong>그 계정에 적힌 가입 이메일로만</strong> 보낸다. 문의가 온 주소가 가입 이메일과 달라도 가입 이메일로 보낸다 — 남의 아이디를 아는 사람이 요청한 것일 수 있다.</li>
+<li>로그인한 뒤 내 정보에서 비밀번호를 바꾸라고 안내한다.</li>
+</ol>
+<blockquote>
+<p>회원 탈퇴는 로그인 계정까지 지운다(0115). 탈퇴한 사람이 다시 가입하면 새 계정이고 예전 기록은 이어지지 않는다 — 되살려 달라는 문의에는 그렇게 답한다.</p>
+</blockquote>
 <h2 id="8-문제-해결"><a class="anchor" href="#8-문제-해결">#</a>8. 문제 해결</h2>
 <div class="table-wrap"><table>
 <thead>
