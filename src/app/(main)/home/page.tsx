@@ -13,7 +13,7 @@ import { groupGamesIntoSessions } from '@/lib/games/list'
 import { toPersonalMatches } from '@/lib/games/perspective'
 import { summarizeGames } from '@/lib/games/summary'
 import { splitMatchesByEnd } from '@/lib/matches/when'
-import { NAV_LABEL, RECORD_PATH, statsHref } from '@/lib/nav-items'
+import { MATCH_NEW_PATH, NAV_LABEL, RECORD_PATH, statsHref } from '@/lib/nav-items'
 import { explodePersonalMatchSets } from '@/lib/personal-matches/explode'
 import { fetchUserGames } from '@/lib/queries/games'
 import { fetchMatchesByIds, fetchMatchHeadcounts, fetchMatchList } from '@/lib/queries/matches'
@@ -62,7 +62,7 @@ export default async function HomePage() {
 
             <div className="grid grid-cols-2 gap-3">
                 <HomeEntryCard href={RECORD_PATH} icon={PlusCircle} tone="record" title={NAV_LABEL.record} description="이미 친 경기의 스코어를 적습니다" />
-                <HomeEntryCard href="/matches/new" icon={CalendarPlus} tone="match" title="매칭 만들기" description="일정을 잡고 함께 칠 사람을 모읍니다" />
+                <HomeEntryCard href={MATCH_NEW_PATH} icon={CalendarPlus} tone="match" title={NAV_LABEL.newMatch} description="일정을 잡고 함께 칠 사람을 모읍니다" />
             </div>
 
             {summary.games === 0 ? (

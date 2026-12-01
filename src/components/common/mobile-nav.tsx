@@ -8,6 +8,7 @@ import { LogOut, Menu, X } from 'lucide-react'
 import { ActionButton } from '@/components/common/action-button'
 import { PRESS_HEIGHT } from '@/components/common/action-button-class'
 import { BrandLogo } from '@/components/common/brand-logo'
+import { NavCreateLink } from '@/components/common/nav-create-link'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { logoutAction } from '@/lib/actions/auth'
@@ -21,7 +22,7 @@ const ROW = cn('flex items-center gap-3 rounded-md px-3 text-body2 font-medium t
 const IDLE = 'text-muted-foreground hover:bg-muted hover:text-foreground'
 
 /**
- * 모바일 서랍 — PC 사이드바와 같은 1뎁스 목록 + 사용 가이드 · 테마 · 로그아웃.
+ * 모바일 서랍 — PC 사이드바와 같은 구성: 맨 위 버튼 둘(게임 기록하기 · 매칭 만들기) + 1뎁스 목록 + 사용 가이드 · 테마 · 로그아웃.
  * 자주 쓰는 다섯은 하단 탭이 맡으므로 여기는 "전체 메뉴"다. 로그아웃은 헤더에서 여기로 옮겼다 —
  * 알림 종 옆에 늘 떠 있어 잘못 누르기 쉬웠다.
  */
@@ -42,7 +43,8 @@ export function MobileNav({ userId = null }: MobileNavProps) {
                         <X className="size-4" />
                     </SheetClose>
                 </SheetHeader>
-                <nav className="flex-1 min-h-0 overflow-y-auto p-3 space-y-1">
+                <nav className="relative flex-1 min-h-0 overflow-y-auto p-3 space-y-1">
+                    {userId && <div className="mb-3"><NavCreateLink size="lg" onNavigate={() => setOpen(false)} /></div>}
                     {items.map((item) => {
                         const active = isNavItemActive(item, pathname)
                         return (

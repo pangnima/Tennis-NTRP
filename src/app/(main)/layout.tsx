@@ -39,17 +39,23 @@ export default async function MainLayout({ children }: { children: React.ReactNo
 
     return (
         <SidebarProvider>
-            <div className="flex h-dvh bg-background">
+            {/*
+              * 스크롤은 <main> 하나만 한다 — 문서(페이지 전체)는 스크롤되지 않는다. 그래서 두 가지를 지킨다:
+              *  ① <main>은 `relative` — 없으면 안의 `sr-only`(position: absolute)가 <body>를 기준으로 잡혀 스크롤된 깊이만큼
+              *     문서 높이를 늘리고, 페이지 전체가 스크롤되어 헤더(햄버거)가 화면 밖으로 밀린다(12-01, 폴드 커버 화면에서 발견).
+              *  ② 하단 탭은 `fixed`가 아니라 이 세로 틀의 마지막 칸 — 브라우저 툴바·뷰포트 계산과 무관하게 늘 바닥에 붙고,
+              *     본문에 탭 높이만큼 여백을 손으로 맞출 필요가 없다(가운데 원이 솟는 만큼만 `pb-7`).
+              */}
+            <div className="flex h-dvh overflow-hidden bg-background">
                 <Sidebar userId={user?.id ?? null} />
                 <div className="flex flex-col flex-1 min-w-0">
                     <Header userDisplay={userDisplay} userId={user?.id ?? null} inbox={inbox} />
-                    {/* 모바일은 하단 탭(56px + 홈 인디케이터)만큼 아래를 비운다 — 마지막 버튼이 탭에 가리지 않게 */}
-                    <main className={user ? 'flex-1 overflow-y-auto p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:p-6' : 'flex-1 overflow-y-auto p-4 md:p-6'}>
+                    <main className={user ? 'relative flex-1 min-h-0 overflow-y-auto p-4 pb-7 md:p-6' : 'relative flex-1 min-h-0 overflow-y-auto p-4 md:p-6'}>
                         {children}
                     </main>
+                    {user && <MobileTabBar userId={user.id} />}
                 </div>
             </div>
-            {user && <MobileTabBar userId={user.id} />}
             <Toaster />
         </SidebarProvider>
     )

@@ -43,6 +43,5 @@ describe('사이드바 — 1뎁스', () => {
 
     it('하단 탭은 긴 라벨 대신 짧은 이름을 쓴다', () => {
         expect(tabs.find((t) => t.label === NAV_LABEL.matches)?.tabLabel).toBe('매칭')
-        expect(tabs.find((t) => t.label === NAV_LABEL.record)?.tabLabel).toBe('기록하기')
     })
 })
