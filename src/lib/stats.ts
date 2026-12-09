@@ -55,10 +55,9 @@ export function combinePlayerStats(...parts: PlayerStats[]): PlayerStats {
         }),
         { wins: 0, losses: 0, draws: 0, totalMatches: 0, setsWon: 0, setsLost: 0 },
     )
-    const decisive = a.wins + a.losses
     return {
         ...a,
-        winRate: decisive === 0 ? 0 : Math.round((a.wins / decisive) * 100),
+        winRate: winRateOf(a.wins, a.losses) ?? 0,
         byMatchType: [],
     }
 }

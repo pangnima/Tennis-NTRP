@@ -9,7 +9,7 @@ type Props = {
     tone?: NoticeTone
     /** card = 화면 상단 배너(제목 + 본문). inline = 폼 안 한 문단(아이콘 + 본문) */
     variant?: 'card' | 'inline'
-    /** 크기·색을 넣은 lucide 아이콘(`w-4 h-4 text-spot shrink-0 mt-0.5`) — 톤마다 색이 달라 호출부가 든다 */
+    /** 크기·색을 넣은 lucide 아이콘(`size-4 text-spot shrink-0 mt-0.5`) — 톤마다 색이 달라 호출부가 든다 */
     icon?: ReactNode
     title?: ReactNode
     children?: ReactNode

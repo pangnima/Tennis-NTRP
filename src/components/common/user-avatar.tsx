@@ -15,10 +15,10 @@ type Props = {
 }
 
 const SIZE: Record<NonNullable<Props['size']>, { box: string; text: string }> = {
-    sm: { box: 'w-7 h-7', text: 'text-caption' },
-    md: { box: 'w-8 h-8', text: 'text-caption' },
-    lg: { box: 'w-12 h-12', text: 'text-h4' },
-    xl: { box: 'w-16 h-16', text: 'text-h3' },
+    sm: { box: 'size-7', text: 'text-caption' },
+    md: { box: 'size-8', text: 'text-caption' },
+    lg: { box: 'size-12', text: 'text-h4' },
+    xl: { box: 'size-16', text: 'text-h3' },
 }
 
 /**

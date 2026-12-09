@@ -63,11 +63,11 @@ export function ProfileAvatarField({ currentImage, nickname, onErrorChange }: Pr
                     <input type="hidden" name="default_avatar" value={defaultAvatar ?? ''} />
                     <div className="flex flex-wrap items-center gap-1.5">
                         <label htmlFor="avatar" className={pillBtnCls}>
-                            <ImagePlus className="w-3.5 h-3.5" />
-                            {busy ? '줄이는 중…' : '이미지 변경'}
+                            <ImagePlus className="size-3.5" />
+                            {busy ? '줄이는 중...' : '이미지 변경'}
                         </label>
                         <button type="button" onClick={handleShuffleDefault} className={pillBtnCls}>
-                            <Shuffle className="w-3.5 h-3.5" />
+                            <Shuffle className="size-3.5" />
                             기본 이미지로 변경
                         </button>
                     </div>

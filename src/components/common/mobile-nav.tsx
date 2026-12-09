@@ -34,7 +34,7 @@ export function MobileNav({ userId = null }: MobileNavProps) {
     return (
         <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger className={cn('md:hidden flex w-11 items-center justify-center rounded-md hover:bg-muted transition-colors', PRESS_HEIGHT.lg)} aria-label="메뉴 열기">
-                <Menu className="w-5 h-5" />
+                <Menu className="size-5" />
             </SheetTrigger>
             <SheetContent side="left" className="w-64 p-0 gap-0" showCloseButton={false}>
                 <SheetHeader className="h-14 flex-row items-center justify-between px-5 py-0 border-b">
@@ -55,7 +55,7 @@ export function MobileNav({ userId = null }: MobileNavProps) {
                                 aria-current={active ? 'page' : undefined}
                                 className={cn(ROW, active ? 'bg-muted text-foreground' : IDLE)}
                             >
-                                <item.icon className="w-4 h-4" />
+                                <item.icon className="size-4" />
                                 {item.label}
                             </Link>
                         )
@@ -66,7 +66,7 @@ export function MobileNav({ userId = null }: MobileNavProps) {
                     {userId && (
                         <form action={logoutAction}>
                             <ActionButton type="submit" variant="ghost" size="lg" className="w-full justify-start gap-3 px-3">
-                                <LogOut className="w-4 h-4" />
+                                <LogOut className="size-4" />
                                 로그아웃
                             </ActionButton>
                         </form>

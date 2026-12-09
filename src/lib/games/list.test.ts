@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Game, TennisMatch } from '@/types'
+import { formatTally } from '@/lib/design/outcome'
 
 import {
-    filterSessions, formatTally, gameOutcome, gameRole, groupGamesIntoSessions, groupSessionsByMonth, parseGameFilter, parseShown, sessionKey, sessionTally,
+    filterSessions, gameOutcome, gameRole, groupGamesIntoSessions, groupSessionsByMonth, parseGameFilter, parseShown, sessionKey, sessionTally,
     sessionWhen, takeSessions,
 } from './list'
 
@@ -68,7 +69,7 @@ describe('묶음 — 매칭 게임은 같은 매칭, 직접 기록은 같은 날
     it('내 전적 — 「4게임 3승 1패」', () => {
         expect(formatTally(sessionTally(sessions[0], 'me'))).toBe('4게임 3승 1패')
         expect(formatTally(sessionTally(sessions[1], 'me'))).toBe('2게임 1승 1패')
-        expect(formatTally(sessionTally(sessions[2], 'me'))).toBe('1게임 1승')
+        expect(formatTally(sessionTally(sessions[2], 'me'))).toBe('1게임 1승 0패')
     })
     it('거르기 — 구분·종목은 묶음, 승패는 게임 단위(빈 묶음은 뺀다)', () => {
         const ids = (f: Partial<Parameters<typeof filterSessions>[2]>) =>
@@ -81,7 +82,7 @@ describe('묶음 — 매칭 게임은 같은 매칭, 직접 기록은 같은 날
     })
     it('월로 묶고 그 달의 내 전적을 센다', () => {
         expect(groupSessionsByMonth(sessions, 'me').map((g) => [g.label, g.sessions.length, formatTally(g.tally)])).toEqual([
-            ['2026년 11월', 3, '7게임 5승 2패'], ['2026년 10월', 1, '1게임 1승'],
+            ['2026년 11월', 3, '7게임 5승 2패'], ['2026년 10월', 1, '1게임 1승 0패'],
         ])
     })
     it('더 보기 — 앞의 묶음 n개만 그리고, 잘린 달의 전적은 그 달 전체, 남은 게임 수를 센다', () => {

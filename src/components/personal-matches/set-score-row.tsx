@@ -44,7 +44,7 @@ export function SetScoreRow({
                     aria-label="내 점수"
                     className={scoreInputClass}
                 />
-                <span className="w-3 text-center text-muted-foreground">-</span>
+                <span aria-hidden className="w-3 text-center text-muted-foreground">:</span>
                 <input
                     type="number"
                     min={0} max={99}

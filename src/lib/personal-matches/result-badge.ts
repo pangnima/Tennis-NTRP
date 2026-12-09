@@ -1,19 +1,15 @@
 import type { PersonalMatchSetScore, PersonalMatchWinner } from '@/types'
 import {
-    OUTCOME_LABEL, PENDING_RESULT_BADGE, PENDING_RESULT_BAR, PENDING_RESULT_LABEL, formatGameSummary,
+    OUTCOME_LABEL, PENDING_RESULT_BADGE, PENDING_RESULT_BAR, PENDING_RESULT_LABEL,
 } from '@/lib/design/outcome'
-import { resolveSetWinner, tallySets } from '@/lib/personal-matches/winner'
+import { resolveSetWinner } from '@/lib/personal-matches/winner'
 
 /**
  * 게임(세트) 스코어 → 결과 배지·색 바·스코어 칩의 단일 출처.
  * 경기 카드와 스코어 칩 패널이 같은 규칙을 두 번 구현하던 것을 여기로 모았다 —
  * 한쪽만 고치면 같은 경기가 화면마다 다른 승패로 보인다.
  *
- * 세트 1개 = 게임 1개. 게임 1개면 승/패/무, 2개 이상이면 'N게임 · N승 M패'(다수결 승자는 두지 않는다),
- * 게임이 없으면 미확정.
- *
- * 승패 문구는 `OUTCOME_LABEL`(outcome.ts)이 단일 출처다 — 이 배지만 'WIN'·'LOSS'로 영문이고
- * 무승부만 한글이라, 같은 화면의 전적 요약('3게임 · 1승 2패')과 어휘가 갈려 있었다.
+ * 한 게임 = 스코어 하나(0105) — 스코어가 있으면 승/패/무, 없으면 미확정. 승패 문구는 `OUTCOME_LABEL`(outcome.ts)이 단일 출처다.
  */
 
 export type ResultBadge = {
@@ -37,14 +33,7 @@ export const PENDING_BADGE: ResultBadge = {
 
 export function resolveResultBadge(sets: PersonalMatchSetScore[]): ResultBadge {
     if (sets.length === 0) return PENDING_BADGE
-    if (sets.length === 1) return SINGLE_GAME[resolveSetWinner(sets[0])]
-    const t = tallySets(sets)
-    return {
-        label: formatGameSummary(sets.length, t.wins, t.losses, t.draws),
-        badgeClass: 'bg-muted text-foreground',
-        // 게임마다 승패가 다르므로 다수결 색을 쓰지 않는다. 다만 미확정(PENDING_RESULT_BAR)과는 구분한다.
-        barClass: 'bg-muted-foreground/25',
-    }
+    return SINGLE_GAME[resolveSetWinner(sets[0])]
 }
 
 const GAME_CHIP: Record<PersonalMatchWinner, string> = {

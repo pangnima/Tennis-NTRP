@@ -47,7 +47,7 @@ export function PartnerChemistryRow({ partner, userMap }: Props) {
                 </div>
                 <span className="text-body2 text-foreground shrink-0 tabular-nums">
                     <span className="font-semibold">{partner.winRate}%</span>
-                    <span className="ml-1.5">{partner.total}경기</span>
+                    <span className="ml-1.5">{partner.total}게임</span>
                 </span>
             </div>
 

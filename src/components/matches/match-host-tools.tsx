@@ -71,7 +71,7 @@ function PasswordChangeButton({ matchId }: { matchId: string }) {
             <AppDialog
                 open={open} onOpenChange={setOpen} title="비밀번호 변경"
                 description="이미 참가한 회원은 그대로입니다. 새 비밀번호는 다시 볼 수 없으니 바로 알려 주세요."
-                footer={<FormActions submitLabel="바꾸기" onSubmit={save} onCancel={() => setOpen(false)} isPending={isPending} disabled={!value} />}
+                footer={<FormActions submitLabel="바꾸기" pendingLabel="바꾸는 중..." onSubmit={save} onCancel={() => setOpen(false)} isPending={isPending} disabled={!value} />}
             >
                     <input
                         aria-label="새 비밀번호" placeholder="4~20자, 공백 없이" maxLength={MATCH_PASSWORD_MAX}

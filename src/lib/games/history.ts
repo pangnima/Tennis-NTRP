@@ -3,6 +3,7 @@
  * 참가자 누구나 스코어를 고치고 지울 수 있는 구조라, **누가·언제·무엇을** 바꿨는지를 묶음 아래 아코디언에 쌓아 보여 준다.
  * 남는 것: 스코어가 있던 게임의 스코어·선수 변경과 삭제. 예정 대진을 고치거나 처음 스코어를 넣는 것은 「기록」이라 남지 않는다.
  */
+import { formatScore } from '@/lib/design/outcome'
 import { sessionKey } from '@/lib/games/list'
 import type { GameSet, MatchType } from '@/types'
 
@@ -51,7 +52,7 @@ function orient(snap: EditSnapshot, viewerId: string): { lineup: string; score: 
     const names = (team: 1 | 2) =>
         snap.players.filter((p) => p.team === team).sort((a, b) => a.slot - b.slot).map((p) => (p.userId === viewerId ? '나' : p.name)).join('·')
     const s = snap.sets[0]
-    const score = !s ? '스코어 없음' : mine === 1 ? `${s.t1}:${s.t2}` : `${s.t2}:${s.t1}`
+    const score = !s ? '스코어 없음' : mine === 1 ? formatScore(s.t1, s.t2) : formatScore(s.t2, s.t1)
     return { lineup: `${names(mine)} vs ${names(mine === 1 ? 2 : 1)}`, score }
 }
 

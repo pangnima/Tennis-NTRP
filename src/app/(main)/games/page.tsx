@@ -9,9 +9,10 @@ import { LinkTabs } from '@/components/common/link-tabs'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { GameSessionBlock } from '@/components/games/game-session'
+import { formatTally } from '@/lib/design/outcome'
 import { groupEditsBySession } from '@/lib/games/history'
 import {
-    filterSessions, formatTally, GAME_RESULT_FILTERS, GAME_ROLE_FILTERS, GAME_TYPE_FILTERS, GAMES_PAGE, groupGamesIntoSessions, groupSessionsByMonth,
+    filterSessions, GAME_RESULT_FILTERS, GAME_ROLE_FILTERS, GAME_TYPE_FILTERS, GAMES_PAGE, groupGamesIntoSessions, groupSessionsByMonth,
     parseGameFilter, parseShown, takeSessions, type GameFilter,
 } from '@/lib/games/list'
 import { NAV_LABEL, RECORD_PATH } from '@/lib/nav-items'

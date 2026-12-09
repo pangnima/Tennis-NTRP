@@ -153,17 +153,13 @@ export function filterSessions(sessions: GameSession[], viewerId: string, filter
 
 export type Tally = { games: number; wins: number; losses: number; draws: number }
 
-/** 묶음의 내 전적 — 「4게임 3승 1패」 */
+/** 묶음의 내 전적 — 글자는 `formatTally`(lib/design/outcome)가 「4게임 3승 1패」로 */
 export function sessionTally(session: GameSession, viewerId: string): Tally {
     const outcomes = session.games.map((g) => gameOutcome(g, viewerId))
     const count = (o: string) => outcomes.filter((x) => x === o).length
     return { games: session.games.length, wins: count('win'), losses: count('loss'), draws: count('draw') }
 }
 
-export function formatTally(t: Tally): string {
-    const parts = [t.wins > 0 && `${t.wins}승`, t.losses > 0 && `${t.losses}패`, t.draws > 0 && `${t.draws}무`].filter(Boolean)
-    return [`${t.games}게임`, ...parts].join(' ')
-}
 
 /** 묶음의 일시 — 「11.26 (목) 20:00~22:00」. 길이를 모르면 시작만(「11.25 (수) 16:00」), 시각도 모르면 날짜만 */
 export function sessionWhen(s: Pick<GameSession, 'playedAt' | 'playedTime' | 'durationMinutes'>): string {

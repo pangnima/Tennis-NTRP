@@ -34,7 +34,7 @@ export function ThemeToggle({ collapsed = false, size = 'md' }: ThemeToggleProps
                 collapsed ? 'gap-0 justify-center w-9 mx-auto px-0' : 'gap-3 w-full px-3'
             )}
         >
-            {isDark ? <Sun className="w-4 h-4 shrink-0" /> : <Moon className="w-4 h-4 shrink-0" />}
+            {isDark ? <Sun className="size-4 shrink-0" /> : <Moon className="size-4 shrink-0" />}
             <span
                 className={cn(
                     'overflow-hidden whitespace-nowrap transition-all duration-200',

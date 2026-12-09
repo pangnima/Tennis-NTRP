@@ -22,7 +22,7 @@ export function SidebarNavRow({ item, active, collapsed }: SidebarNavRowProps) {
                 active ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
             )}
         >
-            <Icon className="w-4 h-4 shrink-0" />
+            <Icon className="size-4 shrink-0" />
             <span className={cn('overflow-hidden whitespace-nowrap transition-all duration-200', collapsed ? 'max-w-0 opacity-0' : 'max-w-40 opacity-100')}>
                 {label}
             </span>

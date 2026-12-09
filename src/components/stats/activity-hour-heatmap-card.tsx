@@ -69,7 +69,7 @@ export function ActivityHourHeatmapCard({ weekly, monthly }: Props) {
                                 <div
                                     key={h}
                                     className={`aspect-square h-full rounded-sm ${cellClass(data.grid[w][h], data.maxCount)}`}
-                                    title={`${label}요일 ${h}시 · ${data.grid[w][h]}경기`}
+                                    title={`${label}요일 ${h}시 · ${data.grid[w][h]}게임`}
                                 />
                             ))}
                         </Fragment>
@@ -97,7 +97,7 @@ export function ActivityHourHeatmapCard({ weekly, monthly }: Props) {
                     <div className={`ml-auto flex items-center gap-1.5 text-caption ${TEXT_MUTED}`}>
                         <span>적음</span>
                         {['bg-data/20', 'bg-data/40', 'bg-data/60', 'bg-data/80'].map((c) => (
-                            <span key={c} className={`h-2.5 w-2.5 rounded-xs ${c}`} />
+                            <span key={c} className={`size-2.5 rounded-xs ${c}`} />
                         ))}
                         <span>많음</span>
                     </div>

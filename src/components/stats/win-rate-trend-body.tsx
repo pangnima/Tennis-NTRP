@@ -74,7 +74,7 @@ export function WinRateTrendBody({ result, minPointWidth }: Props) {
                         {points.map((p, i) => (
                             <div
                                 key={`m${p.key}`}
-                                className="absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-win"
+                                className="absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-win"
                                 style={{ left: leftPct(i), top: `${yOf(p.winRate)}%` }}
                             />
                         ))}

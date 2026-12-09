@@ -73,12 +73,12 @@ export function WinRateTrendCard({ years }: Props) {
             {result && !isEmpty && (
                 <>
                     <WinRateTrendBody result={result} minPointWidth={mode === 'daily' ? undefined : 48} />
-                    {/* 하단 행 — 좌: 최고 승률 요약, 우: 범례(라인=승률, 막대=경기 수) */}
+                    {/* 하단 행 — 좌: 최고 승률 요약, 우: 범례(라인=승률, 막대=게임 수) */}
                     <div className="mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
                         {best ? (
                             <p className={`text-caption ${TEXT_MUTED}`}>
                                 최고 승률 <span className="text-win font-semibold">{best.label} {best.winRate}%</span>
-                                <span className="mx-1.5">·</span><span className="text-foreground">총 {result.totalGames}경기</span>
+                                <span className="mx-1.5">·</span><span className="text-foreground">총 {result.totalGames}게임</span>
                             </p>
                         ) : (
                             <span />
@@ -90,7 +90,7 @@ export function WinRateTrendCard({ years }: Props) {
                             </span>
                             <span className="flex items-center gap-1.5">
                                 <span className="h-2.5 w-1.5 rounded-xs bg-muted-foreground/30" />
-                                경기 수
+                                게임 수
                             </span>
                         </div>
                     </div>

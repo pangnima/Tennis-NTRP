@@ -82,7 +82,7 @@ export const TEXT_MUTED = 'text-muted-foreground'
 export const TEXT_TONE = { base: 'text-foreground', sub: 'text-muted-foreground' } as const
 /** 단계표 — `/styleguide`와 문서가 그대로 그린다 */
 export const TEXT_TONES: ReadonlyArray<{ tone: keyof typeof TEXT_TONE; name: string; use: string; sample: string }> = [
-    { tone: 'base', name: '기본', use: '읽어야 하는 값 — 이름·날짜·시간·장소·숫자·메모·본문. 회색 바탕 위의 값도 기본', sample: '11.26 (목) 10:00~12:00 · 목동 실내코트 · 6-4' },
+    { tone: 'base', name: '기본', use: '읽어야 하는 값 — 이름·날짜·시간·장소·숫자·메모·본문. 회색 바탕 위의 값도 기본', sample: '11.26 (목) 10:00~12:00 · 목동 실내코트 · 6:4' },
     { tone: 'sub', name: '보조', use: '값이 아닌 것 — 열 제목·필드 이름표·도움말·구분 기호(· vs)·placeholder·선택 안 된 탭/칩', sample: '날짜 · 경기장 · 스코어 · 한 번만 입력할 수 있습니다' },
 ]
 

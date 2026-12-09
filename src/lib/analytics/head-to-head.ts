@@ -1,7 +1,7 @@
 import { winRateOf } from '@/lib/stats'
 import { type BundleWithPersonal } from '@/lib/analytics/shared'
 import { effectiveNtrp } from '@/lib/rating/display'
-import { formatRecord } from '@/lib/design/outcome'
+import { formatRecord, formatScore } from '@/lib/design/outcome'
 import { MATCH_TYPE_LABELS } from '@/lib/design/match-type-style'
 import { SURFACE_LABELS } from '@/lib/design/surface'
 import type { CourtSurface, MatchType, User } from '@/types'
@@ -134,7 +134,7 @@ export function aggregateHeadToHeadUnified(
         if (!matchedSlot1 && !matchedSlot2) continue
 
         const o: 'W' | 'L' | 'D' = pm.winner === 'me' ? 'W' : pm.winner === 'opponent' ? 'L' : 'D'
-        const scoreStr = pm.setScores.map((s) => `${s.me}-${s.opp}`).join(', ')
+        const scoreStr = pm.setScores.map((s) => formatScore(s.me, s.opp)).join(', ')
 
         // 세트 합산
         for (const s of pm.setScores) {

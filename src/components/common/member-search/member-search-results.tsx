@@ -24,7 +24,7 @@ const NOTE = `${TYPO.caption} break-keep`
  */
 export function MemberSearchResults({ status, query, results, hasMore, error, renderRow, idleText }: Props) {
     if (status === 'idle') return <p className={NOTE}>{idleText ?? '이름이나 닉네임을 입력하고 검색하세요.'}</p>
-    if (status === 'loading') return <p className={NOTE} role="status">검색 중…</p>
+    if (status === 'loading') return <p className={NOTE} role="status">검색 중...</p>
     if (status === 'error') return <p className="text-caption text-destructive break-keep" role="alert">{error}</p>
     if (results.length === 0) return <p className={NOTE}>&lsquo;{query}&rsquo;와 일치하는 회원이 없습니다.</p>
 

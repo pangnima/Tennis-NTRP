@@ -45,7 +45,7 @@ export function MatchHeadline({ match, hostName, headcount, hideNotes = false, e
                     <span className={cn(chipClass(), getMatchTypeBadgeClass(match.matchType))}>{MATCH_TYPE_LABELS[match.matchType]}</span>
                     <span className={cn(chipClass(), CHIP_NEUTRAL)}>{MATCH_STATUS_LABEL[matchStatus(match)]}</span>
                     {closed && <span className={cn(chipClass(), CHIP_NEUTRAL)}>모집 마감</span>}
-                    {!match.isListed && <span className={cn(chipClass(), CHIP_NEUTRAL)}><Lock className="h-3 w-3" aria-hidden />비공개</span>}
+                    {!match.isListed && <span className={cn(chipClass(), CHIP_NEUTRAL)}><Lock className="size-3" aria-hidden />비공개</span>}
                 </span>
             }
             info={[match.title && when, place, `호스트 ${hostName}`].filter(Boolean).join(' · ')}

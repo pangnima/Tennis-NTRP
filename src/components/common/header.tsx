@@ -39,7 +39,7 @@ export function Header({ userDisplay = null, userId = null, inbox = null }: Head
                 aria-pressed={collapsed}
                 className="hidden md:inline-flex"
             >
-                <PanelLeft className="w-5 h-5" />
+                <PanelLeft className="size-5" />
             </ActionButton>
             <Link
                 href={userId ? HOME_PATH : '/'}
@@ -65,7 +65,7 @@ export function Header({ userDisplay = null, userId = null, inbox = null }: Head
                         </Link>
                         <form action={logoutAction} className="hidden md:block">
                             <ActionButton type="submit" variant="ghost" size="sm">
-                                <LogOut className="w-3.5 h-3.5" />
+                                <LogOut className="size-3.5" />
                                 로그아웃
                             </ActionButton>
                         </form>

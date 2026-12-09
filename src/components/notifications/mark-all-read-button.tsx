@@ -21,7 +21,7 @@ export function MarkAllReadButton({ unreadCount }: { unreadCount: number }) {
                 })
             }
         >
-            {isPending ? '처리 중…' : '모두 읽음'}
+            {isPending ? '처리 중...' : '모두 읽음'}
         </ActionButton>
     )
 }

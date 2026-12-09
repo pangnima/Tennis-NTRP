@@ -24,7 +24,7 @@ export function NotificationRow({ notification, compact = false, read }: Props) 
         <div className="flex items-start gap-2.5 min-w-0">
             <span
                 aria-hidden
-                className={cn('mt-2 h-1.5 w-1.5 shrink-0 rounded-full', unread ? 'bg-primary' : 'bg-transparent')}
+                className={cn('mt-2 size-1.5 shrink-0 rounded-full', unread ? 'bg-primary' : 'bg-transparent')}
             />
             <div className="min-w-0 flex-1 space-y-0.5">
                 <div className="flex items-baseline justify-between gap-2">

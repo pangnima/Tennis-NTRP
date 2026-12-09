@@ -58,7 +58,7 @@ export function NotificationBell({ inbox }: Props) {
                 aria-label={unreadCount > 0 ? `알림 ${unreadCount}건` : '알림'}
                 className="relative inline-flex p-2 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
             >
-                <Bell className="w-5 h-5" />
+                <Bell className="size-5" />
                 {unreadCount > 0 && (
                     <span
                         className={cn(

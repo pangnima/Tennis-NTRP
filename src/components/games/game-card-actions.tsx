@@ -55,7 +55,7 @@ export function GameCardActions({ gameId, matchId, locked, canEdit, canLock }: P
                     </ConfirmButton>
                 ) : (
                     <span className={cn(TYPO.captionStrong, 'inline-flex items-center gap-1', WIDE)}>
-                        <Lock className="h-3 w-3" aria-hidden />확정됨
+                        <Lock className="size-3" aria-hidden />확정됨
                     </span>
                 )}
             </div>

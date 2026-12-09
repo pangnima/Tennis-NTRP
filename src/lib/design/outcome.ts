@@ -1,53 +1,47 @@
 /**
- * 경기 결과(승/패/무) 공통 스타일 및 라벨 정의.
- * 여러 컴포넌트에서 중복 정의되던 결과 라벨·배지 스타일을 단일화. 무·미확정은 회색 바탕 + 기본색 글자다(값을 흐리게 하지 않는다).
+ * 경기 결과(승/패/무)의 말과 모양 — 한 곳.
+ * 결과 라벨·결과 칸 색·전적 문구·스코어 글자를 화면마다 따로 적으면 같은 결과가 화면마다 다르게 읽힌다
+ * (예전에는 「3게임 3패」/「0승 3패」, 「6-4」/「6:4」, W·L 글자/승·패 글자가 섞여 있었다).
+ * 무·미확정은 회색 바탕 + 기본색 글자다(값을 흐리게 하지 않는다).
  */
 
-// ── 결과 라벨 (win/loss/draw/unknown) ─────────────────────────────
-export const OUTCOME_LABEL: Record<'win' | 'loss' | 'draw' | 'unknown', string> = {
+/** 결과 라벨 — 결과 칩·결과 칸·문장이 모두 이 말을 쓴다 */
+export const OUTCOME_LABEL: Record<'win' | 'loss' | 'draw', string> = {
     win: '승',
     loss: '패',
     draw: '무',
-    unknown: '-',
 }
 
-// ── 최근 폼 배지용 (W/L/D 문자 기반) ────────────────────────────────
-export const FORM_BADGE_STYLE: Record<'W' | 'L' | 'D', string> = {
-    W: 'bg-win/20 text-win border border-win/30',
-    L: 'bg-loss/20 text-loss border border-loss/30',
-    D: 'bg-muted text-foreground border border-border',
+/** 결과 칸(최근 폼·상대 전적)의 W/L/D 키 → 라벨. 칸은 영문 글자가 아니라 「승/패/무」로 말한다 */
+export const OUTCOME_CELL_LABEL: Record<'W' | 'L' | 'D', string> = {
+    W: OUTCOME_LABEL.win,
+    L: OUTCOME_LABEL.loss,
+    D: OUTCOME_LABEL.draw,
 }
 
-// ── H2H 상세 패널용 (W/L/D 문자 기반, 인라인 border 포함) ────────────
-export const H2H_OUTCOME_STYLE: Record<'W' | 'L' | 'D', string> = {
+/** 결과 칸 색 — `OutcomeCell` 하나가 쓴다 */
+export const OUTCOME_CELL_STYLE: Record<'W' | 'L' | 'D', string> = {
     W: 'bg-win/20 text-win border-win/30',
     L: 'bg-loss/20 text-loss border-loss/30',
     D: 'bg-muted text-foreground border-border',
 }
 
-export const H2H_OUTCOME_LABEL: Record<'W' | 'L' | 'D', string> = {
-    W: '승',
-    L: '패',
-    D: '무',
-}
-
-// ── 내 경기 결과 미확정(게임 스코어 없음) 배지 — 경기 카드·확인 요청 요약이 공유 ──────
+// ── 내 경기 결과 미확정(게임 스코어 없음) 배지 ──────
 export const PENDING_RESULT_LABEL = '미확정'
 export const PENDING_RESULT_BADGE = 'bg-muted text-foreground border border-dashed border-border'
 export const PENDING_RESULT_BAR = 'bg-border'
 
-/** 전적 문자열: "3승 1패" / 무가 있으면 "3승 1패 1무". draws 기본값 0. */
+/** 전적: 「3승 1패」 · 「0승 3패」(승·패는 0도 적는다) · 무가 있으면 「3승 1패 1무」 */
 export function formatRecord(wins: number, losses: number, draws = 0): string {
     return `${wins}승 ${losses}패${draws > 0 ? ` ${draws}무` : ''}`
 }
 
-/**
- * 게임 묶음 요약: "3게임 · 1승 2패". 전적이 0건(전부 미확정)이면 "3게임"만.
- * 로테이션 그룹 헤더·멀티 게임 카드 배지·요청 요약 칩이 공유하는 단일 문구 규칙 —
- * 세트 1개 = 게임 1개이므로 "몇 게임이 집계됐는지"를 화면이 직접 말해야 한다.
- * 게임 1개에는 쓰지 않는다 (WIN/LOSS 배지가 더 강한 정보다).
- */
-export function formatGameSummary(gameCount: number, wins: number, losses: number, draws = 0): string {
-    const record = wins + losses + draws > 0 ? ` · ${formatRecord(wins, losses, draws)}` : ''
-    return `${gameCount}게임${record}`
+/** 게임 수 + 전적: 「4게임 3승 1패」 · 「3게임 0승 3패」 · 「5게임 2승 2패 1무」 — 경기 결과의 묶음·월 머리, 랭킹 카드 */
+export function formatTally(t: { games: number; wins: number; losses: number; draws: number }): string {
+    return `${t.games}게임 ${formatRecord(t.wins, t.losses, t.draws)}`
+}
+
+/** 스코어 글자: 「6:4」 — 보드의 「6 : 4」와 같은 기호. 스코어를 글자로 적을 때는 언제나 이 모양이다 */
+export function formatScore(a: number, b: number): string {
+    return `${a}:${b}`
 }

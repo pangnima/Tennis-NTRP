@@ -12,6 +12,7 @@ import { Field } from '@/components/common/field'
 import { FIELD_SCALE, fieldClass } from '@/components/common/field-class'
 import { LinkSegments } from '@/components/common/link-segments'
 import { LinkTabs } from '@/components/common/link-tabs'
+import { OutcomeStrip } from '@/components/common/outcome-cell'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { GameSessionBlock } from '@/components/games/game-session'
@@ -141,7 +142,7 @@ export default function StyleguidePage() {
                 </div>
             </Section>
 
-            <Section title="칩" summary="칩은 chipClass 하나로 모양(높이·여백·글자·둥글기)을 정하고, 색은 뜻마다의 맵에서 붙입니다. 채움은 결과와 카운트에만 씁니다.">
+            <Section title="칩" summary="칩은 chipClass 하나로 모양(높이·여백·글자·둥글기)을 정하고, 색은 뜻마다의 맵에서 붙입니다. 채움은 결과와 카운트에만 씁니다. 최근 폼·상대 전적의 결과 칸(승·패·무)은 같은 높이의 정사각형 OutcomeCell입니다.">
                 <div className={cn(CARD_BASE, 'divide-y divide-border')}>
                     {CHIP_SCALE.map((row) => (
                         <div key={row.size} className="grid items-center gap-x-4 gap-y-2 px-4 py-3 sm:grid-cols-[8rem_4rem_minmax(0,1fr)_minmax(0,16rem)]">
@@ -153,6 +154,7 @@ export default function StyleguidePage() {
                                 <span className={chipClass({ size: row.size, className: getMatchTypeBadgeClass('mixed_doubles') })}>혼복</span>
                                 <span className={chipClass({ size: row.size, className: TIER_STYLE.gold })}>골드</span>
                                 <span className={chipClass({ size: row.size, className: 'border-transparent bg-win text-win-foreground font-bold' })}>승</span>
+                                <OutcomeStrip outcomes={['W', 'L', 'D']} size={row.size} />
                             </span>
                             <span className={cn(TYPO.caption, 'break-keep')}>{row.use}</span>
                         </div>

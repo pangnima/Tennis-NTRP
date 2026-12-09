@@ -7,8 +7,10 @@ import { LinkTabs } from '@/components/common/link-tabs'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { TierEmblem } from '@/components/common/tier-emblem'
+import { formatTally } from '@/lib/design/outcome'
 import { TYPO } from '@/lib/design/tokens'
 import { NAV_LABEL } from '@/lib/nav-items'
+import { winRateOf } from '@/lib/stats'
 import { createClient } from '@/lib/supabase/server'
 import { cn } from '@/lib/utils'
 
@@ -16,7 +18,7 @@ export const metadata = { title: NAV_LABEL.ranking }
 
 type Props = { searchParams: Promise<{ kind?: string }> }
 
-/** 순위에 오르는 최소 경기 수 — 한두 경기의 우연으로 맨 위에 서지 않게 */
+/** 순위에 오르는 최소 게임 수 — 한두 게임의 우연으로 맨 위에 서지 않게 */
 const MIN_GAMES = 5
 
 const TABS = [
@@ -27,7 +29,7 @@ const TABS = [
 
 // 마지막 칸 = 아이콘 + 가장 긴 티어 이름(「다이아몬드」) + 「99P」가 한 줄에 서는 고정 폭
 const RANK_COLS = '@4xl:grid-cols-[3rem_minmax(0,1fr)_4.5rem_4.5rem_4.5rem_10rem]'
-const RANK_HEAD = { cols: RANK_COLS, labels: ['순위', '회원', '경기', '승', '승률', '티어 · 점수'] } as const
+const RANK_HEAD = { cols: RANK_COLS, labels: ['순위', '회원', '게임', '승', '승률', '티어 · 점수'] } as const
 const CARD_ONLY = '@max-4xl:rounded-lg @max-4xl:border @max-4xl:border-border @max-4xl:bg-card @max-4xl:px-4 @max-4xl:py-3'
 /** 숫자 칸 — 표 모드에서만 따로 선다(카드 모드는 이름 아래 한 줄로 합쳐 말한다) */
 const NUM = cn(TYPO.body2, 'hidden tabular-nums @4xl:block')
@@ -43,7 +45,7 @@ function RankTier({ rating, className }: { rating: number | null; className?: st
 /**
  * 개인 랭킹 — **티어 + 점수**로 말한다(「골드 84P」). 순서는 경기로 움직인 NTRP의 내림차순이라 「티어 → 점수」 순서와 언제나 같고,
  * NTRP 숫자 자체는 여기 그리지 않는다(숫자 = NTRP는 홈·통계, 랭킹 = 티어 + 점수 — 같은 값의 두 표현을 한 줄에 나란히 두지 않는다).
- * 탭은 "그 종목을 몇 경기 뛰었나"로 명단을 가른다(값은 종목을 가리지 않는 하나다). 통계를 비공개로 둔 회원은 오르지 않는다.
+ * 탭은 "그 종목을 몇 게임 뛰었나"로 명단을 가른다(값은 종목을 가리지 않는 하나다). 통계를 비공개로 둔 회원은 오르지 않는다.
  */
 export default async function RankingPage({ searchParams }: Props) {
     const supabase = await createClient()
@@ -57,15 +59,17 @@ export default async function RankingPage({ searchParams }: Props) {
 
     return (
         <PageContainer>
-            <PageHeader title={NAV_LABEL.ranking} description={`${MIN_GAMES}경기 이상 뛴 회원의 티어 순위입니다. 스코어 하나가 한 경기입니다`} />
+            <PageHeader title={NAV_LABEL.ranking} description={`${MIN_GAMES}게임 이상 뛴 회원의 티어 순위입니다. 스코어 하나가 한 게임입니다`} />
             <LinkTabs items={TABS} activeKey={kind} ariaLabel="랭킹 종목" />
             {rows.length === 0 ? (
-                <EmptyState size="md" title="아직 순위에 오른 회원이 없습니다" description={`${MIN_GAMES}경기를 채우면 순위에 오릅니다`} />
+                <EmptyState size="md" title="아직 순위에 오른 회원이 없습니다" description={`${MIN_GAMES}게임을 채우면 순위에 오릅니다`} />
             ) : (
                 <DataList head={RANK_HEAD}>
                     {rows.map((r, i) => {
                         const mine = r.user_id === user.id
-                        const rate = r.games > 0 ? Math.round((r.wins / r.games) * 100) : 0
+                        // 승률은 앱 전체와 같은 정의 — 승 ÷ (승 + 패), 무승부는 분모에 넣지 않는다(0117)
+                        const rate = winRateOf(r.wins, r.losses) ?? 0
+                        const tally = { games: r.games, wins: r.wins, losses: r.losses, draws: r.games - r.wins - r.losses }
                         return (
                             <Link
                                 key={r.user_id}
@@ -83,7 +87,7 @@ export default async function RankingPage({ searchParams }: Props) {
                                         <span className={cn(STRONG, 'block min-w-0 truncate', mine && 'font-semibold')}>{r.name}{mine && ' (나)'}</span>
                                         <RankTier rating={r.rating} className="@4xl:hidden" />
                                     </span>
-                                    <span className={cn(TYPO.body2, 'block tabular-nums @4xl:hidden')}>{r.games}경기 {r.wins}승 · 승률 {rate}%</span>
+                                    <span className={cn(TYPO.body2, 'block tabular-nums @4xl:hidden')}>{formatTally(tally)} · 승률 {rate}%</span>
                                 </span>
                                 <span className={NUM}>{r.games}</span>
                                 <span className={NUM}>{r.wins}</span>

@@ -1,3 +1,4 @@
+import { formatRecord } from '@/lib/design/outcome'
 import { winRateOf } from '@/lib/stats'
 import { cn } from '@/lib/utils'
 
@@ -69,7 +70,7 @@ export function WinRateRing({ wins, losses, draws = 0, size = 148 }: Props) {
                     viewBox={`0 0 ${size} ${size}`}
                     className="-rotate-90"
                     role="img"
-                    aria-label={`승률 ${pct}% (승 ${wins} 패 ${losses}${draws > 0 ? ` 무 ${draws}` : ''})`}
+                    aria-label={`승률 ${pct}% (${formatRecord(wins, losses, draws)})`}
                 >
                     <circle cx={center} cy={center} r={r} fill="none" className="stroke-muted" strokeWidth={stroke} />
                     {total > 0 && arcs}
@@ -88,7 +89,7 @@ export function WinRateRing({ wins, losses, draws = 0, size = 148 }: Props) {
                 {legend.map((l) => (
                     <div key={l.label} className="flex flex-col items-center gap-0.5 px-6">
                         <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
-                            <span className={cn('h-1.5 w-1.5 rounded-full', l.dot)} />
+                            <span className={cn('size-1.5 rounded-full', l.dot)} />
                             {l.label}
                         </span>
                         <span className={cn('text-h3 font-bold tabular-nums', l.text)}>{l.value}</span>

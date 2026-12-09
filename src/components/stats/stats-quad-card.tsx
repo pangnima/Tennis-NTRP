@@ -61,7 +61,7 @@ export function StatsQuadCard({ matchType, stats, variant = 'match', masked }: P
             {/* 푸터(총경기). mt-auto로 카드 하단 고정 */}
             <div className="pt-2 mt-auto">
                 <p className="text-caption text-foreground text-right">
-                    {masked ? '* 경기' : `총 ${stats.totalMatches}경기`}
+                    {masked ? '* 게임' : `총 ${stats.totalMatches}게임`}
                 </p>
             </div>
         </div>

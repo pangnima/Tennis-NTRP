@@ -60,7 +60,7 @@ function TrendBody({ points, provisional }: { points: PersonalRatingPoint[]; pro
                     <TierEmblem rating={current} provisional={provisional} />
                     <TierDeltaBadge before={start} after={current} />
                 </div>
-                <span className="text-caption text-foreground">{matchesPlayed}경기</span>
+                <span className="text-caption text-foreground">{matchesPlayed}게임</span>
             </div>
             <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-16" preserveAspectRatio="none" role="img" aria-label="NTRP 추세">
                 <defs>

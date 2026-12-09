@@ -48,13 +48,13 @@ export function MatchPasswordForm({ matchId, onJoined, onCancel }: Props) {
                 <div className="flex flex-wrap items-center gap-2">
                     {input}
                     <ActionButton type="submit" size="lg" variant="solid" disabled={isPending || !value}>
-                        {isPending ? '확인하는 중...' : '입장'}
+                        {isPending ? '확인 중...' : '입장'}
                     </ActionButton>
                 </div>
             )}
             {error && <p role="alert" className={cn(TYPO.body2, 'text-destructive break-keep')}>{error}</p>}
             {onCancel && (
-                <FormActions submitLabel="입장" pendingLabel="확인하는 중..." onCancel={onCancel} isPending={isPending} disabled={!value} />
+                <FormActions submitLabel="입장" pendingLabel="확인 중..." onCancel={onCancel} isPending={isPending} disabled={!value} />
             )}
         </form>
     )

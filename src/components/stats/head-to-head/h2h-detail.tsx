@@ -1,6 +1,6 @@
 import { summarizeHeadToHead, type UnifiedHeadToHeadDetail } from '@/lib/analytics/head-to-head'
 import { winRateOf } from '@/lib/stats'
-import { H2H_OUTCOME_STYLE, H2H_OUTCOME_LABEL } from '@/lib/design/outcome'
+import { OutcomeStrip } from '@/components/common/outcome-cell'
 import { H2HOpponentHeader } from '@/components/stats/head-to-head/h2h-opponent-header'
 import { H2HAnalysisComment, H2HBreakdownList } from '@/components/stats/head-to-head/h2h-breakdown'
 import { H2HMatchRow } from '@/components/stats/head-to-head/h2h-match-row'
@@ -36,7 +36,7 @@ export function H2HDetail({ detail, myName, opponentDisplayName }: Props) {
                     <p className="text-body2 text-foreground mt-1">승 ({detail.winRate}%)</p>
                 </div>
                 <div className="flex flex-col items-center justify-center">
-                    <p className="text-caption text-foreground mb-1">총 {detail.totalMatches}경기</p>
+                    <p className="text-caption text-foreground mb-1">총 {detail.totalMatches}게임</p>
                     <p className="text-h4 font-bold text-muted-foreground">vs</p>
                     {detail.draws > 0 && <p className="text-caption text-foreground mt-1">무 {detail.draws}</p>}
                 </div>
@@ -58,14 +58,8 @@ export function H2HDetail({ detail, myName, opponentDisplayName }: Props) {
 
             {detail.last5.length > 0 && (
                 <div className="border-t border-border pt-3 space-y-2">
-                    <p className="text-caption text-muted-foreground">최근 {detail.last5.length}경기</p>
-                    <div className="flex gap-1.5">
-                        {detail.last5.map((o, i) => (
-                            <span key={i} className={`inline-flex items-center justify-center w-8 h-8 rounded-sm text-caption font-bold border ${H2H_OUTCOME_STYLE[o]}`}>
-                                {H2H_OUTCOME_LABEL[o]}
-                            </span>
-                        ))}
-                    </div>
+                    <p className="text-caption text-muted-foreground">최근 {detail.last5.length}게임</p>
+                    <OutcomeStrip outcomes={detail.last5} size="sm" />
                 </div>
             )}
 

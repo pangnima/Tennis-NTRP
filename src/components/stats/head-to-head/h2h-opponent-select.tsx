@@ -27,9 +27,9 @@ export function H2HOpponentSelect({ h2hList, userMap, value, onChange }: Props) 
     const externals = h2hList.filter((h) => h.opponentUserId === null)
     const memberLabel = (h: UnifiedHeadToHead) => {
         const key = h.opponentUserId!
-        return `${h.opponentName ?? userMap.get(key)?.name ?? key.slice(0, 8)} (${h.matches}경기)`
+        return `${h.opponentName ?? userMap.get(key)?.name ?? key.slice(0, 8)} (${h.matches}게임)`
     }
-    const externalLabel = (h: UnifiedHeadToHead) => `${h.opponentName} (비회원 · ${h.matches}경기)`
+    const externalLabel = (h: UnifiedHeadToHead) => `${h.opponentName} (비회원 · ${h.matches}게임)`
     const items = [
         ...members.map((h) => ({ value: h2hOpponentKey(h), label: memberLabel(h) })),
         ...externals.map((h) => ({ value: h2hOpponentKey(h), label: externalLabel(h) })),

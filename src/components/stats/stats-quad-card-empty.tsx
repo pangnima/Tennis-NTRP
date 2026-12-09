@@ -33,7 +33,7 @@ export function StatsQuadCardEmpty({ matchType, recordHref }: Props) {
                         href={recordHref}
                         className={actionButtonClass({ variant: 'solid', size: 'xs' })}
                     >
-                        <CalendarDays className="w-3 h-3" />
+                        <CalendarDays className="size-3" />
                         {NAV_LABEL.record}
                     </Link>
                 )}

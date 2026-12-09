@@ -74,7 +74,7 @@ export default async function HomePage() {
                 </div>
             ) : (
                 <div className="grid grid-cols-3 gap-3">
-                    <Stat label="경기" value={String(summary.games)} />
+                    <Stat label="게임" value={String(summary.games)} />
                     <Stat label="승률" value={summary.winRate == null ? '-' : `${summary.winRate}%`} />
                     <Stat label="NTRP" value={rating == null ? '-' : formatNtrp(rating, 2)} />
                 </div>

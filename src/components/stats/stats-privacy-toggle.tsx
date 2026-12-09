@@ -28,7 +28,7 @@ export function StatsPrivacyToggle({ hidden }: Props) {
                     hidden ? 'text-spot' : 'text-muted-foreground'
                 }`}
             >
-                {hidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                {hidden ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
                 {hidden ? '비공개' : '공개'}
             </label>
             <Switch

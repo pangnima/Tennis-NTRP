@@ -11,7 +11,7 @@ export type ProfileSummary = {
     topMatchType?: MatchType
 }
 
-// 프로필 머리의 보조 행: 경기 수 · 주력 종목. (연승은 최근 폼 스트립이 시각적으로 대체)
+// 프로필 머리의 보조 행: 게임 수 · 주력 종목. (연승은 최근 폼 스트립이 시각적으로 대체)
 export function ProfileSummaryRow({ wins, losses, draws, topMatchType }: ProfileSummary) {
     const games = wins + losses + draws
 
@@ -19,7 +19,7 @@ export function ProfileSummaryRow({ wins, losses, draws, topMatchType }: Profile
         <div className="flex items-center gap-4 text-body2 flex-wrap">
             <span className="flex items-baseline gap-1">
                 <span className="text-h4 font-bold tabular-nums text-foreground">{games}</span>
-                <span className="text-caption text-muted-foreground">경기</span>
+                <span className="text-caption text-muted-foreground">게임</span>
             </span>
 
             {topMatchType && (

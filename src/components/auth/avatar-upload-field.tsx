@@ -58,7 +58,7 @@ export function AvatarUploadField({ initialImage, onErrorChange }: Props = {}) {
         <div className="flex items-center gap-4">
             {/* ⚠ next/image가 아니다 — initialImage에 provider 외부 URL이 올 수 있고,
                 등록되지 않은 호스트는 렌더 중 throw다(next.config.ts 주석 참고) */}
-            <Avatar className="w-16 h-16 shrink-0">
+            <Avatar className="size-16 shrink-0">
                 <AvatarImage src={shownSrc} alt="프로필 미리보기" />
                 <AvatarFallback className="bg-muted text-h3 font-medium text-muted-foreground">?</AvatarFallback>
             </Avatar>
@@ -83,8 +83,8 @@ export function AvatarUploadField({ initialImage, onErrorChange }: Props = {}) {
                         htmlFor="avatar"
                         className="inline-flex items-center gap-1.5 text-caption border border-border rounded-full px-3 py-1.5 text-foreground hover:bg-muted hover:border-input transition-colors cursor-pointer"
                     >
-                        <ImagePlus className="w-3.5 h-3.5" />
-                        {busy ? '줄이는 중…' : '내 사진 업로드'}
+                        <ImagePlus className="size-3.5" />
+                        {busy ? '줄이는 중...' : '내 사진 업로드'}
                     </label>
                     {uploadedPreview ? (
                         <button
@@ -100,7 +100,7 @@ export function AvatarUploadField({ initialImage, onErrorChange }: Props = {}) {
                             onClick={shuffleDefault}
                             className="inline-flex items-center gap-1.5 text-caption border border-border rounded-full px-3 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground hover:border-input transition-colors"
                         >
-                            <Shuffle className="w-3.5 h-3.5" />
+                            <Shuffle className="size-3.5" />
                             다른 기본 이미지
                         </button>
                     )}

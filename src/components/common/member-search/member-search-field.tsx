@@ -50,7 +50,7 @@ export function MemberSearchField({ value, onChange, onSearch, loading = false, 
                 className="h-auto self-stretch gap-1"
             >
                 <Search className="size-4" />
-                {loading ? '검색 중…' : '검색'}
+                {loading ? '검색 중...' : '검색'}
             </ActionButton>
         </div>
     )

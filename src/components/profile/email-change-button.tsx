@@ -43,7 +43,7 @@ export function EmailChangeButton() {
             <AppDialog
                 open={open} onOpenChange={setOpen} title="이메일 변경"
                 description="새 주소로 확인 메일을 보냅니다. 메일의 링크를 눌러야 바뀝니다."
-                footer={<FormActions submitLabel="확인 메일 보내기" onSubmit={save} onCancel={() => setOpen(false)} isPending={isPending} disabled={!email || !password} />}
+                footer={<FormActions submitLabel="확인 메일 보내기" pendingLabel="보내는 중..." onSubmit={save} onCancel={() => setOpen(false)} isPending={isPending} disabled={!email || !password} />}
             >
                 <div className="space-y-3">
                     <input

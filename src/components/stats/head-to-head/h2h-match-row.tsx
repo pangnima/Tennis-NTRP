@@ -1,5 +1,5 @@
 import type { HeadToHeadMatchEntry } from '@/lib/analytics/head-to-head'
-import { H2H_OUTCOME_STYLE, H2H_OUTCOME_LABEL } from '@/lib/design/outcome'
+import { OutcomeCell } from '@/components/common/outcome-cell'
 import { MATCH_TYPE_LABELS, getMatchTypeStyle } from '@/lib/design/match-type-style'
 import { SURFACE_LABELS } from '@/lib/design/surface'
 
@@ -9,7 +9,7 @@ type Props = {
     opponentDisplayName: string
 }
 
-/** 경기 1행 — 타입(텍스트)·표면·스코어·결과 + (복식) 파트너 · 시간/메모 서브라인 */
+/** 게임 1행 — 타입(텍스트)·표면·스코어·결과 + (복식) 파트너 · 시간/메모 서브라인 */
 export function H2HMatchRow({ m, myName, opponentDisplayName }: Props) {
     const isDoubles = m.matchType !== 'singles'
     const sub: string[] = []
@@ -25,9 +25,7 @@ export function H2HMatchRow({ m, myName, opponentDisplayName }: Props) {
                 </span>
                 {m.surface && <span className="shrink-0 text-foreground">{SURFACE_LABELS[m.surface]}</span>}
                 <span className="flex-1 min-w-0 text-left text-foreground truncate">{m.score || '—'}</span>
-                <span className={`inline-flex items-center justify-center w-6 h-6 shrink-0 rounded-sm text-caption font-bold border ${H2H_OUTCOME_STYLE[m.outcome]}`}>
-                    {H2H_OUTCOME_LABEL[m.outcome]}
-                </span>
+                <OutcomeCell outcome={m.outcome} />
             </div>
             {isDoubles && (m.myPartnerName || m.opponentPartnerName) && (
                 <p className="text-caption text-foreground pl-1 truncate">

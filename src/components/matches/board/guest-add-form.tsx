@@ -69,7 +69,7 @@ export function GuestAddForm({ matchType, taken, onAdd, onCancel, note = ROSTER_
                 <input aria-label="비회원 NTRP" placeholder="NTRP" inputMode="decimal" value={ntrp} onChange={(e) => setNtrp(e.target.value)} className={cn(INPUT, 'w-20')} />
                 <SegmentedToggle options={GENDER_OPTIONS} value={gender} onValueChange={setPicked} disabled={fixed !== null} ariaLabel="비회원 성별" />
                 <SegmentedToggle options={[{ value: 'right', label: '오른손' }, { value: 'left', label: '왼손' }]} value={hand} onValueChange={setHand} ariaLabel="비회원 주력손" />
-                <ActionButton size="sm" onClick={add} disabled={isPending}>{submitLabel}</ActionButton>
+                <ActionButton size="sm" onClick={add} disabled={isPending}>{isPending ? '추가 중...' : submitLabel}</ActionButton>
                 {onCancel && <ActionButton size="sm" onClick={onCancel} disabled={isPending}>취소</ActionButton>}
             </div>
             {fixed && <p className={cn(TYPO.caption, 'break-keep')}>{MATCH_TYPE_LABELS[matchType]}이라 성별은 「{fixed === 'male' ? '남' : '여'}」로 정해져 있습니다.</p>}
