@@ -46,7 +46,7 @@ export function FindIdResultCard({ result, query, onRetry }: Props) {
                 <div className="grid gap-2">
                     <Link href="/login" className={primaryCls}>로그인</Link>
                     <Link href="/forgot-password" className={outlineCls}>비밀번호 찾기</Link>
-                    {!canMail && <AdminContactLink subject="[BASELINE] 아이디 문의" variant="outline" />}
+                    {!canMail && <AdminContactLink subject="[ntrp.me] 아이디 문의" variant="outline" />}
                     {retry}
                 </div>
             </div>

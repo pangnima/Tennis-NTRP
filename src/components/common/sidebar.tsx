@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { BrandLogo, WORDMARK_CLASS } from '@/components/common/brand-logo'
+import { BrandSymbol, BrandWordmark } from '@/components/common/brand-logo'
 import { NavCreateLink } from '@/components/common/nav-create-link'
 import { useSidebar } from '@/components/common/sidebar-context'
 import { SidebarNavRow } from '@/components/common/sidebar-nav-row'
@@ -26,10 +26,10 @@ export function Sidebar({ userId }: SidebarProps) {
     return (
         <aside className={cn('hidden md:flex flex-col shrink-0 border-r bg-card transition-[width] duration-200', divider, collapsed ? 'w-16' : 'w-60')}>
             <div className={cn('h-14 flex items-center border-b transition-[padding] duration-200', divider, collapsed ? 'justify-center px-2' : 'px-5')}>
-                <Link href={userId ? HOME_PATH : '/'} className="flex items-center gap-2.5 min-w-0" aria-label="BASELINE 홈">
-                    <BrandLogo wordmark={false} size="sm" className="shrink-0" />
-                    <span className={cn('overflow-hidden whitespace-nowrap transition-all duration-200 text-body', WORDMARK_CLASS, collapsed ? 'max-w-0 opacity-0' : 'max-w-40 opacity-100')}>
-                        BASELINE
+                <Link href={userId ? HOME_PATH : '/'} className="flex items-center gap-2 min-w-0" aria-label="ntrp.me 홈">
+                    <BrandSymbol className="size-6" />
+                    <span className={cn('flex overflow-hidden transition-all duration-200', collapsed ? 'max-w-0 opacity-0' : 'max-w-40 opacity-100')}>
+                        <BrandWordmark className="h-3.5" />
                     </span>
                 </Link>
             </div>

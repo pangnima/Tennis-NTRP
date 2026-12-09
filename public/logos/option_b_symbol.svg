@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none">
+  <defs>
+    <clipPath id="option-b-ball-clip">
+      <circle cx="60" cy="60" r="56" />
+    </clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#FFD166" />
+  <g clip-path="url(#option-b-ball-clip)">
+    <path d="M 31 114 Q 26 65, 34 32 C 36 24, 41 24, 46 31 L 74 84 C 79 92, 84 91, 86 82 Q 94 48, 86 4" fill="none" stroke="#0D1520" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

@@ -21,7 +21,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
         <div className="h-full overflow-y-auto">
             <div className="min-h-full flex items-center justify-center px-6 py-10">
                 <div className="w-full max-w-md">
-                    <Link href="/" className="inline-flex mb-10 text-foreground" aria-label="BASELINE 홈">
+                    <Link href="/" className="inline-flex mb-10 text-foreground" aria-label="ntrp.me 홈">
                         <BrandLogo size="md" />
                     </Link>
 

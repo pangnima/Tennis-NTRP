@@ -18,4 +18,4 @@ export type LegalSection = {
 export const LEGAL_EFFECTIVE_DATE = '2026-12-04'
 
 /** 서비스 이름 — 두 문서가 같은 이름을 부른다 */
-export const SERVICE_NAME = 'BASELINE'
+export const SERVICE_NAME = 'ntrp.me'

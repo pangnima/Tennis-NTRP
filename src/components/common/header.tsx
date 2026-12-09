@@ -43,7 +43,7 @@ export function Header({ userDisplay = null, userId = null, inbox = null }: Head
             </ActionButton>
             <Link
                 href={userId ? HOME_PATH : '/'}
-                aria-label="BASELINE 홈"
+                aria-label="ntrp.me 홈"
                 className="md:hidden absolute left-1/2 -translate-x-1/2 top-[env(safe-area-inset-top)] bottom-0 flex items-center"
             >
                 <BrandLogo size="sm" />

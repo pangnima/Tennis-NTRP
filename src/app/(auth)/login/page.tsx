@@ -33,7 +33,7 @@ export default async function LoginPage({
                 <div className="flex min-h-full items-center justify-center px-6 py-10 lg:justify-start lg:pl-16 xl:pl-24">
                 <div className="w-full max-w-sm">
                     {/* 모바일에는 왼쪽 패널이 없다 — 로고(랜딩으로 가는 길)를 여기서 보인다 */}
-                    <Link href="/" className="mb-10 inline-flex text-foreground lg:hidden" aria-label="BASELINE 홈">
+                    <Link href="/" className="mb-10 inline-flex text-foreground lg:hidden" aria-label="ntrp.me 홈">
                         <BrandLogo size="md" />
                     </Link>
                     <p className={TYPO.eyebrow}>WELCOME BACK</p>

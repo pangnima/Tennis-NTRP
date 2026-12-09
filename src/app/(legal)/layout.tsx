@@ -12,7 +12,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
     return (
         <div className="h-dvh overflow-y-auto bg-background text-foreground">
             <header className="border-b border-border px-4 py-4 md:px-6">
-                <Link href="/" className="inline-flex text-foreground" aria-label="BASELINE 홈">
+                <Link href="/" className="inline-flex text-foreground" aria-label="ntrp.me 홈">
                     <BrandLogo size="md" />
                 </Link>
             </header>

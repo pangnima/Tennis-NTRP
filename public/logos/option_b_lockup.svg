@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" width="520" height="120" fill="none">
+  <defs>
+    <clipPath id="option-b-lockup-clip">
+      <circle cx="60" cy="60" r="56" />
+    </clipPath>
+  </defs>
+
+  <!-- Symbol -->
+  <g transform="translate(0, 0)">
+    <circle cx="60" cy="60" r="56" fill="#FFD166" />
+    <g clip-path="url(#option-b-lockup-clip)">
+      <path d="M 31 114 Q 26 65, 34 32 C 36 24, 41 24, 46 31 L 74 84 C 79 92, 84 91, 86 82 Q 94 48, 86 4" fill="none" stroke="#0D1520" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
+
+  <!-- Text -->
+  <g transform="translate(138, 6)">
+    <g fill="none" stroke="#0D1520" stroke-width="15.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 16 35 V 77" fill="none" />
+      <path d="M 16 51 C 16 35, 50 35, 50 51 V 77" fill="none" />
+      <path d="M 86 18 V 65 C 86 74, 91 77, 99 77 H 102" fill="none" />
+      <path d="M 74 36 H 100" fill="none" />
+      <path d="M 124 36 V 77" fill="none" />
+      <path d="M 124 51 C 124 37, 134 35, 146 36" fill="none" />
+      <path d="M 171 36 V 97" fill="none" />
+      <path d="M 171 49 C 171 34, 207 34, 207 56 C 207 78, 171 78, 171 63" fill="none" />
+    </g>
+    <circle cx="229" cy="74" r="9.2" fill="#FFD166" stroke="#0D1520" stroke-width="1.8" />
+    <path d="M 220.6 74.5 Q 227.5 72.8 230 65.4" fill="none" stroke="#0D1520" stroke-width="1.7" stroke-linecap="round" />
+    <path d="M 228 82.6 Q 230.5 75.2 237.4 73.5" fill="none" stroke="#0D1520" stroke-width="1.7" stroke-linecap="round" />
+    <g fill="none" stroke="#FFD166" stroke-width="13.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 253 44 V 78" fill="none" />
+      <path d="M 253 56 C 253 43, 278 43, 278 56 V 78" fill="none" />
+      <path d="M 278 56 C 278 43, 303 43, 303 56 V 78" fill="none" />
+      <path d="M 328 61 H 358 C 358 46, 350 43, 341 43 C 331 43, 326 51, 326 62 C 326 73, 333 78.5, 344 78.5 C 350 78.5, 354.5 76.5, 358 74" fill="none" />
+    </g>
+  </g>
+</svg>

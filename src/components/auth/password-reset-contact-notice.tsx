@@ -20,7 +20,7 @@ export function PasswordResetContactNotice() {
                 <li>임시 비밀번호는 <span className="text-foreground">가입할 때 적은 이메일</span>로만 보냅니다. 다른 주소로는 보내지 않습니다.</li>
                 <li>임시 비밀번호로 로그인한 뒤 내 정보 수정에서 비밀번호를 바꿔 주세요.</li>
             </ul>
-            <AdminContactLink subject="[BASELINE] 비밀번호 초기화 요청" />
+            <AdminContactLink subject="[ntrp.me] 비밀번호 초기화 요청" />
             <Link href="/find-id" className={authButtonClass('outline')}>
                 아이디가 기억나지 않으면 아이디 찾기
             </Link>
