@@ -21,7 +21,7 @@ type Props = {
 const helpLinkCls = 'inline-block py-2 hover:text-foreground'
 
 /**
- * 로그인 폼. 순서 = 아이디·비밀번호 → [로그인] → 「또는」 소셜 → 맨 아래 [회원가입](한 번만 말한다).
+ * 로그인 폼. 순서 = 아이디·비밀번호 → [로그인] → 아이디 찾기 · 비밀번호 찾기 → 「또는」 소셜 → 맨 아래 [회원가입](한 번만 말한다).
  * 아이디는 controlled다 — React 19가 액션 뒤에 폼을 리셋해, 비밀번호만 틀려도 아이디를 다시 적어야 했다(12-01).
  * 비밀번호는 비워지는 것이 맞다.
  */
@@ -42,13 +42,6 @@ export function LoginForm({ next, social }: Props) {
                 <PasswordField
                     id="password" name="password" label="비밀번호" placeholder="비밀번호를 입력하세요"
                     required autoComplete="current-password"
-                    labelAside={(
-                        <span className="text-caption text-muted-foreground">
-                            <Link href="/find-id" className={helpLinkCls}>아이디 찾기</Link>
-                            {' · '}
-                            <Link href="/forgot-password" className={helpLinkCls}>비밀번호 찾기</Link>
-                        </span>
-                    )}
                 />
 
                 <FormError>{state?.error}</FormError>
@@ -56,6 +49,13 @@ export function LoginForm({ next, social }: Props) {
                 <ActionButton variant="solid" size="lg" type="submit" disabled={isPending} className="w-full">
                     {isPending ? '로그인 중...' : '로그인'}
                 </ActionButton>
+
+                {/* 버튼 아래 — 칸 사이에 두면 아이디에서 Tab이 비밀번호가 아니라 이 링크로 간다(12-09) */}
+                <p className="text-center text-caption text-muted-foreground">
+                    <Link href="/find-id" className={helpLinkCls}>아이디 찾기</Link>
+                    {' · '}
+                    <Link href="/forgot-password" className={helpLinkCls}>비밀번호 찾기</Link>
+                </p>
             </form>
 
             <AuthDivider />

@@ -12,7 +12,7 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'className' | 't
     /** 칸 아래 한 줄 — 도움말·불일치 등 */
     message?: ReactNode
     messageTone?: 'muted' | 'destructive'
-    /** 라벨 오른쪽 슬롯(로그인의 「아이디 찾기 · 비밀번호 찾기」) */
+    /** 라벨 오른쪽 슬롯 */
     labelAside?: ReactNode
     wrapperClassName?: string
 }
