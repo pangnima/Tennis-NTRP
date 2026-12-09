@@ -396,7 +396,7 @@ claude mcp list
 **순서는 언제나 dev 먼저.** prod에는 [§6 릴리스](#6-실서비스-배포릴리스) 때 같은 파일을 적용한다.
 
 > 💬 **Claude에게 맡기기(권장)**: 「○○ 하려면 DB를 어떻게 바꿔야 해? 마이그레이션 만들어서 dev에 적용해줘」
-> Claude가 하는 일: 파일 작성 → dev에서 **롤백 스모크**(적용해 보고 결과만 확인한 뒤 되돌림) → dev 적용 → `supabase/history`·`src/types/supabase.ts` 갱신 → 앱 코드 수정 → 확인 4종 → `dev` 커밋. **prod는 건드리지 않는다.**
+> Claude가 하는 일: 파일 작성 → dev에서 **롤백 스모크**(적용해 보고 결과만 확인한 뒤 되돌림) → dev 적용 → `supabase/history`·`src/types/supabase.generated.ts` 갱신 → 앱 코드 수정 → 확인 4종 → `dev` 커밋. **prod는 건드리지 않는다.**
 
 **직접 하기** (Claude 없이 — 실수하기 쉬우니 가능하면 위 방법)
 
@@ -415,7 +415,9 @@ claude mcp list
    ```
    > 빠뜨리면 「어디까지 적용했나」가 어긋나 다음 릴리스 때 prod에 무엇을 적용할지 헷갈린다.
 4. `supabase/history/`에 같은 내용을 `<위 version>_<name>.sql`로 저장한다(앞의 파일들 머리 두 줄 모양을 따른다).
-5. 타입 갱신(`src/types/supabase.ts`)은 Claude에게 「dev 기준으로 supabase 타입 다시 만들어줘」가 가장 쉽다.
+5. **DB 타입 다시 만들기** — Claude에게 「dev 기준으로 supabase 타입 다시 만들어줘」가 가장 쉽다. 타입은 두 파일이다(12-09):
+   - `src/types/supabase.generated.ts` — 생성기(Supabase MCP `generate_typescript_types`, dev) 출력을 **그대로** 덮어쓴다. 손으로 고치지 않는다.
+   - `src/types/supabase.ts` — 생성기가 떨어뜨리는 nullable(RPC 인자·반환의 `| null`)만 되돌리는 덮어쓰기 표. 평소에는 손댈 일이 없고, 새 생성본 뒤 `npx tsc --noEmit`이 「null을 넘길 수 없다」로 터질 때만 그 칸을 표에 더한다.
 6. 확인 4종 → `dev` 커밋·push.
 
 **하지 말 것**

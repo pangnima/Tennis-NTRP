@@ -16,7 +16,7 @@
 ## 환경
 
 - 원격 Supabase **dev**(프로젝트 `xiwwbgltkbvxdzxxxoba`)를 그대로 쓴다. 로컬 스택 없음. **prod(`rjuhydxaoizgfiatyfpo`)에서는 절대 돌리지 않는다**(Week 68 — 테스트 계정·`E2E-%` 태그·정리 SQL은 전부 dev의 것이다).
-- 앱은 `npm run dev`(http://localhost:3000). 뷰포트 **1280×900** 고정 — 헤더 [로그아웃] 텍스트가 `sm` 미만에서 숨는다.
+- 앱은 `npm run dev`(http://localhost:3000). 뷰포트는 **390×844 먼저, 그다음 1280×900**(`rebuild-scenarios.md` 머리와 같다). 헤더의 [로그아웃]은 PC에만 있다 — 모바일은 서랍 맨 아래와 내 정보 화면의 「로그아웃」 줄.
 - 브라우저는 **Playwright MCP**(`browser_navigate` / `browser_snapshot` / `browser_click` / `browser_type` / `browser_handle_dialog`). Chrome 확장은 이 앱에서 스크린샷·스크립트 주입 타임아웃이 잦아 보조로만. **MCP가 둘 다 안 닿으면**(Week 63) npx 캐시의 `playwright` 패키지를 node 스크립트에서 `chromium.launch({ channel: 'chrome', headless: true })`로 띄운다 — 로그인은 `/login` 폼 제출, 파일 업로드는 `setInputFiles`, 배치마다 `browser.newContext()`. 스토리지 객체는 SQL로 지울 수 없다(`storage.protect_delete`) — supabase-js로 그 계정에 로그인해 `storage.from('avatars').remove()`.
 - DB 확인·보조 액션은 Supabase MCP `execute_sql`. 사용자 컨텍스트는
   `select set_config('request.jwt.claims', json_build_object('sub', '<uuid>', 'role', 'authenticated')::text, true);`
@@ -73,9 +73,9 @@
 | 비밀번호 | `E2e!pass<n>` | 8자 + 영문 + 숫자 + 특수문자 |
 | 휴대폰 | `010-1234-56<nn>` 또는 비움 | 선택 입력 |
 
-온보딩 게이트(A5)는 이메일 가입자가 항상 `ntrp`를 갖고 있어 자연히 밟을 수 없다 — 신규 계정에 SQL로 `update public.users set ntrp = null, gender = null, dominant_hand = null, tennis_start_date = null where email = 'e2e<n>@e2e.test';`를 넣어 만든다.
+온보딩 게이트(A5)는 아이디(비밀번호) 가입자가 항상 `ntrp`를 갖고 있어 자연히 밟을 수 없다 — 신규 계정에 SQL로 `update public.users set ntrp = null, gender = null, dominant_hand = null, tennis_start_date = null where email = 'e2e<n>@e2e.test';`를 넣어 만든다.
 
-**회원 정리** — 탈퇴는 `public.users.email`을 `deleted+<uid>@deleted.local`로 바꾸므로 `public`만 보면 못 찾는다. `scripts/e2e-cleanup.sql`이 `auth.users.email like '%@e2e.test'`로 id를 잡아 **두 테이블을 함께** 지운다(둘 사이에 FK가 없어 한쪽만 지우면 고아가 남는다). 그 계정이 만든 방·기록은 같은 스크립트가 태그로 먼저 지운다.
+**회원 정리** — 탈퇴는 `public.users.email`을 `deleted+<uid>@deleted.local`로 바꾸므로 `public`만 보면 못 찾는다. 아직 탈퇴하지 않은 계정은 `scripts/e2e-cleanup.sql`이 `auth.users.email like '%@e2e.test'`로 id를 잡아 **두 테이블을 함께** 지운다(둘 사이에 FK가 없어 한쪽만 지우면 고아가 남는다). **0115부터 탈퇴하면 `auth.users` 행이 지워지므로** 이메일로는 못 찾는다 — 그래서 같은 스크립트가 「`deleted_at`이 있고 `auth.users` 행이 없는」 `public.users` 행도 함께 지운다(dev 전용 — dev의 시드 계정 53개에는 탈퇴 행이 없어 E2E가 남긴 것만 걸린다). 그 계정이 만든 매칭·기록은 같은 스크립트가 태그로 먼저 지운다.
 
 ## 태그 규약
 
@@ -93,13 +93,13 @@
 - **입력 미도달**: Playwright MCP에서 `fill`은 되는데 `click`·`type` 이벤트가 문서에 닿지 않는 상태가 간헐적으로 생긴다. 같은 컨텍스트에서 `page.context().newPage()`로 새 탭을 열면 즉시 복구된다. 단계마다 첫 클릭이 반응하지 않으면 재시도하지 말고 새 탭으로 갈아탄다.
 - **확인 팝업**: 네이티브 `confirm()`은 없다 — 확인을 묻는 행동은 전부 `ConfirmButton`(AlertDialog)이라 팝업 안의 확인 버튼을 한 번 더 누른다(`role=alertdialog` 안의 버튼).
 - **폼 제출**: [저장하기]·[아이디 찾기] 같은 submit 버튼 클릭이 닿지 않으면 `form.requestSubmit()`으로 우회한다(서버 액션은 그대로 돈다).
-- **뷰포트**: 기본 1280×900. 모바일 관찰은 `browser_resize` 390×844.
+- **뷰포트**: 390×844 먼저(`browser_resize`), 그다음 1280×900 — 「환경」과 같다.
 - **수단 M**(구글): 사용자가 브라우저를 조작하고, 실행자는 SQL(`users`·`auth.users`)과 `auth_logs`(`/authorize` referer·`/token` pkce)로 검증한다.
 
 ## 실행 방법
 
 1. `runs.md`에 새 실행 블록(날짜·커밋 해시·실행자)을 연다.
-2. `scripts/e2e-cleanup.sql`을 먼저 돌려 잔재 0을 확인한다(S0).
+2. `scripts/e2e-cleanup.sql`을 먼저 돌려 마지막 SELECT가 전부 0인지(앞 실행의 잔재가 없는지) 확인한다.
 3. 절차서의 시나리오를 번호 순서로 따른다. 각 단계는 **조작 → 기대 결과 → 검증** 순으로, 검증 열의 SQL이 있으면 실행해 값을 적는다.
 4. 결과는 절차서가 아니라 `runs.md`에 적는다(절차서는 안정적으로 유지). 라벨·URL이 코드와 어긋나면 **절차서를 그 자리에서 고친다**.
 5. 결함은 그 실행 블록에 바로 적는다(재현·기대·실제). 뒤 시나리오를 막는 것만 그 자리에서 판단을 묻는다.

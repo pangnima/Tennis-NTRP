@@ -1,18 +1,19 @@
 # 소셜 로그인(구글·카카오) 도입 계획
 
-> **진행 상태(Week 55 갱신)** — **구글 로그인은 실제로 동작한다.** 코드(마이그레이션 0084 포함)와
+> **진행 상태(12-09 갱신)** — **구글 로그인은 dev·prod 둘 다에서 동작한다.** 코드(마이그레이션 0084 포함)와
 > 콘솔 설정이 모두 끝났고, 첫 구글 가입이 완성 화면(`/onboarding/profile`)을 거쳐 정상 생성되는 것까지 확인했다.
 > provider 메타데이터 **실측 결과는 §5의 [실측 완료] 블록**에 적었다.
-> 상태 확인은 `curl "$SUPABASE_URL/auth/v1/settings" -H "apikey: $ANON_KEY"` → `external.google: true`.
+> **Supabase 프로젝트는 둘이다** — dev `xiwwbgltkbvxdzxxxoba` · prod `rjuhydxaoizgfiatyfpo`(CLAUDE.md 「환경」). Auth 설정(Google provider·Site URL·Redirect URLs)은 **두 대시보드에서 각각** 한다.
+> 상태 확인은 프로젝트마다 `curl "$SUPABASE_URL/auth/v1/settings" -H "apikey: $ANON_KEY"` → `external.google: true`.
 > **카카오는 배선만 있고 버튼을 노출하지 않았다** — 켜려면 §4.2를 마친 뒤
 > `lib/auth/account-providers.ts`의 `SOCIAL_PROVIDERS`에서 카카오를 `enabled: true`로 바꾼다(12-01 — 버튼·액션 허용 검사·문장용 이름이 이 목록 하나를 읽는다. 마크와 노랑 버튼은 `provider-marks.tsx`에 준비돼 있다). 그 전에 할 일은 ROADMAP 「카카오 붙이는 날」.
 > 실제 구현이 계획과 갈린 곳은 §5·§6·§7 각 절 머리의 **[구현됨]** 메모에 적었다.
 >
 > 이 문서는 **콘솔에서 손으로 할 일**과 **코드로 할 일**을 갈라 적는다.
-> 조사 시점(2026-09, Week 52) 기준이며 코드 근거는 `파일:줄`로, 문서 근거는 Supabase 공식 문서 URL로 표시했다.
+> 계획은 2026-09(Week 52)에 썼고, 코드 근거는 줄 번호가 금방 어긋나서 **파일 + 함수 이름**으로 적는다(12-09). 문서 근거는 Supabase 공식 문서 URL.
 > ⚠ 구글·카카오 개발자 콘솔의 **메뉴 이름은 바뀔 수 있다**. 이름이 다르면 같은 뜻의 항목을 찾으면 된다.
 
-관련: `CLAUDE.md`의 「Week 52 잔여」·「Week 55 잔여」, 1단계(가입 입력 규칙)는 마이그레이션 0079·0080으로 **완료됨**.
+관련: `ROADMAP.md`의 「카카오 붙이는 날」 · 「도메인 산 날」(그 안의 **가입 이메일 확인 켜기** — 오너 결정 12-01), 콘솔 값 표는 `docs/setup-and-release.md` §7.2·§7.3. 1단계(가입 입력 규칙)는 마이그레이션 0079·0080으로 **완료됨**. 로그인은 0113부터 **아이디만**이라 아래의 「비밀번호 가입」은 아이디(비밀번호) 가입을 뜻한다.
 
 ---
 
@@ -31,13 +32,14 @@
         │
         ▼
  [4] Google이 **Supabase의 주소**로 되돌려보냄
-     https://xiwwbgltkbvxdzxxxoba.supabase.co/auth/v1/callback
+     https://<프로젝트 ref>.supabase.co/auth/v1/callback   (dev·prod 각각)
         │                                  ↑ 이 주소를 Google 콘솔에 등록해 둬야 한다
         ▼
  [5] Supabase가 사용자를 만들고(또는 기존 사용자에 연결하고),
      **우리 앱의 주소**로 `?code=...`를 붙여 되돌려보냄
-     http://localhost:3000/auth/callback?code=xxxx
-        │                  ↑ 이 주소를 Supabase 대시보드에 등록해 둬야 한다
+     http://localhost:3000/auth/callback?code=xxxx        (dev)
+     https://baselineplay.vercel.app/auth/callback?code=… (prod)
+        │                  ↑ 이 주소를 그 프로젝트의 Supabase 대시보드에 등록해 둬야 한다
         ▼
  [6] 우리 앱의 /auth/callback 이 code를 세션으로 바꿔 쿠키에 심는다
      supabase.auth.exchangeCodeForSession(code)
@@ -50,8 +52,8 @@
 
 | 어디에 등록? | 무슨 주소? | 이 프로젝트의 값 |
 |---|---|---|
-| **Google/Kakao 콘솔**의 Redirect URI | **Supabase**의 주소 | `https://xiwwbgltkbvxdzxxxoba.supabase.co/auth/v1/callback` |
-| **Supabase 대시보드**의 Redirect URLs | **우리 앱**의 주소 | `http://localhost:3000/**`, `https://<배포도메인>/**` |
+| **Google/Kakao 콘솔**의 Redirect URI | **Supabase**의 주소(둘 다 등록) | dev `https://xiwwbgltkbvxdzxxxoba.supabase.co/auth/v1/callback` · prod `https://rjuhydxaoizgfiatyfpo.supabase.co/auth/v1/callback` |
+| **Supabase 대시보드**의 Redirect URLs | **우리 앱**의 주소(프로젝트마다) | dev `http://localhost:3000/**` · prod `https://baselineplay.vercel.app/**` |
 
 둘을 바꿔 넣으면 `redirect_uri_mismatch`(구글) 또는 로그인 후 엉뚱한 곳으로 튕긴다. **[4]는 구글→Supabase, [5]는 Supabase→우리 앱**이라는 것만 기억하면 된다.
 
@@ -72,15 +74,15 @@
 
 위 [1]~[7]은 어느 Next.js 앱이나 같고 코드도 짧다. **이 프로젝트가 갈리는 지점은 그 다음**이다.
 
-이 앱의 회원가입 폼은 계정 정보만 받는 게 아니라 **NTRP·성별·주력손·시작일·라켓**을 함께 받는다. 그런데 소셜 로그인은 그 폼을 통째로 건너뛴다. 현재 코드에서 무슨 일이 벌어지는지 보면:
+이 앱의 회원가입 폼은 계정 정보만 받는 게 아니라 **NTRP·성별·주력손·시작일·라켓**을 함께 받는다. 그런데 소셜 로그인은 그 폼을 통째로 건너뛴다. **도입 전(Week 52) 상태**에서는 이런 일이 벌어졌다 — 다섯 줄 모두 지금은 풀렸다(마지막 열):
 
-| 코드 | 지금 동작 | 결과 |
-|---|---|---|
-| `handle_new_user`의 `coalesce(nullif(...'ntrp'...), 3.0)` | 메타데이터에 ntrp가 없으면 **3.0을 박는다** | 고른 적 없는 실력이 프로필에 남는다 |
-| `src/lib/actions/profile.ts:44-45` 주석 | *"이름·성별·주력손·시작일·NTRP는 가입 시 1회 입력, 변경 불가 — update 대상에서 제외"* | **본인도 고칠 수 없다** |
-| `users.email`이 **NOT NULL** + 트리거가 `new.email`을 그대로 사용 | 카카오는 이메일이 없을 수 있다 | 트리거가 터지고 **같은 트랜잭션이라 가입 전체가 롤백** |
-| 탈퇴 차단(`src/lib/actions/auth.ts:25-36`)이 `loginAction`에만 있음 | OAuth 경로는 그 검사를 지나지 않는다 | 익명화된 「탈퇴한 회원」이 **그대로 로그인된다** |
-| `nickname` 폴백 = 이메일 앞부분 | `hong@gmail.com` → 닉네임 `hong` | 본인이 정하지 않은 닉네임이 헤더에 노출 |
+| 코드(도입 전) | 그때 동작 | 결과 | 지금 |
+|---|---|---|---|
+| `handle_new_user`의 `coalesce(nullif(...'ntrp'...), 3.0)` | 메타데이터에 ntrp가 없으면 **3.0을 박는다** | 고른 적 없는 실력이 프로필에 남는다 | 기본값 제거(0084, 0085가 본문을 이어받음) — 소셜 가입자는 `ntrp is null`로 들어와 완성 화면에서 고른다 |
+| `updateProfileAction`(`lib/actions/profile.ts`)의 주석 | *"이름·성별·주력손·시작일·NTRP는 가입 시 1회 입력, 변경 불가 — update 대상에서 제외"* | **본인도 고칠 수 없다** | 보호 칸은 DB 트리거 `guard_user_protected_columns`가 지킨다(0103) — `ntrp`·`login_id`는 **비어 있을 때 1회** 쓸 수 있어 완성 화면이 채운다 |
+| `users.email`이 **NOT NULL** + 트리거가 `new.email`을 그대로 사용 | 카카오는 이메일이 없을 수 있다 | 트리거가 터지고 **같은 트랜잭션이라 가입 전체가 롤백** | 트리거가 `<uuid>@no-email.local`로 채운다(0084), 화면은 `isPlaceholderEmail`(`lib/auth/email.ts`)로 「이메일 없음」 |
+| 탈퇴 차단이 `loginAction`에만 있음 | OAuth 경로는 그 검사를 지나지 않는다 | 익명화된 「탈퇴한 회원」이 **그대로 로그인된다** | `loginAction`(`lib/actions/auth.ts`)과 `/auth/callback`(`app/auth/callback/route.ts`)이 같은 `deleted_at` 검사를 본다. 0115부터는 탈퇴가 **로그인 계정(`auth.users`)까지 지워** 평소엔 이 검사에 닿지도 않는다(그 전 탈퇴자용 안전망) |
+| `nickname` 폴백 = 이메일 앞부분 | `hong@gmail.com` → 닉네임 `hong` | 본인이 정하지 않은 닉네임이 헤더에 노출 | 완성 화면이 닉네임을 다시 받는다(`NicknameField` — 중복 검사 포함) |
 
 NTRP는 레이팅·티어·통계의 입력값이라 3.0이 박히는 건 **데이터 오염**이고, 나중에 고치려 해도 그 회원이 진짜 3.0이었는지 알 수 없다.
 
@@ -94,11 +96,12 @@ NTRP는 레이팅·티어·통계의 입력값이라 3.0이 박히는 건 **데�
 | 항목 | 결정 | 이유 |
 |---|---|---|
 | 소셜 가입자의 테니스 정보 | **전용 완성 화면 강제** (`/onboarding/profile`) | 기본값을 박으면 불변 정책 때문에 영영 못 고친다 |
-| 「미입력」의 판정 | **`ntrp is null`** 하나 | 술어 하나로 집합을 가르는 이 레포의 어법. 트리거에서 기본값 3.0을 없애야 성립한다 |
-| 게이트 위치 | **`src/app/(main)/layout.tsx`** (미들웨어 아님) | 그 레이아웃은 **이미 users를 select**한다(`:30-36`) → 컬럼 하나 추가로 **쿼리 0회 증가**. 미들웨어에 넣으면 모든 요청에 조회가 하나씩 붙는다 |
-| 완성 화면 경로 | `/onboarding/profile` | ⚠ `/signup/...` 아래에 두면 안 된다 — 미들웨어의 `isAuthRoute` 가드(`src/lib/supabase/middleware.ts:65-71`)가 **로그인 상태를 튕겨낸다** |
-| 콜백 route | **새로 만든다** (`/auth/callback`) | 기존 `/auth/confirm`은 `verifyOtp({token_hash, type})`이라 파라미터 계약도 호출 API도 다르다. 그쪽은 비밀번호 재설정 메일 링크의 진입점이라 건드리면 회귀 위험 |
-| `signInWithOAuth` 호출 위치 | **Server Action** | 공식 문서가 지원하는 패턴이고, 이 레포의 "쓰기는 Server Action으로만" 규칙과 맞는다. `SocialLoginButtons`를 서버 컴포넌트인 채로 둘 수 있고 `next`를 hidden input으로 실어 보내기 쉽다 |
+| 「미입력」의 판정 | **`ntrp is null`** 하나(`needsProfileOnboarding`, `lib/profile/onboarding-gate.ts`) | 술어 하나로 집합을 가르는 이 레포의 어법. 트리거에서 기본값 3.0을 없애야 성립한다 |
+| 게이트 위치 | **`src/app/(main)/layout.tsx`** (미들웨어 아님) | 그 레이아웃은 **이미 users를 select**한다 → 컬럼 하나 추가로 **쿼리 0회 증가**. 미들웨어에 넣으면 모든 요청에 조회가 하나씩 붙는다 |
+| 완성 화면 경로 | `/onboarding/profile` | 로그인한 사람만 쓰는 화면이라 `/signup` 쪽(로그인 상태를 튕겨내는 `isAuthRoute`)이 아니라 **보호 라우트**(`isMainRoute`, `lib/supabase/middleware.ts`)에 둔다 |
+| 콜백 route | **새로 만든다** (`/auth/callback`) | 기존 `/auth/confirm`은 `verifyOtp({token_hash, type})`이라 파라미터 계약도 호출 API도 다르다. 그쪽은 계정 메일 링크(`recovery`·`email_change`만)의 진입점이라 건드리면 회귀 위험 |
+| `signInWithOAuth` 호출 위치 | **Server Action**(`signInWithOAuthAction`) | 공식 문서가 지원하는 패턴이고, 이 레포의 "쓰기는 Server Action으로만" 규칙과 맞는다. `SocialLoginButtons`를 서버 컴포넌트인 채로 둘 수 있고 `next`를 hidden input으로 실어 보내기 쉽다 |
+| 켜진 provider | **`SOCIAL_PROVIDERS` 한 목록**(`lib/auth/account-providers.ts`, 12-01) | 버튼·액션의 허용 검사(`isEnabledSocialProvider`)·문장용 이름이 같은 목록을 읽는다. 지금 구글만 `enabled: true`, 카카오는 `false`로 자리만 |
 | 카카오 이메일 | **없어도 되게 한다** + 트리거에 폴백 | 비즈 앱 전환은 운영 절차라 언제 될지 모른다. 방어를 먼저 넣어 둔다 |
 
 ---
@@ -118,9 +121,9 @@ NTRP는 레이팅·티어·통계의 입력값이라 3.0이 박히는 건 **데�
 3. **사용자 인증 정보 → OAuth 클라이언트 ID 만들기 → 애플리케이션 유형: 웹 애플리케이션**
 4. 두 칸을 채운다
    - **승인된 JavaScript 원본**: `http://localhost:3000`, `https://baselineplay.vercel.app`(2026-09-15 등록 — 서버 리다이렉트 흐름에서는 검사되지 않는 칸이라 이것만으로 배포 로그인이 고쳐지지는 않는다)
-   - **승인된 리디렉션 URI**: `https://xiwwbgltkbvxdzxxxoba.supabase.co/auth/v1/callback`
+   - **승인된 리디렉션 URI**: `https://xiwwbgltkbvxdzxxxoba.supabase.co/auth/v1/callback`(dev) · `https://rjuhydxaoizgfiatyfpo.supabase.co/auth/v1/callback`(prod) — 둘 다
      → ⚠ **Supabase 주소다.** 우리 앱 주소가 아니다(§1 표)
-5. 발급된 **클라이언트 ID / 클라이언트 보안 비밀번호**를 복사 → Supabase 대시보드에 붙여넣는다(§4.3)
+5. 발급된 **클라이언트 ID / 클라이언트 보안 비밀번호**를 복사 → **dev·prod 두 Supabase 대시보드**에 붙여넣는다(§4.3 — 클라이언트 하나를 둘이 같이 쓴다)
 
 필요한 scope는 `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` 세 개다(기본값).
 `access_type=offline` / `prompt=consent`는 **구글 API(캘린더·드라이브 등)를 대신 호출할 때만** 필요하다. 우리는 로그인만 하므로 **넣지 않는다**.
@@ -137,7 +140,7 @@ NTRP는 레이팅·티어·통계의 입력값이라 3.0이 박히는 건 **데�
 3. **카카오 로그인**을 **활성화 ON**
 4. **카카오 로그인 > 보안**에서 **Client Secret을 생성하고 「사용함」으로 활성화**
    → Supabase가 secret을 요구하므로 이 단계를 빼먹으면 로그인이 실패한다
-5. **Redirect URI**에 `https://xiwwbgltkbvxdzxxxoba.supabase.co/auth/v1/callback` 등록
+5. **Redirect URI**에 dev·prod 두 Supabase 콜백 등록 — `https://xiwwbgltkbvxdzxxxoba.supabase.co/auth/v1/callback` · `https://rjuhydxaoizgfiatyfpo.supabase.co/auth/v1/callback`
 6. **카카오 로그인 > 일반**에서 **State: ON**
 7. **동의항목** 설정
    - `profile_nickname`(닉네임), `profile_image`(프로필 사진) → 켠다
@@ -152,20 +155,21 @@ NTRP는 레이팅·티어·통계의 입력값이라 3.0이 박히는 건 **데�
 
 > 출처: https://supabase.com/docs/guides/auth/social-login/auth-kakao
 
-### 4.3 Supabase 대시보드
+### 4.3 Supabase 대시보드 — **dev·prod 각각**
+
+두 프로젝트(dev `xiwwbgltkbvxdzxxxoba` · prod `rjuhydxaoizgfiatyfpo`)의 Auth 설정은 서로 따라가지 않는다. 아래를 **두 대시보드에서 한 번씩** 한다(값 표는 `docs/setup-and-release.md` §7.2).
 
 1. **Authentication → Providers**
-   - **Google**: Enable → Client ID / Client Secret 붙여넣기
-   - **Kakao**: Enable → REST API 키 / Client Secret 붙여넣기 → 필요하면 **Allow users without an email** 켜기
-   - 이 화면에 표시되는 **Callback URL**이 §4.1-4·§4.2-5에 넣을 바로 그 값이다(복사 버튼이 있다)
+   - **Google**: Enable → Client ID / Client Secret 붙여넣기(dev·prod가 같은 구글 클라이언트를 쓴다)
+   - **Kakao**: Enable → REST API 키 / Client Secret 붙여넣기 → 필요하면 **Allow users without an email** 켜기 — **prod가 먼저**(`enabled`는 코드 상수라 켜는 순간 dev·prod가 함께 켜진다, ROADMAP 「카카오 붙이는 날」)
+   - 이 화면에 표시되는 **Callback URL**이 §4.1-4·§4.2-5에 넣을 바로 그 값이다(복사 버튼이 있다 — 프로젝트마다 다르다)
 2. **Authentication → URL Configuration → Redirect URLs**에 **우리 앱 주소**를 추가
-   - `http://localhost:3000/**`(등록됨 — 로컬 로그인이 통과하는 근거)
-   - `https://baselineplay.vercel.app/**`(현재 배포 도메인)
-   - Vercel 프리뷰까지 쓰려면 `https://*-<팀슬러그>.vercel.app/**`
+   - dev: `http://localhost:3000/**`(로컬 로그인이 통과하는 근거). Vercel 프리뷰(= dev DB)에서도 쓰려면 `https://*-<팀슬러그>.vercel.app/**`
+   - prod: `https://baselineplay.vercel.app/**`
    - ⚠ **`ttd-dev.vercel.app`·`ttd-kohl.vercel.app`은 죽은 도메인**이다(Vercel `DEPLOYMENT_NOT_FOUND`) — 남아 있으면 지운다
-3. **Site URL**은 `redirectTo`가 **allowlist에서 거부됐을 때**의 폴백 착지점이다 — 거부는 에러가 아니라 **조용한 대체**라
-   Site URL이 죽은 도메인이면 증상이 로그인 화면이 아니라 Vercel 404로 엉뚱한 자리에서 난다(Week 59). 현재 배포 도메인
-   `https://baselineplay.vercel.app`으로 맞춰 둔다. 비밀번호 재설정 메일의 `{{ .SiteURL }}`도 이 값이다
+3. **Site URL** — prod = `https://baselineplay.vercel.app`, dev = `http://localhost:3000`.
+   Site URL은 `redirectTo`가 **allowlist에서 거부됐을 때**의 폴백 착지점이다 — 거부는 에러가 아니라 **조용한 대체**라
+   Site URL이 죽은 도메인이면 증상이 로그인 화면이 아니라 Vercel 404로 엉뚱한 자리에서 난다(Week 59). 계정 메일 템플릿의 `{{ .SiteURL }}`도 이 값이다
 
 > 와일드카드 규칙: `*`는 구분자(`.` `/`)를 넘지 않고 `**`는 넘는다.
 > 출처: https://supabase.com/docs/guides/auth/redirect-urls
@@ -179,7 +183,8 @@ NTRP는 레이팅·티어·통계의 입력값이라 3.0이 박히는 건 **데�
 > `profile_image`(우리 가입 경로)→`avatar_url`→`picture` **사슬**로 받는다 — 어떤 키가 오는지 보장이 없어
 > 한 키에 걸지 않았다. (2) `v_email`은 `split_part`에도 쓰이므로 이메일이 없는 계정의 닉네임 폴백은
 > `<uuid앞자리>` 형태가 된다(임시값이라 완성 화면에서 다시 받는다).
-> 롤백 스모크 3건 통과: 구글 가입(ntrp null·avatar_url 매핑) · 이메일 없는 provider(폴백) · 기존 이메일 가입 회귀.
+> 롤백 스모크 3건 통과: 구글 가입(ntrp null·avatar_url 매핑) · 이메일 없는 provider(폴백) · 기존 비밀번호 가입 회귀.
+> 이후 0085(`login_id`)가 이 본문을 그대로 옮겨 적고 한 줄을 더했다 — `handle_new_user`를 다시 고칠 때는 **가장 최근 정의**를 복사한다.
 > 적용 시점 `ntrp is null`은 0건이라 기존 54명은 게이트에 걸리지 않는다.
 
 `handle_new_user`를 한 번 더 고친다. 0079가 고친 본문을 **복사해서** 이어 쓴다(0079 이전 정의를 복사하면 `phone` 빈 문자열 문제가 되살아난다 — 0078 머리말이 같은 실수를 경고한다).
@@ -195,7 +200,7 @@ select identity_data from auth.identities order by created_at desc limit 1;
 
 > **[실측 완료 — 구글, Week 55]** 첫 구글 로그인 뒤 `raw_user_meta_data`를 읽은 결과는 아래와 같다.
 > `name`과 `full_name`이 **둘 다**, `picture`와 `avatar_url`이 **둘 다** 온다(Supabase가 provider 필드를
-> 자기 이름으로 정규화해 함께 넣는다). `profile_image`는 오지 않는다 — 그 키는 우리 이메일 가입 경로의 것이다.
+> 자기 이름으로 정규화해 함께 넣는다). `profile_image`는 오지 않는다 — 그 키는 우리 비밀번호(아이디) 가입 경로의 것이다.
 > 그래서 0084의 coalesce 사슬은 이름을 `name`에서, 사진을 `avatar_url`에서 집는다.
 >
 > ```json
@@ -224,7 +229,7 @@ select identity_data from auth.identities order by created_at desc limit 1;
 v_email := coalesce(new.email, new.id::text || '@no-email.local');
 
 -- (b) ntrp 기본값 제거 — 'ntrp is null'이 "테니스 정보 미입력"의 권위 술어가 된다.
---     이메일 가입은 signupAction이 NTRP를 필수 검증하므로 null이 올 수 없다 → 기존 경로는 무영향.
+--     아이디(비밀번호) 가입은 signupAction이 NTRP를 필수 검증하므로 null이 올 수 없다 → 기존 경로는 무영향.
 nullif(new.raw_user_meta_data->>'ntrp', '')::numeric        -- coalesce(..., 3.0) 를 걷어낸다
 
 -- (c) provider 프로필 매핑 (위에서 확인한 실제 키로)
@@ -242,161 +247,70 @@ nullif(new.raw_user_meta_data->>'avatar_url', '')            -- profile_image
 
 ## 6. 코드
 
-> **[구현됨]** 계획과 갈린 점: (1) `?error=` 문구는 `mapAuthError`가 아니라 **`mapAuthQueryError`**로 따로 뒀고
+> **[구현됨]** 처음 계획(Week 52)의 코드 견본은 지웠다 — 아래는 **지금 코드가 하는 일**의 요약이고, 정본은 각 파일이다.
+> 계획과 갈린 점: (1) `?error=` 문구는 `mapAuthError`가 아니라 **`mapAuthQueryError`**로 따로 뒀고(옆에 `?notice=`용 `mapAuthQueryNotice`),
 > 탈퇴 문구는 `DELETED_ACCOUNT_MESSAGE` 하나를 `loginAction`과 콜백이 함께 본다.
 > (2) 구글 브랜드 마크는 hex라 **`components/auth/provider-marks.tsx`**로 떼어 `colors.test.ts` ALLOWLIST에 넣었다 —
 > 버튼 본체는 컬러 가드 아래 남는다. (3) `/signup`의 버튼은 `SignupForm` **밖**에 둔다(폼 중첩 불가).
 > (4) `loginAction`의 next 검사도 `isSafeNext`로 바꿔 두 경로가 같은 술어를 본다.
 
-### 6.1 `src/lib/actions/auth.ts` — `signInWithOAuthAction`
+### 6.1 `signInWithOAuthAction` — `src/lib/actions/auth.ts`
 
-```ts
-export async function signInWithOAuthAction(formData: FormData) {
-    const provider = formData.get('provider')
-    if (provider !== 'google' && provider !== 'kakao') redirect('/login')
+- provider는 **`isEnabledSocialProvider`**(`lib/auth/account-providers.ts`의 `SOCIAL_PROVIDERS`에서 `enabled`인 것)만 받는다. 꺼 둔 카카오를 손으로 보낸 요청은 `/login`으로 돌려보낸다.
+- `next`는 **`isSafeNext`**(`lib/auth/safe-next.ts` — 내부 경로만) 통과한 것만 `redirectTo`의 `/auth/callback?next=…`에 싣는다.
+- `redirectTo`의 베이스는 `NEXT_PUBLIC_SITE_URL` → 요청 `origin` → `https://<host>` 순(`requestPasswordResetAction`, `lib/actions/recovery.ts`와 같은 관용구). 그래서 Vercel Preview는 `NEXT_PUBLIC_SITE_URL`을 비워 두면 제 주소로 돌아온다.
+- 실패하면 `/login?error=oauth`. ⚠ `redirect()`는 예외를 던진다 — try/catch 안에 두지 않는다.
 
-    const next = formData.get('next') as string | null
-    const safeNext = isSafeNext(next) ? next : ''
+### 6.2 버튼 — `src/components/auth/social-login-buttons.tsx`
 
-    // redirectTo 베이스 — requestPasswordResetAction(:219-224)과 같은 관용구를 쓴다.
-    const headerStore = await headers()
-    const origin =
-        process.env.NEXT_PUBLIC_SITE_URL ||
-        headerStore.get('origin') ||
-        `https://${headerStore.get('host')}`
+- `SocialLoginButtons`는 서버 컴포넌트다. 켜진 provider마다(`enabledSocialProviders()`, 목록 순서) 폼 하나 — hidden `provider`·`next` + 전폭 `ActionButton`(lg). 마크·브랜드색은 `provider-marks.tsx`의 `PROVIDER_BRAND`.
+- 놓인 곳은 셋: **로그인**·**가입**(둘 다 `next`를 내려준다 — 초대 링크로 온 사람이 소셜로 들어와도 가려던 곳을 잃지 않는다) · **아이디 찾기 결과**(`find-id-result.tsx` — 「구글 계정으로 가입했습니다」 뒤에 그 provider 버튼만, `only`).
+- **앱 안 브라우저**(카카오톡 등)에서는 구글 버튼 대신 안내를 그린다 — 구글이 그 안의 로그인을 막는다(`lib/auth/in-app-browser.ts`, 카카오톡이면 [다른 브라우저로 열기]).
 
-    const supabase = await createClient()
-    const { data, error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-            redirectTo: `${origin}/auth/callback${safeNext ? `?next=${encodeURIComponent(safeNext)}` : ''}`,
-        },
-    })
-    if (error || !data.url) redirect('/login?error=oauth')
+### 6.3 콜백 — `src/app/auth/callback/route.ts`
 
-    redirect(data.url)   // ⚠ redirect()는 예외를 던진다 — try/catch 안에 두면 안 된다
-}
-```
+공식 예제(https://supabase.com/docs/guides/auth/social-login/auth-kakao 「Callback endpoint」)를 옮긴 것이다. 순서:
 
-`isSafeNext`는 `src/lib/supabase/middleware.ts:10`에 **이미 있다**. 새로 만들지 않는다.
+1. `next`는 `isSafeNext`로 거른다. 로그인 화면으로 되돌릴 때도 `next`를 들고 간다(초대 링크로 와서 한 번 실패해도 초대가 끊기지 않게).
+2. `code`가 없으면 `/login?error=oauth` — 단 provider 동의 화면에서 **취소**(`error=access_denied`)한 것은 오류가 아니라 배너 없이 `/login`(12-01).
+3. `exchangeCodeForSession(code)` 실패 → `/login?error=oauth`.
+4. **탈퇴 차단** — `users.deleted_at`이 있으면 로그아웃 후 `/login?error=deleted`. 0115부터 탈퇴는 로그인 계정까지 지우므로 평소엔 걸리지 않는다(그 전 탈퇴자용 안전망).
+5. `ntrp`가 비었으면 `/onboarding/profile?next=…`, 아니면 `next` 또는 **`HOME_PATH`(`/home`)**.
 
-### 6.2 `src/components/auth/social-login-buttons.tsx` — 버튼 연결
+리다이렉트는 `redirectTo`(`lib/auth/route-redirect.ts`, `/auth/confirm`과 공용) — 로드밸런서 뒤에서 `x-forwarded-host`로 원래 호스트를 복원한다.
 
-지금은 `'use client'`도 `onClick`도 없는 **무동작 UI**다(`:8-24`). Server Action을 쓰면 **서버 컴포넌트인 채로** 둘 수 있다.
+`/auth/confirm`은 별개다 — 계정 메일 링크(`recovery`·`email_change`만, `parseConfirmType`)를 `verifyOtp`로 검증하고, 목적지는 종류가 정한다(`next`를 받지 않는다).
 
-```tsx
-export function SocialLoginButtons({ next }: { next?: string }) {
-    return (
-        <div className="grid grid-cols-2 gap-3">
-            {(['kakao', 'google'] as const).map((provider) => (
-                <form key={provider} action={signInWithOAuthAction}>
-                    <input type="hidden" name="provider" value={provider} />
-                    {next && <input type="hidden" name="next" value={next} />}
-                    <button type="submit" className={...}>{provider === 'kakao' ? '카카오' : 'Google'}</button>
-                </form>
-            ))}
-        </div>
-    )
-}
-```
+### 6.4 문구 — `src/lib/auth/auth-error-messages.ts`
 
-- `login-form.tsx:99`의 호출부에 **`next`를 내려준다**. 지금 `next`는 폼 안 hidden input(`:20`)에만 있어 **소셜 버튼에는 전달되지 않는다** → 초대 링크로 들어온 사람이 소셜로 로그인하면 원래 가려던 곳을 잃는다.
-- **`/signup` 화면에도 버튼을 둔다**. 지금은 로그인 화면에만 있다.
-- 카카오 아이콘은 `lucide-react`에 없다 → 인라인 SVG가 필요하다.
-
-### 6.3 `src/app/auth/callback/route.ts` (신규)
-
-공식 예제를 이 레포 규칙에 맞춰 옮긴 것이다.
-
-```ts
-export async function GET(request: NextRequest) {
-    const { searchParams, origin } = request.nextUrl
-    const code = searchParams.get('code')
-    const nextParam = searchParams.get('next')
-    const next = isSafeNext(nextParam) ? nextParam : null
-
-    if (!code) return NextResponse.redirect(new URL('/login?error=oauth', origin))
-
-    const supabase = await createClient()
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
-    if (error) return NextResponse.redirect(new URL('/login?error=oauth', origin))
-
-    // 탈퇴 차단 — loginAction(:25-36)과 같은 집합을 봐야 한다.
-    // 이 검사가 없으면 익명화된 '탈퇴한 회원'이 소셜 경로로 그대로 로그인된다.
-    const { data: { user } } = await supabase.auth.getUser()
-    const { data: profile } = await supabase
-        .from('users').select('deleted_at, ntrp').eq('id', user!.id).single()
-    if (profile?.deleted_at) {
-        await supabase.auth.signOut()
-        return NextResponse.redirect(new URL('/login?error=deleted', origin))
-    }
-
-    // 테니스 정보가 비어 있으면 완성 화면으로. 게이트는 layout에도 있지만(§7),
-    // 여기서 한 번 더 보내면 첫 진입이 매끄럽다.
-    const dest = profile?.ntrp == null
-        ? `/onboarding/profile${next ? `?next=${encodeURIComponent(next)}` : ''}`
-        : (next ?? `/profile/${user!.id}?scope=personal`)
-
-    // Vercel 같은 로드밸런서 뒤에서는 origin이 내부 주소가 된다 — 원래 호스트를 복원한다.
-    const forwardedHost = request.headers.get('x-forwarded-host')
-    if (process.env.NODE_ENV !== 'development' && forwardedHost) {
-        return NextResponse.redirect(`https://${forwardedHost}${dest}`)
-    }
-    return NextResponse.redirect(new URL(dest, origin))
-}
-```
-
-> 공식 예제: https://supabase.com/docs/guides/auth/social-login/auth-kakao (Callback endpoint 절)
-> ⚠ 기존 `/auth/confirm`은 `next`에 `isSafeNext` 검사가 **빠져 있다**. 그 구현을 답습하지 말 것.
-
-### 6.4 `src/lib/auth/auth-error-messages.ts` — 문구 추가
-
-`?error=oauth` / `?error=deleted`를 로그인 화면이 읽어 배너로 띄운다. `mapAuthError`는 **Supabase Auth 영문 메시지 전용**이므로 그 규칙 배열에 넣지 말고, 쿼리 → 문구 매핑을 따로 둔다(0079에서 23505를 `mapAuthError`에 넣지 않은 것과 같은 이유).
+`?error=oauth` / `?error=deleted`는 `mapAuthQueryError`, `?notice=`(탈퇴 완료·비밀번호 재설정 완료)는 `mapAuthQueryNotice`가 로그인 화면의 문구로 바꾼다. `mapAuthError`는 **Supabase Auth 영문 메시지 전용**이라 그 규칙 배열에 섞지 않는다(0079에서 23505를 `mapAuthError`에 넣지 않은 것과 같은 이유).
 
 ---
 
 ## 7. 프로필 완성 게이트
 
-> **[구현됨]** 술어와 경로는 `lib/profile/onboarding-gate.ts`가 단일 출처다(`needsProfileOnboarding`·`PROFILE_ONBOARDING_PATH`, vitest 6건).
-> 계획대로 `/onboarding`은 `(main)` **밖**이고, 추가로 **미들웨어의 보호 라우트에 넣었다** — 그러지 않으면 비로그인도 열 수 있다.
+> **[구현됨]** 술어와 경로는 `lib/profile/onboarding-gate.ts`가 단일 출처다(`needsProfileOnboarding`·`PROFILE_ONBOARDING_PATH`).
+> `/onboarding`은 `(main)` **밖**이고, **미들웨어의 보호 라우트에 넣었다** — 그러지 않으면 비로그인도 열 수 있다.
 > 저장은 `completeProfileAction`(`lib/actions/onboarding.ts`)이고 `ntrp`가 이미 있으면 거절한다.
 > 화면에는 **로그아웃 탈출구**를 뒀다(그 화면에는 헤더가 없어 다른 계정으로 들어온 사람이 갇힌다).
-> 아바타 입력은 두지 않았다 — provider 사진이 `profile_image`로 들어오고, 없으면 프로필 설정에서 바꾼다.
 
 ### 7.1 판정 — `src/app/(main)/layout.tsx`
 
-그 레이아웃은 **이미** `users`를 select한다(`:30-36`). 컬럼 하나만 더한다.
+그 레이아웃이 원래 읽던 `users` select에 `ntrp` 하나를 더하고 `needsProfileOnboarding(profile)`이면 `/onboarding/profile`로 보낸다. **pathname 검사는 없다** — 서버 레이아웃은 pathname을 못 읽으므로, 완성 화면을 `(main)` 밖에 두어 **애초에 이 레이아웃을 지나지 않게** 했다(안에 두면 스스로를 리다이렉트해 루프).
 
-```ts
-.select('name, nickname, role, profile_image, ntrp')
-...
-if (user && profile && profile.ntrp == null && !pathname.startsWith('/onboarding')) {
-    redirect('/onboarding/profile')
-}
-```
+### 7.2 화면 — `/onboarding/profile` (`src/components/onboarding/profile-onboarding-form.tsx`)
 
-> 서버 레이아웃에서는 `pathname`을 직접 못 읽으므로, `/onboarding`을 `(main)` 밖의 라우트 그룹에 두어 **애초에 이 레이아웃을 지나지 않게** 하는 편이 간단하다. (`(auth)` 레이아웃이 인증 검사 없는 순수 래퍼라 그 옆에 두기 좋다 — `src/app/(auth)/layout.tsx:1-11`)
+- 필드는 **가입 폼의 것을 그대로** 쓴다: 사진(`AvatarUploadField` — 손대지 않으면 provider 사진을 그대로 둔다) · 이름(`NameField`) · 닉네임(`NicknameField` — 중복 검사 포함, 소셜 가입자의 닉네임은 이메일 앞부분으로 만든 임시값이다) · 전화(`PhoneField`) · 개인정보 수집·이용 동의(`ConsentCheckbox`) · 테니스 정보(`SignupTennisSection`).
+- 이름 칸은 provider 표시명이 실명일 때만 미리 채운다(`providesRealName` — 카카오는 닉네임이라 비운다).
+- 하단은 `FormActions`가 아니라 **가입 폼과 같은 전폭 버튼**이다 — 되돌아갈 곳이 없는 한 방향 화면이라 취소가 없다.
 
-### 7.2 화면 — `/onboarding/profile`
+### 7.3 저장 — `completeProfileAction`
 
-- 기존 **`SignupTennisSection`을 그대로 재사용**한다(같은 필드·같은 검증). 새로 만들지 않는다.
-- 닉네임도 함께 받는다 — 소셜 가입자의 닉네임은 이메일 앞부분으로 자동 생성된 임시값이다.
-  **0079의 `NicknameField`를 그대로 쓰면 중복 검사가 따라온다.**
-- 하단 버튼은 `FormActions`(레포 규칙).
-
-### 7.3 저장 — 전용 액션
-
-`updateProfileAction`을 열지 **않는다**. 별도 액션으로 **비어 있을 때만 1회** 채운다.
-
-```ts
-// "변경 불가"를 "입력 후 변경 불가"로 바꾸는 것이지 정책을 버리는 게 아니다.
-// 기존 회원은 이미 값이 있으므로 여전히 잠긴다.
-const { data: current } = await supabase.from('users').select('ntrp').eq('id', user.id).single()
-if (current?.ntrp != null) return { error: '이미 입력된 정보입니다.' }
-```
+`updateProfileAction`을 열지 **않는다**. 별도 액션이 `ntrp`가 비어 있을 때만 1회 채운다(이미 있으면 「이미 입력된 정보입니다.」).
 
 - 검증은 **`signupAction`과 같은 것**을 본다: `isGenderValue`·`isHandValue`·`isSignupNtrp`·`parseYearMonth`·`checkIdentityFields`(0079).
-- RLS: `users_update` 정책이 `id = auth.uid()`라 본인 UPDATE는 그대로 통과한다.
+- DB 쪽 근거: 보호 칸 트리거 `guard_user_protected_columns`(0103)가 `ntrp`·`login_id`를 **비어 있을 때 1회**만 쓰게 한다 — 기존 회원은 이미 값이 있어 여전히 잠긴다. 본인 UPDATE는 `users_update` 정책이 통과시킨다.
+- 초대 링크로 와서 가입한 사람은 저장 직후 참가시키고 매칭으로 보낸다(`resolveInviteLanding`, `lib/matches/invite-landing.ts`).
 
 ---
 
@@ -411,28 +325,48 @@ NTRP 3.0이 박히는 창을 아예 만들지 않았기 때문이다 — 원래 
 - [x] **코드** §6.1~6.3 (`signInWithOAuthAction` · `/auth/callback` · 버튼 연결 + `next` 전달 + `/signup` 노출)
 - [x] **마이그레이션** §5 → `0084_handle_new_user_oauth.sql` 롤백 스모크 3건 후 `apply_migration` 완료
 - [x] **완성 화면·게이트·전용 액션** §7 (`/onboarding/profile` · `(main)/layout.tsx` 게이트 · `completeProfileAction`)
-- [x] `npx tsc --noEmit` · `npm run lint` · `npm run build` · `npx vitest run`(882건) 통과, conventional commit
-- [x] CLAUDE.md 이력표·백로그·스키마 표·사이트맵 갱신
+- [x] `npx tsc --noEmit` · `npm run lint` · `npm run build` · `npx vitest run` 통과, conventional commit
+- [x] 그때의 CLAUDE.md 이력표·백로그 갱신(지금 할 일은 `ROADMAP.md`, 지난 서사는 `docs/history/`)
 
-**남은 것 — 전부 콘솔에서 손으로 하는 일이다**
+**콘솔에서 손으로 한 일**
 
 - [x] **1** §4.1 Google Cloud Console → OAuth 동의 화면 + 웹 클라이언트 ID 발급
       (개인정보처리방침·이용약관 링크는 **프로덕션 게시 때** 필요하고 **테스트 상태에서는 없어도 로그인이 된다** —
-       §4.1의 "필수"는 게시 기준의 이야기다. 우리 scope는 `openid`·`email`·`profile`뿐인 **비민감 scope**라
+       우리 scope는 `openid`·`email`·`profile`뿐인 **비민감 scope**라
        2~6주짜리 구글 심사는 받지 않는다. 테스트 상태의 제약은 테스트 사용자 100명·"확인되지 않은 앱" 경고·동의 7일 만료)
-- [x] **2** §4.3 Supabase → Authentication › Providers › **Google 활성화** + Client ID/Secret 붙여넣기
-- [x] **3** §4.3 Supabase → URL Configuration › **Redirect URLs에 `http://localhost:3000/**` 추가** — auth_logs에서 통과 확인(Week 59)
+- [x] **2** §4.3 Supabase(dev·prod 각각) → Authentication › Providers › **Google 활성화** + Client ID/Secret 붙여넣기
+- [x] **3** §4.3 dev Redirect URLs에 `http://localhost:3000/**` — auth_logs에서 통과 확인(Week 59)
 - [x] **4** 켜졌는지 확인: `curl "$SUPABASE_URL/auth/v1/settings" -H "apikey: $ANON_KEY"` → **`external.google: true` 확인됨**
-- [x] **5** ~~자기 계정으로 한 번 로그인한 뒤 **§5가 경고한 실측**~~ — **완료(Week 55)**. §5의 [실측 완료] 블록 참고:
-      `select raw_user_meta_data from auth.users order by created_at desc limit 1;`
-      → 0084의 coalesce 사슬(`full_name`·`avatar_url`)이 실제 키와 맞는지 눈으로 본다
-- [ ] **6** §9 시나리오 통과 (**⑤ 카카오는 버튼이 없어 해당 없음**)
-- [ ] **7** 시험 계정 삭제 — `delete from auth.users where email = '…';` (public.users는 FK cascade)
-- [ ] **8** 배포 시(도메인 `https://baselineplay.vercel.app`): §4.3의 **Site URL**을 이 도메인으로, **Redirect URLs**에 `…/**` 추가,
-      Vercel Production 환경변수 `NEXT_PUBLIC_SITE_URL` 설정(Preview는 비워 두면 액션이 요청 origin을 쓴다).
-      §4.1의 JavaScript 원본은 2026-09-15에 등록했다. 코드 폴백은 `src/lib/site-url.ts`의 `DEFAULT_SITE_URL` 하나다
+- [x] **5** ~~자기 계정으로 한 번 로그인한 뒤 **§5가 경고한 실측**~~ — **완료(Week 55)**. §5의 [실측 완료] 블록 참고
+- [x] **6** 배포(prod `https://baselineplay.vercel.app`): prod 대시보드의 **Site URL**·**Redirect URLs**(`…/**`), Vercel Production `NEXT_PUBLIC_SITE_URL`
+      (Preview는 비워 두면 액션이 요청 origin을 쓴다). 값 표는 `docs/setup-and-release.md` §7.1·§7.2. 코드 폴백은 `src/lib/site-url.ts`의 `DEFAULT_SITE_URL` 하나다(메타데이터·OG용 — 인증 리다이렉트는 보지 않는다)
+
+**남은 것**
+
+- [ ] **7** §9 시나리오 통과 (**⑤ 카카오는 버튼이 없어 해당 없음**)
+- [ ] **8** 시험 계정 정리 — 앱에서 **탈퇴**하면 로그인 계정(`auth.users`)이 지워진다(0115). dev의 E2E 계정은 `scripts/e2e-cleanup.sql`이 남은 행까지 지운다(§9-bis)
 
 ---
+
+## 9. 테스트 시나리오
+
+| # | 시나리오 | 기대 |
+|---|---|---|
+| 1 | 구글 최초 로그인 | `/onboarding/profile`로 강제 이동, 채우면 정상 진입 |
+| 2 | 구글 재로그인 | 완성 화면 건너뛰고 바로 `/home` |
+| 3 | `/onboarding/profile`을 건너뛰고 URL로 `/matches` 직접 진입 | 다시 완성 화면으로 튕김 |
+| 4 | **같은 이메일**로 아이디(비밀번호) 가입한 계정이 있는 상태에서 구글 로그인 | **한 계정으로 합쳐진다**(Supabase 자동 identity linking). 계정이 둘로 갈라지면 설정 확인. ⚠ 가입 이메일을 확인하지 않는 동안은 **남의 이메일(오타 포함)로 만든 아이디 계정에 그 이메일 주인의 구글 로그인이 붙는다** — ROADMAP 「도메인 산 날」의 **가입 이메일 확인 켜기**가 닫는다 |
+| 5 | 카카오 로그인(이메일 미동의) — **버튼 미노출이라 지금은 해당 없음** | 가입 성공, `users.email`에 폴백 값. **롤백되면 §5의 (a)가 빠진 것** |
+| 6 | 탈퇴한 계정의 구글 로그인 | 0115 이후 탈퇴: 로그인 계정이 지워져 있으므로 **새 계정**으로 가입 → 완성 화면(기록은 이어지지 않는다). `/login?error=deleted`는 0115 **이전** 탈퇴자(로그인 계정이 남은 행)에게만 |
+| 7 | 비로그인으로 초대 링크(`/matches/join/[token]`) → `/invite/<token>` → [회원으로 참가] → `/login?next=…` → 구글 | 로그인(신규면 완성 화면) 후 **그 매칭에 참가된 채 매칭 상세로**(`next` 전달 확인) |
+| 8 | 기존 아이디(비밀번호) 회원의 프로필 설정 | NTRP·성별 등이 **여전히 읽기 전용**(정책이 안 열렸는지) |
+| 9 | 구글 계정의 프로필 설정 — **「로그인 정보」 카드**(11-30) | 아이디 줄이 **없다**(소셜 전용 계정은 아이디가 없다)·이메일은 `구글 계정의 이메일입니다.`와 함께 읽기 전용·[이메일 변경] 없음(`AccountLoginCard`가 `hasPasswordIdentity`를 본다). 아이디 1회 설정란은 0113에서 없어졌다 |
+
+4번 근거 — 공식 문서:
+> "Supabase Auth automatically links identities with the same email address to a single user."
+> https://supabase.com/docs/guides/auth/auth-identity-linking
+
+E2E 절차서는 `docs/e2e/account-scenarios.md` A8(구글)·A9(탈퇴). 구글 탈퇴 → 재로그인 A9.10은 0115 이후 아직 돌리지 않았다(`docs/e2e/runs.md`).
 
 ---
 
@@ -451,46 +385,30 @@ NTRP 3.0이 박히는 창을 아예 만들지 않았기 때문이다 — 원래 
 | 7 | 비밀번호 없는 계정에 **비밀번호 변경 폼**이 보였다 | `settings/page.tsx`가 조건 없이 렌더 | 소셜 계정에만 뜻이 없어지는 UI가 있는지 훑을 것. 판정은 `lib/auth/account-providers.ts` |
 | 8 | 시작일을 비우면 **어디서도 채울 수 없었다** | 설정은 읽기 전용, 완성 화면은 재진입 차단 | 선택 입력 + 불변 정책 + 재진입 차단이 겹치면 **입력 창구가 0이 된다** |
 
-**카카오를 켜기 전 확인할 것**
+**카카오를 켜기 전 확인할 것**(전체 목록은 ROADMAP 「카카오 붙이는 날」)
 - `raw_user_meta_data` 실측(§5) — 특히 이메일 미동의 계정에 `email` 키가 **아예 없는지**(0084의 폴백이 도는지).
 - 사진 호스트가 `k.kakaocdn.net`이어도 아바타는 `<img>`라 **config 변경이 필요 없다**(위 1번).
-- `socialProviderLabel`이 `kakao → '카카오'`를 이미 안다.
+- `socialProviderLabel`이 `kakao → '카카오'`를 이미 안다(`SOCIAL_PROVIDERS`의 `label`).
 - `SOCIAL_PROVIDERS`(`lib/auth/account-providers.ts`)의 카카오를 `enabled: true`로 — 꺼져 있는 동안은 액션도 카카오를 거절한다(12-01). 카카오가 주는 표시명은 닉네임이라 완성 화면의 「이름」 칸은 비워 둔다(`providesRealName`).
 
-### ⚠ 탈퇴로는 재가입 테스트를 할 수 없다
+### 탈퇴 뒤 재가입 — 0115부터 된다
 
-`deleteAccountAction`은 물리 삭제가 아니라 **익명화 + `deleted_at`**이고 `auth.users` 행을 남긴다.
-그래서 같은 계정으로 다시 로그인하면 identity가 살아 있어 세션까지는 만들어지지만
-`/auth/callback`이 `deleted_at`을 보고 `/login?error=deleted`로 되돌린다(**의도된 동작**).
+탈퇴(`deleteAccountAction` → RPC `delete_my_account`, 0115)는 `public.users` 행을 **익명화해 남기고**(`deleted_at`, 「탈퇴한 회원」) **`auth.users` 행을 지운다**(identity·세션 cascade).
+그래서 같은 이메일·같은 구글 계정으로 다시 들어오면 **새 계정**으로 가입되고 완성 화면을 다시 거친다(기록은 이어지지 않는다 — 오너 결정 12-01).
+`public.users.id`는 `auth.users`를 **참조하지 않아**(FK 없음) 익명화 행과 경기 기록은 그대로 남는다.
 
-신규 가입을 다시 시험하려면 **두 행을 SQL로 지운다** — `public.users`에는 `auth.users`로 가는
-**외래키가 없어**(CHECK 9개 + PK뿐) 한쪽만 지우면 **고아 행이 남는다**.
+0115 **이전**에 탈퇴한 계정만 `auth.users` 행이 남아 있어, 로그인하면 `/auth/callback`이 `deleted_at`을 보고 `/login?error=deleted`로 되돌린다(의도된 동작).
+
+**dev 정리** — E2E가 남긴 계정은 `scripts/e2e-cleanup.sql`이 지운다(dev 전용): `%@e2e.test` 이메일의 `auth.users`와, **탈퇴해 `auth.users` 행이 없는 `public.users` 행**을 함께 잡는다.
+손으로 한 행을 지워야 하면 두 테이블을 모두 본다(한쪽만 지우면 고아 행이 남는다):
 
 ```sql
 select * from public.users where id = '<uuid>';   -- 되돌릴 수 있게 먼저 떠 둔다
 delete from public.users where id = '<uuid>';
-delete from auth.users   where id = '<uuid>';
+delete from auth.users   where id = '<uuid>';     -- 0115 이후 탈퇴 행이면 이미 없다
 ```
 
-경기·클럽·방이 있는 계정에는 쓸 수 없다(`clubs.owner_id` 등 RESTRICT FK 셋).
-
-## 9. 테스트 시나리오
-
-| # | 시나리오 | 기대 |
-|---|---|---|
-| 1 | 구글 최초 로그인 | `/onboarding/profile`로 강제 이동, 채우면 정상 진입 |
-| 2 | 구글 재로그인 | 완성 화면 건너뛰고 바로 `/profile/[id]?scope=personal` |
-| 3 | `/onboarding/profile`을 건너뛰고 URL로 `/me/match-rooms` 직접 진입 | 다시 완성 화면으로 튕김 |
-| 4 | **같은 이메일**로 비밀번호 가입한 계정이 있는 상태에서 구글 로그인 | **한 계정으로 합쳐진다**(Supabase 자동 identity linking). 계정이 둘로 갈라지면 설정 확인 |
-| 5 | 카카오 로그인(이메일 미동의) — **버튼 미노출이라 지금은 해당 없음** | 가입 성공, `users.email`에 폴백 값. **롤백되면 §5의 (a)가 빠진 것** |
-| 6 | 탈퇴한 계정의 구글 로그인 | `/login?error=deleted`, 세션 없음 |
-| 7 | 초대 링크(`/clubs/join/[token]`) → 로그인 화면 → 구글 | 로그인 후 **초대 링크로 복귀**(`next` 전달 확인) |
-| 8 | 기존 이메일 회원의 프로필 설정 | NTRP·성별 등이 **여전히 읽기 전용**(정책이 안 열렸는지) |
-| 9 | 구글 계정의 프로필 설정 — **「로그인 정보」 카드**(11-30) | 아이디 줄이 **없다**(소셜 전용 계정은 아이디가 없다)·이메일은 `구글 계정의 이메일입니다.`와 함께 읽기 전용·[이메일 변경] 없음(`AccountLoginCard`가 `hasPasswordIdentity`를 본다). 아이디 1회 설정란은 0113에서 없어졌다 |
-
-4번 근거 — 공식 문서:
-> "Supabase Auth automatically links identities with the same email address to a single user."
-> https://supabase.com/docs/guides/auth/auth-identity-linking
+경기·매칭을 만든 계정의 `public.users` 행은 이렇게 지울 수 없다 — `matches.host_id`·`games.created_by`·`games.updated_by`·`game_players.user_id`가 `on delete` 없는(RESTRICT) FK다(0096). 매칭·게임을 먼저 지운다(`e2e-cleanup.sql`이 그 순서).
 
 ---
 
@@ -504,7 +422,7 @@ delete from auth.users   where id = '<uuid>';
 | 카카오: secret 관련 실패 | **카카오 로그인 > 보안**에서 Client Secret을 「사용함」으로 활성화하지 않았다 |
 | 카카오 로그인이 아예 안 됨 | 이메일 동의를 못 받는데 Supabase의 **Allow users without an email**이 꺼져 있다 |
 | `Database error saving new user` (불투명) | `handle_new_user`가 터졌다. 대개 NOT NULL(email) 또는 0079의 CHECK 위반. `auth.users`와 같은 트랜잭션이라 메시지가 뭉개진다 → `supabase` 로그를 보거나 트리거를 한 줄씩 좁혀서 확인 |
-| 콜백에서 `code` 교환 실패 | PKCE의 `code_verifier` 쿠키가 유실됐다. Server Action/Route Handler가 아닌 Server Component에서 쿠키를 쓰려 했거나(`src/lib/supabase/server.ts:23-26`의 빈 catch가 실패를 삼킨다), 다른 브라우저/시크릿창에서 콜백을 연 경우 |
+| 콜백에서 `code` 교환 실패 | PKCE의 `code_verifier` 쿠키가 유실됐다. Server Action/Route Handler가 아닌 Server Component에서 쿠키를 쓰려 했거나(`src/lib/supabase/server.ts` `createClient`의 쿠키 `setAll`을 감싼 빈 catch가 실패를 삼킨다), 다른 브라우저/시크릿창에서 콜백을 연 경우 |
 | 테스트 계정만 로그인되고 남은 안 됨 | 구글 OAuth 동의 화면이 **테스트 모드**다. 게시(Publish)하거나 테스트 사용자에 추가 |
 
 ---
@@ -515,5 +433,5 @@ delete from auth.users   where id = '<uuid>';
 - **OAuth 계정에 비밀번호 추가**는 `updateUser({ password })`로 가능하다(문서 FAQ). 요구가 생기면 그때.
 - **자동 identity linking을 끄는 설정 이름**은 문서에서 확인하지 못했다. 4번 시나리오가 예상과 다르면 대시보드 Authentication 설정을 직접 살펴야 한다.
 - **provider 메타데이터 키 목록**은 문서에 없다(§5의 경고). 반드시 실측한다.
-- 소셜 로그아웃은 **우리 세션만** 끊는다(`logoutAction`). 구글·카카오 세션은 그대로라 다시 누르면 계정 선택 없이 바로 로그인된다 — 정상이다.
-- 이메일 확인(Confirm email)을 켜는 문제는 이 문서 범위 밖이다(CLAUDE.md 「Week 52 잔여」 참고).
+- 소셜 로그아웃은 **우리 세션만**, 그것도 **이 기기만** 끊는다(`logoutAction` — `signOut({ scope: 'local' })`). 구글·카카오 세션은 그대로라 다시 누르면 계정 선택 없이 바로 로그인된다 — 정상이다.
+- 가입 이메일 확인(Confirm email)은 지금 꺼져 있다 — 켜는 일은 ROADMAP 「도메인 산 날」의 **가입 이메일 확인 켜기**(오너 결정 12-01, 오픈 전). 그 전까지 §9 4번의 자동 연결 위험이 남는다.
