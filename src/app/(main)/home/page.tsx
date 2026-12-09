@@ -23,6 +23,9 @@ import { createClient } from '@/lib/supabase/server'
 import { cn } from '@/lib/utils'
 import { formatNtrp } from '@/lib/rating/display'
 
+/** 섹션 제목 옆 글자 링크 — 글자는 그대로 두고 누름 영역만 위아래로 넓힌다(높이 23px → 약 44px) */
+const LINK_HIT = "relative after:absolute after:-inset-x-1 after:-inset-y-2.5 after:content-['']"
+
 export const metadata = { title: NAV_LABEL.home }
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -83,7 +86,7 @@ export default async function HomePage() {
             <section className="space-y-3">
                 <div className="flex items-baseline justify-between">
                     <h2 className={TYPO.h3}>다가오는 내 매칭</h2>
-                    <Link href="/matches?tab=mine" className={cn(TYPO.body2, TEXT_LINK)}>내 매칭 전체</Link>
+                    <Link href="/matches?tab=mine" className={cn(TYPO.body2, TEXT_LINK, LINK_HIT)}>내 매칭 전체</Link>
                 </div>
                 {upcoming.length === 0 ? (
                     <Link href="/matches" className={cn(CARD_BASE, CARD_HOVER, TYPO.body2, 'block p-4')}>
@@ -101,8 +104,8 @@ export default async function HomePage() {
                     <div className="flex items-baseline justify-between">
                         <h2 className={TYPO.h3}>최근 경기</h2>
                         <span className="flex gap-3">
-                            <Link href="/games" className={cn(TYPO.body2, TEXT_LINK)}>{NAV_LABEL.games} 전체</Link>
-                            <Link href={statsHref(user.id)} className={cn(TYPO.body2, TEXT_LINK)}>{NAV_LABEL.stats} 보기</Link>
+                            <Link href="/games" className={cn(TYPO.body2, TEXT_LINK, LINK_HIT)}>{NAV_LABEL.games} 전체</Link>
+                            <Link href={statsHref(user.id)} className={cn(TYPO.body2, TEXT_LINK, LINK_HIT)}>{NAV_LABEL.stats} 보기</Link>
                         </span>
                     </div>
                     <DataList grouped>

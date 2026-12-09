@@ -55,6 +55,8 @@ type Props = {
     plain?: boolean
     /** 보는 사람의 선수 키 — 보기 모드의 내 이름을 민트·굵게. 줄 배경은 칠하지 않는다(전 게임에 뛰면 표 전체가 칠해진다 — 11-27 피드백) */
     meKey?: string
+    /** 스코어 칸의 Enter — 매칭 보드는 그 줄을 저장한다(RS-10). 직접 기록 폼은 넘기지 않는다(폼의 제출에 맡긴다) */
+    onScoreEnter?: () => void
 }
 
 /**
@@ -65,7 +67,7 @@ type Props = {
  *   · 모드는 셋(`rowMode`): 보기 / **점수**(저장된 예정 게임 — 선수는 글자, 점수 칸만 열림) / 편집. 자리와 점수가 따로 열린다
  *   · 보기 = 스코어가 저장된 게임(읽기 전용 보드는 전부) — 이긴 팀 이름은 굵게, 이긴 숫자는 승 색. 편집 = 새 줄·예정 게임·[수정] 중
  */
-export function BoardRow({ row, index, board, readOnly = false, actions = null, plannedTag = true, plain = false, meKey }: Props) {
+export function BoardRow({ row, index, board, readOnly = false, actions = null, plannedTag = true, plain = false, meKey, onScoreEnter }: Props) {
     const label = `${index + 1}게임`
     const doubles = row.slots.length === 4
     const mode = readOnly ? 'view' : rowMode(row, board.loaded, board.editing)
@@ -78,6 +80,7 @@ export function BoardRow({ row, index, board, readOnly = false, actions = null, 
     const score = (compact: boolean) => (
         <BoardScoreInput
             scores={row.scores} label={label} readOnly={view} compact={compact}
+            onEnter={onScoreEnter}
             onChange={(set, side, value) => board.setScore(row.key, set, side, value)}
         />
     )

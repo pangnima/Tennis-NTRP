@@ -59,7 +59,7 @@ export function PartnerChemistryRow({ partner, userMap }: Props) {
                 <span className="text-caption tabular-nums text-foreground w-12 text-right">
                     케미 {partner.chemistry}
                 </span>
-                <span className={`text-caption ${trend.cls}`} title={`최근 호흡 ${trend.label}`}>{trend.mark}</span>
+                <span className={`text-caption ${trend.cls}`}>{trend.mark} <span className="sr-only">최근 호흡 </span>{trend.label}</span>
             </div>
         </div>
     )

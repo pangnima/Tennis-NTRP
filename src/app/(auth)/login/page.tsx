@@ -28,7 +28,9 @@ export default async function LoginPage({
         <div className="grid h-full w-full lg:grid-cols-2">
             <LoginHero />
 
-            <div className="flex items-center justify-center overflow-y-auto bg-background px-6 py-10 lg:justify-start lg:pl-16 xl:pl-24">
+            {/* 스크롤 그릇과 가운데 정렬 그릇을 나눈다 — 한 그릇에 두면 화면이 낮을 때 위쪽이 스크롤로도 닿지 않는다(RS-3) */}
+            <div className="overflow-y-auto bg-background">
+                <div className="flex min-h-full items-center justify-center px-6 py-10 lg:justify-start lg:pl-16 xl:pl-24">
                 <div className="w-full max-w-sm">
                     {/* 모바일에는 왼쪽 패널이 없다 — 로고(랜딩으로 가는 길)를 여기서 보인다 */}
                     <Link href="/" className="mb-10 inline-flex text-foreground lg:hidden" aria-label="BASELINE 홈">
@@ -45,6 +47,7 @@ export default async function LoginPage({
                             social={<SocialLoginButtons next={safeNext} inApp={browser.inApp} currentUrl={browser.currentUrl} />}
                         />
                     </div>
+                </div>
                 </div>
             </div>
         </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useTransition, type KeyboardEvent } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
 import { fieldClass } from '@/components/common/field-class'
@@ -61,12 +61,19 @@ export function GuestAddForm({ matchType, taken, onAdd, onCancel, note = ROSTER_
         })
     }
 
+    /** 칸에서 Enter = [추가]. 이 줄이 폼 안에 놓여도(경기 기록) 폼 전체가 제출되지 않게 막는다(RS-10) */
+    function onEnter(e: KeyboardEvent<HTMLInputElement>) {
+        if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
+        e.preventDefault()
+        if (!isPending) add()
+    }
+
     return (
         <div className="space-y-2 rounded-md border border-border bg-muted/40 p-3">
             <p className={cn(TYPO.caption, 'break-keep')}>{note}</p>
             <div className="flex flex-wrap items-center gap-2">
-                <input aria-label="비회원 이름" placeholder="이름" value={name} onChange={(e) => setName(e.target.value)} className={cn(INPUT, 'w-32')} />
-                <input aria-label="비회원 NTRP" placeholder="NTRP" inputMode="decimal" value={ntrp} onChange={(e) => setNtrp(e.target.value)} className={cn(INPUT, 'w-20')} />
+                <input aria-label="비회원 이름" placeholder="이름" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={onEnter} className={cn(INPUT, 'w-32')} />
+                <input aria-label="비회원 NTRP" placeholder="NTRP" inputMode="decimal" value={ntrp} onChange={(e) => setNtrp(e.target.value)} onKeyDown={onEnter} className={cn(INPUT, 'w-20')} />
                 <SegmentedToggle options={GENDER_OPTIONS} value={gender} onValueChange={setPicked} disabled={fixed !== null} ariaLabel="비회원 성별" />
                 <SegmentedToggle options={[{ value: 'right', label: '오른손' }, { value: 'left', label: '왼손' }]} value={hand} onValueChange={setHand} ariaLabel="비회원 주력손" />
                 <ActionButton size="sm" onClick={add} disabled={isPending}>{isPending ? '추가 중...' : submitLabel}</ActionButton>

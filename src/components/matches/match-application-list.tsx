@@ -50,7 +50,7 @@ export function MatchApplicationList({ matchId, applicants, full = false }: { ma
                             <NtrpTierCell person={a} />
                             <span className={cn(TYPO.body2)}>{formatDominantHand(a.dominantHand) ?? '-'}</span>
                         </div>
-                        <div className={cn('flex gap-1.5 @4xl:justify-self-end', CARD_HEAD_ACTION)}>
+                        <div className={cn('flex gap-2 @4xl:justify-self-end', CARD_HEAD_ACTION)}>
                             <ActionButton size="sm" variant="solid" disabled={busy === a.id || full} onClick={() => decide(a.id, true)}>승인</ActionButton>
                             <ActionButton size="sm" variant="danger" disabled={busy === a.id} onClick={() => decide(a.id, false)}>거절</ActionButton>
                         </div>

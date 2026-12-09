@@ -45,7 +45,7 @@ export function EnumSelect<T extends string>({
             </SelectTrigger>
             <SelectContent>
                 {options.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                    <SelectItem key={o.value} value={o.value} className="pointer-coarse:min-h-11">{o.label}</SelectItem>
                 ))}
             </SelectContent>
         </Select>

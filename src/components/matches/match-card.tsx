@@ -65,8 +65,8 @@ export function MatchCard({ match, showJoined = true }: Props) {
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 @4xl:flex-nowrap">
                 <span className={cn(TYPO.body2Strong, 'flex min-w-0 items-center gap-1.5')}>
                     {!match.isListed && <><Lock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="sr-only">비공개</span></>}
-                    {/* 방 제목은 40자 제한이라 말줄임 없이 다 보인다(길면 칸 안에서 줄바꿈 — 오너 결정 11-26) */}
-                    <span className="min-w-0 break-keep">{title}</span>
+                    {/* 방 제목은 40자 제한이라 말줄임 없이 다 보인다(길면 칸 안에서 줄바꿈 — 오너 결정 11-26). 공백 없는 제목도 칸 끝에서 꺾는다(RS-1) */}
+                    <span className="min-w-0 break-keep wrap-anywhere">{title}</span>
                 </span>
                 <MatchStatusChips match={match} showJoined={showJoined} />
             </div>

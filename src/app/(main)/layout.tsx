@@ -46,11 +46,13 @@ export default async function MainLayout({ children }: { children: React.ReactNo
               *  ② 하단 탭은 `fixed`가 아니라 이 세로 틀의 마지막 칸 — 브라우저 툴바·뷰포트 계산과 무관하게 늘 바닥에 붙고,
               *     본문에 탭 높이만큼 여백을 손으로 맞출 필요가 없다(가운데 원이 솟는 만큼만 `pb-7`).
               */}
+            {/* 키보드로 메뉴 14칸을 건너 본문으로(RS-8) — 포커스를 받을 때만 보인다 */}
+            <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-body2 focus:font-medium focus:text-foreground">본문으로 건너뛰기</a>
             <div className="flex h-dvh overflow-hidden bg-background">
                 <Sidebar userId={user?.id ?? null} />
                 <div className="flex flex-col flex-1 min-w-0">
                     <Header userDisplay={userDisplay} userId={user?.id ?? null} inbox={inbox} />
-                    <main className={user ? 'relative flex-1 min-h-0 overflow-y-auto p-4 pb-7 md:p-6' : 'relative flex-1 min-h-0 overflow-y-auto p-4 md:p-6'}>
+                    <main id="main-content" tabIndex={-1} className={user ? 'relative flex-1 min-h-0 overflow-y-auto p-4 pb-7 outline-none md:p-6' : 'relative flex-1 min-h-0 overflow-y-auto p-4 outline-none md:p-6'}>
                         {children}
                     </main>
                     {user && <MobileTabBar userId={user.id} />}

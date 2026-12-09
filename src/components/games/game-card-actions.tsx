@@ -18,7 +18,7 @@ type Props = { gameId: string; matchId?: string; locked: boolean; canEdit: boole
  *   · 카드 모드: 둘째 줄의 오른쪽(왼쪽은 승패·스코어 — `GameRow`의 2열 grid), 순서는 수정 · 확정 · 삭제. 구분선은 없다
  */
 const SLOT = cn(
-    'flex items-center justify-end gap-1.5',
+    'flex items-center justify-end gap-2',
     '@4xl:grid @4xl:grid-cols-3 @4xl:gap-1',
 )
 /** 표 모드에서 버튼이 자기 칸을 꽉 채운다 — 세 버튼의 폭이 같아진다 */

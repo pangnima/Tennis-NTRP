@@ -27,7 +27,7 @@ export function BoardRowActions({ row, label, board }: { row: BoardRow; label: s
     )
 
     return (
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 @max-4xl:gap-2">
             {mode === 'view' || (mode === 'score' && !isRowDirty(board.loaded, row)) ? (
                 <ActionButton size="sm" aria-label={`${label} 수정`} onClick={() => board.startEdit(row.key)}>수정</ActionButton>
             ) : (

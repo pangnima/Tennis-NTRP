@@ -53,7 +53,7 @@ export function MatchHeadline({ match, hostName, headcount, hideNotes = false, e
                 <div className="space-y-2">
                     <p className={cn(TYPO.body2, 'break-keep')}>{formatFeeLine(match, headcount)}</p>
                     {match.notes && !hideNotes && (
-                        <p className={cn(TYPO.body2, 'whitespace-pre-line break-keep')}>
+                        <p className={cn(TYPO.body2, 'whitespace-pre-line break-keep wrap-anywhere')}>
                             <span className="mr-2 text-muted-foreground">메모</span>{match.notes}
                         </p>
                     )}

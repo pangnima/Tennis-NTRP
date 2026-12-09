@@ -12,7 +12,7 @@ import { BoardEmptyState, BoardTools } from '@/components/matches/board/board-to
 import { useMatchBoard } from '@/components/matches/board/use-match-board'
 import { addMatchGuestAction } from '@/lib/actions/matches'
 import type { PoolPlayer } from '@/lib/games/board'
-import { countMine, isPlanned } from '@/lib/games/board'
+import { countMine, isPlanned, isRowDirty } from '@/lib/games/board'
 import { TYPO } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
 import type { Game, MatchType } from '@/types'
@@ -86,6 +86,8 @@ export function MatchGameBoard({ matchId, matchType, durationMinutes, games, ros
                     {board.rows.map((row, i) => (
                         <BoardRow
                             key={row.key} row={row} index={i} board={board} readOnly={readOnly} meKey={meKey}
+                            // 스코어 칸의 Enter = 그 줄 [저장] — 버튼이 켜져 있을 때와 같은 조건(RS-10)
+                            onScoreEnter={readOnly ? undefined : () => { if (!board.busy && (!row.id || isRowDirty(board.loaded, row))) board.saveRow(row) }}
                             actions={readOnly ? null : <BoardRowActions row={row} label={`${i + 1}게임`} board={board} />}
                         />
                     ))}

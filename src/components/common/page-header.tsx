@@ -31,12 +31,12 @@ export function PageHeader({ title, info, description, eyebrow, badge, actions, 
             {/* md 이상은 제목 칸이 남는 폭만 쓴다 — 긴 제목(매칭 방 제목)이 버튼을 아래 줄로 밀지 않게 */}
             <div className="min-w-0 md:flex-1">
                 {eyebrow && <p className={TYPO.eyebrow}>{eyebrow}</p>}
-                <div className={cn('flex flex-wrap items-center gap-2', eyebrow && 'mt-2')}>
-                    <h1 className={cn(TYPO.h1, 'break-keep')}>{title}</h1>
+                <div className={cn('flex min-w-0 flex-wrap items-center gap-2', eyebrow && 'mt-2')}>
+                    <h1 className={cn(TYPO.h1, 'min-w-0 break-keep wrap-anywhere')}>{title}</h1>
                     {badge}
                 </div>
-                {info && <p className={cn(TYPO.body2, 'mt-1 break-keep')}>{info}</p>}
-                {description && <p className={cn(TYPO.body2Muted, 'mt-1 break-keep')}>{description}</p>}
+                {info && <p className={cn(TYPO.body2, 'mt-1 break-keep wrap-anywhere')}>{info}</p>}
+                {description && <p className={cn(TYPO.body2Muted, 'mt-1 break-keep wrap-anywhere')}>{description}</p>}
                 {note && <div className="mt-2">{note}</div>}
             </div>
             {actions && <div className="ml-auto flex shrink-0 items-center gap-2">{actions}</div>}

@@ -63,9 +63,17 @@ const VARIANT: Record<ActionVariant, string> = {
 }
 
 const BASE = 'inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium transition-colors disabled:pointer-events-none disabled:opacity-50'
+/**
+ * 손가락으로 누르는 기기에서는 작은 단계(xs·sm)의 **누름 영역만** 44px로 넓힌다 — 보이는 크기는 그대로(RS-4·RS-5).
+ * 좌우는 넓히지 않는다(옆 버튼과 붙어 있어 겹친다). md 이상은 그대로다.
+ */
+const TOUCH: Partial<Record<ActionSize, string>> = {
+    xs: "relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2 pointer-coarse:after:content-['']",
+    sm: "relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:content-['']",
+}
 
 export type ActionStyle = { size?: ActionSize; variant?: ActionVariant; square?: boolean; className?: string }
 
 export function actionButtonClass({ size = 'md', variant = 'outline', square = false, className }: ActionStyle = {}): string {
-    return cn(BASE, PRESS_HEIGHT[size], square ? SQUARE[size] : TEXT[size], VARIANT[variant], className)
+    return cn(BASE, PRESS_HEIGHT[size], TOUCH[size], square ? SQUARE[size] : TEXT[size], VARIANT[variant], className)
 }

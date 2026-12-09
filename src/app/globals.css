@@ -357,6 +357,11 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* 키보드 포커스 — 어디서나 2px 링(RS-9). 마우스 클릭에는 뜨지 않는다(:focus-visible) */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
   body {
     @apply bg-background text-foreground;
     /* 기본 본문 = Body1 16px 고정, 줄간격은 모바일/데스크톱 변수 스왑 */
@@ -388,5 +393,13 @@ select {
   /* 스코어(6-3 7-5)·숫자 정렬용 */
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/* 토스트 — 하단 탭이 보이는 폭(768px 미만) 전체에서 탭 위에 뜬다. sonner의 모바일 오프셋은 600px까지만 걸려
+   601~767px에서 탭을 덮었다(RS-2). 인라인 변수를 이기려고 !important */
+@media (max-width: 47.9375rem) {
+  [data-sonner-toaster] {
+    --offset-bottom: calc(4.5rem + env(safe-area-inset-bottom)) !important;
   }
 }

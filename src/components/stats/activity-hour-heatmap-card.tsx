@@ -36,6 +36,8 @@ function cellClass(count: number, maxCount: number): string {
 export function ActivityHourHeatmapCard({ weekly, monthly }: Props) {
     const [mode, setMode] = useState<Mode>('monthly')
     const data = mode === 'weekly' ? weekly : monthly
+    // 누른 칸 — 값은 색으로만 보이므로 칸을 누르면 아래 줄에 글자로 말한다(터치에는 툴팁이 없다, RS-6)
+    const [picked, setPicked] = useState<{ w: number; h: number } | null>(null)
     const isEmpty = data.totalGames === 0
 
     const activeLabel = data.mostActive
@@ -57,6 +59,12 @@ export function ActivityHourHeatmapCard({ weekly, monthly }: Props) {
                 <div className="flex-1 min-h-0 overflow-x-auto overflow-y-hidden">
                 <div
                     className="grid h-full min-h-[150px] gap-[3px]"
+                    onClick={(e) => {
+                        const cell = (e.target as HTMLElement).closest<HTMLElement>('[data-cell]')
+                        if (!cell) return
+                        const [w, h] = (cell.dataset.cell ?? '').split('-').map(Number)
+                        setPicked((prev) => (prev && prev.w === w && prev.h === h ? null : { w, h }))
+                    }}
                     style={{
                         gridTemplateColumns: 'auto repeat(24, auto)',
                         gridTemplateRows: 'repeat(7, minmax(0, 1fr)) auto',
@@ -68,8 +76,10 @@ export function ActivityHourHeatmapCard({ weekly, monthly }: Props) {
                             {HOURS.map((h) => (
                                 <div
                                     key={h}
-                                    className={`aspect-square h-full rounded-sm ${cellClass(data.grid[w][h], data.maxCount)}`}
-                                    title={`${label}요일 ${h}시 · ${data.grid[w][h]}게임`}
+                                    data-cell={`${w}-${h}`}
+                                    role="img"
+                                    aria-label={`${label}요일 ${h}시 ${data.grid[w][h]}게임`}
+                                    className={`aspect-square h-full cursor-pointer rounded-sm ${cellClass(data.grid[w][h], data.maxCount)} ${picked?.w === w && picked.h === h ? 'outline-2 outline-foreground' : ''}`}
                                 />
                             ))}
                         </Fragment>
@@ -90,7 +100,9 @@ export function ActivityHourHeatmapCard({ weekly, monthly }: Props) {
             {/* 하단 행 — 좌: 가장 활발한 시간대, 우: 범례(진할수록 활발 · 기간 내 최다 대비) */}
             <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                 <p className={`text-caption ${TEXT_MUTED}`}>
-                    {activeLabel && <>가장 활발한 시간대 <span className="text-foreground font-medium">{activeLabel}</span></>}
+                    {picked && !isEmpty
+                        ? <span className="text-foreground font-medium">{WEEKDAY_LABELS[picked.w]}요일 {picked.h}시 · {data.grid[picked.w][picked.h]}게임</span>
+                        : activeLabel && <>가장 활발한 시간대 <span className="text-foreground font-medium">{activeLabel}</span> <span>· 칸을 누르면 게임 수</span></>}
                     {data.untimed > 0 && <span className="ml-1.5">· 시간 미입력 {data.untimed}건 제외</span>}
                 </p>
                 {!isEmpty && (

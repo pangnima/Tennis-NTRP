@@ -25,7 +25,7 @@ export const FIELD_SCALE: ReadonlyArray<{ size: FieldSize; px: number; use: stri
 
 const BASE = cn(
     'w-full min-w-0 rounded-lg border border-input bg-field px-3 text-body text-foreground',
-    'placeholder:text-muted-foreground outline-none transition-colors focus:border-ring',
+    'placeholder:text-muted-foreground transition-colors focus:border-ring focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring',
     'disabled:cursor-not-allowed disabled:opacity-50',
 )
 

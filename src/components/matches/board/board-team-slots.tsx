@@ -63,7 +63,7 @@ export function BoardSwapButton({ label, team, onSwap, readOnly = false, vertica
     const Icon = vertical ? ArrowUpDown : ArrowLeftRight
     if (readOnly) return <span aria-hidden className="w-7" />
     return (
-        <ActionButton size="xs" variant="ghost" square aria-label={`${label} 팀 ${team} 포·백 바꾸기`} onClick={() => onSwap(team)}>
+        <ActionButton size={vertical ? 'sm' : 'xs'} variant="ghost" square aria-label={`${label} 팀 ${team} 포·백 바꾸기`} onClick={() => onSwap(team)}>
             <Icon className="size-3.5" aria-hidden />
         </ActionButton>
     )
