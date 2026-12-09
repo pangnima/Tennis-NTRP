@@ -62,6 +62,7 @@ export async function updateSession(request: NextRequest) {
         path.startsWith('/games') ||
         path.startsWith('/record') ||
         path.startsWith('/ranking') ||
+        path.startsWith('/admin') ||
         path.startsWith('/onboarding')
     if (isMainRoute && !user) {
         // 원래 가려던 경로(+쿼리)를 next로 넘겨 로그인 후 복귀시킨다 (예: 초대 링크).
@@ -71,6 +72,18 @@ export async function updateSession(request: NextRequest) {
         url.search = ''
         url.searchParams.set('next', intended)
         return NextResponse.redirect(url)
+    }
+
+    // 관리자 화면(F-72-5): (main)의 loading.tsx가 스트리밍을 먼저 시작해서, 페이지의 notFound()는 404 화면을 그려도 HTTP 상태는 200이다.
+    // 관리자가 아니면 스트리밍 전인 여기서 막는다 — 없는 경로로 rewrite하면 루트 not-found가 진짜 404로 그려진다(Next 16 loading.md 「Status codes」).
+    // 쿼리는 /admin에서만 돈다. 페이지의 notFound()는 그대로 둔다(이중 안전장치 — 데이터는 RPC의 is_admin()이 지킨다).
+    if (path.startsWith('/admin') && user) {
+        const { data: me } = await supabase.from('users').select('role').eq('id', user.id).maybeSingle()
+        if (me?.role !== 'admin') {
+            const notFound = NextResponse.rewrite(new URL('/404', request.url), { status: 404 })
+            supabaseResponse.cookies.getAll().forEach((c) => notFound.cookies.set(c))
+            return notFound
+        }
     }
 
     // 인증 라우트: 이미 로그인된 사용자는 next(있으면) 또는 홈으로 리다이렉트.
