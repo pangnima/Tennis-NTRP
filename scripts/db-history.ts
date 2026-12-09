@@ -23,8 +23,9 @@ import { Client } from 'pg'
 config({ path: '.env.local' })
 
 const HISTORY_DIR = path.resolve('supabase/history')
+// 머리의 날짜는 export를 돌린 날이다(예전에는 2026-09-16이 박혀 있어 다시 돌리면 뒤 파일들의 날짜가 되돌아갔다)
 const HEADER = (version: string, name: string) =>
-    `-- ${version} ${name}\n-- replayed from supabase_migrations.schema_migrations (dev xiwwbgltkbvxdzxxxoba), 2026-09-16\n`
+    `-- ${version} ${name}\n-- replayed from supabase_migrations.schema_migrations (dev xiwwbgltkbvxdzxxxoba), ${new Date().toISOString().slice(0, 10)}\n`
 
 type HistoryRow = { version: string; name: string; statements: string[] }
 

@@ -1,0 +1,1107 @@
+// ⚠ 생성물 — 직접 고치지 않는다. Supabase MCP `generate_typescript_types`(dev)의 출력을 그대로 붙여 넣는다.
+// 생성기가 떨어뜨리는 nullable(함수 인자·반환)은 `supabase.ts`의 덮어쓰기 층이 바로잡는다. 절차: docs/setup-and-release.md 「DB 타입 다시 만들기」
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.5"
+  }
+  public: {
+    Tables: {
+      court_aliases: {
+        Row: {
+          alias: string
+          court_id: string
+          created_at: string
+          key: string
+        }
+        ComputedFields: never
+        Insert: {
+          alias: string
+          court_id: string
+          created_at?: string
+          key: string
+        }
+        Update: {
+          alias?: string
+          court_id?: string
+          created_at?: string
+          key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "court_aliases_court_id_fkey"
+            columns: ["court_id"]
+            isOneToOne: false
+            referencedRelation: "courts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      courts: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "courts_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_edits: {
+        Row: {
+          action: string
+          actor_id: string | null
+          after: Json | null
+          before: NonNullable<Json>
+          court_name: string | null
+          court_no: string | null
+          created_at: string
+          game_id: string
+          id: string
+          match_id: string | null
+          match_type: string
+          member_ids: string[]
+          played_at: string
+          played_time: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          after?: Json | null
+          before: NonNullable<Json>
+          court_name?: string | null
+          court_no?: string | null
+          created_at?: string
+          game_id: string
+          id?: string
+          match_id?: string | null
+          match_type: string
+          member_ids?: string[]
+          played_at: string
+          played_time?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          after?: Json | null
+          before?: NonNullable<Json>
+          court_name?: string | null
+          court_no?: string | null
+          created_at?: string
+          game_id?: string
+          id?: string
+          match_id?: string | null
+          match_type?: string
+          member_ids?: string[]
+          played_at?: string
+          played_time?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_edits_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_edits_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_players: {
+        Row: {
+          game_id: string
+          gender: string | null
+          hand: string | null
+          name: string
+          ntrp: number | null
+          slot: number
+          team: number
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          game_id: string
+          gender?: string | null
+          hand?: string | null
+          name: string
+          ntrp?: number | null
+          slot: number
+          team: number
+          user_id?: string | null
+        }
+        Update: {
+          game_id?: string
+          gender?: string | null
+          hand?: string | null
+          name?: string
+          ntrp?: number | null
+          slot?: number
+          team?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_players_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_players_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      games: {
+        Row: {
+          court_name: string | null
+          court_no: string | null
+          created_at: string
+          created_by: string
+          duration_minutes: number | null
+          id: string
+          locked_at: string | null
+          match_id: string | null
+          match_type: string
+          notes: string | null
+          played_at: string
+          played_time: string | null
+          sets: NonNullable<Json>
+          surface: string | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          court_name?: string | null
+          court_no?: string | null
+          created_at?: string
+          created_by: string
+          duration_minutes?: number | null
+          id?: string
+          locked_at?: string | null
+          match_id?: string | null
+          match_type: string
+          notes?: string | null
+          played_at: string
+          played_time?: string | null
+          sets: NonNullable<Json>
+          surface?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          court_name?: string | null
+          court_no?: string | null
+          created_at?: string
+          created_by?: string
+          duration_minutes?: number | null
+          id?: string
+          locked_at?: string | null
+          match_id?: string | null
+          match_type?: string
+          notes?: string | null
+          played_at?: string
+          played_time?: string | null
+          sets?: NonNullable<Json>
+          surface?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "games_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "games_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "games_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_applications: {
+        Row: {
+          created_at: string
+          match_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          match_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          match_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_applications_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_applications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_guests: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          gender: string | null
+          hand: string | null
+          id: string
+          match_id: string
+          name: string
+          ntrp: number
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          gender?: string | null
+          hand?: string | null
+          id?: string
+          match_id: string
+          name: string
+          ntrp: number
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          gender?: string | null
+          hand?: string | null
+          id?: string
+          match_id?: string
+          name?: string
+          ntrp?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_guests_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_guests_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_members: {
+        Row: {
+          joined_at: string
+          match_id: string
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          joined_at?: string
+          match_id: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          joined_at?: string
+          match_id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_members_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_secrets: {
+        Row: {
+          invite_token: string
+          match_id: string
+          password_hash: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          invite_token?: string
+          match_id: string
+          password_hash?: string | null
+        }
+        Update: {
+          invite_token?: string
+          match_id?: string
+          password_hash?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_secrets_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: true
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      matches: {
+        Row: {
+          capacity: number
+          closed_at: string | null
+          confirmed_at: string | null
+          court_fee: number | null
+          court_name: string | null
+          court_no: string | null
+          created_at: string
+          duration_minutes: number
+          host_id: string
+          id: string
+          is_listed: boolean
+          match_type: string
+          notes: string | null
+          played_at: string
+          played_time: string | null
+          surface: string | null
+          title: string | null
+          match_end_at: string | null
+          match_start_at: string | null
+        }
+        ComputedFields: "match_end_at" | "match_start_at"
+        Insert: {
+          capacity: number
+          closed_at?: string | null
+          confirmed_at?: string | null
+          court_fee?: number | null
+          court_name?: string | null
+          court_no?: string | null
+          created_at?: string
+          duration_minutes?: number
+          host_id: string
+          id?: string
+          is_listed?: boolean
+          match_type: string
+          notes?: string | null
+          played_at: string
+          played_time?: string | null
+          surface?: string | null
+          title?: string | null
+        }
+        Update: {
+          capacity?: number
+          closed_at?: string | null
+          confirmed_at?: string | null
+          court_fee?: number | null
+          court_name?: string | null
+          court_no?: string | null
+          created_at?: string
+          duration_minutes?: number
+          host_id?: string
+          id?: string
+          is_listed?: boolean
+          match_type?: string
+          notes?: string | null
+          played_at?: string
+          played_time?: string | null
+          surface?: string | null
+          title?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "matches_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          actor_user_id: string | null
+          created_at: string
+          dedupe_key: string | null
+          game_id: string | null
+          id: string
+          match_id: string | null
+          payload: NonNullable<Json>
+          read_at: string | null
+          type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id?: string | null
+          created_at?: string
+          dedupe_key?: string | null
+          game_id?: string | null
+          id?: string
+          match_id?: string | null
+          payload?: NonNullable<Json>
+          read_at?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          created_at?: string
+          dedupe_key?: string | null
+          game_id?: string | null
+          id?: string
+          match_id?: string | null
+          payload?: NonNullable<Json>
+          read_at?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_actor_user_id_fkey"
+            columns: ["actor_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rpc_rate_limits: {
+        Row: {
+          bucket: string
+          hits: number
+          subject: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          hits?: number
+          subject: string
+          window_start?: string
+        }
+        Update: {
+          bucket?: string
+          hits?: number
+          subject?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
+      users: {
+        Row: {
+          created_at: string
+          deleted_at: string | null
+          dominant_hand: string | null
+          email: string
+          gender: string | null
+          id: string
+          login_id: string | null
+          name: string
+          nickname: string
+          ntrp: number | null
+          personal_ntrp: number | null
+          phone: string | null
+          profile_image: string | null
+          racket_brand: string | null
+          racket_model: string | null
+          role: string
+          stats_hidden: boolean
+          tennis_start_date: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deleted_at?: string | null
+          dominant_hand?: string | null
+          email: string
+          gender?: string | null
+          id: string
+          login_id?: string | null
+          name: string
+          nickname: string
+          ntrp?: number | null
+          personal_ntrp?: number | null
+          phone?: string | null
+          profile_image?: string | null
+          racket_brand?: string | null
+          racket_model?: string | null
+          role?: string
+          stats_hidden?: boolean
+          tennis_start_date?: string | null
+        }
+        Update: {
+          created_at?: string
+          deleted_at?: string | null
+          dominant_hand?: string | null
+          email?: string
+          gender?: string | null
+          id?: string
+          login_id?: string | null
+          name?: string
+          nickname?: string
+          ntrp?: number | null
+          personal_ntrp?: number | null
+          phone?: string | null
+          profile_image?: string | null
+          racket_brand?: string | null
+          racket_model?: string | null
+          role?: string
+          stats_hidden?: boolean
+          tennis_start_date?: string | null
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      add_match_guest: {
+        Args: {
+          p_gender?: string
+          p_hand?: string
+          p_match_id: string
+          p_name: string
+          p_ntrp: number
+        }
+        Returns: string
+      }
+      add_match_members: {
+        Args: { p_match_id: string; p_user_ids: string[] }
+        Returns: number
+      }
+      admin_court_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      apply_match: { Args: { p_match_id: string }; Returns: undefined }
+      can_see_game: { Args: { p_game_id: string }; Returns: boolean }
+      can_see_match: { Args: { p_match_id: string }; Returns: boolean }
+      cancel_application: { Args: { p_match_id: string }; Returns: undefined }
+      canonical_court_name: { Args: { p_name: string }; Returns: string }
+      cleanup_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      clear_match_applications: {
+        Args: { p_actor: string; p_match_id: string; p_reason: string }
+        Returns: undefined
+      }
+      court_key: { Args: { p: string }; Returns: string }
+      create_match: {
+        Args: {
+          p_capacity?: number
+          p_court_fee?: number
+          p_court_name: string
+          p_court_no?: string
+          p_duration_minutes: number
+          p_invitee_ids?: string[]
+          p_listed: boolean
+          p_match_type: string
+          p_notes: string
+          p_password?: string
+          p_played_at: string
+          p_played_time: string
+          p_surface: string
+          p_title: string
+        }
+        Returns: string
+      }
+      decide_application: {
+        Args: { p_approve: boolean; p_match_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      delete_game: { Args: { p_game_id: string }; Returns: string[] }
+      delete_match: { Args: { p_match_id: string }; Returns: undefined }
+      delete_my_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      find_login_id: {
+        Args: { p_email: string; p_name: string; p_subject: string }
+        Returns: Json
+      }
+      game_member_ids: { Args: { p_game_id: string }; Returns: string[] }
+      game_snapshot: { Args: { p_game_id: string }; Returns: Json }
+      get_invited_match: {
+        Args: { p_guest_id?: string; p_token: string }
+        Returns: Json
+      }
+      get_match_invite_token: { Args: { p_match_id: string }; Returns: string }
+      get_member_rankings: {
+        Args: { p_kind?: string; p_limit?: number; p_min_games?: number }
+        Returns: {
+          games: number
+          losses: number
+          name: string
+          nickname: string
+          profile_image: string
+          rating: number
+          user_id: string
+          wins: number
+        }[]
+      }
+      get_my_account: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          login_id: string
+          phone: string
+        }[]
+      }
+      get_user_games: { Args: { p_user_id: string }; Returns: Json }
+      hangul_choseong: { Args: { p: string }; Returns: string }
+      hash_match_password: { Args: { p_password: string }; Returns: string }
+      insert_game_players: {
+        Args: {
+          p_doubles: boolean
+          p_game_id: string
+          p_players: Json
+          p_prev?: Json
+        }
+        Returns: string[]
+      }
+      insert_match_guest: {
+        Args: {
+          p_added_by: string
+          p_gender: string
+          p_hand: string
+          p_match_id: string
+          p_name: string
+          p_ntrp: number
+        }
+        Returns: string
+      }
+      is_active_member: { Args: { p_user_id: string }; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_email_taken: { Args: { p_email: string }; Returns: boolean }
+      is_login_id_taken: { Args: { p_login_id: string }; Returns: boolean }
+      is_match_member: { Args: { p_match_id: string }; Returns: boolean }
+      is_nickname_taken: {
+        Args: { p_exclude_user_id?: string; p_nickname: string }
+        Returns: boolean
+      }
+      join_match: {
+        Args: { p_match_id?: string; p_password?: string; p_token?: string }
+        Returns: Json
+      }
+      join_match_as_guest: {
+        Args: {
+          p_gender?: string
+          p_hand?: string
+          p_name: string
+          p_ntrp: number
+          p_token: string
+        }
+        Returns: Json
+      }
+      leave_match: { Args: { p_match_id: string }; Returns: undefined }
+      leave_match_as_guest: {
+        Args: { p_guest_id: string; p_token: string }
+        Returns: undefined
+      }
+      lock_editable_game: {
+        Args: { p_game_id: string }
+        Returns: {
+          court_name: string | null
+          court_no: string | null
+          created_at: string
+          created_by: string
+          duration_minutes: number | null
+          id: string
+          locked_at: string | null
+          match_id: string | null
+          match_type: string
+          notes: string | null
+          played_at: string
+          played_time: string | null
+          sets: NonNullable<Json>
+          surface: string | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "games"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      log_game_edit: {
+        Args: {
+          p_action: string
+          p_actor: string
+          p_after: Json
+          p_before: Json
+          p_game: Omit<
+            Database["public"]["Tables"]["games"]["Row"],
+            Database["public"]["Tables"]["games"]["ComputedFields"]
+          >
+        }
+        Returns: undefined
+      }
+      mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
+      match_end_at: {
+        Args: {
+          m: Omit<
+            Database["public"]["Tables"]["matches"]["Row"],
+            Database["public"]["Tables"]["matches"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      match_headcount: { Args: { p_match_id: string }; Returns: number }
+      match_is_full: { Args: { p_match_id: string }; Returns: boolean }
+      match_start_at: {
+        Args: {
+          m: Omit<
+            Database["public"]["Tables"]["matches"]["Row"],
+            Database["public"]["Tables"]["matches"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      merge_court_names: {
+        Args: { p_names: string[]; p_official: string }
+        Returns: Json
+      }
+      normalize_game_sets: {
+        Args: { p_allow_empty?: boolean; p_doubles: boolean; p_sets: Json }
+        Returns: Json
+      }
+      normalize_match_title: { Args: { p_title: string }; Returns: string }
+      record_game: {
+        Args: {
+          p_court_name: string
+          p_court_no: string
+          p_duration_minutes: number
+          p_games: Json
+          p_match_type: string
+          p_notes: string
+          p_played_at: string
+          p_played_time: string
+          p_surface: string
+        }
+        Returns: Json
+      }
+      remove_court_alias: { Args: { p_key: string }; Returns: undefined }
+      remove_match_guest: { Args: { p_guest_id: string }; Returns: undefined }
+      remove_match_member: {
+        Args: { p_match_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      rename_court: {
+        Args: { p_court_id: string; p_name: string }
+        Returns: Json
+      }
+      resolve_login_email: {
+        Args: { p_login_id: string; p_subject: string }
+        Returns: string
+      }
+      rewrite_court_records: { Args: { p_court_id: string }; Returns: Json }
+      run_match_jobs: { Args: Record<PropertyKey, never>; Returns: undefined }
+      save_match_games: {
+        Args: { p_deletes?: string[]; p_match_id: string; p_upserts: Json }
+        Returns: Json
+      }
+      search_court_names: {
+        Args: { p_limit?: number; p_query?: string }
+        Returns: {
+          name: string
+          official: boolean
+          uses: number
+          via: string
+        }[]
+      }
+      send_notifications: {
+        Args: {
+          p_actor: string
+          p_dedupe_key?: string
+          p_game_id: string
+          p_match_id: string
+          p_payload?: Json
+          p_type: string
+          p_user_ids: string[]
+        }
+        Returns: number
+      }
+      set_game_locked: {
+        Args: { p_game_id: string; p_locked: boolean }
+        Returns: undefined
+      }
+      set_match_closed: {
+        Args: { p_closed: boolean; p_match_id: string }
+        Returns: undefined
+      }
+      set_match_confirmed: {
+        Args: { p_confirmed: boolean; p_match_id: string }
+        Returns: undefined
+      }
+      set_match_password: {
+        Args: { p_match_id: string; p_password: string }
+        Returns: undefined
+      }
+      throttle_hit:
+        | {
+            Args: { p_bucket: string; p_limit: number; p_window: string }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              p_bucket: string
+              p_limit: number
+              p_subject: string
+              p_window: string
+            }
+            Returns: undefined
+          }
+      throttle_subject: { Args: Record<PropertyKey, never>; Returns: string }
+      update_game: {
+        Args: {
+          p_court_name?: string
+          p_court_no?: string
+          p_duration_minutes?: number
+          p_game_id: string
+          p_notes: string
+          p_played_at?: string
+          p_played_time?: string
+          p_sets: Json
+          p_surface?: string
+        }
+        Returns: string[]
+      }
+      update_match: {
+        Args: {
+          p_capacity?: number
+          p_court_fee?: number
+          p_court_name: string
+          p_court_no?: string
+          p_duration_minutes: number
+          p_listed: boolean
+          p_match_id: string
+          p_match_type: string
+          p_notes: string
+          p_password?: string
+          p_played_at: string
+          p_played_time: string
+          p_surface: string
+          p_title: string
+        }
+        Returns: undefined
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const
