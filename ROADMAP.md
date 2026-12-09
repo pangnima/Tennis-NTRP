@@ -137,7 +137,7 @@
 
 - [ ] 도메인 구매 → Resend에 도메인 추가 → DNS에 SPF·DKIM·DMARC(`p=none`). Resend의 클릭·열람 추적은 끈다
 - [ ] Supabase **dev·prod 둘 다** Authentication › SMTP Settings: `smtp.resend.com:465` · user `resend` · password = API 키 · sender `noreply@도메인`. 메일 시간당 한도는 Resend 무료(하루 100통)에 맞춘다
-- [ ] 한글 템플릿 둘 — Reset Password(제목 「[BASELINE] 아이디 확인·비밀번호 재설정」, 링크 `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`) · Change Email Address(`…&type=email_change`). 「Password changed」 알림 켜기
+- [ ] 한글 템플릿 둘 — Reset Password(제목 「[ntrp.me] 아이디 확인·비밀번호 재설정」, 링크 `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`) · Change Email Address(`…&type=email_change`). 「Password changed」 알림 켜기
 - [ ] **Secure email change 끄기**(켜 두면 옛 주소도 확인해야 해서, 오타 난 주소를 고치려는 사람이 못 바꾼다)
 - [ ] Site URL — prod = 운영 주소, dev = `http://localhost:3000`(템플릿이 Site URL로 링크를 만든다)
 - [ ] `AUTH_MAIL_ENABLED = true` → 배포 → Gmail·Naver로 실제 수신 확인(auth logs `mail_from`). E2E A3.8 · A4.5 · A6.7b(**이메일 변경 확인 링크는 11-30에 미검증** — 관리자 API로는 같은 토큰을 만들 수 없었다)

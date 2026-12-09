@@ -82,7 +82,7 @@
 
 | # | 계정 | 조작 | 기대 | 검증 | 수단 |
 |---|---|---|---|---|---|
-| 4.1 | 비로그인 | `/forgot-password` | 폼 없음. `PasswordResetContactNotice`: `지금은 이메일로 비밀번호를 재설정하는 기능을 준비 중입니다. **운영자에게 문의**하시면 임시 비밀번호로 초기화해 드립니다.` + 준비물 2줄 + mailto 버튼(`pangnima@gmail.com로 문의하기`, subject `[BASELINE] 비밀번호 초기화 요청`) + [아이디 찾기] 링크 | `password-reset-mode.ts:13` | B |
+| 4.1 | 비로그인 | `/forgot-password` | 폼 없음. `PasswordResetContactNotice`: `지금은 이메일로 비밀번호를 재설정하는 기능을 준비 중입니다. **운영자에게 문의**하시면 임시 비밀번호로 초기화해 드립니다.` + 준비물 2줄 + mailto 버튼(`pangnima@gmail.com로 문의하기`, subject `[ntrp.me] 비밀번호 초기화 요청`) + [아이디 찾기] 링크 | `password-reset-mode.ts:13` | B |
 | 4.2 | — | `requestPasswordResetAction`·`sendLoginIdMailAction` 직접 호출 경로 | 코드: 스위치 false면 `지금은 메일을 보내지 않습니다. 운영자에게 문의해 주세요.` 반환 | `lib/actions/recovery.ts` | 코드 |
 | 4.3 | — / A | `/reset-password` 세션 없이 / **평소 로그인 세션으로** | `/forgot-password`로 / **`/profile/settings`로**(11-30 — 재설정 링크로 들어온 세션만 연다. 전에는 로그인만 되어 있으면 현재 비밀번호 없이 바꿀 수 있었다) | `recoveryState` | B |
 | 4.4 | — | `/auth/confirm?token_hash=bogus&type=recovery` / `?type=signup&token_hash=x`(받지 않는 종류) | 둘 다 `/forgot-password?error=expired` + 배너 `재설정 링크가 만료되었거나 이미 사용되었습니다. 다시 요청해 주세요.`(로그인 상태면 미들웨어가 `/home`으로 보낸다) | `parseConfirmType` | B |
