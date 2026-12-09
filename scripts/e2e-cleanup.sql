@@ -29,9 +29,13 @@ delete from public.matches where id in (select id from e2e_matches);   -- match_
 delete from public.courts where name like 'E2E-%';
 
 -- 신규 가입 계정(탈퇴 시나리오용) — public.users와 auth.users 둘 다.
--- id는 auth.users의 이메일로 잡는다 — 탈퇴하면 public.users.email이 deleted+<uid>@deleted.local로 바뀌어 거기서는 못 찾는다
+-- 아직 탈퇴하지 않은 계정은 auth.users의 이메일로 잡는다 — public.users.email은 탈퇴하면 deleted+<uid>@deleted.local로 바뀐다.
+-- 탈퇴한 계정은 0115부터 auth.users 행이 지워져 이메일로 못 찾는다 → 「탈퇴했고 auth 행이 없는」 public.users 행을 함께 잡는다.
+-- dev의 시드 계정 53개는 탈퇴 행이 없으므로(12-09 확인) 이 조건에 걸리는 것은 E2E가 남긴 탈퇴 계정뿐이다
 create temp table e2e_users on commit drop as
-  select id from auth.users where email like '%@e2e.test';
+  select id from auth.users where email like '%@e2e.test'
+  union
+  select u.id from public.users u where u.deleted_at is not null and not exists (select 1 from auth.users a where a.id = u.id);
 delete from public.notifications where user_id in (select id from e2e_users);
 delete from public.users where id in (select id from e2e_users);
 delete from auth.users where id in (select id from e2e_users);
@@ -42,4 +46,5 @@ select
   (select count(*) from public.matches where court_name like 'E2E-%') as matches,
   (select count(*) from public.games where notes like 'E2E-%' or court_name like 'E2E-%') as games,
   (select count(*) from public.courts where name like 'E2E-%') as courts,
-  (select count(*) from auth.users where email like '%@e2e.test') as users;
+  (select count(*) from auth.users where email like '%@e2e.test') as users,
+  (select count(*) from public.users u where u.deleted_at is not null and not exists (select 1 from auth.users a where a.id = u.id)) as withdrawn_users;
