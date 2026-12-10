@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+
+import { GUIDE_FLOWS, GUIDE_OVERVIEW, guideFaq, splitGuideText } from './content'
+
+const ALL_TEXT = [
+    ...[GUIDE_OVERVIEW, ...GUIDE_FLOWS].flatMap((f) => [f.title, f.summary, ...f.steps.flatMap((s) => [s.title, s.body])]),
+    ...[true, false].flatMap((mail) => guideFaq(mail).flatMap((f) => [f.q, f.a])),
+]
+
+/** 바로가기가 가리킬 수 있는 화면 — 로그인 뒤의 실제 주소 */
+const KNOWN_PATHS = new Set(['/matches', '/matches/new', '/record', '/games', '/profile', '/ranking'])
+
+describe('사용 가이드 문구', () => {
+    it('절 id가 겹치지 않는다(목차 앵커)', () => {
+        const ids = [GUIDE_OVERVIEW, ...GUIDE_FLOWS].map((f) => f.id)
+        expect(new Set(ids).size).toBe(ids.length)
+    })
+
+    it('바로가기는 알려진 화면만 가리킨다', () => {
+        for (const link of GUIDE_FLOWS.flatMap((f) => f.links ?? [])) expect(KNOWN_PATHS, link.href).toContain(link.href)
+    })
+
+    it('버튼 이름의 대괄호는 짝이 맞는다', () => {
+        for (const text of ALL_TEXT) expect((text.match(/\[/g) ?? []).length, text).toBe((text.match(/\]/g) ?? []).length)
+    })
+
+    it('옛 규칙의 문구가 돌아오지 않는다', () => {
+        const joined = ALL_TEXT.join('\n')
+        expect(joined).not.toContain('경기일로부터 7일') // 매칭 = 종료 7일 뒤, 직접 기록 = 경기 다음 날부터 7일 뒤
+        expect(joined).not.toMatch(/\[⇄\]|\[⇅\]/) // 자리 바꾸기 화살표는 PC 표(⇄)와 모바일 카드(⇅)가 다르다
+        expect(joined).not.toMatch(/수락|강퇴|\d경기/) // 금지어 · 세는 단위는 「게임」
+    })
+})
+
+describe('splitGuideText', () => {
+    it('대괄호 부분만 버튼 이름으로 나눈다', () => {
+        expect(splitGuideText('목록에서 [참가 신청]을 누르고 [승인]')).toEqual([
+            { text: '목록에서 ', ui: false },
+            { text: '참가 신청', ui: true },
+            { text: '을 누르고 ', ui: false },
+            { text: '승인', ui: true },
+        ])
+    })
+
+    it('버튼 이름이 없으면 한 덩어리', () => {
+        expect(splitGuideText('그냥 문장')).toEqual([{ text: '그냥 문장', ui: false }])
+    })
+})

@@ -1,6 +1,6 @@
 import { BentoTile } from '@/components/landing/bento-tile'
 import { TYPO } from '@/lib/design/tokens'
-import { GUIDE_FLOW } from '@/lib/guide/content'
+import { GUIDE_OVERVIEW } from '@/lib/guide/content'
 import { cn } from '@/lib/utils'
 
 type Props = { enter?: 0 | 1 | 2 | 3 | 4; className?: string }
@@ -12,10 +12,10 @@ type Props = { enter?: 0 | 1 | 2 | 3 | 4; className?: string }
 export function FlowTile({ enter, className }: Props) {
     return (
         <BentoTile enter={enter} className={cn('p-5 lg:p-8', className)}>
-            <h2 className={TYPO.h4}>{GUIDE_FLOW.title}</h2>
-            <p className={cn(TYPO.body2Muted, 'mt-1.5 max-w-xl break-keep')}>{GUIDE_FLOW.summary}</p>
+            <h2 className={TYPO.h4}>{GUIDE_OVERVIEW.title}</h2>
+            <p className={cn(TYPO.body2Muted, 'mt-1.5 max-w-xl break-keep')}>{GUIDE_OVERVIEW.summary}</p>
             <ol className="mt-4 divide-y divide-border lg:mt-6">
-                {GUIDE_FLOW.steps.map((step, i) => (
+                {GUIDE_OVERVIEW.steps.map((step, i) => (
                     <li
                         key={step.title}
                         className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1 py-3.5 last:pb-0 lg:grid-cols-[1.75rem_9rem_minmax(0,1fr)] lg:gap-x-4"
