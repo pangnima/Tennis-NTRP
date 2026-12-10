@@ -22,7 +22,7 @@ export default async function LoginPage({
     const noticeMessage = mapAuthQueryNotice(notice)
 
     return (
-        <AuthShell photo="authLogin" position="object-[78%_50%]" caption={<>코트 위의 기록이<br />실력이 됩니다</>}>
+        <AuthShell photo="authLogin" caption={<>코트 위의 기록이<br />실력이 됩니다</>}>
             <h1 className={TYPO.h2}>다시 만나서 반가워요</h1>
             <div className="mt-8 space-y-5">
                 {noticeMessage && <Notice variant="inline" tone="win">{noticeMessage}</Notice>}
