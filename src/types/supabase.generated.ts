@@ -306,6 +306,55 @@ export type Database = {
           },
         ]
       }
+      match_comments: {
+        Row: {
+          author_id: string | null
+          body: string | null
+          created_at: string
+          event: string | null
+          id: string
+          kind: string
+          match_id: string
+          payload: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          body?: string | null
+          created_at?: string
+          event?: string | null
+          id?: string
+          kind?: string
+          match_id: string
+          payload?: NonNullable<Json>
+        }
+        Update: {
+          author_id?: string | null
+          body?: string | null
+          created_at?: string
+          event?: string | null
+          id?: string
+          kind?: string
+          match_id?: string
+          payload?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_comments_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_comments_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_guests: {
         Row: {
           added_by: string | null
@@ -392,6 +441,52 @@ export type Database = {
           },
         ]
       }
+      match_payments: {
+        Row: {
+          amount: number
+          id: string
+          match_id: string
+          name: string
+          paid_at: string
+          refunded_at: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          id?: string
+          match_id: string
+          name: string
+          paid_at?: string
+          refunded_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number
+          id?: string
+          match_id?: string
+          name?: string
+          paid_at?: string
+          refunded_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_payments_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_payments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_secrets: {
         Row: {
           invite_token: string
@@ -415,6 +510,46 @@ export type Database = {
             columns: ["match_id"]
             isOneToOne: true
             referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_settlements: {
+        Row: {
+          amount: number
+          closed_at: string | null
+          match_id: string
+          payee_id: string
+          started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          closed_at?: string | null
+          match_id: string
+          payee_id: string
+          started_at?: string
+        }
+        Update: {
+          amount?: number
+          closed_at?: string | null
+          match_id?: string
+          payee_id?: string
+          started_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_settlements_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: true
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_settlements_payee_id_fkey"
+            columns: ["payee_id"]
+            isOneToOne: false
+            referencedRelation: "users"
             referencedColumns: ["id"]
           },
         ]
@@ -574,6 +709,42 @@ export type Database = {
         }
         Relationships: []
       }
+      user_payout_accounts: {
+        Row: {
+          account_last4: string
+          account_number_enc: string
+          bank: string
+          holder: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_last4: string
+          account_number_enc: string
+          bank: string
+          holder: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_last4?: string
+          account_number_enc?: string
+          bank?: string
+          holder?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_payout_accounts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       users: {
         Row: {
           created_at: string
@@ -643,6 +814,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_match_comment: {
+        Args: { p_body: string; p_match_id: string }
+        Returns: string
+      }
       add_match_guest: {
         Args: {
           p_gender?: string
@@ -671,6 +846,10 @@ export type Database = {
         Args: { p_actor: string; p_match_id: string; p_reason: string }
         Returns: undefined
       }
+      close_match_settlement: {
+        Args: { p_match_id: string }
+        Returns: undefined
+      }
       court_key: { Args: { p: string }; Returns: string }
       create_match: {
         Args: {
@@ -697,7 +876,15 @@ export type Database = {
       }
       delete_game: { Args: { p_game_id: string }; Returns: string[] }
       delete_match: { Args: { p_match_id: string }; Returns: undefined }
+      delete_match_comment: {
+        Args: { p_comment_id: string }
+        Returns: undefined
+      }
       delete_my_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      delete_my_payout_account: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
@@ -712,6 +899,22 @@ export type Database = {
         Returns: Json
       }
       get_match_invite_token: { Args: { p_match_id: string }; Returns: string }
+      get_match_payout_account: {
+        Args: { p_match_id: string }
+        Returns: {
+          account_number: string
+          bank: string
+          holder: string
+        }[]
+      }
+      get_match_payout_hint: {
+        Args: { p_match_id: string }
+        Returns: {
+          bank: string
+          holder: string
+          last4: string
+        }[]
+      }
       get_member_rankings: {
         Args: { p_kind?: string; p_limit?: number; p_min_games?: number }
         Returns: {
@@ -731,6 +934,15 @@ export type Database = {
           email: string
           login_id: string
           phone: string
+        }[]
+      }
+      get_my_payout_account: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          account_number: string
+          bank: string
+          holder: string
+          updated_at: string
         }[]
       }
       get_user_games: { Args: { p_user_id: string }; Returns: Json }
@@ -753,6 +965,15 @@ export type Database = {
           p_match_id: string
           p_name: string
           p_ntrp: number
+        }
+        Returns: string
+      }
+      insert_system_comment: {
+        Args: {
+          p_actor: string
+          p_event: string
+          p_match_id: string
+          p_payload?: Json
         }
         Returns: string
       }
@@ -836,6 +1057,8 @@ export type Database = {
       }
       match_headcount: { Args: { p_match_id: string }; Returns: number }
       match_is_full: { Args: { p_match_id: string }; Returns: boolean }
+      match_settlement_dues: { Args: { p_match_id: string }; Returns: number }
+      match_settlement_open: { Args: { p_match_id: string }; Returns: boolean }
       match_start_at: {
         Args: {
           m: Omit<
@@ -854,6 +1077,7 @@ export type Database = {
         Returns: Json
       }
       normalize_match_title: { Args: { p_title: string }; Returns: string }
+      payout_account_key: { Args: Record<PropertyKey, never>; Returns: string }
       record_game: {
         Args: {
           p_court_name: string
@@ -867,6 +1091,10 @@ export type Database = {
           p_surface: string
         }
         Returns: Json
+      }
+      refund_match_payment: {
+        Args: { p_payment_id: string }
+        Returns: undefined
       }
       remove_court_alias: { Args: { p_key: string }; Returns: undefined }
       remove_match_guest: { Args: { p_guest_id: string }; Returns: undefined }
@@ -921,8 +1149,25 @@ export type Database = {
         Args: { p_confirmed: boolean; p_match_id: string }
         Returns: undefined
       }
+      set_match_payment: {
+        Args: {
+          p_guest_name: string
+          p_match_id: string
+          p_paid: boolean
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       set_match_password: {
         Args: { p_match_id: string; p_password: string }
+        Returns: undefined
+      }
+      set_my_payout_account: {
+        Args: { p_account_number: string; p_bank: string; p_holder: string }
+        Returns: undefined
+      }
+      start_match_settlement: {
+        Args: { p_amount: number; p_match_id: string }
         Returns: undefined
       }
       throttle_hit:

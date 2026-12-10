@@ -49,6 +49,23 @@ export const GAME_ERROR_MESSAGES: ReadonlyArray<ErrorMapEntry> = [
     // 매칭 명단의 비회원(0108)
     ['guest_name_taken', '같은 이름의 비회원이 이미 참가자에 있습니다.'],
     ['not_guest_owner', '호스트와 이 비회원을 넣은 사람만 뺄 수 있습니다.'],
+    // 매칭 댓글(0119)
+    ['invalid_comment', '댓글을 1~500자로 적어 주세요.'],
+    ['comments_closed', '매칭이 끝나고 30일이 지나 댓글이 닫혔습니다.'],
+    ['comment_not_deletable', '자동으로 남은 기록은 지울 수 없습니다.'],
+    ['not_comment_owner', '쓴 사람과 호스트만 지울 수 있습니다.'],
+    // 정산 계좌(0120)
+    ['invalid_payout_bank', '은행을 골라 주세요.'],
+    ['invalid_payout_number', '계좌번호를 다시 확인해 주세요(숫자 7~16자리).'],
+    ['invalid_payout_holder', '예금주를 1~20자로 적어 주세요.'],
+    ['payout_key_missing', '정산 계좌를 쓸 수 없는 상태입니다. 운영자에게 문의해 주세요.'],
+    // 매칭 정산(0121)
+    ['payout_account_required', '내 정보에 정산 계좌를 먼저 등록해 주세요.'],
+    ['invalid_settlement_amount', '1인당 금액은 1원~1,000만 원으로 적어 주세요.'],
+    ['settlement_not_started', '아직 정산을 시작하지 않은 매칭입니다.'],
+    ['not_payee', '정산 받는 사람만 할 수 있습니다.'],
+    ['payer_not_found', '지금 참가자가 아닌 사람입니다. 새로고침해 주세요.'],
+    ['payment_not_found', '이미 처리된 줄입니다. 새로고침해 주세요.'],
     // 코트명 정리(0103, 관리자) · 회원 보호 칸
     ['not_admin', '관리자만 할 수 있습니다.'],
     ['court_name_taken', '같은 이름의 공식 코트가 이미 있습니다.'],

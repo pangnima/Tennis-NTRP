@@ -14,10 +14,9 @@ import { validateMatchTitle } from '@/lib/matches/title'
 import { createClient } from '@/lib/supabase/server'
 import type { CourtSurface, MatchType } from '@/types'
 import type { Json } from '@/types/supabase'
+import { callRpc, LOGIN_REQUIRED } from '@/lib/actions/call-rpc'
 import type { ActionResult } from '@/lib/actions/result'
 
-
-const LOGIN_REQUIRED = '로그인이 필요합니다.'
 
 export type MatchInput = {
     /** 방 제목(0101) — 필수, 1~40자 */
@@ -64,16 +63,6 @@ function validate(input: MatchInput, passwordOptional = false): string | null {
 
 function revalidateAll(): void {
     revalidatePath('/', 'layout')
-}
-
-async function callRpc(run: (supabase: Awaited<ReturnType<typeof createClient>>) => PromiseLike<{ error: { message: string } | null }>, fallback: string): Promise<ActionResult> {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { error: LOGIN_REQUIRED }
-    const { error } = await run(supabase)
-    if (error) return { error: gameErrorMessage(error.message, fallback) }
-    revalidateAll()
-    return { error: null }
 }
 
 /** 매칭 만들기 — 일정과 장소를 정하고 사람을 부른다. 초대한 회원은 곧바로 참가자가 된다(수락 단계 없음). */

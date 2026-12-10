@@ -1,3 +1,4 @@
+import { formatWon } from '@/lib/matches/fee'
 import { matchTitle } from '@/lib/matches/when'
 import type { Notification, NotificationPayload, NotificationType } from '@/types'
 
@@ -43,6 +44,15 @@ export const NOTIFICATION_LABEL: Record<NotificationType, (p: NotificationPayloa
                 ? { title: '참가 신청 취소', body: `${who(p, '호스트')}님이 매칭을 비공개로 바꿔 참가 신청이 취소됐습니다.` }
                 : { title: '참가 신청 거절', body: `${who(p, '호스트')}님이 이번 매칭 참가 신청을 받지 않았습니다.` },
     match_removed: (p) => ({ title: '매칭에서 빠졌습니다', body: `${who(p, '호스트')}님이 매칭 명단에서 내보냈습니다. 이미 기록된 경기는 그대로 남습니다.` }),
+    // 매칭마다 안 읽은 알림 1건(0119) — 댓글이 여럿 달려도 한 줄이다
+    match_commented: (p) => ({ title: '새 댓글', body: `${who(p)}님이 매칭에 댓글을 남겼습니다.` }),
+    // 정산(0121) — 사건 셋을 payload.event로 가른다. 독촉은 없다(시작을 한 번 알리고, 표시된 당사자에게만 결과를 알린다)
+    match_settlement: (p) => {
+        const amount = typeof p.amount === 'number' ? ` 1인당 ${formatWon(p.amount)}입니다.` : ''
+        if (p.event === 'paid') return { title: '정산 완료', body: `${who(p, '호스트')}님이 정산 완료로 표시했습니다.` }
+        if (p.event === 'refunded') return { title: '환불 완료', body: `${who(p, '호스트')}님이 환불 완료로 표시했습니다. 받지 못했다면 호스트에게 확인해 주세요.` }
+        return { title: '정산 시작', body: `${who(p, '호스트')}님이 정산을 시작했습니다.${amount} 매칭 화면에서 계좌를 복사할 수 있습니다.` }
+    },
     match_tomorrow: (p) => ({ title: '내일 매칭', body: p.playedTime ? `내일 ${p.playedTime} 매칭이 있습니다.` : '내일 매칭이 있습니다.' }),
     game_recorded: (p) => ({ title: '경기가 기록됐습니다', body: `${who(p)}님이 함께 뛴 경기를 기록했습니다. 스코어가 틀리면 직접 고칠 수 있습니다.` }),
     game_updated: (p) => ({ title: '경기가 수정됐습니다', body: `${who(p)}님이 경기 기록을 고쳤습니다. 확인해 주세요.` }),
@@ -66,7 +76,10 @@ export function notificationTitleLine(p: NotificationPayload): string | null {
     })
 }
 
-/** 눌렀을 때 갈 곳 — 매칭이 있으면 그 매칭, 없으면(직접 기록·삭제된 매칭) 내 경기 */
-export function notificationHref(n: Pick<Notification, 'matchId'>): string {
-    return n.matchId ? `/matches/${n.matchId}` : '/games'
+/** 눌렀을 때 갈 곳 — 매칭이 있으면 그 매칭(댓글·정산 알림은 그 자리), 없으면(직접 기록·삭제된 매칭) 내 경기 */
+export function notificationHref(n: Pick<Notification, 'matchId'> & Partial<Pick<Notification, 'type'>>): string {
+    if (!n.matchId) return '/games'
+    // 댓글 알림은 댓글 자리로 — 매칭 화면은 길다(명단·보드 아래)
+    if (n.type === 'match_commented') return `/matches/${n.matchId}#comments`
+    return n.type === 'match_settlement' ? `/matches/${n.matchId}#settlement` : `/matches/${n.matchId}`
 }

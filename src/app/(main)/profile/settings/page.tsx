@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { ProfileSettingsForm } from '@/components/profile/profile-settings-form'
 import { AccountLoginCard } from '@/components/profile/account-login-card'
+import { PayoutAccountCard } from '@/components/profile/payout-account-card'
 import { PasswordChangeForm } from '@/components/profile/password-change-form'
 import { SocialAccountNotice } from '@/components/profile/social-account-notice'
 import { hasPasswordIdentity, PASSWORD_PROVIDER, socialProviderLabel } from '@/lib/auth/account-providers'
@@ -19,13 +20,15 @@ export default async function ProfileSettingsPage() {
     if (!user) redirect('/login')
 
     // 연락처·아이디는 컬럼 권한으로 가려져 있어(0110) 본인 것도 RPC로 읽는다
-    const [{ data: row }, { data: account }] = await Promise.all([
+    const [{ data: row }, { data: account }, { data: payout }] = await Promise.all([
         supabase
             .from('users')
             .select('name, nickname, gender, dominant_hand, tennis_start_date, ntrp, racket_brand, racket_model, profile_image, stats_hidden, role')
             .eq('id', user.id)
             .single(),
         supabase.rpc('get_my_account').maybeSingle(),
+        // 정산 계좌(0120) — 정책 0개 테이블이라 본인 것도 RPC로만 읽는다
+        supabase.rpc('get_my_payout_account').maybeSingle(),
     ])
 
     if (!row) redirect('/login')
@@ -42,7 +45,7 @@ export default async function ProfileSettingsPage() {
             <PageHeader
                 className="mx-auto w-full max-w-2xl"
                 title="내 정보 수정"
-                description="닉네임, 휴대폰 번호, 주력 라켓, 프로필 사진, 통계 공개 여부를 수정하고 로그인 정보를 확인합니다."
+                description="닉네임, 휴대폰 번호, 주력 라켓, 프로필 사진, 통계 공개 여부, 정산 계좌를 수정하고 로그인 정보를 확인합니다."
             />
             <div className="mx-auto w-full max-w-2xl space-y-6">
                 {/* 관리자 화면은 메뉴에 없다 — 관리자에게만 여기 한 줄(PC는 헤더 아바타, 모바일은 하단 탭이 이 화면으로 온다) */}
@@ -56,6 +59,7 @@ export default async function ProfileSettingsPage() {
                     </div>
                 )}
                 <ProfileSettingsForm initialProfile={data} userId={user.id} />
+                <PayoutAccountCard initial={payout ? { bank: payout.bank, accountNumber: payout.account_number, holder: payout.holder } : null} />
                 <AccountLoginCard
                     loginId={account?.login_id ?? null} email={account?.email ?? user.email ?? null}
                     hasPassword={hasPassword} providerLabel={providerLabel}

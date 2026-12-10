@@ -34,6 +34,7 @@ type FunctionOverrides = {
     get_my_account: Fix<'get_my_account', never, 'phone' | 'login_id'>
     get_member_rankings: Fix<'get_member_rankings', never, 'profile_image' | 'rating'>
     search_court_names: Fix<'search_court_names', never, 'via'>
+    set_match_payment: Fix<'set_match_payment', 'p_user_id' | 'p_guest_name'>
 }
 
 export type Database = Omit<Generated, 'public'> & {

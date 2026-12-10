@@ -3,7 +3,7 @@ import type { MatchType, TennisMatch } from '@/types'
 /**
  * 매칭의 **코트 비용 · 정원**(0104). 비용은 코트 **총액**을 적고 화면이 정원으로 나눠 「1인당 약 N원」을 같이 보여 준다
  * (호스트가 나눗셈을 하지 않고, 인원을 바꾸면 따라 바뀐다). 정원은 호스트 포함 — 차면 신청·입장을 막는다(DB `match_is_full`).
- * 안내만 한다: 정산·송금·입금 확인은 다루지 않는다.
+ * 여기는 **안내**다(약 N원). 실제로 걷는 금액과 누가 냈는지는 호스트의 [정산 시작]이 따로 정한다 — `lib/matches/settlement.ts`(0121).
  */
 export const CAPACITY_MIN = 2
 export const CAPACITY_MAX = 50

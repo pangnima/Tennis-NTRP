@@ -72,7 +72,7 @@ export type PersonalMatch = {
 // DB `notifications.type` CHECK와 1:1. 문구·링크는 lib/notifications/labels.ts가 단일 출처.
 export const NOTIFICATION_TYPES = [
     'match_added', 'match_joined', 'match_left', 'match_confirmed', 'match_deleted', 'match_tomorrow',
-    'match_applied', 'match_approved', 'match_declined', 'match_removed',
+    'match_applied', 'match_approved', 'match_declined', 'match_removed', 'match_commented', 'match_settlement',
     'game_recorded', 'game_updated', 'game_deleted',
 ] as const
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
@@ -97,6 +97,10 @@ export type NotificationPayload = {
     guestName?: string
     /** match_joined + guestName — 비회원이 초대 링크로 스스로 등록했다 */
     viaLink?: boolean
+    /** match_settlement — 정산 사건(0121): 호스트가 시작 · 내가 정산 완료로 표시됨 · 내게 환불 완료 */
+    event?: 'started' | 'paid' | 'refunded'
+    /** match_settlement — 1인당 금액(원) */
+    amount?: number
 }
 
 export type Notification = {

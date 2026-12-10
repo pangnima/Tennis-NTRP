@@ -2,34 +2,42 @@ import { redirect } from 'next/navigation'
 
 import { EmptyState } from '@/components/common/empty-state'
 import { PageContainer } from '@/components/common/page-container'
+import { MatchCommentsSection } from '@/components/matches/comments/match-comments-section'
 import { MatchGameBoard } from '@/components/matches/board/match-game-board'
 import { MatchHeaderActions } from '@/components/matches/match-actions'
 import { MatchApplicationList } from '@/components/matches/match-application-list'
 import { MatchHeadline } from '@/components/matches/match-headline'
 import { MatchMembersSection } from '@/components/matches/match-members-section'
 import { MatchPasswordGate } from '@/components/matches/match-password-gate'
+import { MatchSettlementSection } from '@/components/matches/settlement/match-settlement-section'
 import { CARD_BASE, TYPO } from '@/lib/design/tokens'
 import { guestKey, type PoolPlayer } from '@/lib/games/board'
+import { COMMENTS_PAGE, commentsClosed } from '@/lib/matches/comments'
 import { isMatchFull } from '@/lib/matches/fee'
+import { defaultSettlementAmount, summarizeSettlement, type SettlementPerson } from '@/lib/matches/settlement'
 import { isRecruitmentClosed } from '@/lib/matches/when'
+import { fetchMatchComments } from '@/lib/queries/comments'
 import {
     fetchHasApplied, fetchInviteToken, fetchMatchApplicants, fetchMatchById, fetchMatchGames, fetchMatchGuests, fetchMatchMembers,
 } from '@/lib/queries/matches'
+import { fetchMatchSettlement, fetchMyPayoutHint } from '@/lib/queries/settlement'
 import { fetchUserById } from '@/lib/queries/users'
 import { createClient } from '@/lib/supabase/server'
 import { cn } from '@/lib/utils'
 
 export const metadata = { title: '매칭' }
 
-type Props = { params: Promise<{ id: string }> }
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ c?: string }> }
 
 /**
  * 매칭 상세 — 위에서 아래로 한 줄기: 언제·어디서 → (호스트) 참가 신청 → 참가자 → 게임 보드(대진 + 스코어).
  * 입구는 둘(0099): 공개 매칭은 제목 오른쪽 [참가 신청] → 호스트 승인, 비공개 매칭은 비밀번호 카드(맞으면 바로 참가).
  * 비공개 매칭의 명단·게임은 참가자에게만 보인다. 상태는 둘뿐(진행 중/확정됨)이다.
  * 참가자는 회원 + **명단의 비회원**(0108) — 인원·정원·1인당 금액이 둘을 함께 센다.
+ * 보드 아래 「정산」(0121)과 맨 아래 「댓글」(0119)은 참가 회원에게만 — 정산은 호스트가 시작해야 남에게 보인다.
+ * 댓글은 — 최근 30개, `?c=`가 30씩 늘린다. 확정된 매칭에도 쓴다.
  */
-export default async function MatchDetailPage({ params }: Props) {
+export default async function MatchDetailPage({ params, searchParams }: Props) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) redirect('/login')
@@ -55,6 +63,19 @@ export default async function MatchDetailPage({ params }: Props) {
     ])
     const isMember = members.some((m) => m.id === user.id)
     const inviteToken = isHost ? await fetchInviteToken(id) : null
+    const shownComments = Math.min(Math.max(Number((await searchParams).c) || COMMENTS_PAGE, COMMENTS_PAGE), 3000)
+    const [commentList, settlementData, myAccount] = await Promise.all([
+        isMember ? fetchMatchComments(id, shownComments) : null,
+        isMember ? fetchMatchSettlement(id) : null,
+        isHost ? fetchMyPayoutHint() : null,
+    ])
+    // 정산의 명단 — 회원 + 비회원, 들어온 시각과 함께(환불 뒤에 다시 들어온 사람을 가른다)
+    const settlementRoster: SettlementPerson[] = settlementData
+        ? [
+            ...members.map((m) => ({ userId: m.id, name: m.name, joinedAt: settlementData.joinedAt[m.id] ?? '' })),
+            ...guests.map((g) => ({ name: g.name, joinedAt: settlementData.joinedAt[guestKey(g.name)] ?? '' })),
+        ]
+        : []
     const confirmed = !!match.confirmedAt
     const locked = !match.isListed && !isMember
     // 보드의 선수 풀 = 명단(회원 + 비회원). 탈퇴한 회원은 새 대진에 넣지 않는다(이미 게임에 있으면 보드가 게임에서 읽어 둔다)
@@ -118,6 +139,21 @@ export default async function MatchDetailPage({ params }: Props) {
                             <h2 className={TYPO.h3}>게임 0</h2>
                             <EmptyState title="아직 기록된 게임이 없습니다" description={confirmed ? '확정된 매칭입니다' : '참가자가 되면 대진을 짜고 스코어를 입력할 수 있습니다'} />
                         </section>
+                    )}
+                    {settlementData && (
+                        <MatchSettlementSection
+                            matchId={match.id} settlement={settlementData.settlement} hint={settlementData.hint}
+                            summary={summarizeSettlement(settlementRoster, settlementData.payments, settlementData.settlement?.payeeId ?? match.hostId)}
+                            isPayee={settlementData.settlement?.payeeId === user.id} isHost={isHost} myAccount={myAccount}
+                            defaultAmount={defaultSettlementAmount(match.courtFee, members.length + guests.length)}
+                        />
+                    )}
+                    {commentList && (
+                        <MatchCommentsSection
+                            matchId={match.id} comments={commentList.comments} total={commentList.total} viewerId={user.id} isHost={isHost}
+                            closed={commentsClosed(match)}
+                            moreHref={commentList.total > commentList.comments.length ? `/matches/${match.id}?c=${shownComments + COMMENTS_PAGE}` : null}
+                        />
                     )}
                 </>
             )}
