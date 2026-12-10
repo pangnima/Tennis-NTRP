@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 
 import { EmptyState } from '@/components/common/empty-state'
 import { PageContainer } from '@/components/common/page-container'
+import { PhotoBackdrop } from '@/components/common/photo-backdrop'
 import { MatchGameBoard } from '@/components/matches/board/match-game-board'
 import { InviteJoinPanel } from '@/components/matches/invite/invite-join-panel'
 import { InviteRoster } from '@/components/matches/invite/invite-roster'
@@ -27,6 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * 초대 링크(`/matches/join/<token>`)를 연 비로그인 방문자가 여기로 온다: 매칭 요약 → [회원으로 참가]/[비회원으로 참가] →
  * 참가자(이름·성별·구분) → 대진·스코어(읽기 전용 보드). 비회원으로 등록한 사람이 대진을 확인하러 다시 여는 화면이기도 하다.
  * 로그인한 회원이 열면 지금처럼 바로 참가시킨다. 매칭 종료 7일 뒤에는 닫힌다(DB).
+ * 맨 위 낮은 사진 띠(12-10) — 메신저로 링크를 받은 사람이 처음 보는 화면이라 서비스의 첫인상을 맡긴다. 글자를 올리지 않는 장식이라
+ * 라이트·다크 어느 쪽에서도 대비를 따로 재지 않는다. 라켓이 사진 오른쪽에 있어 좁은 화면에서도 그쪽을 남긴다.
  */
 export default async function InvitePage({ params }: Props) {
     const { token } = await params
@@ -46,6 +49,9 @@ export default async function InvitePage({ params }: Props) {
 
     return (
         <PageContainer>
+            <div className="relative h-28 overflow-hidden rounded-2xl sm:h-36">
+                <PhotoBackdrop slot="inviteBand" decorative preload sizes="(min-width: 1280px) 1232px, 100vw" position="object-[85%_50%]" />
+            </div>
             {/* eyebrow의 넓은 자간은 영문 대문자용이라 한글에는 푼다 */}
             <MatchHeadline match={match} hostName={hostName} headcount={roster.length} eyebrow={<span className="tracking-normal">초대받은 매칭</span>} />
             <InviteJoinPanel

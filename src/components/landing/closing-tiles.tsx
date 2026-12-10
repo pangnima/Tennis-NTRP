@@ -26,12 +26,16 @@ export function StatementTile({ enter, className }: Props) {
     )
 }
 
-/** 마지막 유도 — 끝까지 읽은 사람이 위로 돌아가지 않게 두 입구를 다시 둔다 */
+/**
+ * 마지막 유도 — 끝까지 읽은 사람이 위로 돌아가지 않게 두 입구를 다시 둔다. 뒤는 아침 클레이 코트의 공 바구니 사진(12-10):
+ * 바구니가 오른쪽에 있어 글과 버튼은 왼쪽 — 넓으면 왼쪽이 짙은 가로 그라데이션, 좁으면 버튼이 폭을 다 써서 고른 막(값은 `lib/photos.ts`의 실측).
+ */
 export function CtaTile({ enter, className }: Props) {
     return (
-        <BentoTile enter={enter} className={cn('flex flex-col justify-center gap-5 p-5 lg:p-8', className)}>
-            <h2 className={cn(TYPO.h1, 'break-keep')}>첫 매칭을 열어 보세요</h2>
-            <LandingCta />
+        <BentoTile enter={enter} className={cn('flex min-h-64 flex-col justify-center gap-5 p-5 lg:p-8', className)}>
+            <PhotoBackdrop slot="cta" decorative sizes="(min-width: 1024px) 42vw, 100vw" position="object-[70%_50%]" scrim="bg-background/70 lg:bg-transparent lg:bg-linear-to-r lg:from-background/90 lg:via-background/75 lg:to-background/30" />
+            <h2 className={cn(TYPO.h1, 'relative max-w-xs break-keep')}>첫 매칭을 열어 보세요</h2>
+            <LandingCta className="relative" />
         </BentoTile>
     )
 }
