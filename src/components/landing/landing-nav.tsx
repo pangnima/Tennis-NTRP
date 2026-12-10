@@ -1,45 +1,27 @@
 import Link from 'next/link'
 
-import { BrandLogo } from '@/components/common/brand-logo'
 import { actionButtonClass } from '@/components/common/action-button-class'
-
-/** 같은 페이지 앵커 둘 + 사용 가이드 — 랜딩은 body 스크롤이라 브라우저 해시 이동이 그대로 된다 */
-const NAV_LINKS = [
-    { href: '#flow', label: '흐름' },
-    { href: '#features', label: '기능' },
-    { href: '/guide', label: '사용 가이드' },
-] as const
+import { BrandLogo } from '@/components/common/brand-logo'
 
 /**
- * 랜딩 상단 — 정적(Week 65). 옛 버전은 `getUser()`로 로그인 분기 UI를 그렸지만 미들웨어가 로그인 상태의
- * `/`를 프로필로 리다이렉트하므로 그 분기는 도달할 수 없었다 — 매 요청 DB를 두 번 치던 사문 코드.
- * 나브는 [로그인], 히어로는 [회원가입] — 둘 다 회원가입이면 버튼이 겹치고 기존 회원의 입구가 없다.
+ * 랜딩 상단 — 정적. 로고 / 사용 가이드 · [회원가입]. 로그인은 바로 아래 줄의 로그인 타일이 맡는다
+ * (좁은 화면에서도 히어로 바로 아래다). 채움 버튼은 두지 않는다 — 첫 화면에서 눌러야 할 것은 로그인 타일의 [로그인]이다.
+ * 미들웨어가 로그인 상태의 `/`를 홈으로 보내므로 로그인 분기 UI는 없다.
  */
 export function LandingNav() {
     return (
-        <header className="w-full bg-background">
-            <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-                <Link href="/" aria-label="홈">
-                    <BrandLogo />
+        <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-3 lg:px-6 lg:py-4">
+            <Link href="/" aria-label="홈">
+                <BrandLogo />
+            </Link>
+            <nav aria-label="바로 가기" className="flex items-center gap-1.5">
+                <Link href="/guide" className={actionButtonClass({ variant: 'ghost', size: 'md', className: 'text-foreground' })}>
+                    사용 가이드
                 </Link>
-                <nav className="flex items-center gap-6">
-                    {NAV_LINKS.map((link) => (
-                        <Link
-                            key={link.href}
-                            href={link.href}
-                            className="hidden text-body2 text-muted-foreground transition-colors hover:text-foreground sm:inline"
-                        >
-                            {link.label}
-                        </Link>
-                    ))}
-                    <Link
-                        href="/login"
-                        className={actionButtonClass({ size: 'md' })}
-                    >
-                        로그인
-                    </Link>
-                </nav>
-            </div>
+                <Link href="/signup" className={actionButtonClass({ size: 'md' })}>
+                    회원가입
+                </Link>
+            </nav>
         </header>
     )
 }

@@ -1,12 +1,12 @@
 /**
- * 랜딩 콜라주의 더미 데이터 — 캡처 대신 **실제 카드 컴포넌트**를 이 값으로 그린다(테마·반응형이 공짜이고,
+ * 랜딩 타일의 더미 데이터 — 캡처 대신 **실제 카드 컴포넌트**를 이 값으로 그린다(테마·반응형이 공짜이고,
  * 카드가 바뀌면 타입 검사가 잡는다). 날짜는 고정값이다: 랜딩은 정적 프리렌더라 "오늘"을 쓰면 빌드 시각이 박힌다.
  */
 import type { GameSession } from '@/lib/games/list'
 import type { MatchListItem } from '@/lib/queries/matches'
 import type { Game } from '@/types'
 
-/** 콜라주의 '나' — 카드가 이 id를 보는 사람으로 삼아 승/패를 그린다 */
+/** 미리보기의 '나' — 카드가 이 id를 보는 사람으로 삼아 승/패를 그린다 */
 export const FIXTURE_VIEWER_ID = 'fixture-me'
 
 export const FIXTURE_MATCHES: MatchListItem[] = [
@@ -34,9 +34,19 @@ export const FIXTURE_GAME: Game = {
     locked: true, createdAt: '2026-11-22T01:00:00Z',
 }
 
-/** 같은 자리에서 친 두 게임 — 경기 결과의 묶음 한 덩어리 */
+/** 같은 자리에서 친 세 게임(2승 1패) — 경기 결과의 묶음 한 덩어리 */
 export const FIXTURE_SESSION: GameSession = {
     key: 'fixture-session', kind: 'direct', playedAt: FIXTURE_GAME.playedAt, playedTime: FIXTURE_GAME.playedTime, durationMinutes: 120,
     courtName: FIXTURE_GAME.courtName, surface: 'hard', matchType: 'singles', role: 'direct', people: 2, memos: [],
-    games: [FIXTURE_GAME, { ...FIXTURE_GAME, id: 'fixture-game-2', sets: [{ t1: 7, t2: 5 }], createdAt: '2026-11-22T01:00:01Z' }],
+    games: [
+        FIXTURE_GAME,
+        { ...FIXTURE_GAME, id: 'fixture-game-2', sets: [{ t1: 7, t2: 5 }], createdAt: '2026-11-22T01:00:01Z' },
+        { ...FIXTURE_GAME, id: 'fixture-game-3', sets: [{ t1: 3, t2: 6 }], createdAt: '2026-11-22T01:00:02Z' },
+    ],
 }
+
+/**
+ * 랜딩 통계 타일의 예시 NTRP — 티어와 점수는 이 값에서 파생한다(`getTierProgress`). 따로 적으면 서로 어긋난다
+ * (2.84 = 골드 68P). 화면에는 「예시」라고 적는다.
+ */
+export const FIXTURE_NTRP = 2.84

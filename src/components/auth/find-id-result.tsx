@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { AdminContactLink } from '@/components/auth/admin-contact-link'
 import { FindIdMailButton } from '@/components/auth/find-id-mail-button'
-import { SocialLoginButtons } from '@/components/auth/social-login-buttons'
+import { BrowserSocialLoginButtons } from '@/components/auth/browser-social-login-buttons'
 import { authButtonClass } from '@/components/auth/auth-button-class'
 import { ActionButton } from '@/components/common/action-button'
 import { providerLabel } from '@/lib/auth/account-providers'
@@ -60,7 +60,7 @@ export function FindIdResultCard({ result, query, onRetry }: Props) {
                 이 계정은 <span className="font-semibold text-foreground">{label}</span> 계정으로 가입했습니다.
                 아이디와 비밀번호 없이 아래 버튼으로 로그인합니다.
             </p>
-            <SocialLoginButtons only={result.provider} />
+            <BrowserSocialLoginButtons only={result.provider} />
             {retry}
         </div>
     )

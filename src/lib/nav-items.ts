@@ -30,6 +30,8 @@ export const HOME_PATH = '/home'
 export const RECORD_PATH = '/record'
 export const MATCH_NEW_PATH = '/matches/new'
 export const SETTINGS_PATH = '/profile/settings'
+/** 내 통계로 가는 주소 — 통계는 주소에 회원 id가 들어가 로그인 전에는 가리킬 수 없다. 이 주소가 로그인한 사람을 `statsHref(내 id)`로 보낸다(랜딩의 바로가기) */
+export const STATS_PATH = '/profile'
 
 export type NavItem = {
     href: string
