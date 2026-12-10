@@ -38,7 +38,7 @@
  [5] Supabase가 사용자를 만들고(또는 기존 사용자에 연결하고),
      **우리 앱의 주소**로 `?code=...`를 붙여 되돌려보냄
      http://localhost:3000/auth/callback?code=xxxx        (dev)
-     https://baselineplay.vercel.app/auth/callback?code=… (prod)
+     https://ntrp.me/auth/callback?code=…                 (prod)
         │                  ↑ 이 주소를 그 프로젝트의 Supabase 대시보드에 등록해 둬야 한다
         ▼
  [6] 우리 앱의 /auth/callback 이 code를 세션으로 바꿔 쿠키에 심는다
@@ -53,7 +53,7 @@
 | 어디에 등록? | 무슨 주소? | 이 프로젝트의 값 |
 |---|---|---|
 | **Google/Kakao 콘솔**의 Redirect URI | **Supabase**의 주소(둘 다 등록) | dev `https://xiwwbgltkbvxdzxxxoba.supabase.co/auth/v1/callback` · prod `https://rjuhydxaoizgfiatyfpo.supabase.co/auth/v1/callback` |
-| **Supabase 대시보드**의 Redirect URLs | **우리 앱**의 주소(프로젝트마다) | dev `http://localhost:3000/**` · prod `https://baselineplay.vercel.app/**` |
+| **Supabase 대시보드**의 Redirect URLs | **우리 앱**의 주소(프로젝트마다) | dev `http://localhost:3000/**` · prod `https://ntrp.me/**` |
 
 둘을 바꿔 넣으면 `redirect_uri_mismatch`(구글) 또는 로그인 후 엉뚱한 곳으로 튕긴다. **[4]는 구글→Supabase, [5]는 Supabase→우리 앱**이라는 것만 기억하면 된다.
 
@@ -120,7 +120,7 @@ NTRP는 레이팅·티어·통계의 입력값이라 3.0이 박히는 건 **데�
    - 외부(External) 사용자로 두면 테스트 단계에서는 **테스트 사용자로 등록한 계정만** 로그인된다. 본인 계정을 꼭 추가할 것
 3. **사용자 인증 정보 → OAuth 클라이언트 ID 만들기 → 애플리케이션 유형: 웹 애플리케이션**
 4. 두 칸을 채운다
-   - **승인된 JavaScript 원본**: `http://localhost:3000`, `https://baselineplay.vercel.app`(2026-09-15 등록 — 서버 리다이렉트 흐름에서는 검사되지 않는 칸이라 이것만으로 배포 로그인이 고쳐지지는 않는다)
+   - **승인된 JavaScript 원본**: `http://localhost:3000`, `https://ntrp.me`(옛 `https://baselineplay.vercel.app`은 2026-09-15 등록 — 서버 리다이렉트 흐름에서는 검사되지 않는 칸이라 이것만으로 배포 로그인이 고쳐지지는 않는다)
    - **승인된 리디렉션 URI**: `https://xiwwbgltkbvxdzxxxoba.supabase.co/auth/v1/callback`(dev) · `https://rjuhydxaoizgfiatyfpo.supabase.co/auth/v1/callback`(prod) — 둘 다
      → ⚠ **Supabase 주소다.** 우리 앱 주소가 아니다(§1 표)
 5. 발급된 **클라이언트 ID / 클라이언트 보안 비밀번호**를 복사 → **dev·prod 두 Supabase 대시보드**에 붙여넣는다(§4.3 — 클라이언트 하나를 둘이 같이 쓴다)
@@ -165,9 +165,9 @@ NTRP는 레이팅·티어·통계의 입력값이라 3.0이 박히는 건 **데�
    - 이 화면에 표시되는 **Callback URL**이 §4.1-4·§4.2-5에 넣을 바로 그 값이다(복사 버튼이 있다 — 프로젝트마다 다르다)
 2. **Authentication → URL Configuration → Redirect URLs**에 **우리 앱 주소**를 추가
    - dev: `http://localhost:3000/**`(로컬 로그인이 통과하는 근거). Vercel 프리뷰(= dev DB)에서도 쓰려면 `https://*-<팀슬러그>.vercel.app/**`
-   - prod: `https://baselineplay.vercel.app/**`
+   - prod: `https://ntrp.me/**`
    - ⚠ **`ttd-dev.vercel.app`·`ttd-kohl.vercel.app`은 죽은 도메인**이다(Vercel `DEPLOYMENT_NOT_FOUND`) — 남아 있으면 지운다
-3. **Site URL** — prod = `https://baselineplay.vercel.app`, dev = `http://localhost:3000`.
+3. **Site URL** — prod = `https://ntrp.me`(2026-12-10 — 옮기는 순서는 `docs/setup-and-release.md` §7.4), dev = `http://localhost:3000`.
    Site URL은 `redirectTo`가 **allowlist에서 거부됐을 때**의 폴백 착지점이다 — 거부는 에러가 아니라 **조용한 대체**라
    Site URL이 죽은 도메인이면 증상이 로그인 화면이 아니라 Vercel 404로 엉뚱한 자리에서 난다(Week 59). 계정 메일 템플릿의 `{{ .SiteURL }}`도 이 값이다
 

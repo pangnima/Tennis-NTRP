@@ -11,7 +11,7 @@
 | | dev (테스트 전용) | prod (실사용자 전용) |
 |---|---|---|
 | Supabase ref | `xiwwbgltkbvxdzxxxoba` (Tennis-NTRP-dev, 서울) | `rjuhydxaoizgfiatyfpo` (Tennis-NTRP-prod, 서울) |
-| 누가 붙나 | 로컬 `npm run dev`(`.env.local`) · E2E · Vercel **Preview/Development** | Vercel **Production**(baselineplay.vercel.app)만 |
+| 누가 붙나 | 로컬 `npm run dev`(`.env.local`) · E2E · Vercel **Preview/Development** | Vercel **Production**(ntrp.me)만 |
 | 계정 | 테스트 계정 **53개**(12-01 초기화 — `npm run db:reset-dev`): 남자01~26 = 아이디 `aaaa`~`zzzz`(4글자) · 여자01~26 = `aaaaa`~`zzzzz`(5글자) · 관리자 = `admin`, 비밀번호 전부 `123123`, 이메일 `<아이디>@dev.test`. **`aaaa`·`aaaaa`·`admin`은 기록 0건**, 나머지 50명은 3달 치 기록이 있다(`scripts/seed-dev.sql` — 견본 매칭 12 + 90일 치). 눈여겨볼 계정(주인공 `jjjj` · 3게임뿐 `zzzz`·`zzzzz` · 통계 비공개 `yyyy`)은 `docs/e2e/README.md` | 실사용자만 |
 | git 브랜치 | **`dev`** — 평소 작업·커밋은 전부 여기 | **`main`** — 릴리스 전용. `dev`를 merge할 때만 움직인다 |
 | MCP | `apply_migration`·`execute_sql` 쓰기 자유 | **읽기 조회 + 마이그레이션 적용만** — `execute_sql`로 데이터를 만들거나 고치지 않는다, E2E·시드 금지 |

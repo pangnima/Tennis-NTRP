@@ -9,4 +9,4 @@
  * Site URL·Redirect URLs와 Vercel의 `NEXT_PUBLIC_SITE_URL`을 함께 바꿔야 한다 — 옛 도메인이
  * Site URL에 남으면 OAuth 착지가 죽은 호스트로 가서 Vercel `404 DEPLOYMENT_NOT_FOUND`가 난다(Week 59).
  */
-export const DEFAULT_SITE_URL = 'https://baselineplay.vercel.app'
+export const DEFAULT_SITE_URL = 'https://ntrp.me'
