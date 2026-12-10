@@ -19,7 +19,7 @@ const TOC = [...SECTIONS.map(({ id, title }) => ({ id, title })), FAQ]
  */
 export default function GuidePage() {
     return (
-        <PageContainer className="max-w-5xl">
+        <PageContainer>
             <PageHeader title="사용 가이드" description="하려는 일의 순서대로 적었습니다. 화면에서 누를 버튼 이름은 테두리 이름표로 표시했습니다." />
             <div className="space-y-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-10 lg:space-y-0">
                 <div className="lg:sticky lg:top-0 lg:self-start">

@@ -60,7 +60,7 @@ export default async function HomePage() {
     const rating = snapshot.matchesPlayed > 0 ? snapshot.rating : me?.ntrp
 
     return (
-        <PageContainer className="max-w-5xl">
+        <PageContainer>
             <PageHeader title={`${me?.name ?? ''}님, 오늘은 어떤 경기를 했나요?`} />
 
             <div className="grid grid-cols-2 gap-3">

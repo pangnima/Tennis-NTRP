@@ -52,7 +52,8 @@ export default async function MainLayout({ children }: { children: React.ReactNo
                 <Sidebar userId={user?.id ?? null} />
                 <div className="flex flex-col flex-1 min-w-0">
                     <Header userDisplay={userDisplay} userId={user?.id ?? null} inbox={inbox} />
-                    <main id="main-content" tabIndex={-1} className={user ? 'relative flex-1 min-h-0 overflow-y-auto p-4 pb-7 outline-none md:p-6' : 'relative flex-1 min-h-0 overflow-y-auto p-4 outline-none md:p-6'}>
+                    {/* 스크롤 막대 자리를 늘 비워 둔다 — 짧아서 스크롤이 없는 화면(매칭 리스트)만 15px 넓어져 페이지를 오갈 때 본문이 흔들렸다(12-10) */}
+                    <main id="main-content" tabIndex={-1} className={user ? 'relative flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] p-4 pb-7 outline-none md:p-6' : 'relative flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] p-4 outline-none md:p-6'}>
                         {children}
                     </main>
                     {user && <MobileTabBar userId={user.id} />}
