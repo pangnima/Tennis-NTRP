@@ -4,11 +4,11 @@ import { ActionButton } from '@/components/common/action-button'
 import { ConfirmButton } from '@/components/common/confirm-button'
 import { MatchApplyButton } from '@/components/matches/match-apply-button'
 import { useActionRun } from '@/components/matches/use-action-run'
-import { deleteMatchAction, leaveMatchAction, removeMatchMemberAction, setMatchConfirmedAction } from '@/lib/actions/matches'
+import { confirmMatchAction, deleteMatchAction, leaveMatchAction, removeMatchMemberAction } from '@/lib/actions/matches'
 
 /**
  * 매칭 상세의 행동 — **버튼은 자기가 다루는 것 옆에 놓인다**.
- *   · 제목 오른쪽(`MatchHeaderActions`, 36px): 매칭 자체 — 호스트의 [수정] + [최종 확정]/[확정 취소]/[매칭 삭제] ·
+ *   · 제목 오른쪽(`MatchHeaderActions`, 36px): 매칭 자체 — 호스트의 [수정] + [최종 확정]/[매칭 삭제] ·
  *     공개 매칭 비참가자의 [참가 신청]/[신청 취소](비공개 매칭은 본문의 비밀번호 카드가 입구다)
  *   · 「참가자」 제목 옆(`MatchHostTools`, 32px): 호스트만 — [모집 마감]/[마감 해제] · [회원 초대] · [초대 링크 복사] · [비밀번호 변경]
  *   · 참가자 표의 줄(32px): 내 줄 [나가기] · 호스트가 보는 남의 줄 [내보내기]
@@ -31,7 +31,8 @@ type HeaderProps = {
 
 /**
  * 제목 오른쪽 — 목록 화면의 [+ 매칭 만들기]와 같은 자리, 같은 크기(md).
- * 호스트의 관리 버튼은 **하나만** 보인다: 스코어 있는 게임이 없으면 [매칭 삭제], 있으면 [최종 확정], 확정 뒤에는 [확정 취소].
+ * 호스트의 관리 버튼은 **하나만** 보인다: 스코어 있는 게임이 없으면 [매칭 삭제], 있으면 [최종 확정].
+ * 확정 뒤에는 아무 버튼도 없다 — 확정은 되돌릴 수 없다(0118, 지난 기록이 랭킹을 뒤늦게 흔들지 않게).
  */
 export function MatchHeaderActions({ matchId, isHost, isMember, isListed, confirmed, scoredCount, hasApplied, applicationClosed }: HeaderProps) {
     const run = useActionRun()
@@ -40,18 +41,7 @@ export function MatchHeaderActions({ matchId, isHost, isMember, isListed, confir
         if (confirmed || !isListed) return null
         return <MatchApplyButton matchId={matchId} hasApplied={hasApplied} closed={applicationClosed} />
     }
-    if (!isHost) return null
-    if (confirmed) {
-        return (
-            <ConfirmButton
-                size="md" title="확정을 취소할까요?" confirmLabel="확정 취소"
-                description="취소하면 참가자가 다시 게임을 기록하고 고칠 수 있습니다."
-                onConfirm={() => run(() => setMatchConfirmedAction(matchId, false))}
-            >
-                확정 취소
-            </ConfirmButton>
-        )
-    }
+    if (!isHost || confirmed) return null
     // 확정 전 호스트: [수정](매칭 정보 수정 화면) + 관리 버튼 하나
     return (
         <div className="flex flex-wrap items-center gap-2">
@@ -59,8 +49,8 @@ export function MatchHeaderActions({ matchId, isHost, isMember, isListed, confir
             {scoredCount > 0 ? (
                 <ConfirmButton
                     size="md" title="매칭을 최종 확정할까요?" confirmLabel="최종 확정"
-                    description="확정하면 아무도 게임을 추가하거나 스코어를 고칠 수 없습니다. 스코어가 없는 예정 게임과 처리하지 않은 참가 신청은 지워집니다. 잘못된 기록이 나오면 확정을 취소할 수 있습니다."
-                    onConfirm={() => run(() => setMatchConfirmedAction(matchId, true))}
+                    description="확정하면 호스트를 포함해 누구도 게임을 추가하거나 고치거나 지울 수 없고, 되돌릴 수 없습니다. 스코어가 없는 예정 게임과 처리하지 않은 참가 신청은 지워집니다."
+                    onConfirm={() => run(() => confirmMatchAction(matchId))}
                 >
                     최종 확정
                 </ConfirmButton>

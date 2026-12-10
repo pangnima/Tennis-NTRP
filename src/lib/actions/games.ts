@@ -113,13 +113,13 @@ export async function deleteGameAction(gameId: string): Promise<ActionResult> {
     return { error: null }
 }
 
-/** 매칭 밖 게임의 확정(잠금)/확정 취소 — 기록한 사람만. */
-export async function setGameLockedAction(gameId: string, locked: boolean): Promise<ActionResult> {
+/** 매칭 밖 게임의 확정(잠금) — 기록한 사람만, 되돌릴 수 없다(0118, DB도 `p_locked: false`를 거절한다). */
+export async function lockGameAction(gameId: string): Promise<ActionResult> {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: LOGIN_REQUIRED }
 
-    const { error } = await supabase.rpc('set_game_locked', { p_game_id: gameId, p_locked: locked })
+    const { error } = await supabase.rpc('set_game_locked', { p_game_id: gameId, p_locked: true })
     if (error) return { error: gameErrorMessage(error.message, '처리하지 못했습니다.') }
 
     revalidateAll()

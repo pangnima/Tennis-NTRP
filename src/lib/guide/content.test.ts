@@ -26,7 +26,9 @@ describe('사용 가이드 문구', () => {
 
     it('옛 규칙의 문구가 돌아오지 않는다', () => {
         const joined = ALL_TEXT.join('\n')
-        expect(joined).not.toContain('경기일로부터 7일') // 매칭 = 종료 7일 뒤, 직접 기록 = 경기 다음 날부터 7일 뒤
+        expect(joined).not.toContain('경기일로부터 7일')
+        // 0118 — 자동 확정은 「스코어가 24시간 동안 바뀌지 않으면」, 확정은 되돌릴 수 없다(초대 링크가 닫히는 7일은 별개 규칙)
+        expect(joined).not.toMatch(/7일 뒤에 잠|\[확정 취소\]/)
         expect(joined).not.toMatch(/\[⇄\]|\[⇅\]/) // 자리 바꾸기 화살표는 PC 표(⇄)와 모바일 카드(⇅)가 다르다
         expect(joined).not.toMatch(/수락|강퇴|\d경기/) // 금지어 · 세는 단위는 「게임」
     })

@@ -89,7 +89,7 @@ export type NotificationPayload = {
     courtName?: string
     hostName?: string
     actorName?: string
-    /** match_confirmed — 호스트가 아니라 종료 7일 뒤 자동으로 확정됐다 */
+    /** match_confirmed — 호스트가 아니라 자동으로 확정됐다(0118 — 경기 종료 뒤 스코어가 24시간 동안 바뀌지 않음, 그 전에는 종료 7일 뒤) */
     auto?: boolean
     /** match_declined — 신청이 취소된 이유(0101): 모집 마감 · 비공개 전환. 없으면 호스트의 거절 */
     reason?: 'closed' | 'private'

@@ -237,9 +237,9 @@ export async function addMatchMembersAction(matchId: string, userIds: string[]):
     return callRpc((s) => s.rpc('add_match_members', { p_match_id: matchId, p_user_ids: userIds }), '초대하지 못했습니다.')
 }
 
-/** 호스트의 최종 확정(잠금)/확정 취소 */
-export async function setMatchConfirmedAction(matchId: string, confirmed: boolean): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('set_match_confirmed', { p_match_id: matchId, p_confirmed: confirmed }), '처리하지 못했습니다.')
+/** 호스트의 최종 확정(잠금) — 되돌릴 수 없다(0118, DB도 `p_confirmed: false`를 거절한다) */
+export async function confirmMatchAction(matchId: string): Promise<ActionResult> {
+    return callRpc((s) => s.rpc('set_match_confirmed', { p_match_id: matchId, p_confirmed: true }), '확정하지 못했습니다.')
 }
 
 export async function deleteMatchAction(matchId: string): Promise<ActionResult> {

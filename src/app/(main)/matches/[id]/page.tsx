@@ -69,6 +69,7 @@ export default async function MatchDetailPage({ params }: Props) {
     // 정원(0104) — 차면 신청·입장이 닫힌다. 비공개 매칭에 참가하기 전에는 인원을 셀 수 없다(입장할 때 DB가 판정)
     const headcount = locked ? null : members.length + guests.length
     const full = !confirmed && isMatchFull(match.capacity, headcount)
+    const scoredCount = games.filter((g) => g.sets.length > 0).length
 
     return (
         <PageContainer>
@@ -77,14 +78,14 @@ export default async function MatchDetailPage({ params }: Props) {
                 actions={
                     <MatchHeaderActions
                         matchId={match.id} isHost={isHost} isMember={isMember} isListed={match.isListed} confirmed={confirmed}
-                        scoredCount={games.filter((g) => g.sets.length > 0).length} hasApplied={hasApplied}
+                        scoredCount={scoredCount} hasApplied={hasApplied}
                         applicationClosed={isRecruitmentClosed(match, new Date(), headcount)}
                     />
                 }
             />
             {confirmed && (
                 <p className={cn(CARD_BASE, TYPO.body2Muted, 'p-4 break-keep')}>
-                    호스트가 최종 확정한 매칭입니다. 게임을 추가하거나 고칠 수 없습니다. 기록이 틀렸다면 호스트에게 확정 취소를 요청해 주세요.
+                    최종 확정된 매칭입니다. 게임을 추가하거나 고칠 수 없고, 확정은 되돌릴 수 없습니다.
                 </p>
             )}
 
@@ -100,10 +101,18 @@ export default async function MatchDetailPage({ params }: Props) {
                     />
                     {/* 참가자는 고치는 보드, 확정된 매칭·비참가자는 같은 보드를 읽기 전용으로 — 확정해도 모양이 바뀌지 않는다 */}
                     {(isMember && !confirmed) || games.length > 0 ? (
-                        <MatchGameBoard
-                            matchId={match.id} matchType={match.matchType} durationMinutes={match.durationMinutes}
-                            games={games} roster={roster} readOnly={!isMember || confirmed} meKey={isMember ? user.id : undefined}
-                        />
+                        <>
+                            <MatchGameBoard
+                                matchId={match.id} matchType={match.matchType} durationMinutes={match.durationMinutes}
+                                games={games} roster={roster} readOnly={!isMember || confirmed} meKey={isMember ? user.id : undefined}
+                            />
+                            {/* 자동 확정(0118) — 시각은 DB만 안다(수정 기록까지 본다). 화면은 규칙만 말한다 */}
+                            {isMember && !confirmed && scoredCount > 0 && (
+                                <p className={cn(TYPO.caption, 'break-keep')}>
+                                    경기가 끝나고 스코어가 24시간 동안 바뀌지 않으면 자동으로 확정됩니다. 확정되면 누구도 고칠 수 없습니다.
+                                </p>
+                            )}
+                        </>
                     ) : (
                         <section className="space-y-3">
                             <h2 className={TYPO.h3}>게임 0</h2>

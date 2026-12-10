@@ -29,7 +29,7 @@ export const NOTIFICATION_LABEL: Record<NotificationType, (p: NotificationPayloa
     match_confirmed: (p) => ({
         title: '매칭 확정',
         body: p.auto
-            ? '종료 후 7일이 지나 매칭이 자동으로 확정됐습니다. 기록은 더 이상 수정되지 않습니다.'
+            ? '경기가 끝나고 기록이 더 바뀌지 않아 매칭이 자동으로 확정됐습니다. 기록은 더 이상 수정되지 않습니다.'
             : `${who(p, '호스트')}님이 매칭을 최종 확정했습니다. 기록은 더 이상 수정되지 않습니다.`,
     }),
     match_deleted: (p) => ({ title: '매칭 삭제', body: `${who(p, '호스트')}님이 매칭을 삭제했습니다.` }),

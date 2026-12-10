@@ -5,7 +5,7 @@ import { Lock } from 'lucide-react'
 
 import { ActionButton } from '@/components/common/action-button'
 import { ConfirmButton } from '@/components/common/confirm-button'
-import { deleteGameAction, setGameLockedAction } from '@/lib/actions/games'
+import { deleteGameAction, lockGameAction } from '@/lib/actions/games'
 import { TYPO } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
 
@@ -26,8 +26,8 @@ const CELL = '@4xl:row-start-1 @4xl:w-full @4xl:px-0'
 const WIDE = '@4xl:col-span-3 @4xl:justify-self-end'
 
 /**
- * 게임 행의 행동 — [수정]·[삭제]는 잠기기 전 참가자 누구나, [확정]/[확정 취소]는 매칭 밖 게임을 기록한 사람만.
- * 잠긴 게임은 같은 칸에 [확정 취소](기록자) 또는 「확정됨」 표시(그 외)가 온다. 보조 행동이라 **sm(32px)**.
+ * 게임 행의 행동 — [수정]·[삭제]는 잠기기 전 참가자 누구나, [확정]은 매칭 밖 게임을 기록한 사람만.
+ * 잠긴 게임은 같은 칸에 「확정됨」 표시만 온다 — 확정은 되돌릴 수 없다(0118). 보조 행동이라 **sm(32px)**.
  * 자격은 서버가 계산해 넘긴다(`canEditGame`·`canLockGame` — DB 가드의 거울).
  */
 export function GameCardActions({ gameId, matchId, locked, canEdit, canLock }: Props) {
@@ -42,22 +42,9 @@ export function GameCardActions({ gameId, matchId, locked, canEdit, canLock }: P
     if (locked) {
         return (
             <div className={SLOT}>
-                {canLock ? (
-                    <ConfirmButton
-                        size="sm"
-                        className={WIDE}
-                        title="확정을 취소할까요?"
-                        description="취소하면 참가자가 다시 스코어를 고칠 수 있습니다."
-                        confirmLabel="확정 취소"
-                        onConfirm={() => run(() => setGameLockedAction(gameId, false))}
-                    >
-                        확정 취소
-                    </ConfirmButton>
-                ) : (
-                    <span className={cn(TYPO.captionStrong, 'inline-flex items-center gap-1', WIDE)}>
-                        <Lock className="size-3" aria-hidden />확정됨
-                    </span>
-                )}
+                <span className={cn(TYPO.captionStrong, 'inline-flex items-center gap-1', WIDE)}>
+                    <Lock className="size-3" aria-hidden />확정됨
+                </span>
             </div>
         )
     }
@@ -75,9 +62,9 @@ export function GameCardActions({ gameId, matchId, locked, canEdit, canLock }: P
                     size="sm"
                     className={cn(CELL, '@4xl:col-start-1')}
                     title="이 경기를 확정할까요?"
-                    description="확정하면 아무도 스코어를 고치거나 지울 수 없습니다. 확정은 나중에 취소할 수 있습니다."
+                    description="확정하면 기록한 사람을 포함해 누구도 스코어를 고치거나 지울 수 없고, 되돌릴 수 없습니다."
                     confirmLabel="확정"
-                    onConfirm={() => run(() => setGameLockedAction(gameId, true))}
+                    onConfirm={() => run(() => lockGameAction(gameId))}
                 >
                     확정
                 </ConfirmButton>
