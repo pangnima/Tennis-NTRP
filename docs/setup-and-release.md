@@ -83,7 +83,7 @@
 | 서비스 | 주소 | 여기서 하는 일 | 자주 가는 화면 |
 |---|---|---|---|
 | **GitHub** | github.com | 코드 보관. 저장소 `pangnima/Tennis-NTRP` | 저장소 → Branches · Pull requests |
-| **Vercel** | vercel.com | 코드를 빌드해 인터넷에 올린다. 프로젝트 `baselineplay` | 프로젝트 → Deployments · Settings → Environment Variables |
+| **Vercel** | vercel.com | 코드를 빌드해 인터넷에 올린다. 프로젝트 `ntrp.me` | 프로젝트 → Deployments · Settings → Environment Variables |
 | **Supabase** | supabase.com/dashboard | DB·로그인 서버. 프로젝트 둘(dev·prod) | 프로젝트 → Table Editor · SQL Editor · Authentication · Project Settings |
 | **Google Cloud Console** | console.cloud.google.com | 「Google로 계속하기」 버튼의 OAuth 설정 | APIs & Services → Credentials · OAuth consent screen |
 | **Claude** | claude.ai | Claude Code 로그인 | — |
@@ -92,7 +92,7 @@
 1. 다섯 곳 모두 **어떤 방법으로 가입했는지**(이메일·GitHub로 로그인·Google로 로그인) 비밀번호 관리자나 개인 메모에 적어 둔다. Vercel·Supabase는 보통 「GitHub로 로그인」이다.
 2. GitHub·Vercel·Supabase에는 **2단계 인증**(Two-factor)을 켜 둔다. 이 계정을 잃으면 서비스를 통째로 잃는다.
 
-**확인** — 다섯 곳에 로그인했을 때 Vercel에 `baselineplay`, Supabase에 프로젝트 두 개가 보인다.
+**확인** — 다섯 곳에 로그인했을 때 Vercel에 `ntrp.me`, Supabase에 프로젝트 두 개가 보인다.
 
 ---
 
@@ -166,7 +166,7 @@ git --version
 **왜** — Next.js 앱을 실행·빌드하는 엔진. `npm`도 함께 깔린다.
 
 **어떤 버전?** — **LTS**(장기 지원판)를 깐다. 가장 안전한 것은 **Vercel이 쓰는 버전과 같은 큰 번호**다.
-- Vercel 쓰는 버전 확인: Vercel → 프로젝트 `baselineplay` → **Settings → Build and Deployment → Node.js Version**
+- Vercel 쓰는 버전 확인: Vercel → 프로젝트 `ntrp.me` → **Settings → Build and Deployment → Node.js Version**
 - 2026-11 기준: Node **26**이 최신 LTS, **24**도 지원 중(이전 PC는 24). Next.js 16은 둘 다 된다.
 
 **할 일**
@@ -376,7 +376,7 @@ claude mcp list
    ```bash
    git push origin dev
    ```
-6. **미리보기 확인** — Vercel → `baselineplay` → **Deployments** 맨 위 줄(Branch `dev`, 환경 Preview)이 `Building` → `Ready`가 되면 그 줄을 눌러 [Visit]. 미리보기는 **dev DB**라 테스트 계정으로 로그인해 본다.
+6. **미리보기 확인** — Vercel → `ntrp.me` → **Deployments** 맨 위 줄(Branch `dev`, 환경 Preview)이 `Building` → `Ready`가 되면 그 줄을 눌러 [Visit]. 미리보기는 **dev DB**라 테스트 계정으로 로그인해 본다.
    > 미리보기에서는 구글 로그인이 안 될 수 있다(미리보기 주소가 Supabase 허용 목록에 없어서 — 정상). 아이디 로그인으로 본다.
 
 **왜 `main`에서 작업하지 않나** — `main`에 push하는 순간 실서비스가 바뀐다. 실수 한 번이 사용자에게 바로 보인다. 그래서 `main`은 [§6](#6-실서비스-배포릴리스)의 릴리스 때만 움직인다.
@@ -499,7 +499,7 @@ git checkout main && git pull && git merge dev && git push origin main && git ch
 
 ### 6.5 Vercel에서 배포 지켜보기
 
-1. Vercel → `baselineplay` → **Deployments**. 맨 위에 Branch `main` · **Production** 줄이 생긴다.
+1. Vercel → `ntrp.me` → **Deployments**. 맨 위에 Branch `main` · **Production** 줄이 생긴다.
 2. `Building`(1~2분) → **`Ready`** 가 되면 실서비스가 바뀐 것이다.
 3. `Error`면 그 줄 → **Build Logs**에서 빨간 줄을 찾는다(대개 환경변수 누락 — §8). 이때 실서비스는 **이전 버전 그대로** 떠 있으니 서두르지 않아도 된다.
 
@@ -530,7 +530,9 @@ https://ntrp.me 에서:
 
 한 번 해 두면 끝나는 설정들의 **현재 값**이다. 새로 만들거나, 도메인을 바꾸거나, 「뭔가 사라졌다」 싶을 때 이 표와 대조한다.
 
-### 7.1 Vercel — 프로젝트 `baselineplay`
+### 7.1 Vercel — 프로젝트 `ntrp.me`
+
+프로젝트 이름은 `ntrp.me`(옛 `baselineplay`)이고, Vercel이 주는 기본 주소는 `ntrpme.vercel.app`이다. **프로젝트 이름을 바꾸면 기본 주소도 바뀌고 옛 주소(`baselineplay.vercel.app`)는 바로 죽는다**(`404 DEPLOYMENT_NOT_FOUND`) — 그 주소가 Supabase의 Site URL·Redirect URLs나 코드 폴백에 남아 있지 않은지 본다.
 
 **Settings → Environment Variables.** 변수 하나에 환경(Production / Preview / Development)을 체크해 저장한다. **같은 이름을 환경별로 따로 두 번 만든다**(값이 다르니까).
 
@@ -539,7 +541,7 @@ https://ntrp.me 에서:
 | `NEXT_PUBLIC_SUPABASE_URL` | ✅ prod URL | ✅ dev URL | 체크 안 해도 됨(로컬은 `.env.local`) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ prod publishable | ✅ dev publishable | 〃 |
 | `SUPABASE_SERVICE_ROLE_KEY` | ✅ prod 키 | ✅ dev 키 | 〃 |
-| `NEXT_PUBLIC_SITE_URL` | ✅ `https://ntrp.me` | 비움 | — |
+| `NEXT_PUBLIC_SITE_URL` | ✅ `https://ntrp.me`(12-10에 처음 등록 — 그 전에는 없어서 코드 폴백 `DEFAULT_SITE_URL`이 쓰였다) | 비움 | — |
 | `CRON_SECRET` | (선택) | — | — |
 
 > ⚠ **환경변수를 추가·수정·삭제해도 이미 떠 있는 배포는 바뀌지 않는다.** Deployments → 해당 환경의 최신 줄 `⋯` → **Redeploy**해야 반영된다. 특히 `NEXT_PUBLIC_…`는 빌드 때 코드에 박히므로 반드시 다시 빌드해야 한다.
@@ -573,15 +575,15 @@ https://ntrp.me 에서:
 
 ### 7.4 도메인을 새로 사서 붙일 때
 
-운영 주소는 2026-12-10에 `baselineplay.vercel.app` → **`ntrp.me`** 로 옮겼다(Production만 — Preview·로컬·Supabase dev는 그대로). 다시 옮길 일이 생기면 같은 순서로 한다. **4 → 5의 순서를 지킨다** — 환경변수를 먼저 바꾸면 Supabase가 새 주소를 허용 목록에서 못 찾아 구글 로그인이 옛 Site URL로 튕긴다.
+운영 주소는 2026-12-10에 `baselineplay.vercel.app` → **`ntrp.me`** 로 옮겼다(Production만 — Preview·로컬·Supabase dev는 그대로. 이때 Vercel 프로젝트 이름도 바꿔 옛 주소는 리다이렉트 없이 죽었고, 기본 주소는 `ntrpme.vercel.app`이 됐다). 다시 옮길 일이 생기면 같은 순서로 한다. **4 → 5의 순서를 지킨다** — 환경변수를 먼저 바꾸면 Supabase가 새 주소를 허용 목록에서 못 찾아 구글 로그인이 옛 Site URL로 튕긴다.
 
 1. **Vercel → Settings → Domains → [Add Domain]** — 도메인 입력, 환경은 Production. 「www도 추가하고 리다이렉트」 권장안을 받는다(`www.도메인` → `도메인`). 화면이 보여 주는 DNS 레코드 값을 적어 둔다(**화면 값이 정본**).
-2. **도메인을 산 곳의 DNS 관리 화면**에 레코드 둘 — `A` · 호스트 `@` · Vercel이 보여 준 IP(보통 `76.76.21.21`) / `CNAME` · 호스트 `www` · Vercel이 보여 준 주소(보통 `cname.vercel-dns.com`). 같은 호스트에 업체가 넣어 둔 기본 레코드(파킹 페이지)는 지운다. 네임서버는 바꾸지 않는다.
+2. **도메인을 산 곳의 DNS 관리 화면**에 레코드 둘 — `A` · 호스트 `@` · Vercel이 보여 준 IP(보통 `76.76.21.21`) / `CNAME` · 호스트 `www` · Vercel이 보여 준 주소(보통 `cname.vercel-dns.com`, 업체에 따라 끝에 점 `.`을 붙여야 받는다). Domains에 `DNS Change Recommended`가 뜨면 배지를 눌러 나오는 권장 값으로 바꾼다(옛 값으로도 열리긴 한다). 같은 호스트에 업체가 넣어 둔 기본 레코드(파킹 페이지)는 지운다. 네임서버는 바꾸지 않는다.
 3. **기다린다** — Domains의 두 줄이 `Valid Configuration`이 되고 `https://도메인`이 열릴 때까지(보통 몇 분, 길면 몇 시간). 이때는 옛 주소와 새 주소가 다 열린다.
 4. **Supabase prod → Authentication → URL Configuration** — Redirect URLs에 `https://도메인/**`을 **추가**(옛 주소 줄은 7번이 끝날 때까지 둔다), Site URL을 `https://도메인`으로.
-5. **Vercel → Settings → Environment Variables** — `NEXT_PUBLIC_SITE_URL`의 **Production** 값을 새 주소로(Preview는 비운 채) → Production 최신 배포를 **Redeploy**.
-6. **Google Cloud Console** — OAuth 클라이언트의 「승인된 JavaScript 원본」에 새 주소 추가(리디렉션 URI는 Supabase 주소라 그대로) · OAuth consent screen의 승인된 도메인과 홈페이지·개인정보처리방침·약관 링크.
-7. **옛 주소 리다이렉트** — 새 주소에서 아이디 로그인·구글 로그인을 확인한 뒤, Domains의 옛 주소 줄 Edit → Redirect to 새 주소. 이미 보낸 초대 링크는 경로가 유지돼 계속 열린다. 주소가 바뀌면 쿠키도 새로라 사용자는 한 번 다시 로그인한다.
+5. **Vercel → Settings → Environment Variables** — `NEXT_PUBLIC_SITE_URL`의 **Production** 값을 새 주소로(없으면 [Add Environment Variable]로 만든다 — Type Config, 환경은 Production만. Preview는 비운 채) → Production 최신 배포를 **Redeploy**. 이름이 비슷한 `NEXT_PUBLIC_SUPABASE_URL`(DB 주소)은 건드리지 않는다.
+6. **Google Cloud Console** — OAuth 클라이언트의 「승인된 JavaScript 원본」에 새 주소 추가(리디렉션 URI는 Supabase 주소라 그대로) · OAuth consent screen의 승인된 도메인과 홈페이지·개인정보처리방침·약관 링크. **이 단계가 없어도 구글 로그인은 된다** — 구글이 검사하는 것은 Supabase 주소(리디렉션 URI)뿐이고, 우리 앱 주소는 4번의 Supabase가 검사한다. 동의 화면의 링크가 죽은 주소를 가리키지 않게 하는 정리다.
+7. **옛 주소 리다이렉트** — 새 주소에서 아이디 로그인·구글 로그인을 확인한 뒤, Domains의 옛 주소 줄(지금은 `ntrpme.vercel.app`) Edit → Redirect to 새 주소(선택). 이미 보낸 초대 링크는 경로가 유지돼 계속 열린다. 주소가 바뀌면 쿠키도 새로라 사용자는 한 번 다시 로그인한다.
 8. **코드** — `src/lib/site-url.ts`의 `DEFAULT_SITE_URL`과 이 문서·`CLAUDE.md`·`README.md`·`.env.example`의 주소. 평소 릴리스로 내보낸다(5번의 환경변수가 폴백보다 먼저 읽혀, 배포 전에도 동작은 같다).
 
 **확인** — 새 주소 첫 화면·인증서 / `www` → 대표 주소 / 아이디 로그인 / 구글 로그인 뒤 주소창이 새 주소에 남는다(옛 주소나 `404 DEPLOYMENT_NOT_FOUND`면 4·5번) / 페이지 소스의 `og:image`가 새 주소 / [초대 링크 복사]가 새 주소 / Preview 배포는 전처럼 제 주소로 로그인된다.

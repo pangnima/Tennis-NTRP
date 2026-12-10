@@ -95,7 +95,7 @@ li:has(> input[type=checkbox]){list-style:none;margin-left:-20px}
 <a class="toc-3" href="#67-문제가-생기면--되돌리기">6.7 문제가 생기면 — 되돌리기</a>
 <a class="toc-3" href="#68-기록-남기기">6.8 기록 남기기</a>
 <a class="toc-2" href="#7-대시보드-설정-기록">7. 대시보드 설정 기록</a>
-<a class="toc-3" href="#71-vercel--프로젝트-baselineplay">7.1 Vercel — 프로젝트 <code>baselineplay</code></a>
+<a class="toc-3" href="#71-vercel--프로젝트-ntrpme">7.1 Vercel — 프로젝트 <code>ntrp.me</code></a>
 <a class="toc-3" href="#72-supabase--두-프로젝트-각각">7.2 Supabase — 두 프로젝트 각각</a>
 <a class="toc-3" href="#73-google-cloud-console--oauth-클라이언트">7.3 Google Cloud Console — OAuth 클라이언트</a>
 <a class="toc-3" href="#74-도메인을-새로-사서-붙일-때">7.4 도메인을 새로 사서 붙일 때</a>
@@ -213,7 +213,7 @@ li:has(> input[type=checkbox]){list-style:none;margin-left:-20px}
 <tr>
 <td><strong>Vercel</strong></td>
 <td>vercel.com</td>
-<td>코드를 빌드해 인터넷에 올린다. 프로젝트 <code>baselineplay</code></td>
+<td>코드를 빌드해 인터넷에 올린다. 프로젝트 <code>ntrp.me</code></td>
 <td>프로젝트 → Deployments · Settings → Environment Variables</td>
 </tr>
 <tr>
@@ -240,7 +240,7 @@ li:has(> input[type=checkbox]){list-style:none;margin-left:-20px}
 <li>다섯 곳 모두 <strong>어떤 방법으로 가입했는지</strong>(이메일·GitHub로 로그인·Google로 로그인) 비밀번호 관리자나 개인 메모에 적어 둔다. Vercel·Supabase는 보통 「GitHub로 로그인」이다.</li>
 <li>GitHub·Vercel·Supabase에는 <strong>2단계 인증</strong>(Two-factor)을 켜 둔다. 이 계정을 잃으면 서비스를 통째로 잃는다.</li>
 </ol>
-<p><strong>확인</strong> — 다섯 곳에 로그인했을 때 Vercel에 <code>baselineplay</code>, Supabase에 프로젝트 두 개가 보인다.</p>
+<p><strong>확인</strong> — 다섯 곳에 로그인했을 때 Vercel에 <code>ntrp.me</code>, Supabase에 프로젝트 두 개가 보인다.</p>
 <hr>
 <h2 id="2-비밀값-지도"><a class="anchor" href="#2-비밀값-지도">#</a>2. 비밀값 지도</h2>
 <p><strong>왜</strong> — 앱은 「어느 DB에 붙을지」와 「어떤 열쇠를 쓸지」를 <strong>환경변수</strong>로 받는다. 같은 이름의 변수에 <strong>환경마다 다른 값</strong>을 넣는 것이 전부다.</p>
@@ -360,7 +360,7 @@ git config --global user.email &quot;GitHub에-등록한-이메일&quot;
 <p><strong>왜</strong> — Next.js 앱을 실행·빌드하는 엔진. <code>npm</code>도 함께 깔린다.</p>
 <p><strong>어떤 버전?</strong> — <strong>LTS</strong>(장기 지원판)를 깐다. 가장 안전한 것은 <strong>Vercel이 쓰는 버전과 같은 큰 번호</strong>다.</p>
 <ul>
-<li>Vercel 쓰는 버전 확인: Vercel → 프로젝트 <code>baselineplay</code> → <strong>Settings → Build and Deployment → Node.js Version</strong></li>
+<li>Vercel 쓰는 버전 확인: Vercel → 프로젝트 <code>ntrp.me</code> → <strong>Settings → Build and Deployment → Node.js Version</strong></li>
 <li>2026-11 기준: Node <strong>26</strong>이 최신 LTS, <strong>24</strong>도 지원 중(이전 PC는 24). Next.js 16은 둘 다 된다.</li>
 </ul>
 <p><strong>할 일</strong></p>
@@ -537,7 +537,7 @@ git commit -m &quot;✨ feat: 매칭 목록에 정렬 추가&quot;
 <li>올리기:<pre><code class="language-bash">git push origin dev
 </code></pre>
 </li>
-<li><strong>미리보기 확인</strong> — Vercel → <code>baselineplay</code> → <strong>Deployments</strong> 맨 위 줄(Branch <code>dev</code>, 환경 Preview)이 <code>Building</code> → <code>Ready</code>가 되면 그 줄을 눌러 [Visit]. 미리보기는 <strong>dev DB</strong>라 테스트 계정으로 로그인해 본다.<blockquote>
+<li><strong>미리보기 확인</strong> — Vercel → <code>ntrp.me</code> → <strong>Deployments</strong> 맨 위 줄(Branch <code>dev</code>, 환경 Preview)이 <code>Building</code> → <code>Ready</code>가 되면 그 줄을 눌러 [Visit]. 미리보기는 <strong>dev DB</strong>라 테스트 계정으로 로그인해 본다.<blockquote>
 <p>미리보기에서는 구글 로그인이 안 될 수 있다(미리보기 주소가 Supabase 허용 목록에 없어서 — 정상). 아이디 로그인으로 본다.</p>
 </blockquote>
 </li>
@@ -682,7 +682,7 @@ git checkout dev
 </blockquote>
 <h3 id="65-vercel에서-배포-지켜보기"><a class="anchor" href="#65-vercel에서-배포-지켜보기">#</a>6.5 Vercel에서 배포 지켜보기</h3>
 <ol>
-<li>Vercel → <code>baselineplay</code> → <strong>Deployments</strong>. 맨 위에 Branch <code>main</code> · <strong>Production</strong> 줄이 생긴다.</li>
+<li>Vercel → <code>ntrp.me</code> → <strong>Deployments</strong>. 맨 위에 Branch <code>main</code> · <strong>Production</strong> 줄이 생긴다.</li>
 <li><code>Building</code>(1~2분) → <strong><code>Ready</code></strong> 가 되면 실서비스가 바뀐 것이다.</li>
 <li><code>Error</code>면 그 줄 → <strong>Build Logs</strong>에서 빨간 줄을 찾는다(대개 환경변수 누락 — §8). 이때 실서비스는 <strong>이전 버전 그대로</strong> 떠 있으니 서두르지 않아도 된다.</li>
 </ol>
@@ -708,7 +708,8 @@ git checkout dev
 <hr>
 <h2 id="7-대시보드-설정-기록"><a class="anchor" href="#7-대시보드-설정-기록">#</a>7. 대시보드 설정 기록</h2>
 <p>한 번 해 두면 끝나는 설정들의 <strong>현재 값</strong>이다. 새로 만들거나, 도메인을 바꾸거나, 「뭔가 사라졌다」 싶을 때 이 표와 대조한다.</p>
-<h3 id="71-vercel--프로젝트-baselineplay"><a class="anchor" href="#71-vercel--프로젝트-baselineplay">#</a>7.1 Vercel — 프로젝트 <code>baselineplay</code></h3>
+<h3 id="71-vercel--프로젝트-ntrpme"><a class="anchor" href="#71-vercel--프로젝트-ntrpme">#</a>7.1 Vercel — 프로젝트 <code>ntrp.me</code></h3>
+<p>프로젝트 이름은 <code>ntrp.me</code>(옛 <code>baselineplay</code>)이고, Vercel이 주는 기본 주소는 <code>ntrpme.vercel.app</code>이다. <strong>프로젝트 이름을 바꾸면 기본 주소도 바뀌고 옛 주소(<code>baselineplay.vercel.app</code>)는 바로 죽는다</strong>(<code>404 DEPLOYMENT_NOT_FOUND</code>) — 그 주소가 Supabase의 Site URL·Redirect URLs나 코드 폴백에 남아 있지 않은지 본다.</p>
 <p><strong>Settings → Environment Variables.</strong> 변수 하나에 환경(Production / Preview / Development)을 체크해 저장한다. <strong>같은 이름을 환경별로 따로 두 번 만든다</strong>(값이 다르니까).</p>
 <div class="table-wrap"><table>
 <thead>
@@ -739,7 +740,7 @@ git checkout dev
 </tr>
 <tr>
 <td><code>NEXT_PUBLIC_SITE_URL</code></td>
-<td>✅ <code>https://ntrp.me</code></td>
+<td>✅ <code>https://ntrp.me</code>(12-10에 처음 등록 — 그 전에는 없어서 코드 폴백 <code>DEFAULT_SITE_URL</code>이 쓰였다)</td>
 <td>비움</td>
 <td>—</td>
 </tr>
@@ -813,15 +814,15 @@ git checkout dev
 <strong>OAuth consent screen</strong>이 「테스트」 상태면 테스트 사용자로 등록한 계정만 로그인된다. 실사용자를 받으려면 「프로덕션으로 게시」(개인정보처리방침·약관 링크 필요 — <code>/privacy</code>, <code>/terms</code>). 자세한 배경은 <code>docs/social-login.md</code>.</p>
 </blockquote>
 <h3 id="74-도메인을-새로-사서-붙일-때"><a class="anchor" href="#74-도메인을-새로-사서-붙일-때">#</a>7.4 도메인을 새로 사서 붙일 때</h3>
-<p>운영 주소는 2026-12-10에 <code>baselineplay.vercel.app</code> → <strong><code>ntrp.me</code></strong> 로 옮겼다(Production만 — Preview·로컬·Supabase dev는 그대로). 다시 옮길 일이 생기면 같은 순서로 한다. <strong>4 → 5의 순서를 지킨다</strong> — 환경변수를 먼저 바꾸면 Supabase가 새 주소를 허용 목록에서 못 찾아 구글 로그인이 옛 Site URL로 튕긴다.</p>
+<p>운영 주소는 2026-12-10에 <code>baselineplay.vercel.app</code> → <strong><code>ntrp.me</code></strong> 로 옮겼다(Production만 — Preview·로컬·Supabase dev는 그대로. 이때 Vercel 프로젝트 이름도 바꿔 옛 주소는 리다이렉트 없이 죽었고, 기본 주소는 <code>ntrpme.vercel.app</code>이 됐다). 다시 옮길 일이 생기면 같은 순서로 한다. <strong>4 → 5의 순서를 지킨다</strong> — 환경변수를 먼저 바꾸면 Supabase가 새 주소를 허용 목록에서 못 찾아 구글 로그인이 옛 Site URL로 튕긴다.</p>
 <ol>
 <li><strong>Vercel → Settings → Domains → [Add Domain]</strong> — 도메인 입력, 환경은 Production. 「www도 추가하고 리다이렉트」 권장안을 받는다(<code>www.도메인</code> → <code>도메인</code>). 화면이 보여 주는 DNS 레코드 값을 적어 둔다(<strong>화면 값이 정본</strong>).</li>
-<li><strong>도메인을 산 곳의 DNS 관리 화면</strong>에 레코드 둘 — <code>A</code> · 호스트 <code>@</code> · Vercel이 보여 준 IP(보통 <code>76.76.21.21</code>) / <code>CNAME</code> · 호스트 <code>www</code> · Vercel이 보여 준 주소(보통 <code>cname.vercel-dns.com</code>). 같은 호스트에 업체가 넣어 둔 기본 레코드(파킹 페이지)는 지운다. 네임서버는 바꾸지 않는다.</li>
+<li><strong>도메인을 산 곳의 DNS 관리 화면</strong>에 레코드 둘 — <code>A</code> · 호스트 <code>@</code> · Vercel이 보여 준 IP(보통 <code>76.76.21.21</code>) / <code>CNAME</code> · 호스트 <code>www</code> · Vercel이 보여 준 주소(보통 <code>cname.vercel-dns.com</code>, 업체에 따라 끝에 점 <code>.</code>을 붙여야 받는다). Domains에 <code>DNS Change Recommended</code>가 뜨면 배지를 눌러 나오는 권장 값으로 바꾼다(옛 값으로도 열리긴 한다). 같은 호스트에 업체가 넣어 둔 기본 레코드(파킹 페이지)는 지운다. 네임서버는 바꾸지 않는다.</li>
 <li><strong>기다린다</strong> — Domains의 두 줄이 <code>Valid Configuration</code>이 되고 <code>https://도메인</code>이 열릴 때까지(보통 몇 분, 길면 몇 시간). 이때는 옛 주소와 새 주소가 다 열린다.</li>
 <li><strong>Supabase prod → Authentication → URL Configuration</strong> — Redirect URLs에 <code>https://도메인/**</code>을 <strong>추가</strong>(옛 주소 줄은 7번이 끝날 때까지 둔다), Site URL을 <code>https://도메인</code>으로.</li>
-<li><strong>Vercel → Settings → Environment Variables</strong> — <code>NEXT_PUBLIC_SITE_URL</code>의 <strong>Production</strong> 값을 새 주소로(Preview는 비운 채) → Production 최신 배포를 <strong>Redeploy</strong>.</li>
-<li><strong>Google Cloud Console</strong> — OAuth 클라이언트의 「승인된 JavaScript 원본」에 새 주소 추가(리디렉션 URI는 Supabase 주소라 그대로) · OAuth consent screen의 승인된 도메인과 홈페이지·개인정보처리방침·약관 링크.</li>
-<li><strong>옛 주소 리다이렉트</strong> — 새 주소에서 아이디 로그인·구글 로그인을 확인한 뒤, Domains의 옛 주소 줄 Edit → Redirect to 새 주소. 이미 보낸 초대 링크는 경로가 유지돼 계속 열린다. 주소가 바뀌면 쿠키도 새로라 사용자는 한 번 다시 로그인한다.</li>
+<li><strong>Vercel → Settings → Environment Variables</strong> — <code>NEXT_PUBLIC_SITE_URL</code>의 <strong>Production</strong> 값을 새 주소로(없으면 [Add Environment Variable]로 만든다 — Type Config, 환경은 Production만. Preview는 비운 채) → Production 최신 배포를 <strong>Redeploy</strong>. 이름이 비슷한 <code>NEXT_PUBLIC_SUPABASE_URL</code>(DB 주소)은 건드리지 않는다.</li>
+<li><strong>Google Cloud Console</strong> — OAuth 클라이언트의 「승인된 JavaScript 원본」에 새 주소 추가(리디렉션 URI는 Supabase 주소라 그대로) · OAuth consent screen의 승인된 도메인과 홈페이지·개인정보처리방침·약관 링크. <strong>이 단계가 없어도 구글 로그인은 된다</strong> — 구글이 검사하는 것은 Supabase 주소(리디렉션 URI)뿐이고, 우리 앱 주소는 4번의 Supabase가 검사한다. 동의 화면의 링크가 죽은 주소를 가리키지 않게 하는 정리다.</li>
+<li><strong>옛 주소 리다이렉트</strong> — 새 주소에서 아이디 로그인·구글 로그인을 확인한 뒤, Domains의 옛 주소 줄(지금은 <code>ntrpme.vercel.app</code>) Edit → Redirect to 새 주소(선택). 이미 보낸 초대 링크는 경로가 유지돼 계속 열린다. 주소가 바뀌면 쿠키도 새로라 사용자는 한 번 다시 로그인한다.</li>
 <li><strong>코드</strong> — <code>src/lib/site-url.ts</code>의 <code>DEFAULT_SITE_URL</code>과 이 문서·<code>CLAUDE.md</code>·<code>README.md</code>·<code>.env.example</code>의 주소. 평소 릴리스로 내보낸다(5번의 환경변수가 폴백보다 먼저 읽혀, 배포 전에도 동작은 같다).</li>
 </ol>
 <p><strong>확인</strong> — 새 주소 첫 화면·인증서 / <code>www</code> → 대표 주소 / 아이디 로그인 / 구글 로그인 뒤 주소창이 새 주소에 남는다(옛 주소나 <code>404 DEPLOYMENT_NOT_FOUND</code>면 4·5번) / 페이지 소스의 <code>og:image</code>가 새 주소 / [초대 링크 복사]가 새 주소 / Preview 배포는 전처럼 제 주소로 로그인된다.</p>
