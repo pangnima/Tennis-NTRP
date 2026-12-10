@@ -310,14 +310,20 @@ describe('브라우저 크롬 색 미러 값 (viewport.themeColor는 CSS 변수 
 })
 
 describe('OG 이미지 미러 값 (Satori는 CSS 변수 미지원)', () => {
-    it.each([
+    // 공유 이미지는 랜딩과 같은 어두운 톤이라 **다크** 토큰을 비춘다(12-10 이전에는 라이트였다)
+    const MIRROR = [
         ['background', 'background'],
         ['foreground', 'foreground'],
+        ['tile', 'secondary'],
         ['spot', 'spot-solid'],
-        ['mutedForeground', 'muted-foreground'],
-        ['card', 'card'],
-        ['border', 'border'],
-    ] as const)('OG.%s는 라이트 토큰 --%s와 같다', (ogKey, token) => {
-        expect(OG[ogKey]).toBe(resolve(LIGHT, token))
+        ['spotForeground', 'spot-foreground'],
+    ] as const
+
+    it.each(MIRROR)('OG.%s는 다크 토큰 --%s와 같다', (ogKey, token) => {
+        expect(OG[ogKey]).toBe(resolve(DARK, token))
+    })
+
+    it('OG의 색은 전부 이 목록에 있다 — 대조하지 않는 값을 두지 않는다', () => {
+        expect(Object.keys(OG).filter((key) => key !== 'size').sort()).toEqual(MIRROR.map(([key]) => key).sort())
     })
 })

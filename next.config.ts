@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
     },
     // OG 이미지 라우트가 런타임에 읽는 정적 폰트를 배포 번들에 포함시킨다.
     outputFileTracingIncludes: {
-        '/opengraph-image': ['./src/lib/og/Pretendard-SemiBold.otf'],
+        '/opengraph-image': ['./src/lib/og/Pretendard-SemiBold.otf', './src/assets/landing/og-*.jpg'],
     },
     async redirects() {
         return [
