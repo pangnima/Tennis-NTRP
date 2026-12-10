@@ -71,7 +71,11 @@ export function Header({ userDisplay = null, userId = null, inbox = null }: Head
                         </form>
                     </>
                 ) : (
-                    <ActionButton href="/login" variant="solid" size="md">로그인</ActionButton>
+                    // 비로그인(사용 가이드)도 랜딩과 같은 두 입구 — 채움은 [로그인] 하나. 좁은 화면은 가운데 로고와 겹쳐 [로그인]만
+                    <div className="flex items-center gap-1.5">
+                        <ActionButton href="/signup" size="md" className="hidden sm:inline-flex">회원가입</ActionButton>
+                        <ActionButton href="/login" variant="solid" size="md">로그인</ActionButton>
+                    </div>
                 )}
             </nav>
         </header>

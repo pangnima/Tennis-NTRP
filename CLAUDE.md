@@ -43,20 +43,21 @@ src/
 │   │   ├── profile/[userId]     통계(본인/타인) · profile/settings(내 정보)
 │   │   ├── me/notifications/    알림 전체 목록
 │   │   ├── admin/courts/        코트명 정리(**관리자 전용**, 메뉴 없음 — 관리자가 아니면 404)
-│   │   └── guide/               비로그인도 열린다
+│   │   └── guide/               사용 가이드 — 비로그인도 열린다
 │   └── page.tsx                 랜딩(정적, 다크)
 ├── components/
 │   ├── ui/                      shadcn 생성물 — 직접 수정 금지
-│   ├── common/                  셸(Header·Sidebar·MobileTabBar·MobileNav)·PageHeader·FormActions·**ActionButton**(+`action-button-class.ts` 단계표)·ConfirmButton·**AppDialog**(짧은 입력 팝업)·**chip-class**(칩 모양)·**OutcomeCell**(결과 칸 「승·패·무」 — 최근 폼·상대 전적)·Toaster·**DataList**(표/카드 그릇)·LinkTabs(화면을 가르는 축, 오른쪽 `trailing`)·**LinkSegments**(거르는 축 — 링크 세그먼트 토글)·member-search/
+│   ├── common/                  셸(Header·Sidebar·MobileTabBar·MobileNav)·PageHeader·FormActions·**ActionButton**(+`action-button-class.ts` 단계표)·ConfirmButton·**AppDialog**(짧은 입력 팝업)·**chip-class**(칩 모양)·**OutcomeCell**(결과 칸 「승·패·무」 — 최근 폼·상대 전적)·Toaster·**DataList**(표/카드 그릇)·LinkTabs(화면을 가르는 축, 오른쪽 `trailing`)·**TileLinks**(글자 바로가기 — 랜딩 타일·가이드 절)·**LinkSegments**(거르는 축 — 링크 세그먼트 토글)·member-search/
 │   ├── record/                  GameForm(직접 기록 폼)·use-game-form(참가자 풀 + 게임 줄)·RecordPoolField(참가자 목록 하나 + 검색 결과 [추가]·[+ 비회원])·RecordGameRows(보드의 `BoardRow`를 그대로, `plain`)
 │   ├── games/                   **GameSessionBlock**(묶음: 머리 줄 + 메모 줄 `GameSessionMemo` + 게임 줄 + 수정 기록)·GameRow(게임 한 줄)·GameHistory(아코디언)·GameCardActions·GameEditForm
 │   ├── matches/                 MatchCard·MatchForm(+MatchAccessField 공개/비공개·비밀번호)·match-actions(헤더·나가기·내보내기)·MatchApplyButton·MatchApplicationList(호스트의 신청 목록)·MatchPasswordGate·MatchHostTools(초대·링크·비밀번호 변경)·**MatchHeadline**(머리 한 덩어리 — 상세·초대 화면 공용)·MatchMembersSection/MatchMemberRow·**MatchGuestRow**(명단의 비회원 줄)·match-guest-actions([+ 비회원 추가]·[빼기])·**invite/**(초대 화면 — InviteJoinPanel·InviteRoster)·person-cells(이름·성별·NTRP·티어)·**board/**(게임 보드 — 대진표 + 스코어, 포/백, 자동 대진표 패널. `BoardRow` = 표 한 줄 + `BoardRowCard`(좁은 자리의 좌우 배치), 자리·[⇄]는 `BoardSeat`·`BoardSwapButton`)
 │   ├── personal-matches/        폼 조각(스코어 줄·애드 토글·경기 정보·코트명 자동완성) — record/·games/·matches/가 쓴다
+│   ├── guide/                   사용 가이드 — GuideFlowSection(절 = 단계 목록 + 화면 조각)·GuideToc(목차)·GuideText(문장 속 `[버튼]` → 이름표)·GuideFaq(`<details>`)
 │   ├── styleguide/              /styleguide의 색 견본·팝업 견본
 │   ├── stats/ profile/          통계 카드 한 벌·프로필 헤더·설정 폼
 │   ├── admin/                   코트명 정리 — CourtMergeBox(이름 칩 + 공식 명칭 + 합치기)·CourtOfficialRow(이름 바꾸기·별칭 빼기)
 │   ├── home/                    HomeEntryCard(홈의 진입 카드 — 버튼이 아니라 설명 붙은 카드 링크, 색은 아이콘 원만)
-│   ├── landing/                 랜딩 벤토 — BentoTile(면 셋: 회색·노랑·카드)·PhotoBackdrop(사진 + 스크림)·LoginTile·TileLinks(바로가기)·기능 타일·OG와 같은 사진(`landing-photos.ts`)
+│   ├── landing/                 랜딩 벤토 — BentoTile(면 셋: 회색·노랑·카드)·PhotoBackdrop(사진 + 스크림)·LoginTile·기능 타일·OG와 같은 사진(`landing-photos.ts`)
 │   └── notifications/ auth/ onboarding/ theme/ legal/
 ├── lib/
 │   ├── games/                   게임 규칙(순수, vitest) — perspective(관점 변환)·input(직접 기록 입력·검증)·permissions·summary·**list(묶음·필터·구분·월 묶기)**·**history(수정 기록 문구)**·**lineup(자동 대진표)**·**board(보드 편집·저장 차이)**·errors·map·defaults / recompute(레이팅 캐시, server-only)
@@ -66,7 +67,7 @@ src/
 │   ├── analytics/ rating/       통계 집계·레이팅 엔진(순수) — 입력은 `PersonalMatch` 관점 모양
 │   ├── personal-matches/        analytics가 읽는 관점 타입의 도우미(explode·winner·result-badge·ntrp)
 │   ├── design/                  **화면 토큰** — tokens.ts(TYPO·TYPO_SCALE·TEXT_TONES·CARD)·도메인 스타일 맵(match-type-style·surface·outcome·member-badges)·강제 테스트(colors·typography) · feedback/notify.ts(토스트 하나)
-│   ├── guide/                   content.ts = 안내 문구 단일 출처 · fixtures.ts = 랜딩 콜라주 더미
+│   ├── guide/                   content.ts = 안내 문구 단일 출처(`GUIDE_OVERVIEW` — 랜딩 「이렇게 씁니다」도 읽는다 · `GUIDE_FLOWS` · `guideFaq`) · fixtures.ts = 랜딩·가이드의 화면 조각 더미
 │   ├── notifications/           labels.ts = 알림 13종 문구·링크 단일 출처
 │   ├── supabase/                env · client · server · middleware · **admin(service_role, server-only)**
 │   └── nav-items.ts(메뉴 단일 출처) · stats.ts(승률 winRateOf·PlayerStats) · auth/ profile/ format/ legal/ image/ og/(공유 이미지 — 다크 토큰 미러·사진 로더) · brand/(로고 도형 상수 — 화면과 OG가 함께 읽는다)
@@ -94,7 +95,8 @@ supabase/                        migrations/(00NN_slug) · history/(재현 정�
 /ranking                랭킹 — ?kind=singles|doubles, 5게임 이상. 카드 줄 「28게임 22승 6패 · 승률 79%」(승률 = 승 ÷ (승 + 패), 0117). **티어 + 점수로 말한다**: 마지막 열 「티어 · 점수」(아이콘 + 「골드 84P」 — `TierEmblem`, 카드에서는 이름 줄 오른쪽). NTRP 숫자는 그리지 않는다. 순서는 경기로 움직인 NTRP의 내림차순(= 티어 → 점수 순)
 /styleguide             스타일 가이드(메뉴 없음·noindex) — 글자 단계·버튼 단계·목록 견본을 실제 모양으로. 코드의 상수에서 그린다
 /profile/[userId]       통계 — 본인은 탭 [내 통계 / 랭킹], 타인은 공개 요약(비공개면 잠금 카드)
-/profile/settings       내 정보(관리자에게만 맨 위 「관리자 — [코트명 정리]」 줄) · /me/notifications 알림 목록 · /guide /terms /privacy
+/profile/settings       내 정보(관리자에게만 맨 위 「관리자 — [코트명 정리]」 줄) · /me/notifications 알림 목록 · /terms /privacy
+/guide                  사용 가이드(비로그인도 열린다 — 헤더에 [회원가입]·[로그인]) — **하려는 일의 순서**(12-10): 이렇게 씁니다(두 입구 → 바로 반영 → 통계·랭킹) · 매칭으로 치기 · 초대받았을 때 · 매칭 없이 기록하기 · 고치기와 잠금 · 기록이 돌아오는 것 · 자주 묻는 것(접힘). 절마다 번호 단계 + 바로가기 + 실제 화면 조각, PC는 왼쪽 목차가 따라오고 모바일은 머리 아래 칩 줄. 문장 속 버튼 이름은 이름표로. **화면의 버튼 이름·규칙(기간·조건)을 바꾸면 `lib/guide/content.ts`도 고친다**
 /admin/courts           코트명 정리(**관리자 전용**, 메뉴 없음·noindex — 관리자가 아니면 404) — 「합칠 만한 묶음」(비슷한 이름 자동 제안: 이름 칩을 켜고 끄고 → 공식 명칭 → [합치기], 되돌릴 수 없어 한 번 묻는다) → 「공식 코트」(이름·사용 수·별칭 칩 [빼기]·[이름 바꾸기]) → 「모든 이름」(아직 안 묶인 이름에서 직접 골라 합치기)
 ```
 옛 경로(`/match-rooms/*`·`/me/match-rooms`·`/me/personal-matches/*`·`/me/analytics`·`/tiers`)는 `next.config.ts`가 새 화면으로 리다이렉트한다.

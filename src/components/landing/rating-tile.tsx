@@ -1,6 +1,6 @@
 import { TierIcon } from '@/components/common/tier-icon'
 import { BentoTile } from '@/components/landing/bento-tile'
-import { TileLinks } from '@/components/landing/tile-links'
+import { TileLinks } from '@/components/common/tile-links'
 import { TYPO } from '@/lib/design/tokens'
 import { FIXTURE_NTRP } from '@/lib/guide/fixtures'
 import { NAV_LABEL, STATS_PATH } from '@/lib/nav-items'

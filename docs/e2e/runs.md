@@ -770,3 +770,8 @@ Playwright MCP(스크립트 실행 — 계정마다 새 브라우저 컨텍스�
 - 사진 위 글자 대비(실측, 스크림 뒤 가장 밝은 점): 히어로 본문 4.8:1(스크림 50%) · 문장 3.9:1(40%).
 - SKIP — 카카오톡 UA에서 구글 버튼이 안내로 바뀌는지(코드 경로는 `/login`과 같은 `SocialLoginButtons`), 실기기.
 - `npx tsc --noEmit` · `npx eslint`(바뀐 파일) · `npx vitest run`(65 파일 700건) 통과. `npm run build`는 dev 서버가 떠 있어 돌리지 않았다.
+
+## 12-10 사용 가이드 다시 쓰기
+- `/guide` 1440·1024·390(로그인·비로그인): 절 7개 · 목차 앵커 이동(`#record` → 스크롤 그릇 위 16px) · 문서 스크롤 0(H15) · 가로 넘침 0 · 이름표 36개 · 자주 묻는 것 펼침(메일 꺼짐 문구). 랜딩 「이렇게 씁니다」 타일이 새 4단계(매칭 만들기 → 게임 기록하기 → 바로 반영 → 통계·랭킹).
+- `impeccable detect /guide` 1건(nested-cards — 매칭 절의 실제 `MatchCard` 조각, 랜딩과 같은 사정이라 둔다).
+- `npx tsc --noEmit` · `npx eslint`(바뀐 파일) · `npx vitest run`(66 파일 706건) 통과. `npm run build`는 dev 서버가 떠 있어 돌리지 않았다.
