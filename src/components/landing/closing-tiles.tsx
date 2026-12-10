@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react'
 
 import { BentoTile, bentoTileClass } from '@/components/landing/bento-tile'
 import { LandingCta } from '@/components/landing/landing-cta'
-import { PhotoBackdrop } from '@/components/landing/photo-backdrop'
+import { PhotoBackdrop } from '@/components/common/photo-backdrop'
 import { TYPO } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
 
@@ -11,7 +11,7 @@ type Props = { enter?: 0 | 1 | 2 | 3 | 4; className?: string }
 
 /**
  * 문장 타일 — 밤의 하드 코트 사진 위의 큰 한 문장. 사진은 아래쪽을 비워 찍었고 문장은 그 자리에 놓인다.
- * 막 40%에서 가장 밝은 점도 3.9:1(큰 글자 3:1 — `landing-photos.ts`의 실측).
+ * 막 40%에서 가장 밝은 점도 3.9:1(큰 글자 3:1 — `lib/photos.ts`의 실측).
  */
 export function StatementTile({ enter, className }: Props) {
     return (

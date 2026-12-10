@@ -1,11 +1,11 @@
 import { BentoTile } from '@/components/landing/bento-tile'
-import { PhotoBackdrop } from '@/components/landing/photo-backdrop'
+import { PhotoBackdrop } from '@/components/common/photo-backdrop'
 import { TYPO } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
 
 /**
  * 막 — 좁은 화면은 글자가 타일 폭을 다 쓰므로 고르게 50%. 넓은 화면은 글자가 왼쪽에 있어 오른쪽(공)으로 갈수록 걷는다:
- * 본문(왼쪽 60% 안)은 50% 이상, 제목 끝(약 80%)도 35% 이상 — 큰 글자 3:1이 남는다(`landing-photos.ts`의 실측).
+ * 본문(왼쪽 60% 안)은 50% 이상, 제목 끝(약 80%)도 35% 이상 — 큰 글자 3:1이 남는다(`lib/photos.ts`의 실측).
  */
 const SCRIM = cn(
     'bg-background/50',

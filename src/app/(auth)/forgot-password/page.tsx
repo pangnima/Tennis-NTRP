@@ -1,7 +1,8 @@
 import Link from 'next/link'
+
+import { AuthShell } from '@/components/auth/auth-shell'
 import { ForgotPasswordForm } from '@/components/auth/forgot-password-form'
 import { PasswordResetContactNotice } from '@/components/auth/password-reset-contact-notice'
-import { BrandLogo } from '@/components/common/brand-logo'
 import { FormError } from '@/components/common/form-error'
 import { mapResetQueryError } from '@/lib/auth/auth-error-messages'
 import { AUTH_MAIL_ENABLED } from '@/lib/auth/auth-mail-mode'
@@ -18,29 +19,22 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
     const notice = mapResetQueryError(error)
 
     return (
-        <div className="h-full overflow-y-auto">
-            <div className="min-h-full flex items-center justify-center px-6 py-10">
-                <div className="w-full max-w-sm">
-                    <Link href="/" className="inline-flex mb-10 text-foreground">
-                        <BrandLogo size="md" />
-                    </Link>
-                    <div className="mb-8">
-                        <h1 className="text-h2 font-bold text-foreground">비밀번호 찾기</h1>
-                        <p className="mt-1.5 text-body2 text-muted-foreground">
-                            {AUTH_MAIL_ENABLED
-                                ? '아이디를 입력하면 가입한 이메일로 재설정 링크를 보내드립니다.'
-                                : '비밀번호를 잊으셨나요? 아래 안내를 따라 주세요.'}
-                        </p>
-                    </div>
-                    <FormError className="mb-4">{notice}</FormError>
-                    {AUTH_MAIL_ENABLED ? <ForgotPasswordForm /> : <PasswordResetContactNotice />}
-                    <p className="mt-6 text-center text-body2 text-muted-foreground">
-                        <Link href="/find-id" className={linkCls}>아이디 찾기</Link>
-                        {' · '}
-                        <Link href="/login" className={linkCls}>로그인</Link>
-                    </p>
-                </div>
+        <AuthShell photo="authQuiet">
+            <div className="mb-8">
+                <h1 className="text-h2 font-bold text-foreground">비밀번호 찾기</h1>
+                <p className="mt-1.5 text-body2 text-muted-foreground">
+                    {AUTH_MAIL_ENABLED
+                        ? '아이디를 입력하면 가입한 이메일로 재설정 링크를 보내드립니다.'
+                        : '비밀번호를 잊으셨나요? 아래 안내를 따라 주세요.'}
+                </p>
             </div>
-        </div>
+            <FormError className="mb-4">{notice}</FormError>
+            {AUTH_MAIL_ENABLED ? <ForgotPasswordForm /> : <PasswordResetContactNotice />}
+            <p className="mt-6 text-center text-body2 text-muted-foreground">
+                <Link href="/find-id" className={linkCls}>아이디 찾기</Link>
+                {' · '}
+                <Link href="/login" className={linkCls}>로그인</Link>
+            </p>
+        </AuthShell>
     )
 }
