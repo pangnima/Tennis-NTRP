@@ -42,7 +42,7 @@
 | `win` · `loss` | 승 · 패 (결과에만) | mint-700 · coral-700 / mint-400 · coral-300 |
 | `destructive` | 위험 행동·오류 — `loss`와 같은 코랄(구분은 자리·모양) | = loss |
 | `info` | 보조 정보 | blue-700 / blue-400 |
-| `self` | **내 것** — 내 이름·내 줄·내가 만든 매칭·「참가 중」 | blue-700 / mint-400 |
+| `self` | **내 것** — 내 이름·내 줄·「참가 중」(내가 만든 매칭은 색이 아니라 제목 뒤 「호스트」 칩) | blue-700 / mint-400 |
 | `selected` · `selected-solid` | **고른 것** — 틴트(고른 회원 칩·눌린 토글) · 채움(폼의 택일 토글) | blue-700 · yellow-300 / mint-400 · yellow-300 |
 | `data` | 순차 데이터(활동량 히트맵) — 결과가 아니다 | mint-700 / mint-400 |
 

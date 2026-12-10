@@ -67,12 +67,12 @@ export function MatchHeaderActions({ matchId, isHost, isMember, isListed, confir
     )
 }
 
-/** 참가자 표의 내 줄 — 호스트가 아닌 참가자의 [나가기]. 이미 기록된 게임은 남는다 */
-export function MatchLeaveButton({ matchId }: { matchId: string }) {
+/** 참가자 표의 내 줄 — 호스트가 아닌 참가자의 [나가기]. 이미 기록된 게임은 남는다. `disabled` = 정산 완료된 사람(0122) */
+export function MatchLeaveButton({ matchId, disabled }: { matchId: string; disabled?: boolean }) {
     const run = useActionRun()
     return (
         <ConfirmButton
-            size="sm" variant="danger" tone="destructive" title="매칭에서 나갈까요?" confirmLabel="나가기"
+            size="sm" variant="danger" tone="destructive" title="매칭에서 나갈까요?" confirmLabel="나가기" disabled={disabled}
             description="이미 기록된 내 게임은 그대로 남습니다."
             onConfirm={() => run(() => leaveMatchAction(matchId), '/matches')}
         >
@@ -82,11 +82,11 @@ export function MatchLeaveButton({ matchId }: { matchId: string }) {
 }
 
 /** 호스트가 보는 남의 줄 — [내보내기]. 이미 기록된 게임은 그 사람의 전적이라 남는다 */
-export function MatchRemoveButton({ matchId, userId, name }: { matchId: string; userId: string; name: string }) {
+export function MatchRemoveButton({ matchId, userId, name, disabled }: { matchId: string; userId: string; name: string; disabled?: boolean }) {
     const run = useActionRun()
     return (
         <ConfirmButton
-            size="sm" variant="danger" tone="destructive" title={`${name}님을 내보낼까요?`} confirmLabel="내보내기"
+            size="sm" variant="danger" tone="destructive" title={`${name}님을 내보낼까요?`} confirmLabel="내보내기" disabled={disabled}
             description="매칭 명단에서 빠지고 알림이 갑니다. 이미 기록된 게임은 그대로 남습니다."
             onConfirm={() => run(() => removeMatchMemberAction(matchId, userId))}
         >

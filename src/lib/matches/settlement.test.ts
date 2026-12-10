@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-    defaultSettlementAmount, formatSettlementProgress, isSettlementOpen, summarizeSettlement, validateSettlementAmount,
+    defaultSettlementAmount, formatSettlementTitle, isRosterLocked, isSettlementOpen, summarizeSettlement, validateSettlementAmount,
     type Payment, type SettlementPerson,
 } from '@/lib/matches/settlement'
 
 const T = (h: number) => `2026-12-10T${String(h).padStart(2, '0')}:00:00+09:00`
 const roster: SettlementPerson[] = [
-    { userId: 'host', name: '호스트', joinedAt: T(1) },
-    { userId: 'a', name: '남자01', joinedAt: T(1) },
-    { userId: 'b', name: '남자02', joinedAt: T(1) },
-    { name: '박서연', joinedAt: T(2) },
+    { userId: 'host', name: '호스트' },
+    { userId: 'a', name: '남자01' },
+    { userId: 'b', name: '남자02' },
+    { name: '박서연' },
 ]
 const pay = (over: Partial<Payment>): Payment => ({ id: 'p', name: '남자01', amount: 10000, paidAt: T(3), ...over })
 
@@ -18,34 +18,26 @@ describe('summarizeSettlement', () => {
     it('받는 사람은 낼 사람이 아니다 — 처음엔 모두 미정산', () => {
         const s = summarizeSettlement(roster, [], 'host')
         expect(s.lines.map((l) => [l.name, l.status])).toEqual([['남자01', 'due'], ['남자02', 'due'], ['박서연', 'due']])
-        expect([s.paidCount, s.dueCount, s.refundDue.length]).toEqual([0, 3, 0])
+        expect([s.paidCount, s.dueCount]).toEqual([0, 3])
     })
     it('낸 줄이 있으면 정산 완료 — 비회원은 이름으로 맞춘다', () => {
         const s = summarizeSettlement(roster, [pay({ id: 'p1', userId: 'a' }), pay({ id: 'p2', name: '박서연' })], 'host')
-        expect(s.lines.map((l) => [l.status, l.paymentId])).toEqual([['paid', 'p1'], ['due', undefined], ['paid', 'p2']])
-        expect(formatSettlementProgress(s)).toBe('2/3명 정산 완료')
+        expect(s.lines.map((l) => l.status)).toEqual(['paid', 'due', 'paid'])
+        expect(formatSettlementTitle(s, 12000)).toBe('정산 2/3명 · 1인당 12,000원')
     })
     it('회원의 줄은 같은 이름의 비회원 것이 아니다', () => {
-        const s = summarizeSettlement([{ name: '남자01', joinedAt: T(1) }], [pay({ userId: 'a' })], 'host')
+        const s = summarizeSettlement([{ name: '남자01' }], [pay({ userId: 'a' })], 'host')
         expect(s.lines[0].status).toBe('due')
-        expect(s.refundDue).toHaveLength(1)
     })
-    it('낸 뒤 명단에서 빠지면 환불할 사람', () => {
-        const s = summarizeSettlement(roster.filter((p) => p.userId !== 'a'), [pay({ id: 'p1', userId: 'a' })], 'host')
-        expect(s.refundDue.map((p) => p.id)).toEqual(['p1'])
-        expect(s.lines.map((l) => l.name)).toEqual(['남자02', '박서연'])
+    it('분모는 명단이 정한다 — 정산 완료·취소로는 변하지 않는다', () => {
+        const total = (pays: Payment[]) => { const s = summarizeSettlement(roster, pays, 'host'); return s.paidCount + s.dueCount }
+        expect([total([]), total([pay({ userId: 'a' })]), total([pay({ userId: 'a' }), pay({ userId: 'b' }), pay({ name: '박서연' })])]).toEqual([3, 3, 3])
+        expect(summarizeSettlement(roster.filter((p) => p.userId !== 'b'), [], 'host').lines).toHaveLength(2)
     })
-    it('환불받고 명단에 남은 사람은 낼 사람이 아니다(불참)', () => {
-        const s = summarizeSettlement(roster, [pay({ userId: 'a', refundedAt: T(5) })], 'host')
-        expect(s.lines[0].status).toBe('refunded')
-        expect([s.paidCount, s.dueCount]).toEqual([0, 2])
-        expect(s.refundDue).toHaveLength(0)
-    })
-    it('환불 뒤에 다시 들어온 사람은 다시 낸다', () => {
-        const rejoined = roster.map((p) => (p.userId === 'a' ? { ...p, joinedAt: T(8) } : p))
-        expect(summarizeSettlement(rejoined, [pay({ userId: 'a', refundedAt: T(5) })], 'host').lines[0].status).toBe('due')
-        const paidAgain = [pay({ id: 'old', userId: 'a', refundedAt: T(5) }), pay({ id: 'new', userId: 'a', paidAt: T(9) })]
-        expect(summarizeSettlement(rejoined, paidAgain, 'host').lines[0]).toMatchObject({ status: 'paid', paymentId: 'new' })
+    it('정산 완료된 사람만 명단에 묶인다', () => {
+        const s = summarizeSettlement(roster, [pay({ userId: 'a' })], 'host')
+        expect(s.lines.map(isRosterLocked)).toEqual([true, false, false])
+        expect(isRosterLocked(undefined)).toBe(false)
     })
 })
 

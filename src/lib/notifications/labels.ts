@@ -46,11 +46,10 @@ export const NOTIFICATION_LABEL: Record<NotificationType, (p: NotificationPayloa
     match_removed: (p) => ({ title: '매칭에서 빠졌습니다', body: `${who(p, '호스트')}님이 매칭 명단에서 내보냈습니다. 이미 기록된 경기는 그대로 남습니다.` }),
     // 매칭마다 안 읽은 알림 1건(0119) — 댓글이 여럿 달려도 한 줄이다
     match_commented: (p) => ({ title: '새 댓글', body: `${who(p)}님이 매칭에 댓글을 남겼습니다.` }),
-    // 정산(0121) — 사건 셋을 payload.event로 가른다. 독촉은 없다(시작을 한 번 알리고, 표시된 당사자에게만 결과를 알린다)
+    // 정산(0121) — 사건 둘(시작·정산 완료)을 payload.event로 가른다. 독촉은 없다(시작을 한 번 알리고, 표시된 당사자에게만 결과를 알린다)
     match_settlement: (p) => {
         const amount = typeof p.amount === 'number' ? ` 1인당 ${formatWon(p.amount)}입니다.` : ''
         if (p.event === 'paid') return { title: '정산 완료', body: `${who(p, '호스트')}님이 정산 완료로 표시했습니다.` }
-        if (p.event === 'refunded') return { title: '환불 완료', body: `${who(p, '호스트')}님이 환불 완료로 표시했습니다. 받지 못했다면 호스트에게 확인해 주세요.` }
         return { title: '정산 시작', body: `${who(p, '호스트')}님이 정산을 시작했습니다.${amount} 매칭 화면에서 계좌를 복사할 수 있습니다.` }
     },
     match_tomorrow: (p) => ({ title: '내일 매칭', body: p.playedTime ? `내일 ${p.playedTime} 매칭이 있습니다.` : '내일 매칭이 있습니다.' }),

@@ -97,8 +97,8 @@ export type NotificationPayload = {
     guestName?: string
     /** match_joined + guestName — 비회원이 초대 링크로 스스로 등록했다 */
     viaLink?: boolean
-    /** match_settlement — 정산 사건(0121): 호스트가 시작 · 내가 정산 완료로 표시됨 · 내게 환불 완료 */
-    event?: 'started' | 'paid' | 'refunded'
+    /** match_settlement — 정산 사건(0121): 호스트가 시작 · 내가 정산 완료로 표시됨 */
+    event?: 'started' | 'paid'
     /** match_settlement — 1인당 금액(원) */
     amount?: number
 }

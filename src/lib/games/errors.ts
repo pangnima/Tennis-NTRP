@@ -64,6 +64,7 @@ export const GAME_ERROR_MESSAGES: ReadonlyArray<ErrorMapEntry> = [
     ['invalid_settlement_amount', '1인당 금액은 1원~1,000만 원으로 적어 주세요.'],
     ['settlement_not_started', '아직 정산을 시작하지 않은 매칭입니다.'],
     ['not_payee', '정산 받는 사람만 할 수 있습니다.'],
+    ['payment_settled', '정산 완료된 참가자는 나갈 수 없습니다. 호스트에게 정산 취소를 요청해 주세요.'],
     ['payer_not_found', '지금 참가자가 아닌 사람입니다. 새로고침해 주세요.'],
     ['payment_not_found', '이미 처리된 줄입니다. 새로고침해 주세요.'],
     // 코트명 정리(0103, 관리자) · 회원 보호 칸

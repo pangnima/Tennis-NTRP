@@ -1,14 +1,18 @@
 /**
  * 매칭 정산(0121) — 코트비를 **누가 냈는지** 매칭룸에서 본다. 돈은 서비스 밖에서 오가고, 여기는 표시만 한다.
  *
+ * 화면은 참가자 표 하나다(12-10) — 제목에 「정산 2/3명 · 1인당 N원」, 줄마다 상태 칩, 제목 오른쪽에 [계좌 복사].
+ *
  * - 정산은 호스트의 [정산 시작]으로 열린다. 그때 1인당 금액을 확정한다(코트비 ÷ 지금 인원이 미리 채워진다).
  * - **[정산 완료]는 받는 사람만** 누른다(기다리는 단계 없음). 줄은 「행이 있으면 낸 것」이다.
- * - 낸 사람이 명단에서 빠지면 줄이 남아 「환불할 사람」에 뜬다 → [환불 완료].
- * - 받는 계좌는 **정산 중**에만 참가 회원에게 보인다: 마감 전 · 매칭 종료 7일 전 · 안 낸 사람이 있을 때.
+ * - 상태는 둘이다(0122): **미정산 ↔ 정산 완료**([취소]로 되돌린다). 환불이라는 상태는 없다.
+ * - **정산 완료된 사람은 명단에서 빠지지 않는다** — 나가기·내보내기·빼기가 막힌다(DB `payment_settled`). 빠져야 하면 받는 사람이 [취소]한 뒤에.
+ *   그래서 「정산 n/m명」의 m은 명단이 바뀔 때만 변한다.
+ * - 받는 계좌는 **정산 중**에만 참가 회원이 복사할 수 있다: 매칭 종료 7일 전 · 안 낸 사람이 있을 때(화면에 마감 버튼은 없다 — 저절로 닫힌다).
  *
  * 정산은 매칭 상태가 아니다(상태는 둘뿐). 이 파일의 판정은 DB `match_settlement_dues`·`match_settlement_open`의 거울이다.
  */
-import { perPersonFee } from '@/lib/matches/fee'
+import { formatWon, perPersonFee } from '@/lib/matches/fee'
 import { matchEndAt } from '@/lib/matches/when'
 import type { TennisMatch } from '@/types'
 
@@ -17,25 +21,21 @@ export const SETTLEMENT_OPEN_DAYS = 7
 export const SETTLEMENT_AMOUNT_MAX = 10_000_000
 
 export type Settlement = { payeeId: string; amount: number; startedAt: string; closedAt?: string }
-export type Payment = { id: string; userId?: string; name: string; amount: number; paidAt: string; refundedAt?: string }
+export type Payment = { id: string; userId?: string; name: string; amount: number; paidAt: string }
 /** 명단의 한 사람 — `userId`가 없으면 비회원(이름이 열쇠) */
-export type SettlementPerson = { userId?: string; name: string; joinedAt: string }
+export type SettlementPerson = { userId?: string; name: string }
 
-export type SettlementStatus = 'due' | 'paid' | 'refunded'
+export type SettlementStatus = 'due' | 'paid'
 export type SettlementLine = {
     key: string
     userId?: string
     name: string
     isGuest: boolean
     status: SettlementStatus
-    /** 낸 줄(환불·취소의 대상) — `paid`일 때만 */
-    paymentId?: string
 }
 export type SettlementSummary = {
     /** 낼 사람들(명단에서 받는 사람을 뺀 것) — 명단 순서 그대로 */
     lines: SettlementLine[]
-    /** 낸 뒤 명단에서 빠진 사람 — 돌려줘야 한다 */
-    refundDue: Payment[]
     paidCount: number
     dueCount: number
 }
@@ -43,29 +43,21 @@ export type SettlementSummary = {
 const samePerson = (p: Payment, person: SettlementPerson) =>
     person.userId ? p.userId === person.userId : !p.userId && p.name === person.name
 
-/**
- * 명단과 낸 줄을 맞춘다. 환불받고 명단에 그대로 있는 사람은 「환불 완료」(낼 사람이 아니다 — 불참),
- * 환불 뒤에 **다시 들어온** 사람은 다시 낼 사람이다(환불 시각 < 들어온 시각).
- */
+/** 명단과 낸 줄을 맞춘다 — 줄이 있으면 낸 것. DB `match_settlement_dues`의 거울 */
 export function summarizeSettlement(roster: SettlementPerson[], payments: Payment[], payeeId: string): SettlementSummary {
-    const payers = roster.filter((person) => person.userId !== payeeId)
-    const lines = payers.map((person): SettlementLine => {
-        const mine = payments.filter((p) => samePerson(p, person))
-        const live = mine.find((p) => !p.refundedAt)
-        // 시각은 글자가 아니라 값으로 견준다(DB가 소수 자리를 줄여 보내면 글자 비교가 어긋난다)
-        const refunded = mine.some((p) => p.refundedAt && Date.parse(p.refundedAt) >= Date.parse(person.joinedAt))
-        return {
-            key: person.userId ?? `guest:${person.name}`, userId: person.userId, name: person.name, isGuest: !person.userId,
-            status: live ? 'paid' : refunded ? 'refunded' : 'due', paymentId: live?.id,
-        }
-    })
-    const refundDue = payments.filter((p) => !p.refundedAt && !roster.some((person) => samePerson(p, person)))
-    return {
-        lines, refundDue,
-        paidCount: lines.filter((l) => l.status === 'paid').length,
-        dueCount: lines.filter((l) => l.status === 'due').length,
-    }
+    const lines = roster.filter((person) => person.userId !== payeeId).map((person): SettlementLine => ({
+        key: person.userId ?? `guest:${person.name}`, userId: person.userId, name: person.name, isGuest: !person.userId,
+        status: payments.some((p) => samePerson(p, person)) ? 'paid' : 'due',
+    }))
+    const paidCount = lines.filter((l) => l.status === 'paid').length
+    return { lines, paidCount, dueCount: lines.length - paidCount }
 }
+
+/**
+ * 명단에 묶였나 — 정산 완료된 사람은 나가기·내보내기·빼기가 막힌다(DB `assert_payment_not_settled`의 거울).
+ * 받는 사람의 줄(`line` 없음)과 미정산은 묶이지 않는다.
+ */
+export const isRosterLocked = (line: Pick<SettlementLine, 'status'> | undefined): boolean => line?.status === 'paid'
 
 /** 정산 중인가 — 이때만 받는 계좌가 보인다 */
 export function isSettlementOpen(
@@ -89,7 +81,7 @@ export function validateSettlementAmount(amount: number | undefined): string | n
     return null
 }
 
-/** 「3/5명 정산 완료」 — 분모는 낼 사람(환불받은 불참자는 뺀다) */
-export function formatSettlementProgress(s: Pick<SettlementSummary, 'paidCount' | 'dueCount'>): string {
-    return `${s.paidCount}/${s.paidCount + s.dueCount}명 정산 완료`
+/** 「참가자」 제목 옆 한 줄 — 「정산 2/3명 · 1인당 12,000원」. 분모는 낼 사람(명단에서 받는 사람을 뺀 것) */
+export function formatSettlementTitle(s: Pick<SettlementSummary, 'paidCount' | 'dueCount'>, amount: number): string {
+    return `정산 ${s.paidCount}/${s.paidCount + s.dueCount}명 · 1인당 ${formatWon(amount)}`
 }

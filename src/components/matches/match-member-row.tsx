@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { CARD_GRID, CARD_HEAD_ACTION, CARD_WIDE, ROW_BOX, ROW_GRID, ROW_PAD } from '@/components/common/data-list'
 import { UserAvatar } from '@/components/common/user-avatar'
 import { MatchLeaveButton, MatchRemoveButton } from '@/components/matches/match-actions'
@@ -10,13 +12,25 @@ import type { MatchGuest, MatchMember } from '@/lib/queries/matches'
 import { cn } from '@/lib/utils'
 import { formatNtrp } from '@/lib/rating/display'
 
-/** 표 모드의 열 — 참가자(이름·성별) │ 구분 │ NTRP·티어 │ 주력손 │ 행동. 열 제목 줄과 같은 상수를 읽는다 */
-export const MEMBER_COLS = '@4xl:grid-cols-[minmax(0,1fr)_4.5rem_8.5rem_5rem_5.5rem]'
-export const MEMBER_HEAD = { cols: MEMBER_COLS, labels: ['참가자', '구분', 'NTRP · 티어', '주력손', ''] } as const
+/**
+ * 표 모드의 열 — 참가자(이름·성별) │ 구분 │ NTRP·티어 │ 주력손 │ (정산) │ 행동. 열 제목 줄과 줄이 같은 상수를 읽는다.
+ * 모양은 셋: `base` = 정산 전·비참가자 / `settle` = 정산 중인 매칭의 참가자(칩 하나) / `payee` = 받는 사람(칩 + 버튼).
+ * 행마다 독립 grid라 폭은 전부 고정값이다.
+ */
+export type MemberTable = 'base' | 'settle' | 'payee'
+const COLS: Record<MemberTable, string> = {
+    base: '@4xl:grid-cols-[minmax(0,1fr)_4.5rem_8.5rem_5rem_5.5rem]',
+    settle: '@4xl:grid-cols-[minmax(0,1fr)_4.5rem_8.5rem_5rem_5.5rem_5.5rem]',
+    payee: '@4xl:grid-cols-[minmax(0,1fr)_4.5rem_8.5rem_5rem_10.5rem_5.5rem]',
+}
+const LABELS = ['참가자', '구분', 'NTRP · 티어', '주력손']
+export const memberHead = (table: MemberTable) => ({ cols: COLS[table], labels: [...LABELS, ...(table === 'base' ? [''] : ['정산', ''])] })
 
 const CARD_ONLY = '@max-4xl:rounded-lg @max-4xl:border @max-4xl:border-border @max-4xl:bg-card @max-4xl:p-4'
-const ROW = cn(CARD_ONLY, CARD_GRID, ROW_GRID, ROW_PAD, ROW_BOX, MEMBER_COLS)
-const META = cn('flex flex-wrap items-center gap-x-3 gap-y-1 @4xl:contents', CARD_WIDE)
+export const memberRowClass = (table: MemberTable) => cn(CARD_ONLY, CARD_GRID, ROW_GRID, ROW_PAD, ROW_BOX, COLS[table])
+export const MEMBER_META = cn('flex flex-wrap items-center gap-x-3 gap-y-1 @4xl:contents', CARD_WIDE)
+/** 「정산」 칸 — 표에서는 다섯째 열, 카드에서는 둘째 줄의 끝(자리가 모자라면 셋째 줄로 내려가 오른쪽에 선다) */
+export const MEMBER_SETTLE_CELL = 'flex items-center gap-2 @max-4xl:ml-auto'
 
 /** 줄 끝의 행동 — 내 줄은 [나가기](호스트 제외), 호스트가 보는 남의 줄은 [내보내기] */
 export type MemberRowAction = 'leave' | 'remove' | null
@@ -27,29 +41,35 @@ type Props = {
     isMe: boolean
     action: MemberRowAction
     matchId: string
+    table: MemberTable
+    /** 「정산」 칸의 내용 — `table`이 `base`가 아니면 비어 있어도 칸은 그린다(행동 칸이 제 열에 서게) */
+    settle?: ReactNode
+    /** 정산 완료된 사람 — 명단에서 빠질 수 없어 [나가기]·[내보내기]가 꺼진다(0122, 이유는 같은 줄의 칩이 말한다) */
+    locked?: boolean
 }
 
 /**
  * 매칭 참가자 한 명 — `DataList` 안에서 그린다. 함께 칠 사람을 고를 때 보는 값(성별·실력·주력손).
- *   · 표 모드: 한 줄(참가자 │ 구분 │ NTRP·티어 │ 주력손 │ 행동)
+ *   · 표 모드: 한 줄(참가자 │ 구분 │ NTRP·티어 │ 주력손 │ (정산) │ 행동)
  *   · 카드 모드: 1줄 = 사진·이름·성별·닉네임 + 오른쪽 [나가기]/[내보내기] · 2줄 = 구분 · NTRP·티어 · 주력손
  *     (행동이 따로 한 줄을 차지하면 카드가 괜히 커진다 — `CARD_HEAD_ACTION`)
  */
-export function MatchMemberRow({ member, isMe, action, matchId }: Props) {
+export function MatchMemberRow({ member, isMe, action, matchId, table, settle, locked }: Props) {
     const role = member.role === 'host' ? 'host' : 'guest'
     return (
-        <div className={cn(ROW, isMe && 'bg-self/10')}>
+        <div className={cn(memberRowClass(table), isMe && 'bg-self/10')}>
             <PersonCell person={member} />
-            <div className={META}>
+            <div className={MEMBER_META}>
                 <span className="justify-self-start"><span className={rolePillClass(role)}>{ROLE_LABEL[role]}</span></span>
                 <NtrpTierCell person={member} />
                 <span className={cn(TYPO.body2, 'tabular-nums')}>{formatDominantHand(member.dominantHand) ?? '-'}</span>
+                {table !== 'base' && <div className={MEMBER_SETTLE_CELL}>{settle}</div>}
             </div>
             {action && (
                 <div className={cn('@4xl:justify-self-end', CARD_HEAD_ACTION)}>
                     {action === 'leave'
-                        ? <MatchLeaveButton matchId={matchId} />
-                        : <MatchRemoveButton matchId={matchId} userId={member.id} name={member.name} />}
+                        ? <MatchLeaveButton matchId={matchId} disabled={locked} />
+                        : <MatchRemoveButton matchId={matchId} userId={member.id} name={member.name} disabled={locked} />}
                 </div>
             )}
         </div>
@@ -60,9 +80,10 @@ export function MatchMemberRow({ member, isMe, action, matchId }: Props) {
  * 명단의 **비회원** 한 명(0108) — 회원 줄과 같은 열. 계정이 없어 사진·통계 링크·티어가 없고,
  * 닉네임 자리에 **어떻게 들어왔는지**(「여자01 추가」/「초대 링크」)가 선다. [빼기]는 호스트와 넣은 사람만.
  */
-export function MatchGuestRow({ guest, canRemove }: { guest: MatchGuest; canRemove: boolean }) {
+type GuestProps = { guest: MatchGuest; canRemove: boolean; table: MemberTable; settle?: ReactNode; locked?: boolean }
+export function MatchGuestRow({ guest, canRemove, table, settle, locked }: GuestProps) {
     return (
-        <div className={ROW}>
+        <div className={memberRowClass(table)}>
             <span className="flex min-w-0 flex-1 items-center gap-2.5">
                 <UserAvatar name={guest.name} />
                 <span className={cn(TYPO.bodyStrong, 'flex min-w-0 items-center gap-1.5 @4xl:text-body2 @4xl:font-medium')}>
@@ -71,14 +92,15 @@ export function MatchGuestRow({ guest, canRemove }: { guest: MatchGuest; canRemo
                     <span className="min-w-0 truncate text-body2 font-normal">{guest.addedBy ? `${guest.addedByName ?? '참가자'} 추가` : '초대 링크'}</span>
                 </span>
             </span>
-            <div className={META}>
+            <div className={MEMBER_META}>
                 <span className="justify-self-start"><span className={rolePillClass('nonmember')}>{ROLE_LABEL.nonmember}</span></span>
                 <span className={cn(TYPO.body2, 'tabular-nums')}>{formatNtrp(guest.ntrp)}</span>
                 <span className={cn(TYPO.body2, 'tabular-nums')}>{formatDominantHand(guest.hand) ?? '-'}</span>
+                {table !== 'base' && <div className={MEMBER_SETTLE_CELL}>{settle}</div>}
             </div>
             {canRemove && (
                 <div className={cn('@4xl:justify-self-end', CARD_HEAD_ACTION)}>
-                    <MatchGuestRemoveButton guestId={guest.id} name={guest.name} />
+                    <MatchGuestRemoveButton guestId={guest.id} name={guest.name} disabled={locked} />
                 </div>
             )}
         </div>

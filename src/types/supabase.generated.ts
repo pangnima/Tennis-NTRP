@@ -448,7 +448,6 @@ export type Database = {
           match_id: string
           name: string
           paid_at: string
-          refunded_at: string | null
           user_id: string | null
         }
         ComputedFields: never
@@ -458,7 +457,6 @@ export type Database = {
           match_id: string
           name: string
           paid_at?: string
-          refunded_at?: string | null
           user_id?: string | null
         }
         Update: {
@@ -467,7 +465,6 @@ export type Database = {
           match_id?: string
           name?: string
           paid_at?: string
-          refunded_at?: string | null
           user_id?: string | null
         }
         Relationships: [
@@ -1091,10 +1088,6 @@ export type Database = {
           p_surface: string
         }
         Returns: Json
-      }
-      refund_match_payment: {
-        Args: { p_payment_id: string }
-        Returns: undefined
       }
       remove_court_alias: { Args: { p_key: string }; Returns: undefined }
       remove_match_guest: { Args: { p_guest_id: string }; Returns: undefined }

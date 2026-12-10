@@ -67,19 +67,6 @@ export function DataList({ head, children, className, grouped = false }: Props) 
 }
 
 /**
- * 표 안의 구분 줄(예: 「2026년 11월 · 10경기」) — 큰 섹션 제목이 아니라 목록의 일부다.
- * 태그는 문서 아웃라인을 위해 h2, 모양은 14px 한 줄. 카드 모드에서는 카드 묶음 위의 작은 이름표가 된다.
- */
-export function DataListDivider({ children, count }: { children: ReactNode; count?: string }) {
-    return (
-        <h2 className={cn(TYPO.body2Strong, 'flex items-baseline gap-2 pt-2 @4xl:py-2.5 @4xl:bg-muted/40', ROW_PAD)}>
-            {children}
-            {count && <span className={TYPO.caption}>{count}</span>}
-        </h2>
-    )
-}
-
-/**
  * 묶음 목록(`grouped`)의 **이름표**(예: 「2026년 11월 · 14게임 9승 5패」) — 카드 밖에 서서 그 아래 묶음들을 한 덩어리로 가른다.
  * 바탕·테두리가 없고, 위쪽 여백이 묶음 사이 간격보다 넓어(12 + 16px) 달이 바뀌는 자리가 공간으로 보인다.
  */

@@ -61,7 +61,6 @@ export function systemCommentText(event: string | undefined, p: SystemCommentPay
         case 'settlement_closed': return `${who}님이 정산을 마감했습니다`
         case 'payment_paid': return p.name ? `${p.name}님 정산 완료` : ''
         case 'payment_unpaid': return p.name ? `${p.name}님 정산 완료 취소` : ''
-        case 'payment_refunded': return p.name ? `${p.name}님 환불 완료` : ''
         default: return ''
     }
 }

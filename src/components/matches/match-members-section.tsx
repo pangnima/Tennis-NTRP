@@ -1,9 +1,12 @@
 import { DataList } from '@/components/common/data-list'
 import { MatchGuestAddButton } from '@/components/matches/match-guest-actions'
 import { MatchHostTools } from '@/components/matches/match-host-tools'
-import { MEMBER_HEAD, MatchGuestRow, MatchMemberRow, type MemberRowAction } from '@/components/matches/match-member-row'
-import { TYPO } from '@/lib/design/tokens'
-import { formatHeadcount, isMatchFull } from '@/lib/matches/fee'
+import { memberHead, MatchGuestRow, MatchMemberRow, type MemberRowAction, type MemberTable } from '@/components/matches/match-member-row'
+import { MatchMembersHeader, type MemberSettlement } from '@/components/matches/match-members-header'
+import { SettlementCell } from '@/components/matches/settlement/settlement-rows'
+import { guestKey } from '@/lib/games/board'
+import { isMatchFull } from '@/lib/matches/fee'
+import { isRosterLocked } from '@/lib/matches/settlement'
 import type { MatchGuest, MatchMember } from '@/lib/queries/matches'
 import type { MatchType } from '@/types'
 
@@ -24,16 +27,20 @@ type Props = {
     applicantCount: number
     /** 정원(0104) — 제목에 「참가자 2/4명」 */
     capacity: number
+    /** 정산(0121) — 참가 회원에게만 온다. 시작했으면 제목에 진행 상황, 줄마다 「정산」 칸이 붙는다 */
+    settle: MemberSettlement | null
 }
 
 /**
  * 「참가자 N/정원명」(회원 + 비회원) — 제목 옆은 호스트의 사람 다루기([모집 마감]/[마감 해제]·[회원 초대]·[초대 링크 복사]·비공개면 [비밀번호 변경]),
  * 표의 줄 끝은 내 줄 [나가기] · 호스트가 보는 남의 줄 [내보내기] · 비회원 줄 [빼기](호스트·넣은 사람).
+ * **정산도 이 표가 말한다**(12-10 — 따로 섹션을 두지 않는다): 제목에 「정산 2/3명 · 1인당 N원」, 줄마다 「정산」 칸(상태 칩,
+ * 받는 사람에게는 [정산 완료] 또는 [취소]). 정산 완료된 줄은 [나가기]·[내보내기]·[빼기]가 꺼진다(0122). 알림의 `#settlement`가 이 섹션으로 온다.
  * 표 아래 **[+ 비회원 추가]**는 참가자 누구나 — 정원이 찼거나 모집 마감이면 호스트에게만 보인다(직접 초대와 같은 규칙).
  * 확정된 매칭에서는 명단을 바꾸지 않는다.
  */
 export function MatchMembersSection({
-    matchId, matchType, viewerId, members, guests, isHost, isMember, confirmed, isListed, inviteToken, closed, applicantCount, capacity,
+    matchId, matchType, viewerId, members, guests, isHost, isMember, confirmed, isListed, inviteToken, closed, applicantCount, capacity, settle,
 }: Props) {
     const headcount = members.length + guests.length
     const actionOf = (m: MatchMember): MemberRowAction => {
@@ -41,30 +48,32 @@ export function MatchMembersSection({
         if (m.id === viewerId) return 'leave'
         return isHost ? 'remove' : null
     }
+    // 정산이 시작된 매칭만 「정산」 칸이 생긴다 — 받는 사람의 칸은 버튼이 들어가 넓다
+    const table: MemberTable = !settle?.settlement ? 'base' : settle.isPayee ? 'payee' : 'settle'
+    const lines = new Map(settle?.summary.lines.map((l) => [l.key, l]))
+    const cell = (key: string) => table !== 'base' && <SettlementCell matchId={matchId} line={lines.get(key)} isPayee={!!settle?.isPayee} />
     const canAddGuest = isMember && !confirmed && (isHost || (!closed && !isMatchFull(capacity, headcount)))
 
     return (
-        <section className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className={TYPO.h3}>참가자 {formatHeadcount(headcount, capacity)}</h2>
-                {isHost && !confirmed && (
+        <section id="settlement" className="scroll-mt-4 space-y-3">
+            <MatchMembersHeader
+                matchId={matchId} headcount={headcount} capacity={capacity} isHost={isHost} settle={settle}
+                hostTools={isHost && !confirmed && (
                     <MatchHostTools
-                        matchId={matchId}
-                        viewerId={viewerId}
-                        memberIds={members.map((m) => m.id)}
-                        inviteToken={inviteToken}
-                        isListed={isListed}
-                        closed={closed}
-                        applicantCount={applicantCount}
+                        matchId={matchId} viewerId={viewerId} memberIds={members.map((m) => m.id)} inviteToken={inviteToken}
+                        isListed={isListed} closed={closed} applicantCount={applicantCount}
                     />
                 )}
-            </div>
-            <DataList head={MEMBER_HEAD}>
+            />
+            <DataList head={memberHead(table)}>
                 {members.map((m) => (
-                    <MatchMemberRow key={m.id} member={m} isMe={m.id === viewerId} action={actionOf(m)} matchId={matchId} />
+                    <MatchMemberRow key={m.id} member={m} isMe={m.id === viewerId} action={actionOf(m)} matchId={matchId} table={table} settle={cell(m.id)} locked={isRosterLocked(lines.get(m.id))} />
                 ))}
                 {guests.map((g) => (
-                    <MatchGuestRow key={g.id} guest={g} canRemove={!confirmed && isMember && (isHost || g.addedBy === viewerId)} />
+                    <MatchGuestRow
+                        key={g.id} guest={g} canRemove={!confirmed && isMember && (isHost || g.addedBy === viewerId)}
+                        table={table} settle={cell(guestKey(g.name))} locked={isRosterLocked(lines.get(guestKey(g.name)))}
+                    />
                 ))}
             </DataList>
             {canAddGuest && <MatchGuestAddButton matchId={matchId} matchType={matchType} guestNames={guests.map((g) => g.name)} />}

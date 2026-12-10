@@ -3,11 +3,18 @@ import { ProfileLink } from '@/components/common/profile-link'
 import { UserAvatar } from '@/components/common/user-avatar'
 import { MatchCommentDeleteButton } from '@/components/matches/comments/match-comment-delete-button'
 import { TYPO } from '@/lib/design/tokens'
+import { editStamp } from '@/lib/games/history'
 import { commentStamp, systemCommentText, type MatchComment } from '@/lib/matches/comments'
 import { cn } from '@/lib/utils'
 
+/** 작성 시각 — 넓은 화면은 언제나 정확한 시각(「12.10 21:32」), 좁은 화면은 짧게(하루 안은 「3시간 전」) */
 function Stamp({ iso }: { iso: string }) {
-    return <time dateTime={iso} className={cn(TYPO.caption, 'shrink-0')}>{commentStamp(iso)}</time>
+    return (
+        <time dateTime={iso} className={cn(TYPO.caption, 'shrink-0 tabular-nums')}>
+            <span className="md:hidden">{commentStamp(iso)}</span>
+            <span className="hidden md:inline">{editStamp(iso)}</span>
+        </time>
+    )
 }
 
 /**

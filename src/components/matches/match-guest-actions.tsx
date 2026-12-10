@@ -38,11 +38,11 @@ export function MatchGuestAddButton({ matchId, matchType, guestNames }: { matchI
 }
 
 /** 비회원 줄의 [빼기] — 호스트와 그 비회원을 넣은 사람. 이미 기록된 게임은 남는다(회원 [내보내기]와 같다) */
-export function MatchGuestRemoveButton({ guestId, name }: { guestId: string; name: string }) {
+export function MatchGuestRemoveButton({ guestId, name, disabled }: { guestId: string; name: string; disabled?: boolean }) {
     const run = useActionRun()
     return (
         <ConfirmButton
-            size="sm" variant="danger" tone="destructive" title={`${name}님을 참가자에서 뺄까요?`} confirmLabel="빼기"
+            size="sm" variant="danger" tone="destructive" title={`${name}님을 참가자에서 뺄까요?`} confirmLabel="빼기" disabled={disabled}
             description="명단과 정원에서 빠집니다. 이미 기록된 게임은 그대로 남습니다."
             onConfirm={() => run(() => removeMatchGuestAction(guestId))}
         >

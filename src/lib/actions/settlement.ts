@@ -7,16 +7,11 @@ import { validateSettlementAmount } from '@/lib/matches/settlement'
 import type { PayoutAccount } from '@/lib/profile/payout-account'
 import { createClient } from '@/lib/supabase/server'
 
-/** [정산 시작]·[금액 변경]·마감한 정산 다시 열기 — 같은 문이다(호스트만). 내 정산 계좌가 있어야 한다 */
+/** [정산 시작]·[금액 변경] — 같은 문이다(호스트만). 내 정산 계좌가 있어야 한다. 화면에 마감 버튼은 없다(계좌는 저절로 닫힌다) */
 export async function startSettlementAction(matchId: string, amount: number | undefined): Promise<ActionResult> {
     const invalid = validateSettlementAmount(amount)
     if (invalid || amount === undefined) return { error: invalid ?? '1인당 금액을 적어 주세요.' }
     return callRpc((s) => s.rpc('start_match_settlement', { p_match_id: matchId, p_amount: amount }), '정산을 시작하지 못했습니다.')
-}
-
-/** [정산 마감] — 받는 계좌가 곧바로 닫힌다. 표시는 그 뒤에도 고칠 수 있다 */
-export async function closeSettlementAction(matchId: string): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('close_match_settlement', { p_match_id: matchId }), '정산을 마감하지 못했습니다.')
 }
 
 /** 낼 사람 — 회원이면 id, 명단의 비회원이면 이름 */
@@ -32,11 +27,6 @@ export async function setPaymentAction(matchId: string, payer: PayerRef, paid: b
         }),
         paid ? '정산 완료로 표시하지 못했습니다.' : '취소하지 못했습니다.',
     )
-}
-
-/** [환불 완료] — 받는 사람만 */
-export async function refundPaymentAction(paymentId: string): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('refund_match_payment', { p_payment_id: paymentId }), '환불 완료로 표시하지 못했습니다.')
 }
 
 /**

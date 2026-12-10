@@ -26,7 +26,7 @@ type Props = {
 }
 
 /**
- * 「참가자」 제목 옆 — **호스트만** 누가 들어오느냐를 다룬다(0099: 참가자가 링크로 승인을 우회하지 않게).
+ * 「참가자」 제목 옆(버튼 줄은 `MatchMembersHeader`가 깐다 — 여기는 버튼만 낸다) — **호스트만** 누가 들어오느냐를 다룬다(0099: 참가자가 링크로 승인을 우회하지 않게).
  * [모집 마감]/[마감 해제] · [회원 초대]·[초대 링크 복사](신청 없이 바로 참가) · 비공개 매칭은 [비밀번호 변경](해시라 다시 볼 수는 없다).
  * 마감 중에는 [초대 링크 복사]를 숨긴다 — 링크 입장도 막혀 있어 건네면 헛걸음이다(직접 초대는 된다).
  */
@@ -38,12 +38,12 @@ export function MatchHostTools({ matchId, viewerId, memberIds, inviteToken, isLi
     }
 
     return (
-        <div className="flex flex-wrap items-center gap-2">
+        <>
             <MatchRecruitmentButton matchId={matchId} closed={closed} applicantCount={applicantCount} />
             <MatchInviteButton matchId={matchId} viewerId={viewerId} memberIds={memberIds} size="sm" />
             {inviteToken && !closed && <ActionButton size="sm" onClick={copyLink}>초대 링크 복사</ActionButton>}
             {!isListed && <PasswordChangeButton matchId={matchId} />}
-        </div>
+        </>
     )
 }
 
