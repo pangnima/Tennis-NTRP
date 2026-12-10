@@ -93,6 +93,15 @@ export const TEXT_TONES: ReadonlyArray<{ tone: keyof typeof TEXT_TONE; name: str
 // 옛 칸·라벨 토큰(로그인 폼용 한 벌, 경기 폼용 한 벌)은 칸 모양 두 벌·높이 세 가지를 만들어 지웠다(11-26).
 
 /**
+ * 두 단 입력 폼(RS-13, 12-10) — 매칭 만들기·매칭 수정·게임 기록하기. 넓은 PC(xl, 1280px 이상)에서 「정보 │ 누구와」가 나란히 서고
+ * 그 아래 칸(게임 줄·오류·버튼 줄)은 `FORM_SPAN`으로 두 단을 다 쓴다. 그 미만은 한 단 672px 그대로(모바일 기준).
+ * 사이드바가 본문 옆에 서는 폭(1280)과 같은 경계다. 페이지 틀은 `FORM_PAGE_WIDE`.
+ */
+export const FORM_PAGE_WIDE = 'mx-auto w-full max-w-2xl xl:max-w-5xl'
+export const FORM_TWO_COL = 'flex flex-col gap-5 xl:grid xl:grid-cols-2 xl:items-start xl:[&>*]:min-w-0'
+export const FORM_SPAN = 'xl:col-span-2'
+
+/**
  * 폼·팝업 하단 액션 줄 — 저장(옐로우, ActionButton `solid`) 왼쪽 / 취소 오른쪽, 우측 정렬.
  * 직접 기록 폼의 치수가 정본이고 모든 저장형 팝업과 매칭 만들기가 이것을 그대로 쓴다.
  * 좁은 화면에서는 저장이 폭을 채우고(flex-1), lg부터 고정 폭으로 우측에 붙는다.

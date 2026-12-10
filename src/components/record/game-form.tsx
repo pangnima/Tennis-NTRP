@@ -1,5 +1,6 @@
 'use client'
 
+import { FORM_SPAN, FORM_TWO_COL } from '@/lib/design/tokens'
 import { FieldToggle } from '@/components/common/field-toggle'
 import { FormActions } from '@/components/common/form-actions'
 import { FormSectionCard } from '@/components/common/form-section-card'
@@ -24,7 +25,7 @@ export function GameForm({ defaults, recentCourtNames }: Props) {
     const s = useGameForm(defaults)
 
     return (
-        <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); s.submit() }}>
+        <form className={FORM_TWO_COL} onSubmit={(e) => { e.preventDefault(); s.submit() }}>
             <FormSectionCard title="경기 정보" step="01" contentClassName="space-y-4">
                 <FieldToggle label="종목" required options={MATCH_TYPE_OPTIONS} value={s.matchType} onChange={s.setMatchType} />
                 <MatchMetaSection
@@ -44,12 +45,14 @@ export function GameForm({ defaults, recentCourtNames }: Props) {
                 <RecordPoolField s={s} viewerId={defaults.viewerId} viewerName={defaults.viewerName} />
             </FormSectionCard>
 
-            <FormSectionCard title="게임" step="03">
+            <FormSectionCard title="게임" step="03" className={FORM_SPAN}>
                 <RecordGameRows s={s} />
             </FormSectionCard>
 
-            {s.error && <p role="alert" className="text-body2 text-destructive">{s.error}</p>}
-            <FormActions submitLabel="경기 저장" onCancel={s.cancel} isPending={s.isPending} />
+            {s.error && <p role="alert" className={`text-body2 text-destructive ${FORM_SPAN}`}>{s.error}</p>}
+            <div className={FORM_SPAN}>
+                <FormActions submitLabel="경기 저장" onCancel={s.cancel} isPending={s.isPending} />
+            </div>
         </form>
     )
 }

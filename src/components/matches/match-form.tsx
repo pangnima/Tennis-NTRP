@@ -1,5 +1,6 @@
 'use client'
 
+import { FORM_SPAN, FORM_TWO_COL } from '@/lib/design/tokens'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 
@@ -52,7 +53,7 @@ export function MatchForm({ viewerId, initial, recentCourtNames, edit }: Props) 
     }
 
     return (
-        <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); submit() }}>
+        <form className={FORM_TWO_COL} onSubmit={(e) => { e.preventDefault(); submit() }}>
             <FormSectionCard title="매칭 정보" step="01" contentClassName="space-y-4">
                 <div>
                     <FieldToggle label="종목" required options={MATCH_TYPE_OPTIONS} value={v.matchType} onChange={setMatchType} disabled={edit?.typeLocked} />
@@ -85,11 +86,13 @@ export function MatchForm({ viewerId, initial, recentCourtNames, edit }: Props) 
                 {!edit && <MatchInviteField viewerId={viewerId} picks={v.invitees} onChange={set('invitees')} />}
             </FormSectionCard>
 
-            {error && <p role="alert" className="text-body2 text-destructive">{error}</p>}
-            <FormActions
-                submitLabel={edit ? '저장' : '매칭 만들기'} pendingLabel={edit ? '저장 중...' : '만드는 중...'}
-                onCancel={() => router.push(back)} isPending={isPending}
-            />
+            {error && <p role="alert" className={`text-body2 text-destructive ${FORM_SPAN}`}>{error}</p>}
+            <div className={FORM_SPAN}>
+                <FormActions
+                    submitLabel={edit ? '저장' : '매칭 만들기'} pendingLabel={edit ? '저장 중...' : '만드는 중...'}
+                    onCancel={() => router.push(back)} isPending={isPending}
+                />
+            </div>
         </form>
     )
 }

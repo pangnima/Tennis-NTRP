@@ -1,3 +1,4 @@
+import { FORM_PAGE_WIDE } from '@/lib/design/tokens'
 import { redirect } from 'next/navigation'
 
 import { PageContainer } from '@/components/common/page-container'
@@ -40,11 +41,11 @@ export default async function EditMatchPage({ params }: Props) {
     return (
         <PageContainer>
             <PageHeader
-                className="mx-auto w-full max-w-2xl"
+                className={FORM_PAGE_WIDE}
                 title="매칭 수정"
                 description="방 제목·일정·장소·공개 범위를 고칩니다. 참가자 초대는 매칭 화면에서 합니다"
             />
-            <div className="mx-auto w-full max-w-2xl">
+            <div className={FORM_PAGE_WIDE}>
                 <MatchForm
                     viewerId={user.id} initial={initial} recentCourtNames={recentCourtNames(myGames)}
                     edit={{ matchId: id, typeLocked: games.length > 0, wasPrivate: !match.isListed }}

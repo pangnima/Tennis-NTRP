@@ -1,3 +1,4 @@
+import { FORM_PAGE_WIDE } from '@/lib/design/tokens'
 import { redirect } from 'next/navigation'
 
 import { PageContainer } from '@/components/common/page-container'
@@ -28,11 +29,11 @@ export default async function NewMatchPage() {
     return (
         <PageContainer>
             <PageHeader
-                className="mx-auto w-full max-w-2xl"
+                className={FORM_PAGE_WIDE}
                 title="매칭 만들기"
                 description="일정과 장소를 정하고 사람을 부릅니다. 스코어는 매칭 안에서 게임마다 기록합니다"
             />
-            <div className="mx-auto w-full max-w-2xl">
+            <div className={FORM_PAGE_WIDE}>
                 <MatchForm viewerId={user.id} initial={initial} recentCourtNames={recentCourtNames(games)} />
             </div>
         </PageContainer>

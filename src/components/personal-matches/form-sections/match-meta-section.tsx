@@ -68,10 +68,11 @@ export function MatchMetaSection({
             </div>
             <FieldToggle label="코트 표면" required options={SURFACE_OPTIONS} value={surface || undefined} onChange={onSurfaceChange} />
             {courtNo ? (
-                // 코트명(3칸) │ 코트 번호(1칸) — 칸 사이 6px로 위 토글의 열에 맞춘다
+                // 코트명(3칸) │ 코트 번호(1칸) — 칸 사이 6px로 위 토글의 열에 맞춘다.
+                // 좁은 화면의 1칸(390px에서 77px)에는 「코트 번호 (선택)」이 두 줄로 접혀 두 칸의 높이가 어긋난다 — 라벨을 「번호」로 줄인다(읽히는 이름은 그대로)
                 <div className="grid grid-cols-4 items-start gap-x-1.5">
                     {court}
-                    <Field id="court-no" label="코트 번호" optional>
+                    <Field id="court-no" label={<><span className="max-sm:sr-only">코트 </span>번호<span className="max-sm:hidden"> (선택)</span></>}>
                         <input
                             id="court-no" value={courtNo.value} maxLength={COURT_NO_MAX} placeholder="예: 3"
                             onChange={(e) => courtNo.onChange(e.target.value)} className={fieldClass()}

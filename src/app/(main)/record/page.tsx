@@ -1,3 +1,4 @@
+import { FORM_PAGE_WIDE } from '@/lib/design/tokens'
 import { redirect } from 'next/navigation'
 
 import { PageContainer } from '@/components/common/page-container'
@@ -31,11 +32,11 @@ export default async function RecordPage({ searchParams }: Props) {
     return (
         <PageContainer>
             <PageHeader
-                className="mx-auto w-full max-w-2xl"
+                className={FORM_PAGE_WIDE}
                 title={NAV_LABEL.record}
                 description="매칭 없이 친 경기를 적습니다. 저장하면 참가한 회원 모두의 전적에 바로 반영되고, 틀린 스코어는 참가자 누구나 고칠 수 있습니다"
             />
-            <div className="mx-auto w-full max-w-2xl">
+            <div className={FORM_PAGE_WIDE}>
                 <GameForm
                     recentCourtNames={recentCourtNames(games)}
                     defaults={{ viewerId: user.id, viewerName: me?.name ?? '나', matchType: 'singles', ...defaults, returnTo: '/games' }}

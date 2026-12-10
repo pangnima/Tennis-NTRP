@@ -65,12 +65,15 @@ const VARIANT: Record<ActionVariant, string> = {
 const BASE = 'inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium transition-colors disabled:pointer-events-none disabled:opacity-50'
 /**
  * 손가락으로 누르는 기기에서는 작은 단계(xs·sm)의 **누름 영역만** 44px로 넓힌다 — 보이는 크기는 그대로(RS-4·RS-5).
- * 좌우는 넓히지 않는다(옆 버튼과 붙어 있어 겹친다). md 이상은 그대로다.
+ * 좌우는 넓히지 않는다(옆 버튼과 붙어 있어 겹친다). 버튼은 xs·sm만 넓힌다(md 버튼은 페이지 헤더의 것이라 둘레가 넉넉하다).
+ * `md`(36px)는 버튼이 아닌 누름 대상 — 탭(`LinkTabs`)·헤더의 종 — 이 읽는다. 세그먼트(`LinkSegments`·`SegmentedToggle`)는 `sm`.
  */
-const TOUCH: Partial<Record<ActionSize, string>> = {
+export const TOUCH_Y: Record<'xs' | 'sm' | 'md', string> = {
     xs: "relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2 pointer-coarse:after:content-['']",
     sm: "relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:content-['']",
+    md: "relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1 pointer-coarse:after:content-['']",
 }
+const TOUCH: Partial<Record<ActionSize, string>> = { xs: TOUCH_Y.xs, sm: TOUCH_Y.sm }
 
 export type ActionStyle = { size?: ActionSize; variant?: ActionVariant; square?: boolean; className?: string }
 

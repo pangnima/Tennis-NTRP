@@ -56,7 +56,7 @@ export function NotificationBell({ inbox }: Props) {
         <DropdownMenu>
             <DropdownMenuTrigger
                 aria-label={unreadCount > 0 ? `알림 ${unreadCount}건` : '알림'}
-                className="relative inline-flex p-2 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                className="relative inline-flex p-2 rounded-md pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-[''] text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
             >
                 <Bell className="size-5" />
                 {unreadCount > 0 && (
