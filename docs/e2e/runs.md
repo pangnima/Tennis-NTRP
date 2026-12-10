@@ -775,3 +775,10 @@ Playwright MCP(스크립트 실행 — 계정마다 새 브라우저 컨텍스�
 - `/guide` 1440·1024·390(로그인·비로그인): 절 7개 · 목차 앵커 이동(`#record` → 스크롤 그릇 위 16px) · 문서 스크롤 0(H15) · 가로 넘침 0 · 이름표 36개 · 자주 묻는 것 펼침(메일 꺼짐 문구). 랜딩 「이렇게 씁니다」 타일이 새 4단계(매칭 만들기 → 게임 기록하기 → 바로 반영 → 통계·랭킹).
 - `impeccable detect /guide` 1건(nested-cards — 매칭 절의 실제 `MatchCard` 조각, 랜딩과 같은 사정이라 둔다).
 - `npx tsc --noEmit` · `npx eslint`(바뀐 파일) · `npx vitest run`(66 파일 706건) 통과. `npm run build`는 dev 서버가 떠 있어 돌리지 않았다.
+
+## 12-10 인증 화면 — 사진 타일 · 다크 고정 · 로그아웃 → 랜딩
+- `/login`·`/signup`·`/find-id`(1440·1024·390): 넓으면 왼쪽 사진 타일(로고 + 한 줄), 좁으면 사진 띠 + 폼, 390 첫 화면에 [로그인]이 보임 · 문서 스크롤 0(H15). 사진은 전용 사진이 오기 전까지 랜딩 사진(hero·grass·night)을 빌려 씀.
+- 라이트 설정(localStorage `theme=light` + 미디어 light)에서도 인증 화면은 다크(`main` 배경 rgb(11,19,25)), 로그인 뒤 `/ranking`은 라이트.
+- 틀린 비밀번호 → 「아이디 또는 비밀번호가 올바르지 않습니다.」 그 자리, 아이디 유지 · `/login?next=/ranking` → 로그인 → `/ranking` · [로그아웃] → `/`(로그인 타일 보임).
+- 사진 `preload`가 넓은·좁은 화면에서 다른 크기를 골라 버려지는 경고 → 인증 틀에서 `preload`를 뺐다(그 직후 한 번 뜬 하이드레이션 오류는 핫 리로드 잔여, 다시 열면 0).
+- `npx tsc --noEmit` · `npm run lint` · `npx vitest run`(66 파일 706건) 통과. `npm run build`는 dev 서버가 떠 있어 돌리지 않았다.
