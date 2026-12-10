@@ -16,7 +16,7 @@
 | git 브랜치 | **`dev`** — 평소 작업·커밋은 전부 여기 | **`main`** — 릴리스 전용. `dev`를 merge할 때만 움직인다 |
 | MCP | `apply_migration`·`execute_sql` 쓰기 자유 | **읽기 조회 + 마이그레이션 적용만** — `execute_sql`로 데이터를 만들거나 고치지 않는다, E2E·시드 금지 |
 
-**브랜치·릴리스**: 개발은 `dev`에서 커밋·push(Vercel 프리뷰 = dev DB). 릴리스는 ① 마이그레이션을 **prod DB에 먼저** 적용 → ② `git checkout main && git merge dev && git push` → ③ Vercel Production 배포 → ④ `git checkout dev`. `main`에 직접 커밋하지 않는다.
+**브랜치·릴리스**: 개발은 `dev`에서 커밋·push(Vercel 프리뷰 = dev DB). 릴리스는 ① 마이그레이션을 **prod DB에 먼저** 적용(더하기만 하는 변경일 때 — **컬럼·함수를 지우는 변경이면 앱 먼저 → DB**: 떠 있는 옛 앱이 지워진 것을 찾다가 깨진다, 0122에서 그렇게 했다. `docs/setup-and-release.md` 6.2) → ② `git checkout main && git merge dev && git push` → ③ Vercel Production 배포 → ④ `git checkout dev`. `main`에 직접 커밋하지 않는다.
 **마이그레이션**: dev 롤백 스모크 → dev 적용 → prod 적용. 재현 정본은 `supabase/history/`(원격 `schema_migrations` 사본) — 적용 뒤 `scripts/db-history.ts export`로 갱신한다. 히스토리 밖에서 `execute_sql`로만 한 DDL·권한 변경은 prod에 재현되지 않는다. Auth 설정(Google provider·Site URL·Redirect URLs)은 두 대시보드에서 각각.
 **Week 72 릴리스**: 11-27 완료 — prod에 0096~0112 적용, `main` = `7667afb`. 두 DB의 스키마가 같다. ⚠ Vercel 환경변수는 **Production(prod 값)·Preview(dev 값)를 따로** 둔다: `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_ANON_KEY`(공개용 — 빌드 때 코드에 박히므로 바꾸면 재배포) + `SUPABASE_SERVICE_ROLE_KEY`(비밀 — `NEXT_PUBLIC_` 금지, **없으면 아이디 로그인·아이디 찾기가 안 되고**(0113) 레이팅 캐시가 멈춘다 — 로컬 `.env.local`에도 dev 키가 있어야 한다). 앞의 둘이 빠지면 미들웨어가 모든 요청에서 죽는다(`MIDDLEWARE_INVOCATION_FAILED` — 11-27에 실제로 겪었다). `docs/history/week-72-rebuild.md` 「릴리스」.
 

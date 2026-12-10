@@ -25,7 +25,7 @@ npm run dev                  # http://localhost:3000
 | 계정 | 테스트 계정(비밀번호 `123123`, `docs/e2e/README.md`) | 실제 가입자만 |
 
 - **개발은 `dev` 브랜치**에서 합니다. `main`에 push하면 곧 실서비스 배포입니다.
-- **릴리스**: DB 변경(마이그레이션)이 있으면 prod에 먼저 적용 → `git checkout main && git merge dev && git push` → `git checkout dev`.
+- **릴리스**: DB 변경(마이그레이션)이 있으면 prod에 먼저 적용(**컬럼·함수를 지우는 변경이면 앱을 먼저 내보낸 뒤 DB** — `docs/setup-and-release.md` 6.2) → `git checkout main && git merge dev && git push` → `git checkout dev`.
 
 ## 확인 명령
 
