@@ -762,3 +762,11 @@ Playwright MCP(스크립트 실행 — 계정마다 새 브라우저 컨텍스�
 - H15 PASS — 수정 뒤 13화면 × 7폭 + 비로그인 6화면 × 2폭 103건, 문서 스크롤·가로 넘침 0.
 - 남김 — RS-7·12·13·15는 **추후 체크 후 수정**(ROADMAP 「기기별 사용성」). SKIP — 실기기, WebKit 상호작용, 라이트 테마.
 - `npx tsc --noEmit` · `npm run lint` · `npx vitest run`(65 파일 700건) 통과. `npm run build`는 dev 서버가 떠 있어 돌리지 않았다.
+
+## 12-10 랜딩 재디자인(벤토 · 로그인 타일 · 바로가기 · 사진) — dev, 로컬
+
+- 범위: `/`·`/opengraph-image`·신설 `/profile`. DB 변경 없음. 계정 `aaaa`.
+- PASS — 비로그인 `/matches/new` → `/login?next=%2Fmatches%2Fnew`(바로가기 경로) · 랜딩 로그인 타일: 틀린 비밀번호 → 타일 안 「아이디 또는 비밀번호가 올바르지 않습니다.」 + 아이디 유지 → 맞는 비밀번호 → 착지(이 계정은 약한 비밀번호라 기존 규칙대로 내 통계 + 안내) · `/profile` → `/profile/<내 id>` · 로그인 상태 `/` → `/home`(A0.5) · 1440·390 가로 넘침 0 · 390×844 첫 화면에 제목 + 아이디·비밀번호 칸 + [로그인].
+- 사진 위 글자 대비(실측, 스크림 뒤 가장 밝은 점): 히어로 본문 4.8:1(스크림 50%) · 문장 3.9:1(40%).
+- SKIP — 카카오톡 UA에서 구글 버튼이 안내로 바뀌는지(코드 경로는 `/login`과 같은 `SocialLoginButtons`), 실기기.
+- `npx tsc --noEmit` · `npx eslint`(바뀐 파일) · `npx vitest run`(65 파일 700건) 통과. `npm run build`는 dev 서버가 떠 있어 돌리지 않았다.

@@ -56,7 +56,8 @@ src/
 │   ├── stats/ profile/          통계 카드 한 벌·프로필 헤더·설정 폼
 │   ├── admin/                   코트명 정리 — CourtMergeBox(이름 칩 + 공식 명칭 + 합치기)·CourtOfficialRow(이름 바꾸기·별칭 빼기)
 │   ├── home/                    HomeEntryCard(홈의 진입 카드 — 버튼이 아니라 설명 붙은 카드 링크, 색은 아이콘 원만)
-│   └── notifications/ auth/ onboarding/ landing/ theme/ legal/
+│   ├── landing/                 랜딩 벤토 — BentoTile(면 셋: 회색·노랑·카드)·PhotoBackdrop(사진 + 스크림)·LoginTile·TileLinks(바로가기)·기능 타일·OG와 같은 사진(`landing-photos.ts`)
+│   └── notifications/ auth/ onboarding/ theme/ legal/
 ├── lib/
 │   ├── games/                   게임 규칙(순수, vitest) — perspective(관점 변환)·input(직접 기록 입력·검증)·permissions·summary·**list(묶음·필터·구분·월 묶기)**·**history(수정 기록 문구)**·**lineup(자동 대진표)**·**board(보드 편집·저장 차이)**·errors·map·defaults / recompute(레이팅 캐시, server-only)
 │   ├── matches/                 when.ts — 시간 표기·종료 시각·상태(DB `match_end_at`의 거울) · court.ts(코트명 찾기 규칙) · court-clusters.ts(관리자 화면의 「합칠 만한 묶음」 제안) · **invite.ts**(초대 링크로 읽는 매칭 — `toInviteView`) · invite-landing.ts(로그인·가입 직후의 초대 링크 착지, server-only)
@@ -68,7 +69,7 @@ src/
 │   ├── guide/                   content.ts = 안내 문구 단일 출처 · fixtures.ts = 랜딩 콜라주 더미
 │   ├── notifications/           labels.ts = 알림 13종 문구·링크 단일 출처
 │   ├── supabase/                env · client · server · middleware · **admin(service_role, server-only)**
-│   └── nav-items.ts(메뉴 단일 출처) · stats.ts(승률 winRateOf·PlayerStats) · auth/ profile/ format/ legal/ image/ og/
+│   └── nav-items.ts(메뉴 단일 출처) · stats.ts(승률 winRateOf·PlayerStats) · auth/ profile/ format/ legal/ image/ og/(공유 이미지 — 다크 토큰 미러·사진 로더) · brand/(로고 도형 상수 — 화면과 OG가 함께 읽는다)
 ├── middleware.ts                세션 갱신 + 보호 라우트(POST는 통과)
 └── types/                       index.ts(도메인 타입) · supabase.generated.ts(DB 타입 **생성물** — 손대지 않는다) · supabase.ts(생성물 + RPC nullable 덮어쓰기 표 — 앱은 이것만 import)
 scripts/                         db-history.ts · backfill-personal-ntrp.ts · e2e-cleanup.sql · **reset-dev.ts**(dev 전용 — 전부 비우고 테스트 계정 53개를 다시 만든다, dev가 아니면 멈춘다) · **seed-dev.sql**(dev 시드 — 견본 매칭 + 90일 치 기록, RPC로 넣는다)
@@ -78,7 +79,8 @@ supabase/                        migrations/(00NN_slug) · history/(재현 정�
 ## 화면 (사이트맵)
 메뉴의 단일 출처는 `lib/nav-items.ts`다. **모바일 하단 탭 다섯** — 홈 · 매칭 · 게임 기록하기(가운데 — **탭 줄 위로 솟은 52px 노란 원, 글자 없이 +**) · 통계 · 내 정보. 하단 탭은 `fixed`가 아니라 **셸 세로 틀의 마지막 칸**이다(헤더 → 스크롤하는 `<main>` → 탭). **PC 사이드바는 1뎁스 목록** — 맨 위 **버튼 둘**([게임 기록하기] 채움 · [매칭 만들기] 테두리 — `NavCreateLink`, 모바일 서랍 맨 위에도 같은 둘), 그 아래 홈 · 매칭 리스트 · 경기 결과 · 통계 · 랭킹, 구분선 아래 사용 가이드(묶음 제목은 두지 않는다 — 다섯 항목에 갈래를 나누면 읽을 것만 는다). 「내 정보」는 PC 사이드바에 없다(헤더 아바타가 맡는다 — 모바일은 헤더에 아바타가 없어 하단 탭이 맡는다). 라벨은 `NAV_LABEL`만 읽는다(하단 탭은 칸이 좁아 `tabLabel` 「매칭」. [매칭 만들기]는 `NAV_LABEL.newMatch`·`MATCH_NEW_PATH`). **메뉴 이름 「게임 기록하기」**(12-01 — 옛 「경기 기록」은 데이터 이름과 겹쳐 버튼으로 읽히지 않았다. 데이터를 뜻하는 「경기 기록」(알림·약관·사이트 제목)과 메뉴 「경기 결과」·칩 「직접 기록」은 그대로다). **숫자 뱃지는 없다** — 기다릴 차례가 없고, "일어난 일"은 헤더의 종이 맡는다.
 ```
-/                       랜딩 (로그인 상태면 /home)
+/                       랜딩(정적, 다크 · 로그인 상태면 /home) — 벤토 타일: 사진 위 헤드라인 │ **로그인 타일**(`/login`과 같은 폼) / 노랑 로고 · 사진 · 기능 타일 셋(매칭·기록·통계 — 실제 컴포넌트 조각 + **바로가기** 글자 링크, 비로그인이라 `/login?next=`를 거쳐 그 화면으로) · 문장 · 흐름 · 마지막 유도 · 사용 가이드. 색 면은 노랑 하나, 색은 사진 셋(`src/assets/landing/`)이 낸다
+/profile                내 통계로 보낸다(`STATS_PATH` — 통계 주소에는 회원 id가 들어가 랜딩의 바로가기가 가리킬 곳이 필요했다)
 /login /signup /find-id /forgot-password /reset-password · /auth/confirm · /auth/callback · /onboarding/profile
 /home                   로그인 후 착지. **진입 카드 둘**(같은 모양 — 「게임 기록하기: 이미 친 경기의 스코어를 적습니다」 / 「매칭 만들기: 일정을 잡고 함께 칠 사람을 모읍니다」, 색은 아이콘 원만 — 채움 버튼이 아니다) · 게임 수/승률/**NTRP**(2자리) · 다가오는 내 매칭 · 최근 경기. 0게임이면 숫자 셋 대신 안내 1장
 /matches                매칭 리스트 — 탭 [전체 / 내 매칭(?tab=mine)]. 큰 묶음 제목 없이 **임박한 일정부터 한 목록**: 열 = 종목·날짜·시간·**제목**(방 제목 + 칩)·경기장·호스트·**1인당**(코트비 ÷ 정원 — 「5,000원」·「미정」·「무료」)·참가(「2/4명」 = 참가/정원, 비공개 참가 전은 「-/4명」). [전체] = **일정이 끝나지 않은 매칭만**(종료 시각 기준 — 끝나면 사라진다, 비공개 매칭도 자물쇠로 보인다, 참가 전엔 인원 「-」), [내 매칭] = 예정(임박순) → 얇은 구분 줄 「지난 매칭」 → 지난 것(최근순). 제목이 남는 폭을 다 갖고 **말줄임 없이** 다 보인다(40자 제한, 길면 칸 안 줄바꿈 — 표 행 한 줄 규칙의 예외). 비공개 = 제목 앞 **자물쇠**, **내가 만든 매칭 = 줄 배경 옅은 민트 + 호스트 칸 이름 민트·굵게**(모든 탭, 표·카드), 칩은 확정됨|모집 마감(호스트 마감 또는 **정원이 참**) · 참가 중([전체]만) · 신청 중. 비밀번호를 넣을 수 있는 비공개 줄은 누르면 **비밀번호 팝업**(페이지 이동 없이, 맞으면 그 매칭으로)
