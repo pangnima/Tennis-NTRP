@@ -7,9 +7,13 @@ import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { GameSessionBlock } from '@/components/games/game-session'
 import { HomeEntryCard } from '@/components/home/home-entry-card'
+import { HomeExample } from '@/components/home/home-example'
+import { HomeStat } from '@/components/home/home-stat'
 import { MATCH_HEAD, MatchCard } from '@/components/matches/match-card'
 import { CARD_BASE, CARD_HOVER, TEXT_LINK, TYPO } from '@/lib/design/tokens'
+import { todayIsoKst } from '@/lib/format'
 import { groupGamesIntoSessions } from '@/lib/games/list'
+import { milestoneText, nextMilestone } from '@/lib/games/milestones'
 import { toPersonalMatches } from '@/lib/games/perspective'
 import { summarizeGames } from '@/lib/games/summary'
 import { splitMatchesByEnd } from '@/lib/matches/when'
@@ -28,18 +32,10 @@ const LINK_HIT = "relative after:absolute after:-inset-x-1 after:-inset-y-2.5 af
 
 export const metadata = { title: NAV_LABEL.home }
 
-function Stat({ label, value }: { label: string; value: string }) {
-    return (
-        <div className={cn(CARD_BASE, 'p-4')}>
-            <p className={TYPO.label}>{label}</p>
-            <p className="mt-1 text-h2 font-bold tabular-nums">{value}</p>
-        </div>
-    )
-}
-
 /**
  * 홈 — 들어오면 **할 수 있는 일**이 먼저 보인다: 게임 기록하기 · 매칭 만들기(같은 무게의 진입 카드 둘). 그 아래 숫자 셋, 내 다가오는 매칭, 최근 경기.
  * 자세한 통계는 「통계」의 일이다(기록이 없는 사람에게 빈 카드 열두 장을 먼저 보이지 않는다).
+ * 기록이 0건이면 숫자 셋과 최근 경기 자리에 **예시 조각**(`HomeExample`)을, 10게임 전까지는 숫자 아래 다음 목표 한 줄을 그린다.
  */
 export default async function HomePage() {
     const supabase = await createClient()
@@ -58,6 +54,7 @@ export default async function HomePage() {
     // NTRP(경기로 움직이는 값)는 통계 화면과 같은 식으로 그 자리에서 계산한다 — 캐시(users.personal_ntrp)를 읽으면 두 화면의 숫자가 갈릴 수 있다
     const snapshot = replayPersonalRatings(explodePersonalMatchSets(toPersonalMatches(games, user.id)), me?.ntrp ?? null, () => undefined)
     const rating = snapshot.matchesPlayed > 0 ? snapshot.rating : me?.ntrp
+    const milestone = nextMilestone(summary.games)
 
     return (
         <PageContainer>
@@ -68,18 +65,14 @@ export default async function HomePage() {
                 <HomeEntryCard href={MATCH_NEW_PATH} icon={CalendarPlus} tone="match" title={NAV_LABEL.newMatch} description="일정을 잡고 함께 칠 사람을 모읍니다" />
             </div>
 
-            {summary.games === 0 ? (
-                <div className={cn(CARD_BASE, 'p-5')}>
-                    <p className={TYPO.h4}>첫 게임을 기록해 보세요</p>
-                    <p className={cn(TYPO.body2Muted, 'mt-1 break-keep')}>
-                        상대와 스코어만 넣으면 됩니다. 기록이 쌓이면 승률·강약점·랭킹이 채워집니다. 상대가 회원이 아니어도 괜찮습니다.
-                    </p>
-                </div>
-            ) : (
-                <div className="grid grid-cols-3 gap-3">
-                    <Stat label="게임" value={String(summary.games)} />
-                    <Stat label="승률" value={summary.winRate == null ? '-' : `${summary.winRate}%`} />
-                    <Stat label="NTRP" value={rating == null ? '-' : formatNtrp(rating, 2)} />
+            {summary.games > 0 && (
+                <div className="space-y-2">
+                    <div className="grid grid-cols-3 gap-3">
+                        <HomeStat label="게임" value={String(summary.games)} />
+                        <HomeStat label="승률" value={summary.winRate == null ? '-' : `${summary.winRate}%`} />
+                        <HomeStat label="NTRP" value={rating == null ? '-' : formatNtrp(rating, 2)} />
+                    </div>
+                    {milestone && <p className={cn(TYPO.body2Muted, 'px-1')}>{milestoneText(milestone)}</p>}
                 </div>
             )}
 
@@ -98,6 +91,8 @@ export default async function HomePage() {
                     </DataList>
                 )}
             </section>
+
+            {summary.games === 0 && <HomeExample today={todayIsoKst()} />}
 
             {games.length > 0 && (
                 <section className="space-y-3">

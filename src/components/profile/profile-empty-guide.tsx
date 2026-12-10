@@ -13,8 +13,8 @@ export function ProfileEmptyGuide() {
     return (
         <div className="space-y-3">
             <div className="space-y-0.5">
-                <p className="text-body font-semibold text-foreground">아직 기록한 경기가 없어요</p>
-                <p className="text-body2 text-muted-foreground break-keep">경기를 기록하면 승률·전적·NTRP 추이가 채워져요.</p>
+                <p className="text-body font-semibold text-foreground">아직 기록한 경기가 없습니다</p>
+                <p className="text-body2 text-muted-foreground break-keep">첫 게임을 기록하면 티어와 통계가 바로 채워집니다.</p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
                 <ActionButton href={RECORD_PATH} variant="solid" size="md">

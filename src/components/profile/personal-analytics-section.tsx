@@ -33,8 +33,8 @@ import { effectiveNtrp } from '@/lib/rating/display'
 import { todayIsoKst } from '@/lib/format'
 import { TYPO } from '@/lib/design/tokens'
 import { EmptyState } from '@/components/common/empty-state'
-import { ActionButton } from '@/components/common/action-button'
-import { NAV_LABEL, RECORD_PATH } from '@/lib/nav-items'
+import { StatsExample } from '@/components/stats/stats-example'
+import { RECORD_PATH } from '@/lib/nav-items'
 
 type Props = {
     bundle: AnalyticsBundle
@@ -52,17 +52,11 @@ type Props = {
 export async function PersonalAnalyticsSection({ bundle, me, viewer = 'self' }: Props) {
     const isSelf = viewer === 'self'
 
-    // 기록이 없으면 빈 카드 열두 장을 늘어놓지 않는다 — 무엇을 하면 채워지는지 한 장으로 말한다
+    // 기록이 없으면 빈 카드 열두 장을 늘어놓지 않는다 — 본인에게는 **예시 조각**으로 무엇이 채워지는지 보인다
+    // (안내와 [게임 기록하기]는 머리 카드가 한 번만 말한다). 남의 프로필은 한 줄
     if (bundle.personalGames.length === 0) {
-        return (
-            <EmptyState
-                size="md"
-                image="/empty/record-empty.svg"
-                title={isSelf ? '아직 기록한 경기가 없습니다' : '아직 기록된 경기가 없습니다'}
-                description={isSelf ? '경기를 기록하면 승률·강약점·맞대결·NTRP 추이가 여기에 채워집니다' : undefined}
-                actions={isSelf ? <ActionButton href={RECORD_PATH} variant="solid" size="md">+ {NAV_LABEL.record}</ActionButton> : undefined}
-            />
-        )
+        if (isSelf) return <StatsExample userId={me.id} today={todayIsoKst()} />
+        return <EmptyState size="md" image="/empty/record-empty.svg" title="아직 기록된 경기가 없습니다" />
     }
     // 집계는 전부 통계용 분해본(세트 1개 = 게임 1개)을 읽는다
     const games = { personalMatches: bundle.personalGames }

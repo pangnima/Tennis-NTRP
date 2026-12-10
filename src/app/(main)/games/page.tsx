@@ -9,7 +9,9 @@ import { LinkTabs } from '@/components/common/link-tabs'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { GameSessionBlock } from '@/components/games/game-session'
+import { GamesExample } from '@/components/games/games-example'
 import { formatTally } from '@/lib/design/outcome'
+import { todayIsoKst } from '@/lib/format'
 import { groupEditsBySession } from '@/lib/games/history'
 import {
     filterSessions, GAME_RESULT_FILTERS, GAME_ROLE_FILTERS, GAME_TYPE_FILTERS, GAMES_PAGE, groupGamesIntoSessions, groupSessionsByMonth,
@@ -68,12 +70,8 @@ export default async function GamesPage({ searchParams }: Props) {
                 actions={record}
             />
             {all.length === 0 ? (
-                <EmptyState
-                    size="md"
-                    title="아직 기록한 경기가 없습니다"
-                    description="오늘 친 경기를 한 장에 기록해 보세요. 상대가 회원이 아니어도 됩니다"
-                    actions={record}
-                />
+                // 예시 패널이 빈 상태를 겸한다 — 버튼은 헤더의 [+ 게임 기록하기] 하나
+                <GamesExample today={todayIsoKst()} />
             ) : (
                 <>
                     <LinkTabs

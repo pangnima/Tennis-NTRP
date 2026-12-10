@@ -10,6 +10,7 @@ import { StatsQuadGrid } from '@/components/stats/stats-quad-grid'
 import { aggregateRecentForm } from '@/lib/analytics/form'
 import { WEAK_PASSWORD_NOTICE } from '@/lib/auth/password-policy'
 import { TYPO } from '@/lib/design/tokens'
+import { milestoneText, nextMilestone } from '@/lib/games/milestones'
 import { NAV_LABEL, statsHref } from '@/lib/nav-items'
 import { fetchAnalyticsBundle } from '@/lib/queries/analytics'
 import { fetchUserById } from '@/lib/queries/users'
@@ -93,6 +94,7 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
     const personalRating = snapshot.matchesPlayed > 0
         ? { rating: snapshot.rating, provisional: snapshot.provisional, matchesPlayed: snapshot.matchesPlayed }
         : undefined
+    const milestone = snapshot.matchesPlayed > 0 ? nextMilestone(snapshot.matchesPlayed) : null
 
     return (
         <PageContainer>
@@ -113,6 +115,8 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
                     summary={deriveSummary(bundle.stats)}
                     recentForm={isSelf ? form : undefined}
                     personalRating={personalRating}
+                    self={isSelf}
+                    milestone={isSelf && milestone ? milestoneText(milestone) : undefined}
                 />
             </div>
             {isSelf && notice === WEAK_PASSWORD_NOTICE && <WeakPasswordNotice />}

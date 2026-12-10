@@ -43,7 +43,7 @@ export function StatsQuadCardEmpty({ matchType, recordHref }: Props) {
                 {/* 정적 SVG 장식 (빈 상태 일러스트 관례) */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={image} alt="" aria-hidden width={96} height={64} draggable={false} />
-                <p className="text-body2 text-foreground">아직 {MATCH_TYPE_LABELS[matchType]} 기록이 없어요</p>
+                <p className="text-body2 text-foreground">아직 {MATCH_TYPE_LABELS[matchType]} 기록이 없습니다</p>
             </div>
         </div>
     )

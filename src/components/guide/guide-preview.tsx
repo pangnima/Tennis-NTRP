@@ -1,4 +1,5 @@
 import { DataList } from '@/components/common/data-list'
+import { ExampleFrame } from '@/components/common/example-frame'
 import { TierIcon } from '@/components/common/tier-icon'
 import { GameSessionBlock } from '@/components/games/game-session'
 import { MatchCard } from '@/components/matches/match-card'
@@ -15,7 +16,7 @@ const LABEL: Record<NonNullable<GuideFlow['preview']>, string> = {
     tier: '티어와 점수 표시의 예시',
 }
 
-/** 「내가 만든 매칭」 줄은 바탕이 민트라 미리보기에서는 남이 만든 매칭으로 그린다(랜딩과 같다) */
+/** 미리보기에서는 남이 만든 매칭으로 그린다(랜딩과 같다 — 좁은 조각에서 제목 뒤 「호스트」 칩 자리를 아낀다) */
 const PREVIEW_MATCHES = FIXTURE_MATCHES.map((match) => ({ ...match, hosted: false }))
 
 function TierSample() {
@@ -33,17 +34,14 @@ function TierSample() {
 
 /**
  * 절 아래의 **실제 화면 조각** — 랜딩의 기능 타일과 같은 방식(픽스처로 그린 실제 컴포넌트, 캡처가 아니라 화면이 바뀌면 따라온다).
- * 목록 조각은 아래 가장자리에서 잘린다. `inert`가 클릭·포커스·읽기를 끊어 sr-only 한 줄이 설명을 맡는다.
+ * 목록 조각은 아래 가장자리에서 잘린다. 클릭·포커스·읽기는 `ExampleFrame`이 끊고 sr-only 한 줄이 설명을 맡는다.
  */
 export function GuidePreview({ kind }: { kind: NonNullable<GuideFlow['preview']> }) {
     return (
-        <>
-            <p className="sr-only">{LABEL[kind]}</p>
-            <div inert aria-hidden className={cn('pointer-events-none select-none overflow-hidden', kind !== 'tier' && 'max-h-52')}>
-                {kind === 'match' && <DataList>{PREVIEW_MATCHES.map((match) => <MatchCard key={match.id} match={match} />)}</DataList>}
-                {kind === 'record' && <DataList grouped><GameSessionBlock session={FIXTURE_SESSION} viewerId={FIXTURE_VIEWER_ID} /></DataList>}
-                {kind === 'tier' && <TierSample />}
-            </div>
-        </>
+        <ExampleFrame label={LABEL[kind]} className={cn(kind !== 'tier' && 'max-h-52')}>
+            {kind === 'match' && <DataList>{PREVIEW_MATCHES.map((match) => <MatchCard key={match.id} match={match} />)}</DataList>}
+            {kind === 'record' && <DataList grouped><GameSessionBlock session={FIXTURE_SESSION} viewerId={FIXTURE_VIEWER_ID} /></DataList>}
+            {kind === 'tier' && <TierSample />}
+        </ExampleFrame>
     )
 }

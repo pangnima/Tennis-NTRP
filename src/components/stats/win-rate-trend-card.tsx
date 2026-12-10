@@ -23,6 +23,8 @@ export type YearTrend = {
 
 type Props = {
     years: YearTrend[]   // 내림차순(최신 연도 먼저)
+    /** 처음 열리는 탭 — 기본 월간. 예시 조각은 누를 수 없어 가로 스크롤이 없는 일간(요일별)으로 연다 */
+    defaultMode?: Mode
 }
 
 type Mode = 'daily' | 'weekly' | 'monthly'
@@ -34,8 +36,8 @@ const OPTIONS: { value: Mode; label: string }[] = [
 ]
 
 // 내 승률 추이 — 연도 스코프 + 일간/주간/월간 토글. 데이터는 서버에서 연도별로 집계해 전달, 클라에서 전환만.
-export function WinRateTrendCard({ years }: Props) {
-    const [mode, setMode] = useState<Mode>('monthly')
+export function WinRateTrendCard({ years, defaultMode = 'monthly' }: Props) {
+    const [mode, setMode] = useState<Mode>(defaultMode)
     const [year, setYear] = useState<number>(years[0]?.year ?? 0)
 
     const current = years.find((y) => y.year === year) ?? years[0]

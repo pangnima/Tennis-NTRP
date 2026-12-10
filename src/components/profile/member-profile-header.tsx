@@ -24,14 +24,18 @@ type Props = {
     recentForm?: RecentFormResult
     /** 경기로 움직인 NTRP — 게임이 있을 때만. 있으면 티어 방패가 승률 링 자리를 맡는다 */
     personalRating?: { rating: number; provisional: boolean }
+    /** 본인 화면 — 0게임이면 [게임 기록하기] 안내를 그린다(남의 프로필에서는 내 일이 아니다) */
+    self?: boolean
+    /** 막 시작한 본인의 다음 목표 한 줄(「랭킹까지 2게임 남았습니다」) — 티어 막대 아래 */
+    milestone?: string
 }
 
 const handLabel: Record<User['dominantHand'], string> = { right: `${HAND_LABEL.right}잡이`, left: `${HAND_LABEL.left}잡이` }
 
-export function MemberProfileHeader({ user, summary, recentForm, personalRating }: Props) {
+export function MemberProfileHeader({ user, summary, recentForm, personalRating, self = false, milestone }: Props) {
     const tier = personalRating ? getTier(personalRating.rating) : null
-    // 0경기면 '0 경기' 대신 빈 상태 안내 + CTA
-    const isEmptyGuide = !!summary && summary.wins + summary.losses + summary.draws === 0
+    // 0게임이면 빈 승률 링(「–」·승 0 패 0)과 '0 게임' 줄을 그리지 않는다 — 본인에게는 안내 + CTA 하나
+    const noGames = !!summary && summary.wins + summary.losses + summary.draws === 0
     // NTRP 배지: 경기로 움직인 값이 넘어오면 그 값(소수 2자리 — 홈과 같다), 없으면 공개 NTRP(1자리).
     // 값이 안 넘어오는 경우에 통계 비공개 회원의 남의 화면이 있다 — 캐시(개인 NTRP)가 새지 않게 `derivePublicNtrp`로 가입 값만 보인다
     const ntrpDisplay = personalRating ? formatNtrp(personalRating.rating, 2) : formatNtrp(derivePublicNtrp(user) ?? user.ntrp)
@@ -53,7 +57,7 @@ export function MemberProfileHeader({ user, summary, recentForm, personalRating 
                         )}
                     </div>
                 ) : (
-                    summary && <WinRateRing wins={summary.wins} losses={summary.losses} draws={summary.draws} />
+                    summary && !noGames && <WinRateRing wins={summary.wins} losses={summary.losses} draws={summary.draws} />
                 )}
 
                 {/* 정보 영역 */}
@@ -86,11 +90,12 @@ export function MemberProfileHeader({ user, summary, recentForm, personalRating 
                         <div className="space-y-1">
                             <p className="text-caption font-medium text-muted-foreground">티어</p>
                             <ProfileTierProgress rating={personalRating.rating} provisional={personalRating.provisional} />
+                            {milestone && <p className="text-caption text-muted-foreground">{milestone}</p>}
                         </div>
                     )}
 
-                    {isEmptyGuide ? (
-                        <ProfileEmptyGuide />
+                    {noGames ? (
+                        self && <ProfileEmptyGuide />
                     ) : (
                         <>
                             {summary && <ProfileSummaryRow {...summary} />}

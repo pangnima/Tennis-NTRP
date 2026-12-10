@@ -7,6 +7,7 @@
  * 가이드 화면이 그 부분을 이름표 모양으로 그린다(`splitGuideText`). 수치·기간은 코드의 규칙에서 옮긴다.
  * 설명해야 할 것이 늘면 화면을 먼저 의심한다(설계 원칙 ④).
  */
+import { RANKING_MIN_GAMES } from '@/lib/games/milestones'
 import { MATCH_NEW_PATH, NAV_LABEL, RECORD_PATH, STATS_PATH } from '@/lib/nav-items'
 
 export type GuideStep = { title: string; body: string }
@@ -102,7 +103,7 @@ export const GUIDE_FLOWS: GuideFlow[] = [
             { title: '한 게임 = 스코어 하나', body: '6:4, 3:6으로 두 번 쳤으면 2게임 1승 1패입니다.' },
             { title: 'NTRP', body: '가입 때 고른 값에서 출발해, 상대의 NTRP와 승패로 게임마다 오르내립니다.' },
             { title: '티어와 점수', body: '티어는 NTRP를 0.5씩 묶은 이름이고, 점수(P)는 티어 안의 위치입니다. 100P가 되면 다음 티어로 올라갑니다.' },
-            { title: NAV_LABEL.ranking, body: '5게임 이상 뛴 회원이 티어와 점수 순으로 오릅니다. 단식과 복식을 따로 봅니다.' },
+            { title: NAV_LABEL.ranking, body: `${RANKING_MIN_GAMES}게임 이상 뛴 회원이 티어와 점수 순으로 오릅니다. 단식과 복식을 따로 봅니다.` },
         ],
     },
 ]
