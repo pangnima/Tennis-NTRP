@@ -2,12 +2,13 @@ export const CARD_BASE = 'rounded-lg border border-border bg-card'
 export const CARD_HOVER = 'hover:bg-muted/50 transition-colors'
 
 /**
- * 시맨틱 타이포 스케일 — 8레벨 + 배지 예외 (docs/design-system.md §3).
- * 사이즈·줄간격·자간은 globals.css @theme 토큰(text-display/h1~h4/body/body2/caption/micro)이 담당하고,
+ * 시맨틱 타이포 스케일 — 9레벨 + 배지 예외 (docs/design-system.md §3).
+ * 사이즈·줄간격·자간은 globals.css @theme 토큰(text-hero/display/h1~h4/body/body2/caption/micro)이 담당하고,
  * 여기서는 굵기·색상만 조합한다. 원칙: 태그는 문서 아웃라인, 클래스는 시각 레벨.
  *
  * | 레벨    | 모바일→데스크톱 | 용도                               |
- * | display | 36→48px         | 랜딩 최상단 카피                   |
+ * | hero    | 36→72px         | 랜딩(`/`) 헤드라인 — 그 화면에 한 번 |
+ * | display | 36→48px         | 랜딩 타일의 큰 문장                |
  * | h1      | 28→36px         | 페이지 대제목 (PageHeader)         |
  * | h2      | 24→28px         | 문서형 화면(랜딩·가이드·인증) 주요 섹션 |
  * | h3      | 20→24px         | 앱 화면 페이지 내 섹션 헤더        |
@@ -18,6 +19,7 @@ export const CARD_HOVER = 'hover:bg-muted/50 transition-colors'
  * | micro   | 11px (예외)     | 배지·카운트 전용 — 본문 금지       |
  */
 export const TYPO = {
+    hero: 'text-hero font-black text-foreground',
     display: 'text-display font-extrabold text-foreground',
     h1: 'text-h1 font-bold text-foreground',
     h2: 'text-h2 font-bold text-foreground',
@@ -45,7 +47,8 @@ export const TYPO = {
  * `use`가 **자리 규칙**이다: 크기는 자리가 정하고, 한 줄(행) 안에서는 크기 단계 하나만 쓴다(필·칩 제외).
  */
 export const TYPO_SCALE: ReadonlyArray<{ token: keyof typeof TYPO; size: string; use: string }> = [
-    { token: 'display', size: '36→48px', use: '랜딩 최상단 카피' },
+    { token: 'hero', size: '36→72px', use: '랜딩(`/`) 헤드라인 — 그 화면에 한 번' },
+    { token: 'display', size: '36→48px', use: '랜딩 타일의 큰 문장' },
     { token: 'h1', size: '28→36px', use: '페이지 제목 — PageHeader만' },
     { token: 'h2', size: '24→28px', use: '문서형 화면(랜딩·가이드·약관)의 섹션' },
     { token: 'h3', size: '20→24px', use: '앱 화면의 섹션 제목(h2 태그)' },

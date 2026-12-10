@@ -90,15 +90,19 @@
   --radius-lg: 0.5rem;   /* 8px — 칸·카드·패널 */
   --radius-xl: 0.75rem;  /* 12px — 팝업 */
   --radius-2xl: 0.75rem;
-  --radius-3xl: 1rem;
+  --radius-3xl: 1rem;    /* 16px — 벤토 타일(랜딩 `/`만) */
   --radius-4xl: 1rem;
 }
 
 /* ── 타이포 스케일 (docs/design-system.md §3) ──────────────────────────────
    Display/H1~H4는 clamp()로 360→1024px 구간 유동(rem 항 포함 — 브라우저 확대 대응),
    Body/Body2/Caption은 고정. weight는 토큰에 굽지 않고 TYPO(lib/design/tokens.ts)에서 지정.
+   Hero만 360→1440px 구간에서 자란다(랜딩 헤드라인 — 넓은 화면에서 타일을 채운다).
    text-micro는 배지·카운트 전용 예외 — 본문·라벨에 사용 금지. */
 @theme {
+  --text-hero: clamp(2.25rem, 3.333vw + 1.5rem, 4.5rem); /* 36→72px — 랜딩 헤드라인 전용 */
+  --text-hero--line-height: 1.12;
+  --text-hero--letter-spacing: -0.03em;
   --text-display: clamp(2.25rem, 1.8vw + 1.85rem, 3rem); /* 36→48px */
   --text-display--line-height: 1.2;
   --text-display--letter-spacing: -0.02em;

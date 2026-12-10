@@ -6,11 +6,11 @@ import { describe, expect, it } from 'vitest'
 import { TEXT_TONE, TEXT_TONES, TYPO, TYPO_SCALE } from './tokens'
 
 /**
- * 타이포 단계의 회귀 가드. 크기는 globals.css의 아홉 단계뿐이고(display·h1~h4·body·body2·caption·micro),
+ * 타이포 단계의 회귀 가드. 크기는 globals.css의 열 단계뿐이고(hero·display·h1~h4·body·body2·caption·micro),
  * 화면은 그 밖의 크기를 쓰지 않는다. `components/ui`는 shadcn 생성물이라 예외다.
  */
 const SRC = path.resolve(__dirname, '../..')
-const STEPS = ['display', 'h1', 'h2', 'h3', 'h4', 'body', 'body2', 'caption', 'micro']
+const STEPS = ['hero', 'display', 'h1', 'h2', 'h3', 'h4', 'body', 'body2', 'caption', 'micro']
 
 function walk(dir: string): string[] {
     return readdirSync(dir).flatMap((name) => {
@@ -22,7 +22,7 @@ function walk(dir: string): string[] {
 const files = walk(SRC).filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) && !f.includes(`${path.sep}components${path.sep}ui${path.sep}`))
 
 describe('타이포 단계', () => {
-    it('globals.css에 아홉 단계가 모두 정의돼 있다', () => {
+    it('globals.css에 열 단계가 모두 정의돼 있다', () => {
         const css = readFileSync(path.join(SRC, 'app/globals.css'), 'utf8')
         for (const step of STEPS) expect(css, step).toMatch(new RegExp(`--text-${step}:`))
     })

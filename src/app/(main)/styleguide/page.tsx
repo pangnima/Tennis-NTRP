@@ -50,7 +50,7 @@ export default function StyleguidePage() {
                 <ColorSwatches />
             </Section>
 
-            <Section title="글자 단계" summary="크기는 아홉 단계입니다. 자리가 단계를 정하고, 한 줄(행) 안에서는 크기 하나만 씁니다 — 위계는 굵기와 색으로 만듭니다(필·칩 제외).">
+            <Section title="글자 단계" summary="크기는 열 단계입니다. 자리가 단계를 정하고, 한 줄(행) 안에서는 크기 하나만 씁니다 — 위계는 굵기와 색으로 만듭니다(필·칩 제외).">
                 <div className={cn(CARD_BASE, 'divide-y divide-border')}>
                     {TYPO_SCALE.map((row) => (
                         <div key={row.token} className="grid items-baseline gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[8rem_5rem_minmax(0,1fr)_minmax(0,16rem)]">

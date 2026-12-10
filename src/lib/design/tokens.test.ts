@@ -4,7 +4,7 @@ import { FIELD_LABEL, FIELD_SELECT_TRIGGER, fieldClass, fieldMessageClass } from
 
 import { EMPTY_BLOCK, TYPO } from './tokens'
 
-const SEMANTIC_TOKEN = /(?:^|\s)text-(display|h[1-4]|body2?|caption|micro)(?=\s|$)/g
+const SEMANTIC_TOKEN = /(?:^|\s)text-(hero|display|h[1-4]|body2?|caption|micro)(?=\s|$)/g
 const BANNED_SIZE = /\btext-(xs|sm|base|lg|xl|\dxl|\[[^\]]+\])\b/
 
 describe('TYPO 시맨틱 타이포 토큰', () => {
