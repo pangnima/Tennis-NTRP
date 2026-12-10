@@ -219,7 +219,8 @@ export async function logoutAction() {
     // 이 기기만 — `signOut()`의 기본값은 모든 기기(global)라, 휴대폰에서 로그아웃하면 PC까지 끊겼다(12-01)
     await supabase.auth.signOut({ scope: 'local' })
     revalidatePath('/', 'layout')
-    redirect('/login')
+    // 착지는 랜딩(12-10) — 첫 화면에 로그인 타일이 있다. `/login`은 「로그인해야 갈 곳」이 있을 때(`next`·알림 문구)의 문이다
+    redirect('/')
 }
 
 const AVATAR_EXTENSIONS = ['png', 'jpg', 'webp'] as const
