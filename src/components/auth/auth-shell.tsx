@@ -22,7 +22,9 @@ const WIDTH = { sm: 'max-w-sm', md: 'max-w-md' } as const
 
 /**
  * 인증 화면(로그인·가입·아이디/비밀번호 찾기·재설정)의 틀 — 랜딩 벤토와 같은 사진 타일(12-10).
- * 넓은 화면: 가운데 1024px 한 판(12-10 — 화면 절반을 채운 사진이 너무 넓었다) — 왼쪽 5/11 = 따라오는 사진 카드(높이 최대 800px, 로고 + 한 줄), 오른쪽 = 폼. 페이지 전체가 한 그릇으로 스크롤한다(스크롤 막대가 화면 가운데 서지 않게).
+ * 넓은 화면: 가운데 1024px 한 판(12-10 — 화면 절반을 채운 사진이 너무 넓었다) — 왼쪽 5/11 = **화면 위아래를 채우고 멈춰 있는 사진 카드**(로고 + 한 줄),
+ * 오른쪽 = 폼. 폼은 가운데 정렬하지 않고 **위에 붙여** 제목이 사진 카드의 로고와 같은 줄에서 시작한다(오너 12-10 — 높이가 다른 두 덩어리가
+ * 각자 가운데 정렬되어 어긋나 보였다). 페이지 전체가 한 그릇으로 스크롤하고(스크롤 막대가 화면 가운데 서지 않게) 사진 카드는 그대로 있다.
  * 좁은 화면: 폼 위에 낮은 사진 띠 + 로고, 긴 폼이면 띠도 함께 올라간다.
  * 스크롤 그릇과 가운데 정렬 그릇을 나눈다(RS-3), 스크롤 그릇은 `relative`(sr-only가 문서를 늘리지 않게 — H15).
  * 사진은 먼저 받지 않는다(`preload` 없음 — 폼 화면의 주인은 폼이고, 넓은 화면과 좁은 화면이 다른 크기를 골라 미리 받은 것이 버려졌다).
@@ -32,8 +34,8 @@ export function AuthShell({ photo, caption, position, width = 'sm', children }: 
     return (
         <div className="relative h-full overflow-y-auto">
             <div className="mx-auto grid min-h-full w-full lg:max-w-5xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16 lg:px-6">
-                <div className="sticky top-0 hidden h-dvh items-center py-6 lg:flex">
-                    <div className="relative flex h-full max-h-[50rem] w-full flex-col justify-between overflow-hidden rounded-2xl p-8">
+                <div className="sticky top-0 hidden h-dvh py-3 lg:block">
+                    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl p-8">
                         <PhotoBackdrop slot={photo} decorative sizes="440px" position={position} scrim="bg-linear-to-b from-background/70 via-background/20 to-background/80" />
                         <Link href="/" className="relative inline-flex self-start" aria-label="ntrp.me 홈">
                             <BrandLogo size="md" />
@@ -42,7 +44,7 @@ export function AuthShell({ photo, caption, position, width = 'sm', children }: 
                     </div>
                 </div>
 
-                <div className="flex min-h-full flex-col px-3 pt-3 pb-10 lg:justify-center lg:px-0 lg:py-10">
+                <div className="flex min-h-full flex-col px-3 pt-3 pb-10 lg:px-0 lg:pt-11 lg:pb-16">
                     <div className="relative h-36 shrink-0 overflow-hidden rounded-2xl lg:hidden">
                         <PhotoBackdrop slot={photo} decorative sizes="100vw" position="object-[50%_70%]" scrim="bg-background/40" />
                         <Link href="/" className="absolute top-4 left-4 inline-flex" aria-label="ntrp.me 홈">
