@@ -18,7 +18,7 @@ const SIDE = 300
 const INNER_HEIGHT = OG.size.height - PAD * 2
 const PHOTO_HEIGHT = 250
 const TILE = { display: 'flex', borderRadius: 28, overflow: 'hidden', background: OG.tile } as const
-const HEADLINE = ['오늘 친 테니스,', '전적으로', '남기세요']
+const HEADLINE = ['오늘 경기한', '기록,', '전적으로', '남기세요']
 
 export default async function OpengraphImage() {
     const [font, clay, grass] = await Promise.all([loadOgFont(), loadOgPhoto('og-clay'), loadOgPhoto('og-grass')])

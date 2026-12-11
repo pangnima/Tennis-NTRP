@@ -29,7 +29,7 @@ export function HeroTile({ className }: { className?: string }) {
             />
             <div className="relative flex flex-1 flex-col justify-end p-5 pt-12 lg:justify-center lg:p-10">
                 <h1 className={cn(TYPO.hero, 'break-keep')}>
-                    오늘 친 테니스,
+                    오늘 경기한 기록,
                     <br />
                     전적으로 남기세요
                 </h1>
