@@ -22,14 +22,16 @@ async function recomputeOne(supabase: SupabaseClient<Database>, userId: string):
     const snap = replayPersonalRatings(matches, ntrpById.get(userId) ?? null, (id) => ntrpById.get(id))
     // 표시용 3자리로 반올림해 캐시한다 — 원값(배정밀도)을 그대로 두면 이 값을 읽는 스냅샷·라벨에 긴 소수가 샌다
     const personalNtrp = snap.matchesPlayed > 0 ? roundRating(snap.rating) : null
-    await supabase.from('users').update({ personal_ntrp: personalNtrp }).eq('id', userId)
+    // 칸(티어 × 3 + 단계)은 강등 완충 때문에 값만으로는 알 수 없다 — 같은 재생의 결과를 함께 캐시한다(0123)
+    const personalStep = snap.matchesPlayed > 0 ? snap.rung : null
+    await supabase.from('users').update({ personal_ntrp: personalNtrp, personal_step: personalStep }).eq('id', userId)
 }
 
 /**
- * 게임을 기록·수정·삭제한 뒤 **참가 회원 전원**의 레이팅 캐시(`users.personal_ntrp`)를 다시 계산한다.
- * 랭킹과 다음 게임의 NTRP 스냅샷이 이 캐시를 읽으므로 행동한 사람 것만 고치면 남의 값이 낡는다.
+ * 게임을 기록·수정·삭제한 뒤 **참가 회원 전원**의 레이팅 캐시(`users.personal_ntrp` · 티어 사다리의 칸 `personal_step`)를 다시 계산한다.
+ * 랭킹·참가자 표와 다음 게임의 NTRP 스냅샷이 이 캐시를 읽으므로 행동한 사람 것만 고치면 남의 값이 낡는다.
  *
- * **service_role 키(`SUPABASE_SERVICE_ROLE_KEY`)가 꼭 있어야 한다**(0103) — `personal_ntrp`는 회원이 스스로 고칠 수 없게
+ * **service_role 키(`SUPABASE_SERVICE_ROLE_KEY`)가 꼭 있어야 한다**(0103) — `personal_ntrp`·`personal_step`은 회원이 스스로 고칠 수 없게
  * DB 트리거(`guard_user_protected_columns`)가 잠갔다. 랭킹이 읽는 값이라 본인 세션으로 쓰게 두면 누구나 자기 레이팅을 올린다.
  * 키가 없으면 아무것도 갱신되지 않는다(백필 `npm run db:backfill-personal-ntrp`가 따라잡는다).
  * best-effort — 실패해도 이미 저장된 게임은 그대로다. 다음 쓰기나 백필이 따라잡는다.

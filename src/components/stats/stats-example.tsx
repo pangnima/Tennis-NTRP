@@ -13,7 +13,7 @@ import { buildSampleStats, type SampleStats } from '@/lib/examples/sample-stats'
 import { cn } from '@/lib/utils'
 
 const POINTS: readonly ExamplePoint[] = [
-    { icon: Medal, name: '티어와 점수', text: 'NTRP가 게임마다 움직이고, 티어 안의 위치가 점수로 보입니다' },
+    { icon: Medal, name: '티어와 점수', text: 'NTRP가 게임마다 움직이고, 티어의 단계와 점수로 지금 위치가 보입니다' },
     { icon: Swords, name: '상대별 전적', text: '라이벌·파트너·1:1 맞대결로 정리됩니다' },
     { icon: Activity, name: '강점 · 약점', text: '표면·상대 수준·최근 흐름으로 진단합니다' },
 ]

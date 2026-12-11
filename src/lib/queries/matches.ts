@@ -11,9 +11,9 @@ export type MatchMember = OpponentCandidate & { role: 'host' | 'player'; deleted
 /** 참가 신청자 — 호스트가 승인을 고를 때 보는 값(참가자 행과 같은 모양) */
 export type MatchApplicant = OpponentCandidate & { deleted: boolean; appliedAt: string }
 
-const PERSON_COLUMNS = 'id, name, nickname, profile_image, ntrp, personal_ntrp, stats_hidden, dominant_hand, gender, deleted_at'
+const PERSON_COLUMNS = 'id, name, nickname, profile_image, ntrp, personal_ntrp, personal_step, stats_hidden, dominant_hand, gender, deleted_at'
 type PersonRow = {
-    id: string; name: string; nickname: string; profile_image: string | null; ntrp: number | null; personal_ntrp: number | null
+    id: string; name: string; nickname: string; profile_image: string | null; ntrp: number | null; personal_ntrp: number | null; personal_step: number | null
     stats_hidden: boolean; dominant_hand: string | null; gender: string | null; deleted_at: string | null
 }
 
@@ -26,6 +26,7 @@ function toPerson(u: PersonRow): OpponentCandidate & { deleted: boolean } {
         profileImage: u.profile_image ?? undefined,
         ntrp: u.ntrp ?? undefined,
         personalNtrp: u.personal_ntrp ?? undefined,
+        personalStep: u.personal_step ?? undefined,
         statsHidden: u.stats_hidden,
         dominantHand: toDominantHand(u.dominant_hand),
         gender: u.gender === 'male' || u.gender === 'female' ? u.gender : undefined,

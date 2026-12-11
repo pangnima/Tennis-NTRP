@@ -16,7 +16,7 @@ export function effectiveNtrp(u: { ntrp: number; personalNtrp?: number }): numbe
 /**
  * NTRP 숫자 표시 — 자릿수는 둘뿐이다: 가입 때 고른 값·비회원 값·게임의 스냅샷은 1자리(「3.5」),
  * **경기로 움직이는 내 NTRP**(홈의 숫자 셋·통계 머리의 칩)는 2자리(「2.54」 — 한 경기의 변화 ±0.03이 보인다).
- * 화면은 이 값을 「레이팅」이라 부르지 않는다(숫자 = NTRP · 구간 이름 = 티어 · 티어 안 위치 = 점수 P). 랭킹은 숫자 없이 티어 + 점수만 보인다.
+ * 화면은 이 값을 「레이팅」이라 부르지 않는다(숫자 = NTRP · 구간 이름 = 티어와 단계 「골드 중」 · 그 단계 안 위치 = 점수 P). 랭킹은 숫자 없이 티어 + 점수만 보인다.
  */
 export function formatNtrp(value: number, digits = 1): string {
     return value.toFixed(digits)

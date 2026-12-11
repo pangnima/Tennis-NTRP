@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { PersonalMatch, PersonalMatchWinner, PersonalMatchSetScore } from '@/types'
 import { replayPersonalRatings, resolveOpponentRating } from './personal-rating'
 import { DEFAULT_RATING, MIN_RATING, MAX_RATING, PROVISIONAL_THRESHOLD } from './elo'
+import { rungLabel, rungOf } from './tier'
 
 // 개인 경기 생성 헬퍼 (레이팅 계산에 필요한 최소 필드).
 function pm(over: Partial<PersonalMatch> & { id: string; playedAt: string; winner: PersonalMatchWinner }): PersonalMatch {
@@ -181,5 +182,50 @@ describe('replayPersonalRatings — 경계 클램프', () => {
         const snap = replayPersonalRatings(wins, 6.5, noResolver)
         expect(snap.rating).toBeLessThanOrEqual(MAX_RATING)
         expect(snap.rating).toBeGreaterThanOrEqual(MIN_RATING)
+    })
+})
+
+describe('replayPersonalRatings — 칸(티어 · 단계) 추적', () => {
+    /** 같은 수준(2.5) 상대와 6:4 — 결과만 바꿔 가며 */
+    const series = (results: PersonalMatchWinner[]): PersonalMatch[] =>
+        results.map((winner, i) =>
+            pm({
+                id: `g${i}`, playedAt: `2025-04-${String(i + 1).padStart(2, '0')}`, winner, opponentNtrp: 2.5,
+                setScores: [winner === 'me' ? { me: 6, opp: 4 } : { me: 4, opp: 6 }],
+            }),
+        )
+
+    it('게임이 없으면 가입 값의 칸 — 2.5는 「골드 중」', () => {
+        const snap = replayPersonalRatings([], 2.5, noResolver)
+        expect(rungLabel(snap.rung)).toBe('골드 중')
+    })
+
+    it('기록 줄의 칸은 이어진다(앞 게임의 뒤 = 다음 게임의 앞)', () => {
+        const snap = replayPersonalRatings(series(['me', 'me', 'opponent', 'me', 'opponent', 'opponent']), 2.5, noResolver)
+        expect(snap.history[0].rungBefore).toBe(rungOf(2.5))
+        snap.history.slice(1).forEach((h, i) => expect(h.rungBefore).toBe(snap.history[i].rungAfter))
+        expect(snap.rung).toBe(snap.history.at(-1)?.rungAfter)
+    })
+
+    it('승급한 뒤 한 판 져도 칸을 지킨다 — 값의 칸은 내려갔어도', () => {
+        // 잠정기(K 0.10)의 6:4 승 두 번 = 약 +65P → 「골드 상」. 바로 한 판 지면 하한 아래로 내려가지만 완충(40P) 안이다
+        const snap = replayPersonalRatings(series(['me', 'me', 'opponent']), 2.5, noResolver)
+        const [, promoted, lost] = snap.history
+        expect(rungLabel(promoted.rungAfter)).toBe('골드 상')
+        expect(rungOf(lost.ratingAfter)).toBeLessThan(lost.rungAfter)
+        expect(rungLabel(lost.rungAfter)).toBe('골드 상')
+        expect(snap.rung).toBe(lost.rungAfter)
+    })
+
+    it('완충보다 더 내려가면 강등한다', () => {
+        const snap = replayPersonalRatings(series(['me', 'me', 'opponent', 'opponent']), 2.5, noResolver)
+        expect(rungLabel(snap.history[2].rungAfter)).toBe('골드 상')
+        expect(rungLabel(snap.rung)).toBe('골드 중')
+        expect(snap.rung).toBe(rungOf(snap.rating))
+    })
+
+    it('가입 값에서 첫 게임을 져도 강등하지 않는다(가운데 단계의 50P에서 출발)', () => {
+        const snap = replayPersonalRatings(series(['opponent']), 2.5, noResolver)
+        expect(rungLabel(snap.rung)).toBe('골드 중')
     })
 })

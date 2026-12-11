@@ -14,6 +14,7 @@ import {
     MAX_RATING,
     PROVISIONAL_THRESHOLD,
 } from './elo'
+import { nextRung, rungOf } from './tier'
 
 export type PersonalRatingPoint = {
     matchId: string
@@ -22,10 +23,15 @@ export type PersonalRatingPoint = {
     ratingAfter: number
     delta: number
     oppRating: number // 적용된 상대 레이팅 (디버깅/표시 선택)
+    /** 이 게임 전·후에 지키던 칸(티어 × 3 + 단계) — 강등 완충 때문에 값만으로는 알 수 없다(`nextRung`) */
+    rungBefore: number
+    rungAfter: number
 }
 
 export type PersonalRatingSnapshot = {
     rating: number
+    /** 지금 칸 — 게임이 없으면 시작 값의 칸. `users.personal_step`에 캐시한다 */
+    rung: number
     matchesPlayed: number
     provisional: boolean
     history: PersonalRatingPoint[]
@@ -132,6 +138,7 @@ export function replayPersonalRatings(
     })
 
     let rating = start
+    let rung = rungOf(start)
     let matchesPlayed = 0
     const history: PersonalRatingPoint[] = []
 
@@ -152,6 +159,8 @@ export function replayPersonalRatings(
         const delta = computeMatchDelta({ selfRating: selfSide, oppRating, selfScore, k, margin })
         const after = clampRating(before + delta)
 
+        const rungBefore = rung
+        rung = nextRung(rungBefore, after)
         rating = after
         matchesPlayed += 1
         history.push({
@@ -161,11 +170,14 @@ export function replayPersonalRatings(
             ratingAfter: after,
             delta: after - before,
             oppRating,
+            rungBefore,
+            rungAfter: rung,
         })
     }
 
     return {
         rating,
+        rung,
         matchesPlayed,
         provisional: matchesPlayed < PROVISIONAL_THRESHOLD,
         history,

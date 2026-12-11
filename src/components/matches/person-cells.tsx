@@ -7,7 +7,7 @@ import { UserAvatar } from '@/components/common/user-avatar'
 import { TYPO } from '@/lib/design/tokens'
 import { derivePublicNtrp } from '@/lib/personal-matches/ntrp'
 import { GENDER_SHORT_LABEL } from '@/lib/profile/signup-fields'
-import { getTier, TIER_LABELS } from '@/lib/rating/tier'
+import { cachedRung, rungLabel, tierOfRung } from '@/lib/rating/tier'
 import type { OpponentCandidate } from '@/lib/queries/users'
 import { cn } from '@/lib/utils'
 import { formatNtrp } from '@/lib/rating/display'
@@ -43,21 +43,21 @@ export function PersonCell({ person }: { person: Person }) {
 }
 
 /**
- * NTRP + 티어 — 티어는 경기로 움직인 NTRP를 0.5 폭으로 묶은 이름이라 NTRP와 같은 숫자다. 그래서 열을 따로 두지 않고 한 칸에 붙인다.
+ * NTRP + 티어(「골드 중」) — 티어·단계는 경기로 움직인 NTRP를 묶은 이름이라 NTRP와 같은 숫자다. 그래서 열을 따로 두지 않고 한 칸에 붙인다.
+ * 이름은 지키고 있는 칸(캐시 `personal_step`)에서 읽는다 — 강등 완충 중이면 값의 칸보다 한 칸 위다.
  * 경기 기록이 없는 회원(가입 때 고른 값뿐 — 티어가 뜻이 없다)과 통계 비공개 회원(개인 NTRP가 새면 안 된다)은 티어를 그리지 않는다.
  */
 export function NtrpTierCell({ person, label = false }: { person: Person; label?: boolean }) {
     const ntrp = derivePublicNtrp(person)
-    const showTier = person.personalNtrp != null && !person.statsHidden
-    const tier = showTier ? getTier(person.personalNtrp as number) : null
+    const rung = person.personalNtrp != null && !person.statsHidden ? cachedRung(person.personalNtrp, person.personalStep) : null
     return (
         <span className={cn(TYPO.body2, 'inline-flex items-center gap-1.5 tabular-nums')}>
             {label && <span className="text-muted-foreground">NTRP</span>}
             {ntrp == null ? '-' : formatNtrp(ntrp)}
-            {tier && (
+            {rung !== null && (
                 <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                    <TierIcon tier={tier} size={16} />
-                    <span className="text-caption">{TIER_LABELS[tier]}</span>
+                    <TierIcon tier={tierOfRung(rung)} size={16} />
+                    <span className="text-caption">{rungLabel(rung)}</span>
                 </span>
             )}
         </span>

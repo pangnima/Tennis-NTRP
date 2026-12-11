@@ -8,7 +8,7 @@ import { TYPO } from '@/lib/design/tokens'
 import type { GuideFlow } from '@/lib/guide/content'
 import { FIXTURE_MATCHES, FIXTURE_NTRP, FIXTURE_SESSION, FIXTURE_VIEWER_ID } from '@/lib/guide/fixtures'
 import { formatNtrp } from '@/lib/rating/display'
-import { getTierProgress, TIER_LABELS, TIER_TEXT } from '@/lib/rating/tier'
+import { getTierProgress, rungOf, TIER_TEXT } from '@/lib/rating/tier'
 import { cn } from '@/lib/utils'
 
 const LABEL: Record<NonNullable<GuideFlow['preview']>, string> = {
@@ -21,13 +21,13 @@ const LABEL: Record<NonNullable<GuideFlow['preview']>, string> = {
 const PREVIEW_MATCHES = FIXTURE_MATCHES.map((match) => ({ ...match, hosted: false }))
 
 function TierSample() {
-    const { tier, points } = getTierProgress(FIXTURE_NTRP)
+    const { tier, label, points } = getTierProgress(FIXTURE_NTRP, rungOf(FIXTURE_NTRP))
     return (
         <div className="max-w-xs space-y-3 py-2">
             <div className="flex items-center gap-3">
                 <TierIcon tier={tier} size={48} />
                 <p className="flex flex-col">
-                    <span className={cn(TYPO.h3, 'tabular-nums')}>{TIER_LABELS[tier]} <span className={TIER_TEXT[tier]}>{points}P</span></span>
+                    <span className={cn(TYPO.h3, 'tabular-nums')}>{label} <span className={TIER_TEXT[tier]}>{points}P</span></span>
                     <span className={cn(TYPO.caption, 'tabular-nums')}>예시 · NTRP {formatNtrp(FIXTURE_NTRP, 2)}</span>
                 </p>
             </div>

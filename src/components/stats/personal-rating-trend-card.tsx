@@ -3,7 +3,7 @@ import { TierEmblem } from '@/components/common/tier-emblem'
 import { TierDeltaBadge } from '@/components/common/tier-delta-badge'
 import { RatingRecentChanges } from '@/components/stats/rating-recent-changes'
 import { formatNtrp } from '@/lib/rating/display'
-import { TIER_LABELS, getTier } from '@/lib/rating/tier'
+import { rungLabel, type RatingAt } from '@/lib/rating/tier'
 import { TEXT_MUTED } from '@/lib/design/tokens'
 import type { PersonalRatingPoint } from '@/lib/rating/personal-rating'
 
@@ -12,7 +12,7 @@ type Props = {
     provisional?: boolean
 }
 
-// 경기로 움직인 NTRP의 시간순 추세 (SVG 스파크라인, 무의존). 화면 이름은 「NTRP 추세」 — 머리는 티어 + 점수(P),
+// 경기로 움직인 NTRP의 시간순 추세 (SVG 스파크라인, 무의존). 화면 이름은 「NTRP 추세」 — 머리는 티어 · 단계 + 점수(「골드 중 84P」),
 // 아래 줄에 시작·현재 NTRP, 맨 아래 최근 게임마다의 변동(상대 NTRP와 함께). 통계 화면에서 전적 바로 아래에 선다 — 핵심 가치.
 // docs/rating.md §3.
 export function PersonalRatingTrendCard({ points, provisional }: Props) {
@@ -31,12 +31,15 @@ export function PersonalRatingTrendCard({ points, provisional }: Props) {
 }
 
 function TrendBody({ points, provisional }: { points: PersonalRatingPoint[]; provisional?: boolean }) {
-    const start = points[0].ratingBefore
-    const current = points[points.length - 1].ratingAfter
+    const first = points[0]
+    const last = points[points.length - 1]
+    // 시작과 지금 — 값과 그때 지키던 칸(강등 완충 때문에 칸은 값만으로 알 수 없다)
+    const from: RatingAt = { rating: first.ratingBefore, rung: first.rungBefore }
+    const now: RatingAt = { rating: last.ratingAfter, rung: last.rungAfter }
     const matchesPlayed = points.length
 
     // 시작 값 → 각 경기 후 값을 잇는 시계열.
-    const series = [start, ...points.map((p) => p.ratingAfter)]
+    const series = [from.rating, ...points.map((p) => p.ratingAfter)]
     const min = Math.min(...series)
     const max = Math.max(...series)
     const range = max - min || 1
@@ -60,8 +63,9 @@ function TrendBody({ points, provisional }: { points: PersonalRatingPoint[]; pro
         <div className="space-y-3">
             <div className="flex items-end justify-between gap-2">
                 <div className="flex items-center gap-3">
-                    <TierEmblem rating={current} provisional={provisional} />
-                    <TierDeltaBadge before={start} after={current} />
+                    <TierEmblem rating={now.rating} rung={now.rung} provisional={provisional} />
+                    {/* 시작부터 지금까지 움직인 점수(100P = 한 단계) — 칸 이름은 바로 옆 엠블럼이 말한다 */}
+                    <TierDeltaBadge before={from} after={now} pointsOnly />
                 </div>
                 <span className="text-caption text-foreground">{matchesPlayed}게임</span>
             </div>
@@ -84,8 +88,8 @@ function TrendBody({ points, provisional }: { points: PersonalRatingPoint[]; pro
                 />
             </svg>
             <div className={`flex justify-between text-caption tabular-nums ${TEXT_MUTED}`}>
-                <span>시작 <span className="text-foreground">{TIER_LABELS[getTier(start)]} · NTRP {formatNtrp(start, 2)}</span></span>
-                <span>현재 <span className="text-foreground">{TIER_LABELS[getTier(current)]} · NTRP {formatNtrp(current, 2)}</span></span>
+                <span>시작 <span className="text-foreground">{rungLabel(from.rung)} · NTRP {formatNtrp(from.rating, 2)}</span></span>
+                <span>현재 <span className="text-foreground">{rungLabel(now.rung)} · NTRP {formatNtrp(now.rating, 2)}</span></span>
             </div>
             <RatingRecentChanges points={points} />
         </div>

@@ -8,6 +8,7 @@ export type User = {
     dominantHand: 'right' | 'left'
     ntrp: number            // 가입 시 자가선언 NTRP (불변 시드, 빈 값 방지용)
     personalNtrp?: number   // 개인경기 기반 동적 NTRP 캐시(진화값). 미보유 시 undefined
+    personalStep?: number   // 티어 사다리의 지금 칸(티어 × 3 + 단계, 21 = 챌린저) — personalNtrp와 함께 쓰이는 캐시
     tennisStartDate: string   // 'YYYY-MM-01' (년/월만 입력, 일은 1로 고정)
     racketBrand?: string      // 주력 라켓 브랜드 (프리셋 한글 라벨 또는 기타 직접 입력). 설정에서 수정 가능
     racketModel?: string      // 주력 라켓 모델명 (선택)

@@ -14,6 +14,7 @@ import { summarizeGames } from '@/lib/games/summary'
 import { NAV_LABEL } from '@/lib/nav-items'
 import { fetchUserGames } from '@/lib/queries/games'
 import { fetchUserById } from '@/lib/queries/users'
+import { cachedRung } from '@/lib/rating/tier'
 import { winRateOf } from '@/lib/stats'
 import { createClient } from '@/lib/supabase/server'
 import { cn } from '@/lib/utils'
@@ -31,7 +32,7 @@ const TABS = [
     { key: 'doubles', label: '복식', href: '/ranking?kind=doubles' },
 ]
 
-// 마지막 칸 = 아이콘 + 가장 긴 티어 이름(「다이아몬드」) + 「99P」가 한 줄에 서는 고정 폭
+// 마지막 칸 = 아이콘 + 가장 긴 이름(「다이아몬드 중」) + 「99P」가 한 줄에 서는 고정 폭(실측 128px)
 const RANK_COLS = '@4xl:grid-cols-[3rem_minmax(0,1fr)_4.5rem_4.5rem_4.5rem_10rem]'
 const RANK_HEAD = { cols: RANK_COLS, labels: ['순위', '회원', '게임', '승', '승률', '티어 · 점수'] } as const
 const CARD_ONLY = '@max-4xl:rounded-lg @max-4xl:border @max-4xl:border-border @max-4xl:bg-card @max-4xl:px-4 @max-4xl:py-3'
@@ -40,10 +41,11 @@ const NUM = cn(TYPO.body2, 'hidden tabular-nums @4xl:block')
 /** 카드에서는 16px 굵게, 표에서는 14px */
 const STRONG = cn(TYPO.bodyStrong, 'tabular-nums @4xl:text-body2 @4xl:font-medium')
 
-/** 티어 · 점수 한 칸(「다이아몬드 95P」) — 표에서는 마지막 열, 카드에서는 이름 줄 오른쪽. 값이 없으면 「-」 */
-function RankTier({ rating, className }: { rating: number | null; className?: string }) {
+/** 티어 · 점수 한 칸(「다이아몬드 중 95P」) — 표에서는 마지막 열, 카드에서는 이름 줄 오른쪽. 값이 없으면 「-」 */
+function RankTier({ rating, step, className }: { rating: number | null; step: number | null; className?: string }) {
     if (rating == null) return <span className={cn(STRONG, className)}>-</span>
-    return <TierEmblem rating={Number(rating)} size={20} showProvisional={false} className={cn('shrink-0', className)} />
+    const value = Number(rating)
+    return <TierEmblem rating={value} rung={cachedRung(value, step)} size={20} showProvisional={false} className={cn('shrink-0', className)} />
 }
 
 /** 순위에 없는 나에게 건네는 한 줄. 게임을 채웠는데 없으면(100위 밖) 말하지 않는다 */
@@ -55,7 +57,8 @@ async function myRankingNote(userId: string, kind: 'all' | 'singles' | 'doubles'
 }
 
 /**
- * 개인 랭킹 — **티어 + 점수**로 말한다(「골드 84P」). 순서는 경기로 움직인 NTRP의 내림차순이라 「티어 → 점수」 순서와 언제나 같고,
+ * 개인 랭킹 — **티어 · 단계 + 점수**로 말한다(「골드 중 84P」). 순서는 지키고 있는 칸 → 경기로 움직인 NTRP의 내림차순(0123)이라 「티어 → 단계 → 점수」 순서와 언제나 같고
+ * (강등 완충 중인 「플래티넘 하 0P」는 값이 조금 높은 「골드 상 94P」보다 위다),
  * NTRP 숫자 자체는 여기 그리지 않는다(숫자 = NTRP는 홈·통계, 랭킹 = 티어 + 점수 — 같은 값의 두 표현을 한 줄에 나란히 두지 않는다).
  * 탭은 "그 종목을 몇 게임 뛰었나"로 명단을 가른다(값은 종목을 가리지 않는 하나다). 통계를 비공개로 둔 회원은 오르지 않는다.
  */
@@ -100,14 +103,14 @@ export default async function RankingPage({ searchParams }: Props) {
                                     {/* 카드에서는 이름 줄 오른쪽에 티어 · 점수 — 옆 칸에 두면 그 폭만큼 전적 줄이 두 줄로 접힌다 */}
                                     <span className="flex items-center justify-between gap-2 @4xl:contents">
                                         <span className={cn(STRONG, 'block min-w-0 truncate', mine && 'font-semibold')}>{r.name}{mine && ' (나)'}</span>
-                                        <RankTier rating={r.rating} className="@4xl:hidden" />
+                                        <RankTier rating={r.rating} step={r.step} className="@4xl:hidden" />
                                     </span>
                                     <span className={cn(TYPO.body2, 'block tabular-nums @4xl:hidden')}>{formatTally(tally)} · 승률 {rate}%</span>
                                 </span>
                                 <span className={NUM}>{r.games}</span>
                                 <span className={NUM}>{r.wins}</span>
                                 <span className={NUM}>{rate}%</span>
-                                <RankTier rating={r.rating} className="hidden @4xl:inline-flex" />
+                                <RankTier rating={r.rating} step={r.step} className="hidden @4xl:inline-flex" />
                             </Link>
                         )
                     })}

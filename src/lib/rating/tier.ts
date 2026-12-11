@@ -1,8 +1,6 @@
-// 레이팅 계급(티어) + 티어당 0~100 포인트 환산.
-// 내부 저장은 연속 rating(1.0~7.0) 그대로, 표시만 계급으로 밴딩한다. docs/rating.md §2.
-// 포인트는 기존 ELO rating에서 파생(별도 저장 없음) → rating 하락 시 자동 강등.
-
-import { MIN_RATING, MAX_RATING } from './constants'
+// 티어 사다리 — 티어(아이언~챌린저) · 단계(하·중·상) · 점수(칸 안 0~99P). docs/rating.md §2.
+// NTRP 값(1.0~7.0)은 그대로 두고 표시만 칸으로 묶는다. 오를 때는 경계에서, 내릴 때는 완충만큼 더 내려가야 하므로
+// 칸은 「지난 칸 + 지금 값」으로 정해진다(`nextRung`) — 지금 칸은 `users.personal_step`에 저장한다.
 
 export type RatingTier =
     | 'iron'
@@ -55,42 +53,76 @@ export const TIER_TEXT: Record<RatingTier, string> = {
     challenger: 'text-tier-challenger',
 }
 
+/** 한 티어의 폭(NTRP) — 가입 때 고르는 값(1.0·1.5…4.0)의 간격과 같다 */
+const TIER_WIDTH = 0.5
 /**
- * 계급 구간(폭 0.5 균등, 기본값 2.5 = 골드 하한). min 포함, 다음 계급 min 미만.
- * 아이언 하한 = MIN_RATING(1.0), 챌린저 상한 = MAX_RATING(7.0, 종착).
- * 경계 조정은 이 배열 1곳만 수정한다.
+ * 사다리의 바닥 — 맨 아래 티어(아이언)의 하한. **가입 값이 티어의 한가운데**에 오도록 가장 낮은 가입 값(1.0)에서 반 폭을 내린다:
+ * 아이언 0.75~1.25 · 브론즈 ~1.75 · 실버 ~2.25 · 골드 ~2.75 · 플래티넘 ~3.25 · 다이아몬드 ~3.75 · 마스터 ~4.25 · 챌린저 4.25~(위가 열려 있다).
+ * 값의 바닥이 1.0(MIN_RATING)이라 아이언의 아래 절반은 비어 있다. 구간은 이 값과 폭에서 나온다(가입 선택지와의 맞물림은 tier.test.ts가 지킨다).
  */
-export const TIER_BANDS: { tier: RatingTier; min: number }[] = [
-    { tier: 'iron', min: MIN_RATING }, // 1.00
-    { tier: 'bronze', min: 1.5 },
-    { tier: 'silver', min: 2.0 },
-    { tier: 'gold', min: 2.5 },
-    { tier: 'platinum', min: 3.0 },
-    { tier: 'diamond', min: 3.5 },
-    { tier: 'master', min: 4.0 },
-    { tier: 'challenger', min: 4.5 },
-]
+const LADDER_FLOOR = 1.0 - TIER_WIDTH / 2
 
-/** 해당 계급 인덱스의 [하한, 상한). 챌린저 상한 = MAX_RATING. */
-function bandRange(index: number): { low: number; high: number } {
-    const low = TIER_BANDS[index].min
-    const high = index + 1 < TIER_BANDS.length ? TIER_BANDS[index + 1].min : MAX_RATING
-    return { low, high }
+// ── 단계 · 칸 ─────────────────────────────────────────────
+
+/** 티어 안의 단계 수 — 하·중·상. 홀수라야 가입 값이 가운데 단계의 50P에 선다 */
+export const STEPS_PER_TIER = 3
+/** 한 단계의 폭(NTRP) = 100P */
+export const STEP_WIDTH = TIER_WIDTH / STEPS_PER_TIER
+export const STEP_LABELS = ['하', '중', '상'] as const
+export type TierStep = 0 | 1 | 2
+
+/** 강등 완충(P) — 칸의 하한보다 이만큼 더 내려가야 아래 칸으로 간다. 승급선은 그대로다 */
+export const DEMOTION_BUFFER_POINTS = 40
+export const DEMOTION_BUFFER = (DEMOTION_BUFFER_POINTS / 100) * STEP_WIDTH
+
+/** 맨 위 칸(챌린저 — 단계 없음). 칸 번호 = 티어 × 3 + 단계 (0 = 아이언 하 … 20 = 마스터 상 · 21 = 챌린저) */
+export const TOP_RUNG = (TIER_ORDER.length - 1) * STEPS_PER_TIER
+
+/** 경계값의 부동소수점 흔들림(2.75가 2.7499999로 잡히는 일)을 흡수한다 */
+const EPS = 1e-9
+
+function rungFloor(rung: number): number {
+    return LADDER_FLOOR + rung * STEP_WIDTH
 }
 
-/** rating → 계급 인덱스 (0=아이언). */
-function tierIndex(rating: number): number {
-    let idx = 0
-    for (let i = 0; i < TIER_BANDS.length; i++) {
-        if (rating >= TIER_BANDS[i].min) idx = i
-        else break
-    }
-    return idx
+/**
+ * 값만으로 본 칸(완충을 모른다) — 기록이 없는 자리(가입 값·예시)와 승급 판정만 쓴다.
+ * 회원의 티어를 그리는 화면은 지키고 있는 칸(재생 결과 `rung` · 캐시 `cachedRung`)을 읽는다 — 호출 자리는 tier.test.ts가 지킨다.
+ */
+export function rungOf(rating: number): number {
+    const raw = Math.floor((rating - LADDER_FLOOR) / STEP_WIDTH + EPS)
+    return Math.min(Math.max(raw, 0), TOP_RUNG)
 }
 
-/** rating → 계급. */
-export function getTier(rating: number): RatingTier {
-    return TIER_BANDS[tierIndex(rating)].tier
+/**
+ * 지난 칸과 새 값 → 새 칸. 오를 때는 경계를 넘는 순간, 내릴 때는 경계보다 `DEMOTION_BUFFER` 더 내려갔을 때만.
+ * 지난 칸이 없으면(첫 게임 전) 값의 칸.
+ */
+export function nextRung(prev: number | null | undefined, rating: number): number {
+    const raw = rungOf(rating)
+    if (prev == null || raw >= prev) return raw
+    return rating < rungFloor(prev) - DEMOTION_BUFFER - EPS ? raw : prev
+}
+
+/** 캐시(`users.personal_ntrp` · `personal_step`)로 읽는 칸 — 칸이 아직 없으면(백필 전) 값의 칸 */
+export function cachedRung(rating: number, step: number | null | undefined): number {
+    return step ?? rungOf(rating)
+}
+
+export function tierOfRung(rung: number): RatingTier {
+    return TIER_ORDER[Math.min(Math.floor(rung / STEPS_PER_TIER), TIER_ORDER.length - 1)]
+}
+
+/** 칸의 단계(0 = 하 · 1 = 중 · 2 = 상). 챌린저는 단계가 없다(null). */
+export function stepOfRung(rung: number): TierStep | null {
+    return rung >= TOP_RUNG ? null : ((rung % STEPS_PER_TIER) as TierStep)
+}
+
+/** 칸의 이름 — 「골드 중」 · 「챌린저」 */
+export function rungLabel(rung: number): string {
+    const step = stepOfRung(rung)
+    const name = TIER_LABELS[tierOfRung(rung)]
+    return step === null ? name : `${name} ${STEP_LABELS[step]}`
 }
 
 /** 계급 아이콘 정적 경로. 교체 시 public/tiers/{tier}.svg 만 갈아끼우면 됨. */
@@ -98,55 +130,64 @@ export function tierIconSrc(tier: RatingTier): string {
     return `/tiers/${tier}.svg`
 }
 
-/** 다음(상위) 계급. 챌린저(종착)는 null. "다음 등급까지 N P" 표기용. */
-export function getNextTier(tier: RatingTier): RatingTier | null {
-    const i = TIER_ORDER.indexOf(tier)
-    return i >= 0 && i + 1 < TIER_ORDER.length ? TIER_ORDER[i + 1] : null
-}
-
 export type TierProgress = {
+    /** 칸 번호(0~21) */
+    rung: number
     tier: RatingTier
-    /** 구간 내 진행도 0~99 (정수). 100 도달은 곧 다음 계급 0p(승급). */
+    step: TierStep | null
+    /** 「골드 중」 */
+    label: string
+    /** 칸 안의 점수 0~99(100 = 다음 칸 0P). 완충 중이면 0. 챌린저는 위가 열려 있어 100을 넘는다 */
     points: number
-    /** 승급까지 남은 포인트 (100 - points). 챌린저는 종착이라 0. */
+    /** 다음 칸까지 남은 점수. 챌린저는 0 */
     pointsToPromote: number
+    /** 강등 완충 중(값이 칸의 하한 아래)일 때 강등까지 남은 점수, 아니면 null */
+    pointsToDemote: number | null
+    /** 다음 칸(맨 위면 null) */
+    nextRung: number | null
 }
 
-/** rating → 계급 + 구간 내 0~99 포인트. */
-export function getTierProgress(rating: number): TierProgress {
-    const idx = tierIndex(rating)
-    const tier = TIER_BANDS[idx].tier
-    const { low, high } = bandRange(idx)
-    const ratio = (rating - low) / (high - low)
-    // round 사용(부동소수점 floor 아티팩트 방지). 상한은 99로 클램프 → 100 도달은 곧 승급.
-    const points = Math.min(Math.max(Math.round(ratio * 100), 0), 99)
-    const isTerminal = idx === TIER_BANDS.length - 1
-    return { tier, points, pointsToPromote: isTerminal ? 0 : 100 - points }
+/** NTRP 차 → 점수(P). `|| 0`은 -0을 지운다 */
+const toPoints = (ntrp: number) => Math.round((ntrp / STEP_WIDTH) * 100) || 0
+
+/** 값 + 지키고 있는 칸 → 티어·단계·점수. 기록이 없는 자리(예시)는 `rungOf(rating)`을 넘긴다. */
+export function getTierProgress(rating: number, rung: number): TierProgress {
+    const isTop = rung >= TOP_RUNG
+    const raw = toPoints(rating - rungFloor(rung))
+    // 상한은 99로 자른다 → 100 도달은 곧 승급. 챌린저는 자르지 않는다
+    const points = isTop ? Math.max(raw, 0) : Math.min(Math.max(raw, 0), 99)
+    return {
+        rung,
+        tier: tierOfRung(rung),
+        step: stepOfRung(rung),
+        label: rungLabel(rung),
+        points,
+        pointsToPromote: isTop ? 0 : 100 - points,
+        // 하한 아래(반올림해 1P 이상)일 때만 — 3자리로 반올림한 캐시 값이 경계에서 흔들려도 켜지지 않는다
+        pointsToDemote: raw < 0 ? Math.max(DEMOTION_BUFFER_POINTS + raw, 1) : null,
+        nextRung: isTop ? null : rung + 1,
+    }
 }
+
+/** 어느 시점의 값과 그때 지키던 칸 */
+export type RatingAt = { rating: number; rung: number }
 
 export type TierDelta = {
-    fromTier: RatingTier
-    toTier: RatingTier
-    /** 동일 계급 내 포인트 변화(정수). 계급이 바뀐 경우 부호만 의미. */
+    fromRung: number
+    toRung: number
+    /** **실제로 움직인 양**(P) — 완충 중에 져도 줄어든 만큼 보인다(0P에 묶인 점수의 차가 아니다) */
     pointDelta: number
     promoted: boolean
     demoted: boolean
 }
 
-/**
- * 경기 전/후 rating → 계급·포인트 변동.
- * 계급 변동 시 pointDelta(99→0 같은 음수 표기)는 신뢰할 수 없으므로 promoted/demoted로 판단한다.
- */
-export function getTierDelta(before: number, after: number): TierDelta {
-    const a = getTierProgress(before)
-    const b = getTierProgress(after)
-    const fromIdx = TIER_ORDER.indexOf(a.tier)
-    const toIdx = TIER_ORDER.indexOf(b.tier)
+/** 게임 전·후 → 칸 변동 + 움직인 점수. 칸이 바뀌면 `promoted`/`demoted`로 말한다. */
+export function getTierDelta(before: RatingAt, after: RatingAt): TierDelta {
     return {
-        fromTier: a.tier,
-        toTier: b.tier,
-        pointDelta: b.points - a.points,
-        promoted: toIdx > fromIdx,
-        demoted: toIdx < fromIdx,
+        fromRung: before.rung,
+        toRung: after.rung,
+        pointDelta: toPoints(after.rating - before.rating),
+        promoted: after.rung > before.rung,
+        demoted: after.rung < before.rung,
     }
 }

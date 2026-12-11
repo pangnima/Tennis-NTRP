@@ -9,7 +9,7 @@ import type { User } from '@/types'
  * email·phone·login_id는 여기 없다(본인 것만 `get_my_account()`로 읽는다). `select('*')`는 권한 오류가 난다.
  */
 export const PUBLIC_USER_COLUMNS =
-    'id, name, nickname, role, profile_image, gender, dominant_hand, ntrp, personal_ntrp, tennis_start_date, racket_brand, racket_model, stats_hidden, deleted_at, created_at'
+    'id, name, nickname, role, profile_image, gender, dominant_hand, ntrp, personal_ntrp, personal_step, tennis_start_date, racket_brand, racket_model, stats_hidden, deleted_at, created_at'
 
 type UserRow = Omit<Database['public']['Tables']['users']['Row'], 'email' | 'phone' | 'login_id'>
 
@@ -27,6 +27,7 @@ export function mapUserRow(row: UserRow): User {
         dominantHand: (row.dominant_hand ?? 'right') as User['dominantHand'],
         ntrp: row.ntrp ?? 0,
         personalNtrp: row.personal_ntrp != null ? Number(row.personal_ntrp) : undefined,
+        personalStep: row.personal_step ?? undefined,
         tennisStartDate: row.tennis_start_date ?? '',
         racketBrand: row.racket_brand ?? undefined,
         racketModel: row.racket_model ?? undefined,
@@ -65,6 +66,7 @@ export type OpponentCandidate = {
     profileImage?: string  // 전체 회원 검색 결과에서만 채움 (결과 행 아바타)
     ntrp?: number          // 정적 자가선언 NTRP (fallback)
     personalNtrp?: number  // 동적 개인 NTRP(개인경기 기반 캐시). 있으면 프리필 우선
+    personalStep?: number  // 티어 사다리의 지금 칸(캐시) — 참가자 표의 티어 이름표가 읽는다
     statsHidden?: boolean  // 통계 비공개 — 개인 NTRP를 감추고 자가선언 값만 쓴다 (derivePublicNtrp)
     dominantHand?: 'right' | 'left'  // 프로필 손잡이 — 선택 시 손잡이 자동 채움
     gender?: 'male' | 'female'  // 자동 대진표의 성별 밸런스용 (매칭 참가자 조회에서만 채움)

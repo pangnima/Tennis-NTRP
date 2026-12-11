@@ -8,7 +8,7 @@ import { ProfileSummaryRow, type ProfileSummary } from '@/components/profile/pro
 import { ProfileEmptyGuide } from '@/components/profile/profile-empty-guide'
 import { WinRateRing } from '@/components/stats/win-rate-ring'
 import { RecentFormStrip } from '@/components/stats/recent-form-strip'
-import { getTier, TIER_LABELS, TIER_TEXT } from '@/lib/rating/tier'
+import { rungLabel, tierOfRung, TIER_TEXT } from '@/lib/rating/tier'
 import { derivePublicNtrp } from '@/lib/personal-matches/ntrp'
 import { formatNtrp } from '@/lib/rating/display'
 import { CARD_BASE } from '@/lib/design/tokens'
@@ -22,8 +22,8 @@ type Props = {
     summary?: ProfileSummary
     /** 최근 경기 폼 — W/L/D 박스 스트립 */
     recentForm?: RecentFormResult
-    /** 경기로 움직인 NTRP — 게임이 있을 때만. 있으면 티어 방패가 승률 링 자리를 맡는다 */
-    personalRating?: { rating: number; provisional: boolean }
+    /** 경기로 움직인 NTRP와 지키고 있는 칸(기록을 재생한 결과) — 게임이 있을 때만. 있으면 티어 방패가 승률 링 자리를 맡는다 */
+    personalRating?: { rating: number; rung: number; provisional: boolean }
     /** 본인 화면 — 0게임이면 [게임 기록하기] 안내를 그린다(남의 프로필에서는 내 일이 아니다) */
     self?: boolean
     /** 막 시작한 본인의 다음 목표 한 줄(「랭킹까지 2게임 남았습니다」) — 티어 막대 아래 */
@@ -33,7 +33,7 @@ type Props = {
 const handLabel: Record<User['dominantHand'], string> = { right: `${HAND_LABEL.right}잡이`, left: `${HAND_LABEL.left}잡이` }
 
 export function MemberProfileHeader({ user, summary, recentForm, personalRating, self = false, milestone }: Props) {
-    const tier = personalRating ? getTier(personalRating.rating) : null
+    const tier = personalRating ? tierOfRung(personalRating.rung) : null
     // 0게임이면 빈 승률 링(「–」·승 0 패 0)과 '0 게임' 줄을 그리지 않는다 — 본인에게는 안내 + CTA 하나
     const noGames = !!summary && summary.wins + summary.losses + summary.draws === 0
     // NTRP 배지: 경기로 움직인 값이 넘어오면 그 값(소수 2자리 — 홈과 같다), 없으면 공개 NTRP(1자리).
@@ -44,10 +44,10 @@ export function MemberProfileHeader({ user, summary, recentForm, personalRating,
         <div className={cn(CARD_BASE, 'p-5 sm:p-6')}>
             <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-6">
                 {/* 왼쪽 히어로 — 경기로 움직인 NTRP가 있으면 티어 방패(+승패), 없으면 승률 링. 모바일=상단 중앙 */}
-                {tier ? (
+                {tier && personalRating ? (
                     <div className="flex flex-col items-center gap-1 shrink-0 self-center sm:self-auto">
                         <TierIcon tier={tier} className="h-[100px] sm:h-[124px]" />
-                        <span className={cn('text-body2 font-bold', TIER_TEXT[tier])}>{TIER_LABELS[tier]}</span>
+                        <span className={cn('text-body2 font-bold', TIER_TEXT[tier])}>{rungLabel(personalRating.rung)}</span>
                         {summary && (
                             <span className="text-caption tabular-nums">
                                 <span className="text-win font-semibold">{summary.wins}승</span>{' '}
@@ -89,7 +89,7 @@ export function MemberProfileHeader({ user, summary, recentForm, personalRating,
                     {personalRating && (
                         <div className="space-y-1">
                             <p className="text-caption font-medium text-muted-foreground">티어</p>
-                            <ProfileTierProgress rating={personalRating.rating} provisional={personalRating.provisional} />
+                            <ProfileTierProgress rating={personalRating.rating} rung={personalRating.rung} provisional={personalRating.provisional} />
                             {milestone && <p className="text-caption text-muted-foreground">{milestone}</p>}
                         </div>
                     )}

@@ -11,6 +11,7 @@
 import { RANKING_MIN_GAMES } from '@/lib/games/milestones'
 import { ntrpExampleSentence } from '@/lib/guide/ntrp-example'
 import { PROVISIONAL_THRESHOLD } from '@/lib/rating/constants'
+import { DEMOTION_BUFFER_POINTS } from '@/lib/rating/tier'
 import { MATCH_NEW_PATH, NAV_LABEL, RECORD_PATH, STATS_PATH } from '@/lib/nav-items'
 
 export type GuideStep = { title: string; body: string }
@@ -118,8 +119,9 @@ export const GUIDE_FLOWS: GuideFlow[] = [
         steps: [
             { title: NAV_LABEL.games, body: '내가 뛴 게임이 모두 모입니다. 같은 매칭이나 같은 자리에서 친 게임은 하나로 묶이고, 종목과 승패로 걸러 볼 수 있습니다.' },
             { title: '게임 세는 법', body: '스코어 하나가 한 게임입니다. 6:4, 3:6으로 두 번 쳤다면 2게임 1승 1패로 기록됩니다.' },
-            { title: '티어와 점수', body: '티어는 NTRP를 0.5 단위로 나눈 등급이고, 점수(P)는 그 티어 안에서의 위치입니다. 100P를 채우면 다음 티어로 올라갑니다.' },
-            { title: NAV_LABEL.ranking, body: `${RANKING_MIN_GAMES}게임 이상 기록한 회원이 티어와 점수 순으로 표시됩니다. 단식과 복식 랭킹은 따로 봅니다.` },
+            { title: '티어와 점수', body: '티어는 NTRP를 0.5 단위로 나눈 등급이고, 티어마다 하·중·상 세 단계가 있습니다. 점수(P)는 그 단계 안에서의 위치입니다. 가입할 때 고른 NTRP는 그 티어의 「중 50P」에서 시작합니다.' },
+            { title: '승급과 강등', body: `100P를 채우면 다음 단계로 올라갑니다. 올라간 단계는 0P에서 ${DEMOTION_BUFFER_POINTS}P를 더 잃어야 내려가므로 한 게임 졌다고 바로 강등되지 않습니다. 그동안 점수는 0P로 표시됩니다.` },
+            { title: NAV_LABEL.ranking, body: `${RANKING_MIN_GAMES}게임 이상 기록한 회원이 티어·단계·점수 순으로 표시됩니다. 단식과 복식 랭킹은 따로 봅니다.` },
         ],
     },
 ]
@@ -135,6 +137,7 @@ export function guideFaq(mailEnabled: boolean): GuideFaq[] {
         },
         { q: '카카오톡에서 구글 로그인이 안 돼요', a: '구글이 앱 안 브라우저에서의 로그인을 막고 있습니다. 안내 화면의 [다른 브라우저로 열기] 버튼을 누르거나 Safari·Chrome에서 직접 주소를 열어 주세요.' },
         { q: '이겼는데 점수가 거의 안 올랐어요', a: '나보다 NTRP가 낮은 상대를 이긴 것은 예상된 결과라 조금만 오릅니다. 비슷하거나 더 높은 상대를 이길수록 많이 오릅니다.' },
+        { q: '졌는데 점수가 0P에서 그대로예요', a: `올라간 단계는 0P에서 ${DEMOTION_BUFFER_POINTS}P를 더 잃어야 내려갑니다. 그 사이에는 점수가 0P로 표시되고, 통계의 티어 막대 아래에 강등까지 남은 점수가 나옵니다. NTRP 숫자는 게임마다 그대로 조정됩니다.` },
         { q: '가입할 때 NTRP를 잘못 골랐어요', a: `가입할 때 고른 NTRP는 바꿀 수 없지만 출발점일 뿐입니다. 처음 ${PROVISIONAL_THRESHOLD}게임은 크게 움직이므로 실력에 맞는 값으로 빠르게 옮겨 갑니다.` },
         { q: '비회원과 친 게임도 NTRP에 반영되나요?', a: '반영됩니다. 비회원을 추가할 때 입력한 NTRP를 상대의 NTRP로 사용합니다. 비회원 본인의 NTRP는 조정되지 않습니다.' },
         { q: '비회원으로 친 기록이 가입하면 이어지나요?', a: '이어지지 않습니다. 비회원은 이름으로만 기록된 선수라 나중에 가입한 계정과 연결할 수 없습니다.' },

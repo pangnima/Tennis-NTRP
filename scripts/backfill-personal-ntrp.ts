@@ -49,11 +49,12 @@ async function main() {
         const matches = toPersonalMatches(games, u.id)
         const snap = replayPersonalRatings(matches, ntrpById.get(u.id) ?? null, (id) => ntrpById.get(id))
         const personalNtrp = snap.matchesPlayed > 0 ? roundRating(snap.rating) : null
-        const { error } = await supabase.from('users').update({ personal_ntrp: personalNtrp }).eq('id', u.id)
+        const personalStep = snap.matchesPlayed > 0 ? snap.rung : null
+        const { error } = await supabase.from('users').update({ personal_ntrp: personalNtrp, personal_step: personalStep }).eq('id', u.id)
         if (error) console.error(`update 실패 (${u.id}):`, error.message)
         else if (personalNtrp != null) updated++
     }
-    console.log(`백필 완료: personal_ntrp 갱신 ${updated}명 / 전체 ${users.length}명 (게임 ${games.length}건)`)
+    console.log(`백필 완료: personal_ntrp · personal_step 갱신 ${updated}명 / 전체 ${users.length}명 (게임 ${games.length}건)`)
 }
 
 main().catch((e) => {

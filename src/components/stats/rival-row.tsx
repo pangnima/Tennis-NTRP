@@ -1,7 +1,7 @@
 import { chipClass } from '@/components/common/chip-class'
 import type { RivalEntry } from '@/lib/analytics/rival'
 import type { User } from '@/types'
-import { getTier, TIER_LABELS, TIER_STYLE } from '@/lib/rating/tier'
+import { cachedRung, rungLabel, tierOfRung, TIER_STYLE } from '@/lib/rating/tier'
 import { effectiveNtrp } from '@/lib/rating/display'
 import { TEXT_MUTED } from '@/lib/design/tokens'
 import { relativeDayLabel } from '@/lib/analytics/date-utils'
@@ -20,7 +20,7 @@ export function RivalRow({ rival, userMap, today }: Props) {
     const name = user?.nickname ?? user?.name ?? rival.opponentName ?? '?'
     const initial = name.slice(0, 1)
     // 통계 비공개 회원은 티어를 그리지 않는다 — 티어가 곧 개인 NTRP의 구간이라 그리면 샌다(참가자 표 `NtrpTierCell`과 같은 규칙)
-    const tier = user && !user.statsHidden ? getTier(effectiveNtrp(user)) : null
+    const rung = user && !user.statsHidden ? cachedRung(effectiveNtrp(user), user.personalStep) : null
 
     return (
         <div className="space-y-2 py-1">
@@ -36,7 +36,7 @@ export function RivalRow({ rival, userMap, today }: Props) {
                     ) : (
                         <span className="text-body2 font-medium text-foreground truncate">{name}</span>
                     )}
-                    {tier && <span className={chipClass({ className: TIER_STYLE[tier] })}>{TIER_LABELS[tier]}</span>}
+                    {rung !== null && <span className={chipClass({ className: TIER_STYLE[tierOfRung(rung)] })}>{rungLabel(rung)}</span>}
                 </div>
                 <span className="text-body2 text-foreground shrink-0 tabular-nums">
                     {formatRecord(rival.wins, rival.losses, rival.draws)}
