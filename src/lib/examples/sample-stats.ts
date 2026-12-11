@@ -16,10 +16,10 @@ import { buildSampleGames, buildSampleMatches, SAMPLE_ME, SAMPLE_USER_MAP, SAMPL
 export function buildSampleStats(today: string) {
     const games = buildSampleGames(today)
     const core = assembleAnalytics(games, SAMPLE_VIEWER_ID)
-    const bundle = { personalMatches: core.personalGames }
+    const bundle = { personalMatches: core.personalMatches }
     const userMap = SAMPLE_USER_MAP
     const ntrpMap = new Map([...userMap.entries()].map(([id, u]) => [id, { ntrp: u.ntrp }]))
-    const rating = replayPersonalRatings(core.personalGames, SAMPLE_ME.ntrp, (id) => userMap.get(id)?.ntrp)
+    const rating = replayPersonalRatings(core.personalMatches, SAMPLE_ME.ntrp, (id) => userMap.get(id)?.ntrp)
 
     return {
         today,

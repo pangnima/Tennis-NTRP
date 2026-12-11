@@ -85,8 +85,8 @@ describe('toPersonalMatch', () => {
     it('team1 slot1 — 파트너·상대1·상대2와 스냅샷을 채운다', () => {
         const m = toPersonalMatch(doubles, 'a')
         expect(m).toMatchObject({
-            id: 'g1', userId: 'a', matchType: 'men_doubles', playedAt: '2026-11-25', playedTime: '18:00',
-            surface: 'hard', courtName: '올림픽공원',
+            id: 'g1', matchType: 'men_doubles', playedAt: '2026-11-25', playedTime: '18:00',
+            surface: 'hard', winner: 'me',
             partnerUserId: 'b', partnerName: '나', partnerNtrp: 3.2,
             opponentUserId: 'c', opponentName: '다', opponentNtrp: 3.3, opponentDominantHand: 'right',
             opponent2Name: '라(비회원)', opponent2Ntrp: 2.5, opponent2DominantHand: 'left',
@@ -111,7 +111,14 @@ describe('toPersonalMatch', () => {
         expect(m).toMatchObject({ opponentUserId: 'a', opponentName: '가', setScores: [{ me: 2, opp: 6 }] })
         expect(m?.partnerName).toBeUndefined()
         expect(m?.opponent2Name).toBeUndefined()
-        expect(toPersonalMatch(singles, 'a')?.opponentDeleted).toBe(true)
+        expect(m?.winner).toBe('opponent')
+        expect(toPersonalMatch(singles, 'a')?.winner).toBe('me')
+    })
+
+    it('스코어가 없는 「예정」 게임은 통계의 재료가 아니다', () => {
+        const scheduled: Game = { ...doubles, id: 'g3', sets: [] }
+        expect(toPersonalMatch(scheduled, 'a')).toBeNull()
+        expect(toPersonalMatches([scheduled, doubles], 'a').map((m) => m.id)).toEqual(['g1'])
     })
 
     it('뛰지 않은 사람은 null, 목록 변환은 걸러 낸다', () => {

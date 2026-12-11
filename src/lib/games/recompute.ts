@@ -3,7 +3,6 @@ import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { toPersonalMatches } from '@/lib/games/perspective'
-import { explodePersonalMatchSets } from '@/lib/personal-matches/explode'
 import { fetchGamesByPlayer } from '@/lib/queries/games'
 import { roundRating } from '@/lib/rating/elo'
 import { replayPersonalRatings } from '@/lib/rating/personal-rating'
@@ -20,7 +19,7 @@ async function recomputeOne(supabase: SupabaseClient<Database>, userId: string):
     const ntrpById = new Map<string, number>()
     for (const r of members ?? []) if (r.ntrp != null) ntrpById.set(r.id, r.ntrp)
 
-    const snap = replayPersonalRatings(explodePersonalMatchSets(matches), ntrpById.get(userId) ?? null, (id) => ntrpById.get(id))
+    const snap = replayPersonalRatings(matches, ntrpById.get(userId) ?? null, (id) => ntrpById.get(id))
     // 표시용 3자리로 반올림해 캐시한다 — 원값(배정밀도)을 그대로 두면 이 값을 읽는 스냅샷·라벨에 긴 소수가 샌다
     const personalNtrp = snap.matchesPlayed > 0 ? roundRating(snap.rating) : null
     await supabase.from('users').update({ personal_ntrp: personalNtrp }).eq('id', userId)

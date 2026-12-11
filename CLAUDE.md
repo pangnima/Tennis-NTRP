@@ -66,7 +66,7 @@ src/
 │   ├── actions/                 Server Actions — 쓰기는 전부 여기(games·matches·auth·**recovery**(아이디·비밀번호 찾기)·profile·onboarding·notifications·admin-courts·**comments**·**settlement**·**payout-account** — 로그인 확인 → RPC → 다시 그리기는 `call-rpc.ts`의 `callRpc` 하나)
 │   ├── queries/                 read-only(games·matches·invite·analytics·notifications·users·courts·comments·settlement)
 │   ├── analytics/ rating/       통계 집계·레이팅 엔진(순수) — 입력은 `PersonalMatch` 관점 모양
-│   ├── personal-matches/        analytics가 읽는 관점 타입의 도우미(explode·winner·result-badge·ntrp)
+│   ├── personal-matches/        analytics가 읽는 관점 타입의 도우미(winner·result-badge·ntrp)
 │   ├── design/                  **화면 토큰** — tokens.ts(TYPO·TYPO_SCALE·TEXT_TONES·CARD)·도메인 스타일 맵(match-type-style·surface·outcome·member-badges)·강제 테스트(colors·typography) · feedback/notify.ts(토스트 하나)
 │   ├── examples/                **기록 0건인 회원의 예시 조각** 재료 — sample-games.ts(오늘 기준 24게임) → sample-stats.ts(실제 집계 함수에 넣은 값, 테스트가 카드마다 비지 않음을 지킨다) · pick.ts(통계 예시 카드 고르기)
 │   ├── guide/                   content.ts = 안내 문구 단일 출처(`GUIDE_OVERVIEW` — 랜딩 「이렇게 씁니다」도 읽는다 · `GUIDE_FLOWS` · `guideFaq`) · fixtures.ts = 랜딩·가이드의 화면 조각 더미

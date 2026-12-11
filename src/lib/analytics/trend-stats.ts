@@ -1,5 +1,5 @@
 import { winRateOf } from '@/lib/stats'
-import { type BundleWithPersonal } from '@/lib/analytics/shared'
+import { type BundleWithPersonal, outcomeOf } from '@/lib/analytics/shared'
 import { isValidDate, isoWeekday, yearOf, weekOfYear, WEEKDAY_LABELS } from '@/lib/analytics/date-utils'
 
 // ── 승률 추이 (연도 스코프 · 일간/주간/월간 공용) ─────────────────────────
@@ -27,13 +27,13 @@ export type TrendStatsResult = {
 
 type Acc = { wins: number; losses: number; draws: number; total: number }
 
-// 경기(분해본)의 (playedAt, 승패)를 순회한다.
+// 경기의 (playedAt, 승패)를 순회한다.
 function forEachOutcome(
     bundle: BundleWithPersonal,
     fn: (dateStr: string, outcome: 'win' | 'loss' | 'draw') => void,
 ) {
     for (const pm of bundle.personalMatches) {
-        fn(pm.playedAt, pm.winner === 'me' ? 'win' : pm.winner === 'opponent' ? 'loss' : 'draw')
+        fn(pm.playedAt, outcomeOf(pm))
     }
 }
 

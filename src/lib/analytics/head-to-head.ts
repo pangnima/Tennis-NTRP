@@ -1,5 +1,5 @@
 import { winRateOf } from '@/lib/stats'
-import { type BundleWithPersonal } from '@/lib/analytics/shared'
+import { type BundleWithPersonal, outcomeOf } from '@/lib/analytics/shared'
 import { effectiveNtrp } from '@/lib/rating/display'
 import { formatRecord, formatScore } from '@/lib/design/outcome'
 import { MATCH_TYPE_LABELS } from '@/lib/design/match-type-style'
@@ -18,7 +18,7 @@ export type UnifiedHeadToHead = {
 
 // ── H2H 목록 빌더 ─────────────────────────────────────────────────────────
 
-/** 경기(분해본)에서 상대별 H2H 목록을 순수함수로 산출한다. */
+/** 경기에서 상대별 H2H 목록을 순수함수로 산출한다. */
 export function buildHeadToHeadList(bundle: BundleWithPersonal): UnifiedHeadToHead[] {
     const map = new Map<string, UnifiedHeadToHead>()
 
@@ -55,7 +55,7 @@ export function buildHeadToHeadList(bundle: BundleWithPersonal): UnifiedHeadToHe
     }
 
     for (const pm of bundle.personalMatches) {
-        const outcome = pm.winner === 'me' ? 'win' : pm.winner === 'opponent' ? 'loss' : 'draw'
+        const outcome = outcomeOf(pm)
         addPersonalOpponent(pm.opponentUserId, pm.opponentName, outcome)
         addPersonalOpponent(pm.opponent2UserId, pm.opponent2Name, outcome)
     }

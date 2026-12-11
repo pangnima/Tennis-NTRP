@@ -2,12 +2,13 @@
  * 게임 1행 → 보는 사람 관점.
  *
  * 0096부터 게임은 한 번만 저장되고(team/slot 절대 좌표), "나·파트너·상대"는 여기서 읽을 때 만든다 —
- * 옛 구조가 회원마다 관점 행을 복사해 두던 일을 이 순수 함수 하나가 대신한다. 결과 모양이 기존
- * `PersonalMatch`라서 통계(`lib/analytics`)·레이팅(`lib/rating`)·카드가 그대로 읽는다.
+ * 옛 구조가 회원마다 관점 행을 복사해 두던 일을 이 순수 함수 하나가 대신한다. 결과 모양 `PersonalMatch`를
+ * 통계(`lib/analytics`)·레이팅(`lib/rating`)이 읽는다.
  *
  * 규칙: 내 팀 점수 = me, 상대 팀 점수 = opp. 상대1 = 상대 팀 slot 1, 상대2 = slot 2.
  * 애드: 내 팀 애드 slot이 내 slot이면 'me', 아니면 'partner' / 상대 팀 애드 slot 1 = 'opponent', 2 = 'opponent2'.
  */
+import { resolveSetWinner } from '@/lib/personal-matches/winner'
 import type { Game, GamePlayer, GameSet, PersonalMatch, PersonalMatchSetScore } from '@/types'
 
 export function findSeat(game: Game, userId: string): GamePlayer | undefined {
@@ -64,10 +65,15 @@ export function viewSeat(game: Game, viewerId: string): Pick<GamePlayer, 'team' 
     return findSeat(game, viewerId) ?? { team: 1, slot: 1 }
 }
 
-/** 그 사람이 뛰지 않은 게임이면 null — 통계 재료에 섞이지 않게 호출부가 걸러 낸다. */
+/**
+ * 그 사람이 뛰지 않은 게임, 스코어가 없는 「예정」 게임이면 null — 통계·레이팅의 재료는 **스코어가 들어간 내 게임**뿐이다
+ * (걸러 내는 곳은 여기 하나다).
+ */
 export function toPersonalMatch(game: Game, viewerId: string): PersonalMatch | null {
     const me = findSeat(game, viewerId)
     if (!me) return null
+    const setScores = setsForSeat(game, me)
+    if (setScores.length === 0) return null
     const otherTeam = me.team === 1 ? 2 : 1
     const partner = seatAt(game, me.team, me.slot === 1 ? 2 : 1)
     const opp1 = seatAt(game, otherTeam, 1)
@@ -75,29 +81,24 @@ export function toPersonalMatch(game: Game, viewerId: string): PersonalMatch | n
 
     return {
         id: game.id,
-        userId: viewerId,
         opponentName: opp1?.name ?? '',
         opponentUserId: opp1?.userId,
-        opponentDeleted: opp1?.deleted || undefined,
         opponentDominantHand: opp1?.hand,
         opponentNtrp: opp1?.ntrp,
         partnerUserId: partner?.userId,
         partnerName: partner?.name,
-        partnerDeleted: partner?.deleted || undefined,
-        partnerDominantHand: partner?.hand,
         partnerNtrp: partner?.ntrp,
         opponent2UserId: opp2?.userId,
         opponent2Name: opp2?.name,
-        opponent2Deleted: opp2?.deleted || undefined,
         opponent2DominantHand: opp2?.hand,
         opponent2Ntrp: opp2?.ntrp,
         playedAt: game.playedAt,
         playedTime: game.playedTime,
         matchType: game.matchType,
         surface: game.surface,
-        setScores: setsForSeat(game, me),
+        setScores,
+        winner: resolveSetWinner(setScores[0]),
         notes: game.notes,
-        courtName: game.courtName,
         createdAt: game.createdAt,
     }
 }

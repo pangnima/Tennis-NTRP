@@ -19,7 +19,6 @@ import { toPersonalMatches } from '@/lib/games/perspective'
 import { summarizeGames } from '@/lib/games/summary'
 import { splitMatchesByEnd } from '@/lib/matches/when'
 import { MATCH_NEW_PATH, NAV_LABEL, RECORD_PATH, statsHref } from '@/lib/nav-items'
-import { explodePersonalMatchSets } from '@/lib/personal-matches/explode'
 import { fetchUserGames } from '@/lib/queries/games'
 import { fetchMatchesByIds, fetchMatchHeadcounts, fetchMatchList } from '@/lib/queries/matches'
 import { fetchUserById } from '@/lib/queries/users'
@@ -53,7 +52,7 @@ export default async function HomePage() {
     const summary = summarizeGames(games, user.id)
     const upcoming = splitMatchesByEnd(myMatches.filter((m) => !m.confirmedAt)).upcoming.slice(0, 3)
     // NTRP(경기로 움직이는 값)는 통계 화면과 같은 식으로 그 자리에서 계산한다 — 캐시(users.personal_ntrp)를 읽으면 두 화면의 숫자가 갈릴 수 있다
-    const snapshot = replayPersonalRatings(explodePersonalMatchSets(toPersonalMatches(games, user.id)), me?.ntrp ?? null, () => undefined)
+    const snapshot = replayPersonalRatings(toPersonalMatches(games, user.id), me?.ntrp ?? null, () => undefined)
     const rating = snapshot.matchesPlayed > 0 ? snapshot.rating : me?.ntrp
     // 마지막 게임이 움직인 만큼 — 「NTRP가 경기로 조정된다」를 홈에서 체감하는 한 줄
     const lastDelta = snapshot.history.at(-1)?.delta

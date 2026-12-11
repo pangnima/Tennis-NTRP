@@ -1,8 +1,8 @@
 import { winRateOf } from '@/lib/stats'
 import {
-    type WinLoss, type BundleWithPersonal, type BundleWithUserMap, emptyWL, addOutcome,
+    type WinLoss, type BundleWithPersonal, type BundleWithUserMap, emptyWL, addOutcome, outcomeOf,
 } from '@/lib/analytics/shared'
-import type { SettledPersonalMatch } from '@/lib/personal-matches/winner'
+import type { PersonalMatch } from '@/types'
 
 export type { WinLoss }
 
@@ -18,7 +18,7 @@ export type NtrpDiffStats = {
  * `resolveOpponentRating`(personal-rating.ts)의 ①②와 같은 순서이고 ③④(본인·2.5 폴백)는 쓰지 않는다 —
  * 모르는 상대는 unknown 버킷으로 가야지 동급으로 세면 안 된다. 복식은 아는 값끼리 평균.
  */
-function personalOpponentNtrp(pm: SettledPersonalMatch, userMap: BundleWithUserMap['userMap']): number | null {
+function personalOpponentNtrp(pm: PersonalMatch, userMap: BundleWithUserMap['userMap']): number | null {
     const pick = (snapshot: number | undefined, userId: string | undefined): number | null => {
         if (typeof snapshot === 'number' && snapshot > 0) return snapshot
         const fromMap = userId ? userMap.get(userId)?.ntrp : undefined
@@ -35,8 +35,6 @@ function bucketOf(result: NtrpDiffStats, oppNtrp: number, userNtrp: number): Win
     return diff >= 0.25 ? result.stronger : diff <= -0.25 ? result.weaker : result.peer
 }
 
-const PERSONAL_OUTCOME = { me: 'win', opponent: 'loss', draw: 'draw' } as const
-
 export function aggregateByNtrpDiff(
     bundle: BundleWithPersonal & BundleWithUserMap,
     userNtrp: number | null,
@@ -51,10 +49,9 @@ export function aggregateByNtrpDiff(
     if (!userNtrp) return result
 
     for (const pm of bundle.personalMatches) {
-        if (!pm.winner) continue
         const oppNtrp = personalOpponentNtrp(pm, bundle.userMap)
         const bucket = oppNtrp === null ? result.unknown : bucketOf(result, oppNtrp, userNtrp)
-        addOutcome(bucket, PERSONAL_OUTCOME[pm.winner])
+        addOutcome(bucket, outcomeOf(pm))
     }
 
     for (const key of ['stronger', 'peer', 'weaker', 'unknown'] as const) {

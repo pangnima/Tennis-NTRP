@@ -1,23 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import type { PersonalMatchWinner } from '@/types'
-import type { SettledPersonalMatch } from '@/lib/personal-matches/winner'
+import type { PersonalMatch, PersonalMatchWinner } from '@/types'
 import { buildHeadToHeadList } from './head-to-head'
 import { selectRivals } from './rival'
 
-const ME = 'me'
-
-// 회원 상대 oppId와의 단식 한 게임(분해본)
-function vs(id: string, oppId: string, winner: PersonalMatchWinner): SettledPersonalMatch {
+// 회원 상대 oppId와의 단식 한 게임
+function vs(id: string, oppId: string, winner: PersonalMatchWinner): PersonalMatch {
     return {
-        id, userId: ME, opponentUserId: oppId, opponentName: oppId,
+        id, opponentUserId: oppId, opponentName: oppId,
         playedAt: '2026-06-01', matchType: 'singles',
         setScores: [{ me: winner === 'me' ? 6 : 4, opp: winner === 'me' ? 4 : 6 }], winner, createdAt: '2026-06-01',
     }
 }
 
 // 상대 oppId에 대해 wins승/losses패 게임 생성
-function vsRecord(oppId: string, wins: number, losses: number): SettledPersonalMatch[] {
-    const out: SettledPersonalMatch[] = []
+function vsRecord(oppId: string, wins: number, losses: number): PersonalMatch[] {
+    const out: PersonalMatch[] = []
     for (let i = 0; i < wins; i++) out.push(vs(`${oppId}-w${i}`, oppId, 'me'))
     for (let i = 0; i < losses; i++) out.push(vs(`${oppId}-l${i}`, oppId, 'opponent'))
     return out

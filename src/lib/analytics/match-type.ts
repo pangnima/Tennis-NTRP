@@ -1,7 +1,7 @@
 import type { MatchType } from '@/types'
 import { type PlayerStats, winRateOf } from '@/lib/stats'
 import {
-    type WinLoss, type BundleWithPersonal, emptyWL, addOutcome,
+    type WinLoss, type BundleWithPersonal, emptyWL, addOutcome, outcomeOf,
 } from '@/lib/analytics/shared'
 
 export type { WinLoss }
@@ -47,8 +47,7 @@ export function aggregateByMatchType(bundle: BundleWithPersonal): MatchTypeSumma
 
     for (const pm of bundle.personalMatches) {
         const wl = result[pm.matchType]
-        const o = pm.winner === 'me' ? 'win' : pm.winner === 'opponent' ? 'loss' : 'draw'
-        addOutcome(wl, o)
+        addOutcome(wl, outcomeOf(pm))
     }
 
     for (const key of Object.keys(result) as MatchType[]) {

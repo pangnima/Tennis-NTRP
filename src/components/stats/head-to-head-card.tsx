@@ -11,7 +11,7 @@ import { H2HOpponentSelect, h2hOpponentKey } from '@/components/stats/head-to-he
 
 type Props = {
     h2hList: UnifiedHeadToHead[]
-    bundle: BundleWithPersonal  // 분해본(personalGames)
+    bundle: BundleWithPersonal
     userId: string
     userMap: Map<string, User>
 }

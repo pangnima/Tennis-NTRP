@@ -4,7 +4,6 @@
 //   - 상대(팀) 레이팅 = 스냅샷 → 상대 회원 자가선언 ntrp → 본인 ntrp → 기본 2.5 순서로 결정.
 
 import type { PersonalMatch, PersonalMatchWinner } from '@/types'
-import type { SettledPersonalMatch } from '@/lib/personal-matches/winner'
 import {
     expectedScore,
     pickK,
@@ -98,7 +97,7 @@ export function resolveSelfSideRating(
     return (currentRating + partnerStrength) / 2
 }
 
-/** 게임 winner('me'|'opponent'|'draw') → '나' 입장의 스코어(승1/패0/무0.5). 미확정은 explode에서 이미 걸러진다. */
+/** 게임 winner('me'|'opponent'|'draw') → '나' 입장의 스코어(승1/패0/무0.5). 스코어 없는 게임은 `toPersonalMatch`가 이미 뺀다. */
 function selfScoreOf(winner: PersonalMatchWinner): number {
     if (winner === 'me') return 1
     if (winner === 'opponent') return 0
@@ -109,12 +108,12 @@ function selfScoreOf(winner: PersonalMatchWinner): number {
  * 개인 경기들을 시간순으로 재생해 '나'의 레이팅 시계열을 산출한다.
  * 결정적: 동일 입력 → 동일 스냅샷. fetch는 played_at desc이므로 내부에서 asc 재정렬한다.
  *
- * @param matches 본인의 개인 경기 분해본(explodePersonalMatchSets 산출 — 게임 1건 = 세트 1개 + winner). 정렬 무관 — 내부에서 (playedAt, playedTime, createdAt, id) asc 재정렬
+ * @param matches 본인 관점의 게임(`toPersonalMatches` 산출 — 게임 1건 = 스코어 하나 + winner). 정렬 무관 — 내부에서 (playedAt, playedTime, createdAt, id) asc 재정렬
  * @param selfNtrp 본인 자가선언 ntrp (시작 레이팅 + fallback③). 0/null이면 기본 2.5에서 시작.
  * @param oppNtrpById 회원 ntrp 조회기 (fallback②)
  */
 export function replayPersonalRatings(
-    matches: SettledPersonalMatch[],
+    matches: PersonalMatch[],
     selfNtrp: number | null,
     oppNtrpById: OppNtrpResolver,
 ): PersonalRatingSnapshot {
@@ -137,7 +136,7 @@ export function replayPersonalRatings(
     const history: PersonalRatingPoint[] = []
 
     for (const m of sorted) {
-        if (!m.winner) continue  // 결과 미확정은 레이팅에 반영하지 않는다 (explode에서 이미 제외되지만 이중 방어)
+        if (!m.winner) continue  // 결과 미확정은 레이팅에 반영하지 않는다 (`toPersonalMatch`가 이미 빼지만 이중 방어)
         const oppRating = resolveOpponentRating(m, selfNtrp, oppNtrpById)
         const selfScore = selfScoreOf(m.winner)
         // marginFactor는 {team1, team2} 세트 형식을 받는다 — 나=team1, 상대=team2로 매핑.

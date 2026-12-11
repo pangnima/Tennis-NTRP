@@ -90,9 +90,8 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
     }
 
     const bundle = await fetchAnalyticsBundle(userId)
-    // 최근 폼은 통계 분해본(personalGames)으로 — 세트 하나가 게임 하나다
-    const form = aggregateRecentForm({ personalMatches: bundle.personalGames })
-    const snapshot = replayPersonalRatings(bundle.personalGames, target.ntrp ?? null, (id) => bundle.userMap.get(id)?.ntrp)
+    const form = aggregateRecentForm(bundle)
+    const snapshot = replayPersonalRatings(bundle.personalMatches, target.ntrp ?? null, (id) => bundle.userMap.get(id)?.ntrp)
     const personalRating = snapshot.matchesPlayed > 0
         ? { rating: snapshot.rating, provisional: snapshot.provisional, matchesPlayed: snapshot.matchesPlayed }
         : undefined

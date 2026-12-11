@@ -1,20 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import type { MatchType, PersonalMatchWinner } from '@/types'
-import type { SettledPersonalMatch } from '@/lib/personal-matches/winner'
+import type { PersonalMatch, MatchType, PersonalMatchWinner } from '@/types'
 import { aggregatePartnerChemistry } from './partner-chemistry'
 
-const ME = 'me'
-
-// 복식 한 게임(분해본): 내 파트너 = 회원 partner
+// 복식 한 게임: 내 파트너 = 회원 partner
 function dbl(
     id: string,
     partner: string,
     winner: PersonalMatchWinner,
     playedAt: string,
     matchType: MatchType = 'men_doubles',
-): SettledPersonalMatch {
+): PersonalMatch {
     return {
-        id, userId: ME, opponentName: 'x', opponent2Name: 'y',
+        id, opponentName: 'x', opponent2Name: 'y',
         partnerUserId: partner, partnerName: partner,
         playedAt, matchType,
         setScores: [{ me: 6, opp: 4 }], winner, createdAt: playedAt,
@@ -65,8 +62,8 @@ describe('aggregatePartnerChemistry', () => {
     })
 
     it('외부 파트너(개인 복식, userId 없음)도 집계', () => {
-        const personalMatches: SettledPersonalMatch[] = [1, 2, 3].map((i) => ({
-            id: `p${i}`, userId: ME, opponentName: 'opp',
+        const personalMatches: PersonalMatch[] = [1, 2, 3].map((i) => ({
+            id: `p${i}`, opponentName: 'opp',
             partnerName: '김파트너',
             playedAt: `2026-06-0${i}`, matchType: 'men_doubles',
             setScores: [{ me: 6, opp: 4 }], winner: 'me', createdAt: `2026-06-0${i}`,

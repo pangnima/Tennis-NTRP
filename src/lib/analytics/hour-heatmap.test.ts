@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import type { SettledPersonalMatch } from '@/lib/personal-matches/winner'
 import { aggregateHourHeatmap } from './hour-heatmap'
+import type { PersonalMatch } from '@/types'
 
 const TODAY = '2026-06-30'
 
-function personal(id: string, playedAt: string, playedTime?: string): SettledPersonalMatch {
-    return { id, userId: 'me', opponentName: 'X', playedAt, playedTime, matchType: 'singles', setScores: [{ me: 6, opp: 4 }], winner: 'me', createdAt: playedAt }
+function personal(id: string, playedAt: string, playedTime?: string): PersonalMatch {
+    return { id, opponentName: 'X', playedAt, playedTime, matchType: 'singles', setScores: [{ me: 6, opp: 4 }], winner: 'me', createdAt: playedAt }
 }
 
-const EMPTY = { personalMatches: [] as SettledPersonalMatch[] }
+const EMPTY = { personalMatches: [] as PersonalMatch[] }
 
 describe('aggregateHourHeatmap', () => {
     it('개인 경기 시각을 요일×시간에 배치', () => {

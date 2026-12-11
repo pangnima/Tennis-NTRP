@@ -1,7 +1,7 @@
 import { winRateOf } from '@/lib/stats'
 import type { CourtSurface } from '@/types'
 import {
-    type WinLoss, type BundleWithPersonal, emptyWL,
+    type WinLoss, type BundleWithPersonal, emptyWL, addOutcome, outcomeOf,
 } from '@/lib/analytics/shared'
 
 export type { WinLoss }
@@ -20,10 +20,7 @@ export function aggregateBySurface(bundle: BundleWithPersonal): SurfaceStats {
     for (const pm of bundle.personalMatches) {
         const surface: CourtSurface | 'unknown' = pm.surface ?? 'unknown'
         const wl = result[surface]
-        wl.total++
-        if (pm.winner === 'me') { wl.wins++; }
-        else if (pm.winner === 'opponent') { wl.losses++; }
-        else { wl.draws++; }
+        addOutcome(wl, outcomeOf(pm))
     }
 
     for (const key of Object.keys(result) as (CourtSurface | 'unknown')[]) {

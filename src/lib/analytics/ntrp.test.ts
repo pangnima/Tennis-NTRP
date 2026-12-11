@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type { PersonalMatchWinner } from '@/types'
-import type { SettledPersonalMatch } from '@/lib/personal-matches/winner'
+import type { PersonalMatch, PersonalMatchWinner } from '@/types'
 import { aggregateByNtrpDiff } from './ntrp'
 
-const ME = 'me'
-
-function pm(winner: PersonalMatchWinner, extra: Partial<SettledPersonalMatch> = {}): SettledPersonalMatch {
+function pm(winner: PersonalMatchWinner, extra: Partial<PersonalMatch> = {}): PersonalMatch {
     return {
-        id: 'p', userId: ME, opponentName: 'X', playedAt: '2026-06-01',
+        id: 'p', opponentName: 'X', playedAt: '2026-06-01',
         matchType: 'singles', setScores: [{ me: 6, opp: 4 }], winner, createdAt: '2026-06-01',
         ...extra,
     }

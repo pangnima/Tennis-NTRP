@@ -29,42 +29,36 @@ export type PersonalMatchWinner = 'me' | 'opponent' | 'draw'
 export type PersonalMatchSetScore = {
     me: number
     opp: number
-    // 복식 세트별 애드(백) 코트를 맡은 선수 역할 (선택, 단식/미지정은 undefined).
-    // 동호인 경기는 세트마다 사이드가 바뀔 수 있어 세트 단위로 보관한다.
+    // 복식에서 애드(백) 코트를 맡은 선수 역할 (선택, 단식/미지정은 undefined)
     myAd?: 'me' | 'partner'
     oppAd?: 'opponent' | 'opponent2'
 }
 
 export type PersonalMatch = {
     id: string
-    userId: string
     opponentName: string
     opponentUserId?: string  // 회원 상대면 users.id, 비회원 상대는 undefined
-    opponentDeleted?: boolean  // 회원 상대가 탈퇴했다(F-25) — 이름은 스냅샷 그대로, 카드는 배지만 붙인다
     opponentDominantHand?: 'right' | 'left'  // 외부 상대 직접 입력 시 손잡이 (회원/미입력은 undefined)
     // ── 복식 전용: 내 파트너 (단식이면 모두 undefined) ──
     partnerUserId?: string
     partnerName?: string
-    partnerDeleted?: boolean
-    partnerDominantHand?: 'right' | 'left'
     partnerNtrp?: number    // 복식 파트너 추정 NTRP(선택) — 개인 레이팅 '내 팀' 블렌드에 반영
     // ── 복식 전용: 상대팀 2번째 선수 (단식이면 모두 undefined) ──
     opponent2UserId?: string
     opponent2Name?: string
-    opponent2Deleted?: boolean
     opponent2DominantHand?: 'right' | 'left'
     opponent2Ntrp?: number  // 복식 상대2 추정 NTRP — 개인 레이팅 상대팀 평균에 반영
-    // 애드/듀스 코트는 세트마다 바뀔 수 있어 setScores 각 세트의 myAd/oppAd로 보관한다.
     playedAt: string        // "2025-04-12"
     playedTime?: string     // "18:30" (선택, 요일×시간 히트맵용). 미입력 시 undefined
     matchType: MatchType
     surface?: CourtSurface
-    // 세트 1개 = 게임 1개. 빈 배열 = 결과 미확정(hasResult false) — 통계·레이팅 집계에서 제외(explodePersonalMatchSets).
-    // 행 단위 승자는 없다(0045에서 세트 다수결 winner 폐기) — 게임마다 승패는 resolveSetWinner로 판정한다.
+    // 한 게임 = 스코어 하나(0105) — 길이는 언제나 1이다(스코어 없는 「예정」 게임은 관점 경기로 만들지 않는다).
+    // 복식의 애드/듀스 자리는 그 스코어의 myAd/oppAd.
     setScores: PersonalMatchSetScore[]
+    /** 그 스코어의 승패(보는 사람 기준) */
+    winner: PersonalMatchWinner
     opponentNtrp?: number   // 상대(단식)/상대1(복식) 추정 NTRP — 개인 레이팅 상대 레이팅. 미입력 시 undefined
     notes?: string
-    courtName?: string      // 코트명(선택, ≤40자)
     createdAt: string
 }
 

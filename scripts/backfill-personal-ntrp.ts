@@ -1,6 +1,6 @@
 /**
  * 전 회원의 personal_ntrp(개인 경기 기반 레이팅 캐시)를 일괄 재계산한다 — 랭킹과 다음 게임의 NTRP 스냅샷이 읽는 값.
- * service-role 키로 RLS를 우회해 전체 게임을 읽고, 앱과 같은 엔진(toPersonalMatches → explode → replay)으로 산출한다.
+ * service-role 키로 RLS를 우회해 전체 게임을 읽고, 앱과 같은 엔진(toPersonalMatches → replay)으로 산출한다.
  * 평소에는 게임을 기록·수정·삭제할 때 앱이 참가 회원 것을 고친다(lib/games/recompute.ts). 이 스크립트는
  * 그 경로가 빠진 경우(키 없이 운영한 기간, SQL로 넣은 시드)의 일괄 보정용이다.
  *
@@ -15,7 +15,6 @@ import { createClient } from '@supabase/supabase-js'
 
 import { mapGameRow } from '../src/lib/games/map'
 import { toPersonalMatches } from '../src/lib/games/perspective'
-import { explodePersonalMatchSets } from '../src/lib/personal-matches/explode'
 import { roundRating } from '../src/lib/rating/elo'
 import { replayPersonalRatings } from '../src/lib/rating/personal-rating'
 import type { Database } from '../src/types/supabase'
@@ -48,7 +47,7 @@ async function main() {
     let updated = 0
     for (const u of users) {
         const matches = toPersonalMatches(games, u.id)
-        const snap = replayPersonalRatings(explodePersonalMatchSets(matches), ntrpById.get(u.id) ?? null, (id) => ntrpById.get(id))
+        const snap = replayPersonalRatings(matches, ntrpById.get(u.id) ?? null, (id) => ntrpById.get(id))
         const personalNtrp = snap.matchesPlayed > 0 ? roundRating(snap.rating) : null
         const { error } = await supabase.from('users').update({ personal_ntrp: personalNtrp }).eq('id', u.id)
         if (error) console.error(`update 실패 (${u.id}):`, error.message)

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { User } from '@/types'
-import type { SettledPersonalMatch } from '@/lib/personal-matches/winner'
+import type { PersonalMatch, User } from '@/types'
 import {
     aggregateHeadToHeadUnified,
     buildHeadToHeadList,
@@ -29,10 +28,10 @@ const userMap = new Map<string, User>([
     [OPP2, user(OPP2, '상대짝')],
 ])
 
-// 회원 OPP와의 단식 한 게임(분해본)
-function vsOpp(id: string, playedAt: string, winner: SettledPersonalMatch['winner'], extra: Partial<SettledPersonalMatch> = {}): SettledPersonalMatch {
+// 회원 OPP와의 단식 한 게임
+function vsOpp(id: string, playedAt: string, winner: PersonalMatch['winner'], extra: Partial<PersonalMatch> = {}): PersonalMatch {
     return {
-        id, userId: ME, opponentUserId: OPP, opponentName: '상대',
+        id, opponentUserId: OPP, opponentName: '상대',
         playedAt, matchType: 'singles',
         setScores: [{ me: winner === 'me' ? 6 : 4, opp: winner === 'me' ? 4 : 6 }], winner, createdAt: playedAt,
         ...extra,
@@ -74,8 +73,8 @@ describe('aggregateHeadToHeadUnified — 확장 필드', () => {
     })
 
     it('개인 복식: 상대 슬롯2 선택 시 파트너=슬롯1, 손잡이/NTRP/시간/메모 채택', () => {
-        const pm: SettledPersonalMatch = {
-            id: 'p1', userId: ME, opponentName: '상대A', partnerName: '내짝B',
+        const pm: PersonalMatch = {
+            id: 'p1', opponentName: '상대A', partnerName: '내짝B',
             opponent2Name: '상대B', opponent2DominantHand: 'left', opponent2Ntrp: 3.0,
             playedAt: '2026-06-02', playedTime: '18:30', matchType: 'mixed_doubles',
             surface: 'clay', setScores: [{ me: 6, opp: 2 }], winner: 'me',
