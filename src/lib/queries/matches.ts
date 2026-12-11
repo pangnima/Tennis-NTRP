@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { todayIsoKst } from '@/lib/format'
+import { maskName } from '@/lib/profile/mask-name'
 import { mapGameRow, mapMatchRow } from '@/lib/games/map'
 import type { OpponentCandidate } from '@/lib/queries/users'
 import { toDominantHand } from '@/lib/queries/users'
@@ -125,8 +126,10 @@ export async function fetchMatchGames(matchId: string, confirmed: boolean): Prom
  * memberCount = **참가 인원(회원 + 명단의 비회원, 0108)** — 정원과 견주는 수다.
  * 비공개 매칭에 참가하지 않았으면 null — 명단이 가려져 셀 수 없다(0명으로 보이면 거짓이다).
  * hosted = 내가 만든 매칭(목록의 「호스트」 칩 — 「참가 중」 대신).
+ * 호스트는 **「닉네임(김*수)」**(12-11 오너 결정 — 목록은 참가하지 않은 사람도 보므로 실명을 가린다): hostNickname + hostName(= **가린 이름**). 실명은 여기서 가려
+ * 클라이언트(비밀번호 팝업)로도 넘어가지 않는다. 참가한 뒤의 참가자 표는 실명 그대로다.
  */
-export type MatchListItem = TennisMatch & { hostName: string; memberCount: number | null; joined: boolean; applied: boolean; hosted: boolean }
+export type MatchListItem = TennisMatch & { hostName: string; hostNickname: string; memberCount: number | null; joined: boolean; applied: boolean; hosted: boolean }
 
 /** 'YYYY-MM-DD' 하루 앞 */
 function dayBefore(iso: string): string {
@@ -153,14 +156,16 @@ export async function fetchMatchList(viewerId: string, filter: 'all' | 'mine'): 
 
     const base = supabase
         .from('matches')
-        .select('*, host:users!matches_host_id_fkey(name), members:match_members(count), guests:match_guests(count)')
+        .select('*, host:users!matches_host_id_fkey(name, nickname, deleted_at), members:match_members(count), guests:match_guests(count)')
     const query = filter === 'mine'
         ? base.in('id', [...myIds]).order('played_at', { ascending: false })
         : base.gte('played_at', dayBefore(todayIsoKst())).order('played_at').order('played_time', { nullsFirst: true })
     const { data } = await query.limit(100)
     return (data ?? []).map((row) => ({
         ...mapMatchRow(row),
-        hostName: row.host?.name ?? '',
+        // 탈퇴한 호스트는 익명화된 이름(「탈퇴한 회원」) 그대로 — 가릴 실명이 없다
+        hostName: !row.host ? '' : row.host.deleted_at ? row.host.name : maskName(row.host.name),
+        hostNickname: row.host && !row.host.deleted_at ? (row.host.nickname ?? '') : '',
         memberCount: row.is_listed || myIds.has(row.id) ? (row.members[0]?.count ?? 0) + (row.guests[0]?.count ?? 0) : null,
         joined: myIds.has(row.id),
         applied: appliedIds.has(row.id),

@@ -14,13 +14,13 @@ export const FIXTURE_MATCHES: MatchListItem[] = [
         id: 'fixture-match-1', hostId: FIXTURE_VIEWER_ID, title: '남복하실 남자 2명 모집중', matchType: 'men_doubles',
         playedAt: '2026-12-05', playedTime: '10:00', durationMinutes: 120, surface: 'hard', courtName: '올림픽공원 3번 코트',
         isListed: true, createdAt: '2026-11-25T00:00:00Z',
-        hostName: '김서준', memberCount: 6, capacity: 8, joined: true, applied: false, hosted: true,
+        hostName: '김*준', hostNickname: '서준', memberCount: 6, capacity: 8, joined: true, applied: false, hosted: true,
     },
     {
         id: 'fixture-match-2', hostId: 'fixture-host2', title: 'NTRP 3.0 이상 혼복 환영', matchType: 'mixed_doubles',
         playedAt: '2026-12-06', playedTime: '18:00', durationMinutes: 90, surface: 'clay', courtName: '장충 테니스장',
         isListed: true, closedAt: '2026-11-25T00:00:00Z', createdAt: '2026-11-25T00:00:00Z',
-        hostName: '이하린', memberCount: 4, capacity: 4, joined: false, applied: false, hosted: false,
+        hostName: '이*린', hostNickname: '하린테니스', memberCount: 4, capacity: 4, joined: false, applied: false, hosted: false,
     },
 ]
 
