@@ -1,7 +1,7 @@
 /**
  * 마이그레이션 히스토리·스키마 도구 (Week 68 — 환경 분리).
  *
- * 레포 `supabase/migrations/`는 0016부터라 새 환경을 파일만으로 재현할 수 없다. 대신 원격
+ * 레포 `supabase/migrations/`는 0096부터라(그 앞은 `archive/`) 새 환경을 파일만으로 재현할 수 없다. 대신 원격
  * `supabase_migrations.schema_migrations`에 MCP `apply_migration`이 남긴 statements 전문이
  * 0001부터 전부 있어, 그것을 레포에 저장(`export`)하고 새 프로젝트에 순서대로 재생(`replay`)한다.
  * 재생 뒤에는 두 프로젝트의 정의(함수·정책·컬럼·제약·트리거·인덱스·권한·버킷)를 같은 질의로

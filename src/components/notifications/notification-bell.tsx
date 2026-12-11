@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils'
 type Props = { inbox: NotificationInbox }
 
 /**
- * 헤더 종 아이콘(Week 71) — "일어난 일"의 창구. 사이드바 뱃지("내가 할 일")와 섞지 않는다.
+ * 헤더 종 아이콘(Week 71) — "일어난 일"의 창구. 숫자 뱃지("내가 할 일")는 두지 않는다.
  * 읽음은 낙관적으로 먼저 그리고 서버 액션 뒤 `router.refresh()`로 레이아웃 props를 다시 받는다 — 새 props가
  * 오면 로컬 상태를 비운다(서버가 정본).
  */

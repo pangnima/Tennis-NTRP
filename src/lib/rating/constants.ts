@@ -1,5 +1,5 @@
 // 레이팅(NTRP 스케일 ELO) 상수 — 개인 레이팅(personal-rating.ts)이 쓴다.
-// 공식·근거는 docs/rating-system.md §2 를 단일 진실로 삼는다.
+// 공식·근거는 docs/rating.md §2 를 단일 진실로 삼는다.
 
 /** 스케일 계수 D. NTRP 1.0 차이 = 승산 10배. */
 export const RATING_SCALE_D = 1.0

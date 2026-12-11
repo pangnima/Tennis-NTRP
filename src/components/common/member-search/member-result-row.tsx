@@ -5,7 +5,7 @@ import { UserAvatar } from '@/components/common/user-avatar'
 import type { OpponentCandidate } from '@/lib/queries/users'
 import { derivePublicNtrp } from '@/lib/personal-matches/ntrp'
 import { formatDominantHand } from '@/lib/profile/signup-fields'
-import { NTRP_BADGE, memberStatusChipClass } from '@/lib/design/member-badges'
+import { MEMBER_STATUS_CHIP, NTRP_BADGE } from '@/lib/design/member-badges'
 import { actionButtonClass } from '@/components/common/action-button-class'
 import { formatNtrp } from '@/lib/rating/display'
 
@@ -14,7 +14,7 @@ type Props = {
     selected: boolean
     /** false면 눌러도 아무 일이 없다 — 왜 못 고르는지는 label이 말한다 */
     selectable?: boolean
-    /** 우측 상태 칩(참가·초대 대기·내보내짐·추가됨…). 없으면 선택 표시만 */
+    /** 우측 상태 칩(「추가됨」). 없으면 선택 표시만 */
     label?: string
     /**
      * 고르는 줄이 아니라 **넣는 줄**일 때의 버튼 글자(「추가」) — 체크 동그라미 대신 버튼 모양으로 보인다.
@@ -53,8 +53,8 @@ export function MemberResultRow({ candidate, selected, selectable = true, label,
                     </div>
                     {meta && <p className="text-caption text-foreground truncate">{meta}</p>}
                 </div>
-                {label && <span className={memberStatusChipClass(label)}>{label}</span>}
-                {/* 고를 수 있는 행에만 체크 자리 — 라벨이 있어도(재초대 가능한 내보내짐·나감) 선택 표시는 필요하다 */}
+                {label && <span className={MEMBER_STATUS_CHIP}>{label}</span>}
+                {/* 고를 수 있는 행에만 체크 자리 */}
                 {selectable && actionLabel && <span className={actionButtonClass({ size: 'sm' })}>{actionLabel}</span>}
                 {selectable && !actionLabel && (
                     <span

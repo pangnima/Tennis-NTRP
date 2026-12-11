@@ -22,13 +22,6 @@ export function formatUTC(d: Date): string {
     return d.toISOString().slice(0, 10)
 }
 
-/** 'YYYY-MM-DD'에 n일 더한 'YYYY-MM-DD' (음수 가능). */
-export function addDaysStr(dateStr: string, n: number): string {
-    const d = parseUTC(dateStr)
-    d.setUTCDate(d.getUTCDate() + n)
-    return formatUTC(d)
-}
-
 /** 요일 인덱스 (0=월 … 6=일). */
 export function isoWeekday(dateStr: string): number {
     return (parseUTC(dateStr).getUTCDay() + 6) % 7

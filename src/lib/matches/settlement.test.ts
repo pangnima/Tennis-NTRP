@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-    defaultSettlementAmount, formatSettlementTitle, isRosterLocked, isSettlementOpen, summarizeSettlement, validateSettlementAmount,
+    defaultSettlementAmount, formatSettlementTitle, isRosterLocked, summarizeSettlement, validateSettlementAmount,
     type Payment, type SettlementPerson,
 } from '@/lib/matches/settlement'
 
@@ -38,17 +38,6 @@ describe('summarizeSettlement', () => {
         const s = summarizeSettlement(roster, [pay({ userId: 'a' })], 'host')
         expect(s.lines.map(isRosterLocked)).toEqual([true, false, false])
         expect(isRosterLocked(undefined)).toBe(false)
-    })
-})
-
-describe('isSettlementOpen', () => {
-    const match = { playedAt: '2026-12-10', playedTime: '10:00', durationMinutes: 120 }
-    it('마감 전 · 종료 7일 전 · 안 낸 사람이 있을 때만 열려 있다', () => {
-        const now = new Date('2026-12-12T00:00:00+09:00')
-        expect(isSettlementOpen({}, match, 2, now)).toBe(true)
-        expect(isSettlementOpen({}, match, 0, now)).toBe(false)
-        expect(isSettlementOpen({ closedAt: T(13) }, match, 2, now)).toBe(false)
-        expect(isSettlementOpen({}, match, 2, new Date('2026-12-17T12:01:00+09:00'))).toBe(false)
     })
 })
 

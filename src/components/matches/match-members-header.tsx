@@ -55,7 +55,7 @@ export function MatchMembersHeader({ matchId, headcount, capacity, isHost, settl
                 {isHost && settle && (
                     <SettlementStartButton
                         matchId={matchId} restart={!!started}
-                        label={!started ? '정산 시작' : started.closedAt ? '다시 열기' : '금액 변경'}
+                        label={!started ? '정산 시작' : '금액 변경'}
                         initialAmount={started?.amount ?? settle.defaultAmount}
                         accountLine={settle.myAccount ? formatPayoutHint(settle.myAccount) : null}
                     />

@@ -4,7 +4,7 @@ import { TOUCH_Y } from '@/components/common/action-button-class'
 import { chipClass } from '@/components/common/chip-class'
 import { X } from 'lucide-react'
 
-/** 검색 결과에서 고른 회원 — 매칭 만들기의 InviteeRow와 같은 모양 */
+/** 검색 결과에서 고른 회원의 칩 줄 — 매칭 만들기의 회원 초대가 쓴다 */
 export type MemberPick = { userId: string; name: string; meta?: string }
 
 type Props = {

@@ -62,7 +62,7 @@ export function combinePlayerStats(...parts: PlayerStats[]): PlayerStats {
     }
 }
 
-// ── 코트 통계 타입 (queries/stats.ts에서 이동) ──────────────────────
+// ── 코트 통계 타입 ──────────────────────
 export type CourtStat = { matches: number; wins: number; losses: number; draws: number }
 
 export type DoublesCourtStats = { ad: CourtStat; deuce: CourtStat }

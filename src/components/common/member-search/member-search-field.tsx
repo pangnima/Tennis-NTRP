@@ -19,7 +19,7 @@ type Props = {
  * 언제 조회되는지가 화면에 보여야 "입력했는데 안 나온다"가 사라진다.
  *
  * Enter는 조합 여부와 무관하게 preventDefault — 매칭 만들기 `<form>` 안에서는 폼 제출이 되기 때문이다.
- * 한글 조합 중 Enter(isComposing)는 조회하지 않는다(PlayerAutocomplete와 같은 가드).
+ * 한글 조합 중 Enter(isComposing)는 조회하지 않는다(조합이 끝나기 전의 Enter는 글자를 확정하는 키다).
  * `ui/input-group`은 h-8·text-sm이라 16px 입력 규칙에 어긋나 쓰지 않는다.
  */
 export function MemberSearchField({ value, onChange, onSearch, loading = false, placeholder, autoFocus }: Props) {

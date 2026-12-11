@@ -1,24 +1,10 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
-
-import { gameErrorMessage } from '@/lib/games/errors'
+import { callRpc } from '@/lib/actions/call-rpc'
 import { COURT_NAME_MAX } from '@/lib/matches/court'
-import { createClient } from '@/lib/supabase/server'
 import type { ActionResult } from '@/lib/actions/result'
 
-type Client = Awaited<ReturnType<typeof createClient>>
-
-/** 코트명 정리(0103) — 관리자 판정은 RPC가 한다(`not_admin`). 코트명은 목록·상세·찾기 어디에나 보이므로 전부 다시 그린다 */
-async function callRpc(run: (supabase: Client) => PromiseLike<{ error: { message: string } | null }>, fallback: string): Promise<ActionResult> {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { error: '로그인이 필요합니다.' }
-    const { error } = await run(supabase)
-    if (error) return { error: gameErrorMessage(error.message, fallback) }
-    revalidatePath('/', 'layout')
-    return { error: null }
-}
+// 코트명 정리(0103) — 관리자 판정은 RPC가 한다(`not_admin`). 코트명은 목록·상세·찾기 어디에나 보이므로 전부 다시 그린다(`callRpc`)
 
 function invalidName(name: string): string | null {
     const n = name.trim()

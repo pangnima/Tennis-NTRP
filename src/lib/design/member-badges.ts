@@ -1,22 +1,7 @@
 import { chipClass, CHIP_NEUTRAL } from '@/components/common/chip-class'
 
-/**
- * 회원 상태 칩·NTRP 배지의 클래스 — 룸 명단(RoomMemberRow)과 [회원 초대] 검색 결과 행(MemberResultRow)이 공유한다.
- * 같은 사람이 두 화면에서 다른 색으로 보이면 상태를 두 번 배워야 한다.
- *
- * 키가 곧 라벨 문자열이다 — member-labels의 상수를 계산 키로 써서 라벨과 색이 갈릴 자리를 없앤다.
- * 맵에 없는 라벨(내보내짐·나감·비회원)은 중립 폴백(테두리 + 기본색 글자 — 상태도 읽어야 하는 값이다).
- */
-export const MEMBER_STATUS_CLASS: Record<string, string> = {
-    호스트: 'border-primary/40 text-primary',
-    참가: 'border-win/40 text-win',
-}
-
-export const MEMBER_STATUS_FALLBACK_CLASS = 'border-border text-foreground'
-
-export function memberStatusChipClass(label: string): string {
-    return `${chipClass()} ${MEMBER_STATUS_CLASS[label] ?? MEMBER_STATUS_FALLBACK_CLASS}`
-}
+/** 회원 검색 결과 줄의 상태 칩(「추가됨」) — 중립 테두리 + 기본색 글자(상태도 읽어야 하는 값이다) */
+export const MEMBER_STATUS_CHIP = chipClass({ className: 'border-border text-foreground' })
 
 /**
  * 「구분」 필 — 경기 결과 목록과 매칭 상세의 참가자 표가 같이 쓴다.

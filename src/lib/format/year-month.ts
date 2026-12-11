@@ -1,7 +1,7 @@
 /**
  * 년/월 입력 파서·포맷 — 테니스 시작일처럼 "월 단위"만 의미 있는 날짜에 사용.
  * DB에는 date 컬럼에 'YYYY-MM-01'로 정규화 저장하고, 표시는 문자열 기반으로 TZ 영향을 받지 않게 한다.
- * (lib/format.ts의 formatYearMonth는 new Date() 로컬 TZ 변환이라 'YYYY-MM-01'에 쓰면 전월로 밀릴 수 있음)
+ * (`new Date('YYYY-MM-01')`의 로컬 TZ 변환은 전월로 밀릴 수 있어 쓰지 않는다)
  */
 
 export type YearMonth = { year: number; month: number }

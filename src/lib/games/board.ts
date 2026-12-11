@@ -33,8 +33,6 @@ export type BoardRow = {
     version?: string
     slots: (string | null)[]
     scores: ScorePair[]
-    /** 저장돼 있던 세트(참고용 — 포/백은 자리 순서가 정한다) */
-    baseSets: GameSet[]
     /** 예전 상세 수정 화면에서 남긴 메모 — 보드는 받지 않고 보기 모드에서 보여만 준다 */
     memo?: string
 }
@@ -81,7 +79,7 @@ export function fromGames(games: Game[], members: PoolPlayer[], matchType: Match
         if (size === 4 && g.sets[0]?.t1Ad === 1) [slots[0], slots[1]] = [slots[1], slots[0]]
         if (size === 4 && g.sets[0]?.t2Ad === 1) [slots[2], slots[3]] = [slots[3], slots[2]]
         const scores = g.sets.length > 0 ? g.sets.map((s) => ({ t1: String(s.t1), t2: String(s.t2) })) : [{ ...EMPTY_PAIR }]
-        return { key: g.id, id: g.id, version: g.updatedAt ?? g.createdAt, slots, scores, baseSets: g.sets, memo: g.notes }
+        return { key: g.id, id: g.id, version: g.updatedAt ?? g.createdAt, slots, scores, memo: g.notes }
     })
     return { pool, rows }
 }
@@ -90,7 +88,7 @@ let seq = 0
 /** 새 줄 — 자리는 비어 있고 점수 칸 하나 */
 export function emptyRow(size: number, slots: (string | null)[] = Array(size).fill(null)): BoardRow {
     seq += 1
-    return { key: `new-${Date.now().toString(36)}-${seq}`, slots, scores: [{ ...EMPTY_PAIR }], baseSets: [] }
+    return { key: `new-${Date.now().toString(36)}-${seq}`, slots, scores: [{ ...EMPTY_PAIR }] }
 }
 
 /** 자리를 바꾼다 — 같은 게임의 다른 자리에 있던 사람을 고르면 두 자리를 맞바꾼다 */
@@ -244,7 +242,7 @@ export function applySaved(state: BoardState, keys: string[], saved: SavedRef[],
     const savedIds = new Set([...refs.values()].map((s) => s.id))
     const rows = state.rows.flatMap((r): BoardRow[] => {
         const ref = refs.get(r.key)
-        if (ref) return [{ ...r, id: ref.id, version: ref.version, baseSets: toSets(r) }]
+        if (ref) return [{ ...r, id: ref.id, version: ref.version }]
         // 새로 그린 목록이 먼저 도착해 같은 게임이 끝에 붙어 있으면 뺀다(저장한 줄이 그 게임이다)
         return r.id && savedIds.has(r.id) ? [] : [r]
     })

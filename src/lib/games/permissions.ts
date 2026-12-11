@@ -2,15 +2,12 @@
 import type { Game } from '@/types'
 
 /**
- * 고치고 지울 수 있나: 잠기지 않았고, 그 게임의 회원 참가자 ∨ 작성자 ∨ 매칭 호스트 ∨ **그 매칭의 참가자**
- * (매칭 게임은 게임 보드에서 참가자 누구나 대진·스코어를 고친다 — 0098).
+ * 경기 결과의 게임 줄에서 고치고 지울 수 있나: 잠기지 않았고, 그 게임의 회원 참가자 ∨ 작성자.
+ * DB는 매칭 호스트·그 매칭의 참가자도 받지만(0098) 그쪽은 매칭의 게임 보드가 맡는다 — 이 술어는 내가 뛴 게임의 목록만 본다.
  */
-export function canEditGame(game: Game, viewerId: string, match?: { hostId?: string; isMember?: boolean }): boolean {
+export function canEditGame(game: Game, viewerId: string): boolean {
     if (game.locked) return false
-    return game.createdBy === viewerId
-        || match?.hostId === viewerId
-        || (!!game.matchId && match?.isMember === true)
-        || game.players.some((p) => p.userId === viewerId)
+    return game.createdBy === viewerId || game.players.some((p) => p.userId === viewerId)
 }
 
 /**

@@ -1,4 +1,4 @@
-// 레이팅 공용 primitive(NTRP 스케일 ELO) — 개인 레이팅(personal-rating.ts)이 경기마다 쓴다. docs/rating-system.md §2
+// 레이팅 공용 primitive(NTRP 스케일 ELO) — 개인 레이팅(personal-rating.ts)이 경기마다 쓴다. docs/rating.md §2
 
 import {
     DEFAULT_RATING,

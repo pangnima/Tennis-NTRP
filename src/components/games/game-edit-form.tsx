@@ -74,19 +74,18 @@ export function GameEditForm({ game, viewerId, recentCourtNames, returnTo }: Pro
                     onOppAd={scores.setOppAd}
                 />
             </FormSectionCard>
-            <FormSectionCard title={game.matchId ? '메모' : '경기 정보'} step="02" contentClassName="space-y-4">
-                {!game.matchId && (
-                    <MatchMetaSection
-                        playedAt={playedAt} onPlayedAtChange={setPlayedAt}
-                        playedTime={playedTime} onPlayedTimeChange={setPlayedTime}
-                        surface={surface} onSurfaceChange={setSurface}
-                        courtName={courtName} onCourtNameChange={setCourtName}
-                        recentCourtNames={recentCourtNames}
-                        timeLabel="시작"
-                        courtNo={{ value: courtNo, onChange: setCourtNo }}
-                        scheduleExtra={<MatchEndField start={playedTime} duration={duration} onChange={setDuration} />}
-                    />
-                )}
+            <FormSectionCard title="경기 정보" step="02" contentClassName="space-y-4">
+                {/* 직접 기록 전용 화면이다 — 매칭 게임은 페이지가 매칭 화면으로 보낸다 */}
+                <MatchMetaSection
+                    playedAt={playedAt} onPlayedAtChange={setPlayedAt}
+                    playedTime={playedTime} onPlayedTimeChange={setPlayedTime}
+                    surface={surface} onSurfaceChange={setSurface}
+                    courtName={courtName} onCourtNameChange={setCourtName}
+                    recentCourtNames={recentCourtNames}
+                    timeLabel="시작"
+                    courtNo={{ value: courtNo, onChange: setCourtNo }}
+                    scheduleExtra={<MatchEndField start={playedTime} duration={duration} onChange={setDuration} />}
+                />
                 <NotesSection notes={notes} onNotesChange={setNotes} />
             </FormSectionCard>
             {error && <p role="alert" className="text-body2 text-destructive">{error}</p>}

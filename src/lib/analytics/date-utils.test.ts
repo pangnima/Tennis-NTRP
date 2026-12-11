@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-    isValidDate, addDaysStr,
+    isValidDate,
     isoWeekday, diffDays, relativeDayLabel,
     yearOf, dayOfYear, weekOfYear,
 } from './date-utils'
@@ -11,15 +11,6 @@ describe('isValidDate', () => {
         expect(isValidDate('0000-00-00')).toBe(false)
         expect(isValidDate('2026-6-15')).toBe(false)
         expect(isValidDate('')).toBe(false)
-    })
-})
-
-describe('addDaysStr / 월·연 경계', () => {
-    it('월 경계를 넘는다', () => {
-        expect(addDaysStr('2026-01-31', 1)).toBe('2026-02-01')
-    })
-    it('연 경계를 넘는다 (음수)', () => {
-        expect(addDaysStr('2026-01-01', -1)).toBe('2025-12-31')
     })
 })
 

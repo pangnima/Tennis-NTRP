@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 
+import { LOGIN_REQUIRED } from '@/lib/actions/call-rpc'
 import { gameErrorMessage } from '@/lib/games/errors'
 import { cleanSets, validateRecordInput, validateSets, type RecordInput } from '@/lib/games/input'
 import { recomputePersonalNtrpFor } from '@/lib/games/recompute'
@@ -9,8 +10,6 @@ import { createClient } from '@/lib/supabase/server'
 import type { CourtSurface, GameSet } from '@/types'
 import type { ActionResult } from '@/lib/actions/result'
 
-
-const LOGIN_REQUIRED = '로그인이 필요합니다.'
 
 /** 게임 쓰기는 홈·내 경기·통계·매칭 상세를 한꺼번에 바꾼다 — 경로를 세지 않고 (main) 전체를 무효화한다. */
 function revalidateAll(): void {

@@ -17,7 +17,7 @@ const EMPTY: UserSearchResult = { results: [], hasMore: false, error: null }
 
 /**
  * 플랫폼 전체 회원 검색 — 브라우저 read-only 조회(users SELECT는 RLS상 인증 유저에게 열려 있다).
- * 명시 조회 훅(useMemberLookup)과 자동완성 훅(useUserSearch)이 **같은 함수**를 쓰므로 두 자리의 결과가 갈리지 않는다.
+ * 명시 조회 훅(`useMemberLookup`)이 부른다.
  *
  * 이름·닉네임 부분 일치. 게스트·탈퇴 유저·본인은 제외. `order('name')`은 상한에 걸릴 때 어떤 21건인지를
  * 결정적으로 만들기 위한 것이고, 화면 순서는 rankUserSearchResults(검색어로 시작하는 사람 우선)가 정한다.

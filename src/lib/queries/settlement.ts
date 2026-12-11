@@ -16,12 +16,12 @@ export type MatchSettlementData = {
 export async function fetchMatchSettlement(matchId: string): Promise<MatchSettlementData> {
     const supabase = await createClient()
     const [{ data: s }, { data: pays }, { data: hint }] = await Promise.all([
-        supabase.from('match_settlements').select('payee_id, amount, started_at, closed_at').eq('match_id', matchId).maybeSingle(),
+        supabase.from('match_settlements').select('payee_id, amount, started_at').eq('match_id', matchId).maybeSingle(),
         supabase.from('match_payments').select('id, user_id, name, amount, paid_at').eq('match_id', matchId).order('paid_at'),
         supabase.rpc('get_match_payout_hint', { p_match_id: matchId }).maybeSingle(),
     ])
     return {
-        settlement: s ? { payeeId: s.payee_id, amount: s.amount, startedAt: s.started_at, closedAt: s.closed_at ?? undefined } : null,
+        settlement: s ? { payeeId: s.payee_id, amount: s.amount, startedAt: s.started_at } : null,
         payments: (pays ?? []).map((p): Payment => ({
             id: p.id, userId: p.user_id ?? undefined, name: p.name, amount: p.amount, paidAt: p.paid_at,
         })),

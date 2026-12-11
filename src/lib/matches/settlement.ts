@@ -10,17 +10,13 @@
  *   그래서 「정산 n/m명」의 m은 명단이 바뀔 때만 변한다.
  * - 받는 계좌는 **정산 중**에만 참가 회원이 복사할 수 있다: 매칭 종료 7일 전 · 안 낸 사람이 있을 때(화면에 마감 버튼은 없다 — 저절로 닫힌다).
  *
- * 정산은 매칭 상태가 아니다(상태는 둘뿐). 이 파일의 판정은 DB `match_settlement_dues`·`match_settlement_open`의 거울이다.
+ * 정산은 매칭 상태가 아니다(상태는 둘뿐). 낼 사람을 세는 판정은 DB `match_settlement_dues`의 거울이고, 「정산 중」은 DB가 정한다(`match_settlement_open` — 화면은 계좌 힌트가 왔는지만 본다).
  */
 import { formatWon, perPersonFee } from '@/lib/matches/fee'
-import { matchEndAt } from '@/lib/matches/when'
-import type { TennisMatch } from '@/types'
 
-/** 매칭이 끝나고 이만큼 지나면 계좌가 닫힌다 */
-export const SETTLEMENT_OPEN_DAYS = 7
 export const SETTLEMENT_AMOUNT_MAX = 10_000_000
 
-export type Settlement = { payeeId: string; amount: number; startedAt: string; closedAt?: string }
+export type Settlement = { payeeId: string; amount: number; startedAt: string }
 export type Payment = { id: string; userId?: string; name: string; amount: number; paidAt: string }
 /** 명단의 한 사람 — `userId`가 없으면 비회원(이름이 열쇠) */
 export type SettlementPerson = { userId?: string; name: string }
@@ -58,15 +54,6 @@ export function summarizeSettlement(roster: SettlementPerson[], payments: Paymen
  * 받는 사람의 줄(`line` 없음)과 미정산은 묶이지 않는다.
  */
 export const isRosterLocked = (line: Pick<SettlementLine, 'status'> | undefined): boolean => line?.status === 'paid'
-
-/** 정산 중인가 — 이때만 받는 계좌가 보인다 */
-export function isSettlementOpen(
-    settlement: Pick<Settlement, 'closedAt'>, match: Pick<TennisMatch, 'playedAt' | 'playedTime' | 'durationMinutes'>,
-    dueCount: number, now: Date = new Date(),
-): boolean {
-    if (settlement.closedAt) return false
-    return matchEndAt(match).getTime() + SETTLEMENT_OPEN_DAYS * 86_400_000 > now.getTime() && dueCount > 0
-}
 
 /** [정산 시작]에 미리 채우는 1인당 금액 — 코트비 ÷ **지금 인원**(정원이 아니다: 덜 찬 매칭에서 합계가 모자라지 않게). 100원 올림 */
 export function defaultSettlementAmount(courtFee: number | undefined, headcount: number): number | null {

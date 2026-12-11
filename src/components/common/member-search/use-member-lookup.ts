@@ -21,7 +21,7 @@ const IDLE: Lookup = { query: '', status: 'idle', results: [], hasMore: false, e
 
 /**
  * 회원을 **고르는** 자리의 명시 조회 — [검색] 버튼이나 Enter가 부른다(타이핑 중에는 조회하지 않는다).
- * 자동완성(useUserSearch)과 같은 queryUsers를 쓰되 debounce가 없고, 결과 목록은 다음 조회까지 그대로 남는다 —
+ * debounce가 없고, 결과 목록은 다음 조회까지 그대로 남는다 —
  * 여러 명을 고르는 동안 목록이 출렁이지 않아야 한다.
  *
  * 늦게 온 응답은 seq로 버린다. 같은 검색어를 연달아 누르면(조합 확정 Enter 뒤 keydown이 한 번 더 오는 IME)
