@@ -39,8 +39,10 @@ npx tsc --noEmit && npm run lint && npm run build && npx vitest run
 |---|---|
 | 새 PC 세팅 · 개발 흐름 · 실서비스 배포 순서 (초보자용 단계별) | `docs/setup-and-release.md` |
 | 규칙·구조·도메인 용어·DB 요약 (Claude가 매 세션 읽는 문서) | `CLAUDE.md` |
+| 할 일 · 오너 결정 · 릴리스 기록 | `ROADMAP.md` |
+| 화면별 명세 · RPC 목록 | `docs/screens.md` · `docs/db-rpc.md` |
 | 주차별 결정 배경(왜 그렇게 했나) | `docs/history/` |
-| 설계 문서(컬러·타이포·레이팅·소셜 로그인) | `docs/` |
+| 설계 문서(화면 규칙 `design-system` · 레이팅 `rating` · 소셜 로그인 `social-login`) | `docs/` |
 | 브라우저 테스트 절차·결과·결함 대장 | `docs/e2e/` |
 | DB 스키마 재현 정본(새 환경 만들 때) | `supabase/history/` + `scripts/db-history.ts` |
 | 마이그레이션(변경 이력) | `supabase/migrations/` |

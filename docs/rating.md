@@ -10,7 +10,7 @@ USTA 동적 NTRP·UTR처럼 **레이팅을 연속값으로 두고 표시만 계�
 ### 1.1 상수 (`lib/rating/constants.ts`)
 | 상수 | 값 | 뜻 |
 |---|---|---|
-| `D` | 1.0 | 스케일 계수 — NTRP 1.0 차이 = 승산 10배 |
+| `RATING_SCALE_D` | 1.0 | 스케일 계수 — NTRP 1.0 차이 = 승산 10배 |
 | `K_PROVISIONAL` | 0.10 | 잠정기(게임 수 < 임계) 최대 변동폭 |
 | `K_BASE` | 0.05 | 정착 후 최대 변동폭 |
 | `PROVISIONAL_THRESHOLD` | 10 | 잠정기 경계(게임 수) |

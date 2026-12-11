@@ -163,7 +163,7 @@
 | `dangerFill` | 연한 위험 채움 | 행 밖의 위험 버튼 — 페이지 헤더의 [매칭 삭제], 팝업의 확정, 설정의 탈퇴 |
 
 - **행동은 글자**(동사 하나: 수정·삭제·저장·취소·내보내기·나가기·승인·거절). 아이콘 전용(`square`)은 아이콘이 곧 뜻인 자리만 — 사이드바 접기 · 포/백 ⇄ · 비밀번호 보기(`SQUARE_ALLOWED`).
-- **손가락 기기의 누름 영역.** xs(28)·sm(32) 버튼은 보이는 크기는 그대로 두고 **누름 영역만 세로 44px**로 넓힌다(`action-button-class.ts`의 `TOUCH`, `pointer-coarse`). 좌우는 넓히지 않으므로 카드로 접힌 자리의 버튼 사이는 **8px 이상**(`gap-2`) 띄운다. 버튼이 아닌 누름 요소도 같은 식이다(12-10) — `TOUCH_Y`(xs·sm·md)를 읽는다: 밑줄 탭 `LinkTabs`(36 → 44) · 세그먼트 `LinkSegments`·`SegmentedToggle`(32 → 44) · 고른 회원 칩(32 → 44), 헤더의 종은 사방 4px(36 → 44). 새 누름 요소가 44px보다 작으면 크기를 키우지 말고 이 상수를 붙인다. 넓히는 폭은 **가운데에서 ±22px**(`calc(50% - 22px)`)라 단계·테두리와 상관없이 44px다 — 고정 간격(-6px)을 쓰던 12-10에는 테두리 있는 칩·outline 버튼이 42px였다(절대 위치의 기준이 테두리 안쪽이다, 12-11 실측).
+- **손가락 기기의 누름 영역.** xs(28)·sm(32) 버튼은 보이는 크기는 그대로 두고 **누름 영역만 세로 44px**로 넓힌다(`action-button-class.ts`의 `TOUCH_Y`, `pointer-coarse`). 좌우는 넓히지 않으므로 카드로 접힌 자리의 버튼 사이는 **8px 이상**(`gap-2`) 띄운다. 버튼이 아닌 누름 요소도 같은 식이다(12-10) — `TOUCH_Y`(xs·sm·md)를 읽는다: 밑줄 탭 `LinkTabs`(36 → 44) · 세그먼트 `LinkSegments`·`SegmentedToggle`(32 → 44) · 고른 회원 칩(32 → 44), 헤더의 종은 사방 4px(36 → 44). 새 누름 요소가 44px보다 작으면 크기를 키우지 말고 이 상수를 붙인다. 넓히는 폭은 **가운데에서 ±22px**(`calc(50% - 22px)`)라 단계·테두리와 상관없이 44px다 — 고정 간격(-6px)을 쓰던 12-10에는 테두리 있는 칩·outline 버튼이 42px였다(절대 위치의 기준이 테두리 안쪽이다, 12-11 실측).
 - **한 줄 한 높이.** 한 줄에 버튼이 넷을 넘으면 높이를 키우지 말고 자리를 나눈다 — 버튼은 자기가 다루는 것 옆에(매칭 상세: 제목 옆 = 매칭, 「참가자」 옆 = 초대, 내 줄 = 나가기).
 - 카드로 접힌 목록의 행동: 1~2개면 머리 줄 오른쪽(`CARD_HEAD_ACTION`), 3개 이상이면 맨 아래 행동 줄.
 - 폼 하단은 언제나 `FormActions` — **주 행동 왼쪽 · 취소 오른쪽**(팝업도 같다, §7).
@@ -206,8 +206,8 @@
 
 | 뜻 | 맵(파일) | 모양 |
 |---|---|---|
-| 중립(확정됨·모집 마감·손잡이·NTRP) | `NEUTRAL_PILL` | 테두리 `border` + 기본 글자 |
-| 주의(신청 중) | `ATTENTION_CHIP` | 테두리 `spot/50` + `spot` 글자 |
+| 중립(확정됨·모집 마감·손잡이·NTRP) | `CHIP_NEUTRAL` | 테두리 `border` + 기본 글자 |
+| 주의(신청 중) | `CHIP_ATTENTION` | 테두리 `spot/50` + `spot` 글자 |
 | 내 것(참가 중) · 역할(호스트·참가·게스트·비회원) | `member-badges.ts` | 테두리 틴트 / 회색 채움 |
 | 종목 | `getMatchTypeBadgeClass` | `match-*` 틴트(테두리 /40 + 바탕 /10 + 글자) |
 | 결과(승·패·무) | `result-badge.ts`·`outcome.ts` | 승·패 = **채움**(경기 결과 줄의 결과 배지) 또는 틴트(스코어 칩 · **결과 칸** `OutcomeCell`) |
@@ -289,4 +289,5 @@
 | `src/components/common/pressable.test.ts` | `ui/button` import · 허용 목록 밖의 `<button>` · `square` |
 | `src/components/common/field.test.ts` | 칸 높이 · 칸 규칙 없는 `<input>`·`<select>`·`<textarea>` · `SelectTrigger` 직접 사용 |
 | `src/components/common/chip.test.ts` | 칩 모양을 손으로 적기(`px-2 py-0.5 rounded-sm` 조합) · `ui/badge` import · `rounded-[Npx]` |
+| `src/lib/design/notation.test.ts` | 정사각형 크기를 `w-N h-N` 쌍으로 적기(`size-N` 하나) · 진행 중 글자의 말줄임표 문자(마침표 셋) |
 | `src/lib/feedback/notify.test.ts` | `sonner`의 `toast` 직접 호출 |

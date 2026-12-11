@@ -54,7 +54,7 @@
  │ → Supabase dev 에 붙음 │   │ → Supabase prod 에 붙음 (실사용자) │
  └──────────────────────┘   └───────────────────────────────────┘
 
- Supabase dev  (Tennis-NTRP-dev, xiwwbgltkbvxdzxxxoba)        — 테스트 계정 57명, 마음대로 써도 된다
+ Supabase dev  (Tennis-NTRP-dev, xiwwbgltkbvxdzxxxoba)        — 테스트 계정 53개, 마음대로 써도 된다
  Supabase prod (Tennis-NTRP-prod, rjuhydxaoizgfiatyfpo) — 실사용자. 데이터를 손으로 고치지 않는다
  Google Cloud  — 「Google로 계속하기」 로그인 버튼의 설정
 ```
@@ -104,7 +104,7 @@
 
 | 이름 모양 | 뜻 | 이 프로젝트에서 |
 |---|---|---|
-| `NEXT_PUBLIC_…` | **공개해도 되는 값**에 붙이는 이름표. 브라우저(사용자 PC)까지 전달된다. **빌드할 때 코드 안에 박힌다** | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL` — **꼭 있어야 한다** |
+| `NEXT_PUBLIC_…` | **공개해도 되는 값**에 붙이는 이름표. 브라우저(사용자 PC)까지 전달된다. **빌드할 때 코드 안에 박힌다** | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL` — 앞의 둘은 **꼭 있어야 한다**(`NEXT_PUBLIC_SITE_URL`은 Production에만 — 로컬·Preview는 비운다) |
 | 그 외 | 서버에서만 읽는 값 | `SUPABASE_SERVICE_ROLE_KEY` — **유일한 진짜 비밀**. 절대 `NEXT_PUBLIC_`을 붙이지 않는다 |
 
 > ⚠ **실제로 있었던 사고(2026-11-27)** — 「`NEXT_PUBLIC_`은 넣으면 안 된다」고 잘못 이해해 Vercel에서 `NEXT_PUBLIC_SUPABASE_URL`·`_ANON_KEY`를 지웠더니 **실서비스의 모든 페이지가 500**이 됐다(`MIDDLEWARE_INVOCATION_FAILED`). 올바른 규칙은 「**비밀값에** `NEXT_PUBLIC_`을 붙이지 않는다」이다. 공개 값은 `NEXT_PUBLIC_`이 맞다.
@@ -592,7 +592,7 @@ https://ntrp.me 에서:
 
 ### 7.5 비밀번호를 잊은 회원이 문의했을 때 (메일 재설정을 켜기 전까지)
 
-메일로 재설정하는 기능은 도메인을 살 때까지 꺼져 있다. 그동안은 운영자가 직접 초기화한다.
+메일로 재설정하는 기능은 12-11에 켰다(§7.6). 메일을 받을 수 없는 회원(가입 때 이메일을 잘못 적은 경우 등)은 운영자가 직접 초기화한다.
 
 1. 회원이 보낸 **아이디**로 Supabase 대시보드(Authentication → Users)에서 계정을 찾는다.
 2. 임시 비밀번호로 바꾼다.
@@ -607,7 +607,7 @@ https://ntrp.me 에서:
 
 > 2026-12-11 작성 — **같은 날 1~8단계 완료**(dev에서 세 메일 수신 확인, 배포 전). 남은 것: 배포(9단계 가입 이메일 확인은 하지 않기로 — 오너 12-11, 콜백 거절로 대신). 할 일 목록은 `ROADMAP.md` 「도메인 산 날 — 계정 메일 켜기」.
 
-**왜 필요한가** — 지금은 메일을 보낼 수단이 없어 셋이 꺼져 있다: 비밀번호 찾기 · 아이디 찾기의 [메일로 전체 아이디 받기] · 내 정보의 [이메일 변경]. Supabase의 기본 메일은 팀원 주소로만 가고 시간당 몇 통뿐이라 실서비스에 쓸 수 없다. **Resend**(메일 발송 서비스, 무료 = 하루 100통·월 3,000통)를 Supabase에 붙인다. 코드는 준비돼 있고 마지막에 스위치 하나(`AUTH_MAIL_ENABLED`)만 켠다.
+**왜 필요한가** — 메일을 보낼 수단이 없으면 셋을 쓸 수 없다(12-11 전까지 꺼져 있었다): 비밀번호 찾기 · 아이디 찾기의 [메일로 전체 아이디 받기] · 내 정보의 [이메일 변경]. Supabase의 기본 메일은 팀원 주소로만 가고 시간당 몇 통뿐이라 실서비스에 쓸 수 없다. **Resend**(메일 발송 서비스, 무료 = 하루 100통·월 3,000통)를 Supabase에 붙인다. 코드는 준비돼 있고 마지막에 스위치 하나(`AUTH_MAIL_ENABLED`)만 켠다.
 
 **걸리는 시간**: 1~5단계 30분 + DNS 반영 대기(보통 몇 분, 길면 몇 시간). 순서를 지킨다 — 도메인 인증(3단계)이 끝나기 전에 Supabase에 넣으면 메일이 거절된다.
 
@@ -688,7 +688,7 @@ https://ntrp.me 에서:
 
 **8. 스위치 켜기 — 여기부터는 Claude에게 맡긴다**(「메일 켜기 8단계 해 줘」)
 - `src/lib/auth/auth-mail-mode.ts`의 `AUTH_MAIL_ENABLED = true` → 로컬(dev DB)에서 비밀번호 찾기로 내 지메일·네이버 메일에 실제로 오는지 → 스팸함이 아닌지 → 링크를 눌러 `/reset-password`가 아이디와 새 비밀번호 칸을 보이는지 → 이메일 변경 확인 메일(11-30에 확인 못 한 것) → E2E A3.8 · A4.5 · A6.7b.
-- 함께 고칠 것: 운영자 문의 카드(`PasswordResetContactNotice`)를 「메일이 오지 않으면 운영자에게 문의」 한 줄로 · 개인정보처리방침의 처리 위탁·국외 이전에 Resend(미국) 추가(문구는 오너 확인, 시행 7일 전 공지).
+- 함께 고친 것(12-11 완료): 운영자 문의 카드(`PasswordResetContactNotice`)를 「메일이 오지 않으면 운영자에게 문의」 한 줄로 · 개인정보처리방침의 처리 위탁·국외 이전에 Resend(미국) 추가(문구는 오너 확인, 시행 7일 전 공지).
 - 릴리스는 §6 순서대로(DB 변경 없음).
 
 **9. 가입 이메일 확인 — 켜지 않는다**(오너 결정 12-11)

@@ -13,7 +13,7 @@
 > 계획은 2026-09(Week 52)에 썼고, 코드 근거는 줄 번호가 금방 어긋나서 **파일 + 함수 이름**으로 적는다(12-09). 문서 근거는 Supabase 공식 문서 URL.
 > ⚠ 구글·카카오 개발자 콘솔의 **메뉴 이름은 바뀔 수 있다**. 이름이 다르면 같은 뜻의 항목을 찾으면 된다.
 
-관련: `ROADMAP.md`의 「카카오 붙이는 날」 · 「도메인 산 날」(그 안의 **가입 이메일 확인 켜기** — 오너 결정 12-01), 콘솔 값 표는 `docs/setup-and-release.md` §7.2·§7.3. 1단계(가입 입력 규칙)는 마이그레이션 0079·0080으로 **완료됨**. 로그인은 0113부터 **아이디만**이라 아래의 「비밀번호 가입」은 아이디(비밀번호) 가입을 뜻한다.
+관련: `ROADMAP.md`의 「카카오 붙이는 날」 · 「도메인 산 날」(가입 이메일 확인은 **켜지 않기로** 했다 — 오너 결정 12-11, 대신 콜백이 아이디 계정에 붙은 소셜 로그인을 거절한다. §6.3), 콘솔 값 표는 `docs/setup-and-release.md` §7.2·§7.3. 1단계(가입 입력 규칙)는 마이그레이션 0079·0080으로 **완료됨**. 로그인은 0113부터 **아이디만**이라 아래의 「비밀번호 가입」은 아이디(비밀번호) 가입을 뜻한다.
 
 ---
 
@@ -274,8 +274,9 @@ nullif(new.raw_user_meta_data->>'avatar_url', '')            -- profile_image
 1. `next`는 `isSafeNext`로 거른다. 로그인 화면으로 되돌릴 때도 `next`를 들고 간다(초대 링크로 와서 한 번 실패해도 초대가 끊기지 않게).
 2. `code`가 없으면 `/login?error=oauth` — 단 provider 동의 화면에서 **취소**(`error=access_denied`)한 것은 오류가 아니라 배너 없이 `/login`(12-01).
 3. `exchangeCodeForSession(code)` 실패 → `/login?error=oauth`.
-4. **탈퇴 차단** — `users.deleted_at`이 있으면 로그아웃 후 `/login?error=deleted`. 0115부터 탈퇴는 로그인 계정까지 지우므로 평소엔 걸리지 않는다(그 전 탈퇴자용 안전망).
-5. `ntrp`가 비었으면 `/onboarding/profile?next=…`, 아니면 `next` 또는 **`HOME_PATH`(`/home`)**.
+4. **아이디 계정에 붙은 소셜 로그인 거절**(12-11) — 로그인된 계정에 비밀번호 identity(`email`)와 소셜 identity가 함께 있으면(`isSocialOnPasswordAccount`, `lib/auth/account-providers.ts`) 로그아웃 후 `/login?error=id_account`. 가입 이메일을 확인하지 않으므로, 남의 이메일로 아이디 가입을 해 둔 계정에 그 이메일 주인의 구글 로그인이 자동으로 합쳐지는 것(Supabase 자동 연결)을 막는다. 매번 거절한다(합쳐진 identity는 그 계정에 남는다 — 로그인에는 못 쓴다).
+5. **탈퇴 차단** — `users.deleted_at`이 있으면 로그아웃 후 `/login?error=deleted`. 0115부터 탈퇴는 로그인 계정까지 지우므로 평소엔 걸리지 않는다(그 전 탈퇴자용 안전망).
+6. `ntrp`가 비었으면 `/onboarding/profile?next=…`, 아니면 `next` 또는 **`HOME_PATH`(`/home`)**.
 
 리다이렉트는 `redirectTo`(`lib/auth/route-redirect.ts`, `/auth/confirm`과 공용) — 로드밸런서 뒤에서 `x-forwarded-host`로 원래 호스트를 복원한다.
 
@@ -283,7 +284,7 @@ nullif(new.raw_user_meta_data->>'avatar_url', '')            -- profile_image
 
 ### 6.4 문구 — `src/lib/auth/auth-error-messages.ts`
 
-`?error=oauth` / `?error=deleted`는 `mapAuthQueryError`, `?notice=`(탈퇴 완료·비밀번호 재설정 완료)는 `mapAuthQueryNotice`가 로그인 화면의 문구로 바꾼다. `mapAuthError`는 **Supabase Auth 영문 메시지 전용**이라 그 규칙 배열에 섞지 않는다(0079에서 23505를 `mapAuthError`에 넣지 않은 것과 같은 이유).
+`?error=oauth` / `?error=deleted` / `?error=id_account`는 `mapAuthQueryError`, `?notice=`(탈퇴 완료·비밀번호 재설정 완료)는 `mapAuthQueryNotice`가 로그인 화면의 문구로 바꾼다. `mapAuthError`는 **Supabase Auth 영문 메시지 전용**이라 그 규칙 배열에 섞지 않는다(0079에서 23505를 `mapAuthError`에 넣지 않은 것과 같은 이유).
 
 ---
 
@@ -355,7 +356,7 @@ NTRP 3.0이 박히는 창을 아예 만들지 않았기 때문이다 — 원래 
 | 1 | 구글 최초 로그인 | `/onboarding/profile`로 강제 이동, 채우면 정상 진입 |
 | 2 | 구글 재로그인 | 완성 화면 건너뛰고 바로 `/home` |
 | 3 | `/onboarding/profile`을 건너뛰고 URL로 `/matches` 직접 진입 | 다시 완성 화면으로 튕김 |
-| 4 | **같은 이메일**로 아이디(비밀번호) 가입한 계정이 있는 상태에서 구글 로그인 | **한 계정으로 합쳐진다**(Supabase 자동 identity linking). 계정이 둘로 갈라지면 설정 확인. ⚠ 가입 이메일을 확인하지 않는 동안은 **남의 이메일(오타 포함)로 만든 아이디 계정에 그 이메일 주인의 구글 로그인이 붙는다** — ROADMAP 「도메인 산 날」의 **가입 이메일 확인 켜기**가 닫는다 |
+| 4 | **같은 이메일**로 아이디(비밀번호) 가입한 계정이 있는 상태에서 구글 로그인 | **거절된다**(12-11) — 로그인되지 않고 `/login?error=id_account` + 「이 이메일로 아이디 가입한 계정이 있어 구글로는 로그인할 수 없습니다…」. 구글 전용 계정은 그대로 로그인된다. dev 실측 12-11(`docs/e2e/runs.md`) |
 | 5 | 카카오 로그인(이메일 미동의) — **버튼 미노출이라 지금은 해당 없음** | 가입 성공, `users.email`에 폴백 값. **롤백되면 §5의 (a)가 빠진 것** |
 | 6 | 탈퇴한 계정의 구글 로그인 | 0115 이후 탈퇴: 로그인 계정이 지워져 있으므로 **새 계정**으로 가입 → 완성 화면(기록은 이어지지 않는다). `/login?error=deleted`는 0115 **이전** 탈퇴자(로그인 계정이 남은 행)에게만 |
 | 7 | 비로그인으로 초대 링크(`/matches/join/[token]`) → `/invite/<token>` → [회원으로 참가] → `/login?next=…` → 구글 | 로그인(신규면 완성 화면) 후 **그 매칭에 참가된 채 매칭 상세로**(`next` 전달 확인) |
@@ -431,7 +432,7 @@ delete from auth.users   where id = '<uuid>';     -- 0115 이후 탈퇴 행이�
 
 - **수동 identity linking**(`linkIdentity`)은 넣지 않는다 — 자동 연결로 충분하고, 별도 대시보드 설정이 필요한 beta 기능이다.
 - **OAuth 계정에 비밀번호 추가**는 `updateUser({ password })`로 가능하다(문서 FAQ). 요구가 생기면 그때.
-- **자동 identity linking을 끄는 설정 이름**은 문서에서 확인하지 못했다. 4번 시나리오가 예상과 다르면 대시보드 Authentication 설정을 직접 살펴야 한다.
+- **자동 identity linking**은 끄지 않고 둔다(끄는 설정 이름은 문서에서 확인하지 못했다) — 합쳐진 뒤 콜백이 거절한다(§6.3의 4).
 - **provider 메타데이터 키 목록**은 문서에 없다(§5의 경고). 반드시 실측한다.
 - 소셜 로그아웃은 **우리 세션만**, 그것도 **이 기기만** 끊는다(`logoutAction` — `signOut({ scope: 'local' })`). 구글·카카오 세션은 그대로라 다시 누르면 계정 선택 없이 바로 로그인된다 — 정상이다.
-- 가입 이메일 확인(Confirm email)은 지금 꺼져 있다 — 켜는 일은 ROADMAP 「도메인 산 날」의 **가입 이메일 확인 켜기**(오너 결정 12-01, 오픈 전). 그 전까지 §9 4번의 자동 연결 위험이 남는다.
+- **가입 이메일 확인(Confirm email)은 켜지 않는다**(오너 결정 12-11 — 12-01의 「오픈 전에 켠다」를 뒤집었다. 가입에 기다리는 단계가 생기고 초대 링크 가입이 복잡해진다). 자동 연결 위험은 콜백 거절로 막는다. 남는 약점: 이메일 오타는 걸러지지 않는다(가입 폼의 강조 문구) · 남의 이메일로 아이디 가입을 해 두면 그 주인은 그 이메일로 구글 가입을 못 한다(운영자 문의 — `setup-and-release.md` §7.6의 9).

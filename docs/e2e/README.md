@@ -58,7 +58,7 @@
 
 **다시 깨끗한 상태로**(dev에서만): `npm run db:reset-dev`(계정·매칭·게임·알림·코트를 전부 지우고 53개를 다시 만든다 — 구글 계정 등 그 밖의 계정도 지워진다) → `scripts/seed-dev.sql` 실행 → `npm run db:backfill-personal-ntrp`. 관리자 API가 `123123`을 받지 않아 스크립트가 임시 비밀번호로 만든다 — `scripts/reset-dev.ts` 머리의 SQL 한 줄로 해시를 덮어쓴다. 기록만 다시 넣으려면 `seed-dev.sql` 머리의 delete 문.
 
-계정 전환: 헤더의 로그아웃 폼(`form[action]` 안의 submit 버튼, 아이콘 + `로그아웃`) → `/login`에서 `#identifier`·`#password` 입력 → `로그인`.
+계정 전환: 헤더의 로그아웃 폼(`form[action]` 안의 submit 버튼, 아이콘 + `로그아웃`) → 랜딩(`/`)에 떨어진다 → `/login`을 열어 `#identifier`·`#password` 입력 → `로그인`.
 
 ### 신규 가입·탈퇴 전용 계정 (Week 62)
 
