@@ -72,7 +72,8 @@ export function ProfileReadonlyFields({ gender, dominantHand, tennisStartDate, n
                   */}
                 {tennisStartDate ? (
                     <div>
-                        <ReadonlyLabel>테니스 시작일</ReadonlyLabel>
+                        {/* 좁은 폭에서는 「테니스 시작일 (변경 불가)」가 세 줄로 접혀 옆 NTRP 칸과 어긋났다 — 「시작일」로 줄인다(12-11, RS-16과 같은 처리) */}
+                        <ReadonlyLabel><span className="sm:hidden">시작일</span><span className="max-sm:hidden">테니스 시작일</span></ReadonlyLabel>
                         <div className={readonlyFieldCls}>{formatYearMonthLabel(tennisStartDate)}</div>
                     </div>
                 ) : (

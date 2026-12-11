@@ -34,15 +34,16 @@ export function formatMatchHours(playedTime: string | undefined, durationMinutes
 /**
  * 종료 시각 보기 — 시작 시각 + `DURATION_OPTIONS` 각각을 「18:00 (2시간)」으로. 자정을 넘기면 「다음 날 01:00 (2시간)」.
  * 값은 길이(분)라 시작을 바꿔도 길이가 유지되고 종료가 따라 움직인다(DB는 `duration_minutes` 그대로).
+ * `end`·`nextDay`는 닫힌 칸의 짧은 보기용 — 칸이 좁아 「18:00」만 그린다(12-11: 긴 라벨이 320·640·1280px에서 잘렸다).
  */
-export function endTimeOptions(start: string): { value: string; label: string }[] {
+export function endTimeOptions(start: string): { value: string; label: string; end: string; nextDay: boolean }[] {
     const valid = /^\d{2}:\d{2}/.test(start)
     const startMin = valid ? Number(start.slice(0, 2)) * 60 + Number(start.slice(3, 5)) : 0
     return DURATION_OPTIONS.map((m) => {
         const end = valid ? addMinutes(start.slice(0, 5), m) : ''
         const nextDay = valid && startMin + m >= 1440
         const at = valid ? `${nextDay ? '다음 날 ' : ''}${end} ` : ''
-        return { value: String(m), label: `${at}(${formatDurationLabel(m)})`.trim() }
+        return { value: String(m), label: `${at}(${formatDurationLabel(m)})`.trim(), end, nextDay }
     })
 }
 

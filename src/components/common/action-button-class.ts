@@ -67,12 +67,11 @@ const BASE = 'inline-flex shrink-0 items-center justify-center whitespace-nowrap
  * 손가락으로 누르는 기기에서는 작은 단계(xs·sm)의 **누름 영역만** 44px로 넓힌다 — 보이는 크기는 그대로(RS-4·RS-5).
  * 좌우는 넓히지 않는다(옆 버튼과 붙어 있어 겹친다). 버튼은 xs·sm만 넓힌다(md 버튼은 페이지 헤더의 것이라 둘레가 넉넉하다).
  * `md`(36px)는 버튼이 아닌 누름 대상 — 탭(`LinkTabs`)·헤더의 종 — 이 읽는다. 세그먼트(`LinkSegments`·`SegmentedToggle`)는 `sm`.
+ * 위아래는 **가운데에서 ±22px**(`calc(50% - 22px)`) — 절대 위치의 기준은 테두리 안쪽(패딩 박스)이라 고정 간격(-6px)을 쓰면
+ * 테두리 있는 칩·outline 버튼은 2px 모자랐다(12-11 실측: 고른 회원 칩 42px). 비율로 두면 테두리와 단계에 상관없이 44px다.
  */
-export const TOUCH_Y: Record<'xs' | 'sm' | 'md', string> = {
-    xs: "relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2 pointer-coarse:after:content-['']",
-    sm: "relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:content-['']",
-    md: "relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1 pointer-coarse:after:content-['']",
-}
+const TOUCH_44 = "relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:inset-y-[calc(50%-22px)] pointer-coarse:after:content-['']"
+export const TOUCH_Y: Record<'xs' | 'sm' | 'md', string> = { xs: TOUCH_44, sm: TOUCH_44, md: TOUCH_44 }
 const TOUCH: Partial<Record<ActionSize, string>> = { xs: TOUCH_Y.xs, sm: TOUCH_Y.sm }
 
 export type ActionStyle = { size?: ActionSize; variant?: ActionVariant; square?: boolean; className?: string }

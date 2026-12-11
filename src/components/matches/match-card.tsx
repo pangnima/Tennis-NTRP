@@ -19,8 +19,9 @@ import { cn } from '@/lib/utils'
 /**
  * 표 모드의 열 — 열 제목 줄과 행이 같이 읽는다. 전부 고정 폭 또는 fr(행마다 독립 grid라 auto는 어긋난다).
  * **제목이 남는 폭을 전부** 갖고 말줄임 없이 다 보인다(40자 제한 — 길면 칸 안에서 줄바꿈). 경기장·호스트·1인당·참가는 좁은 고정 폭(넘치면 말줄임).
+ * 표가 막 시작되는 폭(컨테이너 896~1100px)에서는 고정 열이 제목을 70px까지 눌렀다 — 제목은 최소 9rem, 경기장이 6rem까지 양보한다(12-11).
  */
-export const MATCH_COLS = '@4xl:grid-cols-[3.25rem_5.5rem_6.5rem_minmax(0,1fr)_10.5rem_5.5rem_5.5rem_4rem]'
+export const MATCH_COLS = '@4xl:grid-cols-[3.25rem_5.5rem_6.5rem_minmax(9rem,1fr)_minmax(6rem,10.5rem)_5.5rem_5.5rem_4rem]'
 export const MATCH_HEAD = { cols: MATCH_COLS, labels: ['종목', '날짜', '시간', '제목', '경기장', '호스트', '1인당', '참가'] } as const
 
 /** 카드 모드 전용 장식 — 표 모드에는 걸리지 않는다(그릇인 DataList가 테두리와 구분선을 맡는다) */
@@ -56,7 +57,9 @@ export function MatchCard({ match, showJoined = true }: Props) {
                 <span className={WHEN}>{formatDayWithWeekday(match.playedAt)}</span>
                 <span className={WHEN}>{formatMatchHours(match.playedTime, match.durationMinutes) || '시간 미정'}</span>
             </div>
-            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 @4xl:flex-nowrap">
+            {/* 표에서도 줄바꿈을 허용한다 — nowrap이면 칩은 줄지 않고 제목만 줄어 1280px에서 제목이 한 글자 폭(23px)으로 세로로 섰다(12-11).
+                짧은 제목은 칩과 한 줄, 긴 제목은 칸 폭을 다 쓰고 칩이 아랫줄로 */}
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                 <span className={cn(TYPO.body2Strong, 'flex min-w-0 items-center gap-1.5')}>
                     {!match.isListed && <><Lock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="sr-only">비공개</span></>}
                     {/* 방 제목은 40자 제한이라 말줄임 없이 다 보인다(길면 칸 안에서 줄바꿈 — 오너 결정 11-26). 공백 없는 제목도 칸 끝에서 꺾는다(RS-1) */}

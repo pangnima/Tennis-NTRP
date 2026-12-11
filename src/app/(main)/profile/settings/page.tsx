@@ -12,7 +12,10 @@ import { ActionButton } from '@/components/common/action-button'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { CARD_BASE, TYPO } from '@/lib/design/tokens'
+import { NAV_LABEL } from '@/lib/nav-items'
 import { cn } from '@/lib/utils'
+
+export const metadata = { title: NAV_LABEL.settings }
 
 export default async function ProfileSettingsPage() {
     const supabase = await createClient()

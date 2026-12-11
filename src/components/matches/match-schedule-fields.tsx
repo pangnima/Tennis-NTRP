@@ -15,9 +15,16 @@ import { cn } from '@/lib/utils'
  * 시작을 바꾸면 길이는 그대로 두고 종료가 따라 움직인다(캘린더 앱과 같은 방식, DB는 `duration_minutes`).
  */
 export function MatchEndField({ start, duration, onChange }: { start: string; duration: string; onChange: (v: string) => void }) {
+    const options = endTimeOptions(start)
+    // 닫힌 칸은 좁아(320px 69px · 1280px 두 단 59px) 종료 시각만 — 길이는 펼친 목록이, 「다음 날」은 라벨이 말한다(12-11)
+    const renderValue = (v: string) => {
+        const o = options.find((x) => x.value === v)
+        return o?.end || o?.label || ''
+    }
+    const nextDay = options.find((o) => o.value === duration)?.nextDay ?? false
     return (
-        <Field label="종료" required>
-            <EnumSelect value={duration} onValueChange={onChange} options={endTimeOptions(start)} ariaLabel="종료 시각" />
+        <Field label={nextDay ? '종료 · 다음 날' : '종료'} required>
+            <EnumSelect value={duration} onValueChange={onChange} options={options} ariaLabel="종료 시각" renderValue={renderValue} />
         </Field>
     )
 }

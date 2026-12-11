@@ -45,6 +45,7 @@ const RAW_BUTTON_ALLOWED = new Set([
 const SQUARE_ALLOWED = new Set([
     'components/common/action-button-class.ts',     // 정의(클래스 표)
     'components/common/header.tsx',                 // 사이드바 접기
+    'components/common/sidebar.tsx',                // 사이드바 접기 — 겹쳐 뜰 때 헤더의 것이 판 밑에 깔린다(12-11)
     'components/common/nav-create-link.tsx',        // 접힌 사이드바의 [+ 게임 기록하기]
     'components/matches/board/board-team-slots.tsx', // 포·백 맞바꾸기 ⇄
     'components/matches/match-access-field.tsx',    // 입력칸 옆 비밀번호 보기

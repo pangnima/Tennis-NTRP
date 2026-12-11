@@ -1,8 +1,10 @@
 'use client'
 
+import { PanelLeft } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
+import { ActionButton } from '@/components/common/action-button'
 import { BrandSymbol, BrandWordmark } from '@/components/common/brand-logo'
 import { NavCreateLink } from '@/components/common/nav-create-link'
 import { useSidebar } from '@/components/common/sidebar-context'
@@ -36,6 +38,12 @@ export function Sidebar({ userId }: SidebarProps) {
                             <BrandWordmark className="h-3.5" />
                         </span>
                     </Link>
+                    {/* 겹쳐 뜰 때는 헤더의 접기 버튼이 이 판 밑에 깔린다 — 같은 버튼을 판의 머리에 하나(12-11) */}
+                    {overlay && (
+                        <ActionButton variant="ghost" size="md" square onClick={close} aria-label="사이드바 접기" className="ml-auto -mr-2">
+                            <PanelLeft className="size-5" />
+                        </ActionButton>
+                    )}
                 </div>
 
                 <nav className={cn('flex-1 min-h-0 p-3 space-y-1', collapsed ? 'overflow-visible' : 'overflow-y-auto overflow-x-hidden')}>

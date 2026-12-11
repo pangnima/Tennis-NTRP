@@ -1,5 +1,7 @@
 'use client'
 
+import type { ReactNode } from 'react'
+
 import { FIELD_SELECT_TRIGGER } from '@/components/common/field-class'
 import {
     Select,
@@ -17,6 +19,8 @@ type EnumSelectProps<T extends string> = {
     placeholder?: string
     triggerClassName?: string
     ariaLabel?: string
+    /** 닫힌 칸에 그릴 짧은 보기(좁은 칸 — 펼친 목록은 `label` 그대로). 없으면 `label` */
+    renderValue?: (value: T) => ReactNode
 }
 
 /**
@@ -31,6 +35,7 @@ export function EnumSelect<T extends string>({
     placeholder,
     triggerClassName = FIELD_SELECT_TRIGGER,
     ariaLabel,
+    renderValue,
 }: EnumSelectProps<T>) {
     return (
         <Select
@@ -41,7 +46,9 @@ export function EnumSelect<T extends string>({
             items={options}
         >
             <SelectTrigger className={triggerClassName} aria-label={ariaLabel}>
-                <SelectValue placeholder={placeholder} />
+                {renderValue && value
+                    ? <SelectValue placeholder={placeholder}>{(v: T) => renderValue(v)}</SelectValue>
+                    : <SelectValue placeholder={placeholder} />}
             </SelectTrigger>
             <SelectContent>
                 {options.map((o) => (

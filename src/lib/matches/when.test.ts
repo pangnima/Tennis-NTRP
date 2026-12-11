@@ -85,6 +85,8 @@ describe('매칭 폼 — 종료 시각 · 기본 일시 · 시작 여부', () =>
         expect(endTimeOptions('23:00').find((o) => o.value === '120')?.label).toBe('다음 날 01:00 (2시간)')
         expect(endTimeOptions('22:00').find((o) => o.value === '120')?.label).toBe('다음 날 00:00 (2시간)')
         expect(endTimeOptions('').find((o) => o.value === '120')?.label).toBe('(2시간)')
+        expect(endTimeOptions('23:00').find((o) => o.value === '120')).toMatchObject({ end: '01:00', nextDay: true })
+        expect(endTimeOptions('16:00').find((o) => o.value === '120')).toMatchObject({ end: '18:00', nextDay: false })
     })
     it('nextMatchStart — 다음 정각(KST), 23시 이후면 다음 날 9시', () => {
         expect(nextMatchStart(new Date('2026-11-26T06:20:00Z'))).toEqual({ playedAt: '2026-11-26', playedTime: '16:00' }) // 15:20 KST
