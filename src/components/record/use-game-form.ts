@@ -131,7 +131,7 @@ export function useGameForm(d: GameFormDefaults) {
             syncRows(m, g)
         },
         setSlot: (rowKey: string, index: number, key: string | null) => setRows((prev) => setSlot(prev, rowKey, index, key)),
-        setScore: (rowKey: string, set: number, side: 't1' | 't2', value: string) => setRows((prev) => setScore(prev, rowKey, set, side, value)),
+        setScore: (rowKey: string, side: 't1' | 't2', value: string) => setRows((prev) => setScore(prev, rowKey, side, value)),
         swapTeam: (rowKey: string, team: 1 | 2) => setRows((prev) => swapTeam(prev, rowKey, team)),
         /** 새 줄은 바로 윗줄의 대진을 이어받는다 — 같은 상대와 한 게임 더 쳤으면 스코어만, 바뀌었으면 자리만 고친다 */
         addRow: () => setRows((prev) => (prev.length >= MAX_RECORD_GAMES ? prev : [...prev, emptyRow(size, [...(prev[prev.length - 1]?.slots ?? Array(size).fill(null))])])),

@@ -79,9 +79,9 @@ export function BoardRow({ row, index, board, readOnly = false, actions = null, 
     const onSwap = (t: 1 | 2) => board.swapTeam(row.key, t)
     const score = (compact: boolean) => (
         <BoardScoreInput
-            scores={row.scores} label={label} readOnly={view} compact={compact}
+            score={row.score} label={label} readOnly={view} compact={compact}
             onEnter={onScoreEnter}
-            onChange={(set, side, value) => board.setScore(row.key, set, side, value)}
+            onChange={(side, value) => board.setScore(row.key, side, value)}
         />
     )
     const team = (t: 1 | 2) => (

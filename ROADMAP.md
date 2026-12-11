@@ -34,7 +34,7 @@
 - [x] 1 문서를 코드에 맞추기 — `CLAUDE.md` 80KB → 53KB(화면 명세는 `docs/screens.md`, RPC 목록은 `docs/db-rpc.md`로) · 계정 시나리오 · 소셜 로그인 문서 · 끝난 로드맵 단계는 `docs/history/roadmap-done-2026-12.md`
 - [x] 2 죽은 코드 걷기(12-11) — `ui/badge.tsx` · 안 쓰는 export(`isSettlementOpen` 등) · 닿지 않는 분기(`canEditGame`의 match 인자 · 탭 숫자 뱃지 · 수정 폼의 매칭 분기) · `callRpc` 사본 · 낡은 주석 · 옛 정산 마감(「다시 열기」)
 - [ ] 3 메일 스위치의 꺼짐 분기 걷기(`AUTH_MAIL_ENABLED`) — **운영에서 메일을 받아 본 뒤에**
-- [ ] 4 다세트 모양 걷기 — 「역전」 분석·늘 0인 `setsWon` · explode 층 · 보드의 `scores[]`(DB의 `sets`는 그대로)
+- [x] 4 다세트 모양 걷기(12-11) — 「역전」 진단·늘 0인 `setsWon` 삭제 · 상대 전적 라벨 「득점·실점·득실」 · explode 층을 `toPersonalMatch`에 합침(승패 변환은 `outcomeOf` 하나) · 보드 `scores[]` → `score` · 수정 폼 `useGameScore`. DB의 `sets`는 그대로. 전후 dev 전 회원 `personal_ntrp` 동일 확인
 - [ ] 5 작은 과설계 정리 — 예시 카드 고르기 · 규칙 지킴이 테스트 · 중복 도우미 · 100줄 규칙 손보기
 - [ ] 6 DB 잔재(선택) — `close_match_settlement` 삭제(앱 먼저 → DB)
 - 그대로 두기로 한 것: 보드의 병합 로직 · 자동 대진표 · 앱↔DB 거울 술어 · OG 색 거울 · 카카오 자리. 통계 카드의 가짓수(코드 3,700줄)는 제품 결정이라 따로 논의

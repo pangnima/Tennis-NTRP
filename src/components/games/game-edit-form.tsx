@@ -9,7 +9,7 @@ import { MatchEndField } from '@/components/matches/match-schedule-fields'
 import { MatchMetaSection } from '@/components/personal-matches/form-sections/match-meta-section'
 import { NotesSection } from '@/components/personal-matches/form-sections/notes-section'
 import { SetsSection } from '@/components/personal-matches/form-sections/sets-section'
-import { useSetScores } from '@/components/personal-matches/use-set-scores'
+import { useGameScore } from '@/components/personal-matches/use-game-score'
 import { updateGameAction } from '@/lib/actions/games'
 import { isDoubles, validateSets } from '@/lib/games/input'
 import { setsForSeat, setsFromSeat, viewSeat } from '@/lib/games/perspective'
@@ -35,7 +35,7 @@ export function GameEditForm({ game, viewerId, recentCourtNames, returnTo }: Pro
     const seat = viewSeat(game, viewerId)
     const doubles = isDoubles(game.matchType)
     const other = seat.team === 1 ? 2 : 1
-    const scores = useSetScores(setsForSeat(game, seat))
+    const scoring = useGameScore(setsForSeat(game, seat)[0])
     const [playedAt, setPlayedAt] = useState(game.playedAt)
     const [playedTime, setPlayedTime] = useState(game.playedTime ?? '')
     const [surface, setSurface] = useState<CourtSurface | ''>(game.surface ?? '')
@@ -45,7 +45,7 @@ export function GameEditForm({ game, viewerId, recentCourtNames, returnTo }: Pro
     const [notes, setNotes] = useState(game.notes ?? '')
 
     function submit() {
-        const sets = setsFromSeat(scores.sets, seat, doubles)
+        const sets = setsFromSeat([scoring.score], seat, doubles)
         const invalid = validateSets(sets)
         if (invalid) return setError(invalid)
         setError(null)
@@ -64,14 +64,14 @@ export function GameEditForm({ game, viewerId, recentCourtNames, returnTo }: Pro
         <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); submit() }}>
             <FormSectionCard title="스코어" step="01">
                 <SetsSection
-                    sets={scores.sets}
+                    score={scoring.score}
                     isDoubles={doubles}
                     opponentLabel={[nameAt(game, other, 1, viewerId), nameAt(game, other, 2, viewerId)].filter(Boolean).join(' · ')}
-                    onUpdateSet={scores.updateSet}
+                    onUpdate={scoring.update}
                     myAdLabels={{ me: nameAt(game, seat.team, seat.slot, viewerId), partner: nameAt(game, seat.team, seat.slot === 1 ? 2 : 1, viewerId) }}
                     oppAdLabels={{ opponent: nameAt(game, other, 1, viewerId), opponent2: nameAt(game, other, 2, viewerId) }}
-                    onMyAd={scores.setMyAd}
-                    onOppAd={scores.setOppAd}
+                    onMyAd={scoring.setMyAd}
+                    onOppAd={scoring.setOppAd}
                 />
             </FormSectionCard>
             <FormSectionCard title="경기 정보" step="02" contentClassName="space-y-4">

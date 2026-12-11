@@ -3,10 +3,8 @@
 import type { PersonalMatchSetScore } from '@/types'
 import { fieldClass } from '@/components/common/field-class'
 import { AdDeuceToggle } from '@/components/personal-matches/ad-deuce-toggle'
-import { cn } from '@/lib/utils'
 
 type SetScoreRowProps = {
-    index: number
     set: PersonalMatchSetScore
     isDoubles: boolean
     onChange: (field: 'me' | 'opp', val: string) => void
@@ -26,14 +24,14 @@ const scoreInputClass = fieldClass({ className: 'w-14 px-2 text-center font-semi
  * 보는 사람 관점(me/opp)의 모델(PersonalMatchSetScore)이고, 저장할 때 절대 좌표(t1/t2)로 바꾼다(`setsFromSeat`).
  */
 export function SetScoreRow({
-    index, set, isDoubles,
+    set, isDoubles,
     onChange, onMyAdChange, onOppAdChange,
     myAdLabels, oppAdLabels,
 }: SetScoreRowProps) {
     // 복식 + 라벨·핸들러가 모두 주어졌을 때만 토글 렌더
     const showAdDeuce = isDoubles && !!myAdLabels && !!oppAdLabels && !!onMyAdChange && !!onOppAdChange
     return (
-        <div className={isDoubles ? cn('space-y-2', index > 0 && 'mt-6 border-t border-border pt-6') : ''}>
+        <div className={isDoubles ? 'space-y-2' : ''}>
             <div className="flex items-center gap-2">
                 <span className="text-caption text-muted-foreground w-10">스코어</span>
                 <input
@@ -54,7 +52,7 @@ export function SetScoreRow({
                     className={scoreInputClass}
                 />
             </div>
-            {/* 복식: 게임별 애드/듀스 코트 */}
+            {/* 복식: 애드/듀스 코트 */}
             {showAdDeuce && (
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <AdDeuceToggle

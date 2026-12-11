@@ -117,7 +117,7 @@ export function useMatchBoard(input: Input) {
         error,
         busy,
         setSlot: (rowKey: string, index: number, key: string | null) => setRows((prev) => setSlot(prev, rowKey, index, key)),
-        setScore: (rowKey: string, set: number, side: 't1' | 't2', value: string) => setRows((prev) => setScore(prev, rowKey, set, side, value)),
+        setScore: (rowKey: string, side: 't1' | 't2', value: string) => setRows((prev) => setScore(prev, rowKey, side, value)),
         swapTeam: (rowKey: string, team: 1 | 2) => setRows((prev) => swapTeam(prev, rowKey, team)),
         addRow: () => setRows((prev) => [...prev, emptyRow(size)]),
         /** 새 줄 지우기 — 저장 전이라 묻지 않는다 */

@@ -46,7 +46,7 @@ describe('초대 링크로 읽는 매칭(0108)', () => {
         const view = toInviteView(PAYLOAD)!
         const { rows, pool } = fromGames(view.games, view.pool, view.match.matchType)
         expect(rows[0].slots).toEqual(['aaa111', guestKey('김손님'), 'bbb222', guestKey('나간손님')])
-        expect(rows[0].scores).toEqual([{ t1: '6', t2: '4' }])
+        expect(rows[0].score).toEqual({ t1: '6', t2: '4' })
         expect(pool.map((p) => p.name)).toEqual(['남자08', '여자02', '김손님', '나간손님'])
     })
 

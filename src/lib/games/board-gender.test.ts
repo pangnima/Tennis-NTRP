@@ -17,7 +17,7 @@ describe('비회원 성별(0107)', () => {
             { key: 'me', userId: 'me', name: '남자10', gender: 'male', isMember: true },
             { key: guestKey('손님'), name: '손님', ntrp: 3, hand: 'left', gender: 'female', isMember: false },
         ]
-        const [row] = setScore(setScore([emptyRow(2, ['me', guestKey('손님')])], 'x', 0, 't1', '6'), 'x', 0, 't2', '4')
+        const [row] = setScore(setScore([emptyRow(2, ['me', guestKey('손님')])], 'x', 't1', '6'), 'x', 't2', '4')
         expect(rowUpsert(row, pool).players).toEqual([
             { team: 1, slot: 1, userId: 'me' },
             { team: 2, slot: 1, name: '손님', ntrp: 3, hand: 'left', gender: 'female' },

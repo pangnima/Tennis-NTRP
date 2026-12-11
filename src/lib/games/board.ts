@@ -32,7 +32,8 @@ export type BoardRow = {
     /** 낙관적 동시성 — 읽었을 때의 `coalesce(updated_at, created_at)`. 다르면 DB가 `game_conflict`로 거절 */
     version?: string
     slots: (string | null)[]
-    scores: ScorePair[]
+    /** 스코어 하나(한 게임 = 스코어 하나, 0105) — 두 칸이 다 비면 「예정」 게임 */
+    score: ScorePair
     /** 예전 상세 수정 화면에서 남긴 메모 — 보드는 받지 않고 보기 모드에서 보여만 준다 */
     memo?: string
 }
@@ -78,17 +79,18 @@ export function fromGames(games: Game[], members: PoolPlayer[], matchType: Match
         // 첫 slot이 애드(백)로 저장된 팀은 두 자리를 바꿔 「둘째 자리 = 백」 규칙에 맞춘다
         if (size === 4 && g.sets[0]?.t1Ad === 1) [slots[0], slots[1]] = [slots[1], slots[0]]
         if (size === 4 && g.sets[0]?.t2Ad === 1) [slots[2], slots[3]] = [slots[3], slots[2]]
-        const scores = g.sets.length > 0 ? g.sets.map((s) => ({ t1: String(s.t1), t2: String(s.t2) })) : [{ ...EMPTY_PAIR }]
-        return { key: g.id, id: g.id, version: g.updatedAt ?? g.createdAt, slots, scores, memo: g.notes }
+        const set = g.sets[0]
+        const score = set ? { t1: String(set.t1), t2: String(set.t2) } : { ...EMPTY_PAIR }
+        return { key: g.id, id: g.id, version: g.updatedAt ?? g.createdAt, slots, score, memo: g.notes }
     })
     return { pool, rows }
 }
 
 let seq = 0
-/** 새 줄 — 자리는 비어 있고 점수 칸 하나 */
+/** 새 줄 — 자리도 스코어도 비어 있다 */
 export function emptyRow(size: number, slots: (string | null)[] = Array(size).fill(null)): BoardRow {
     seq += 1
-    return { key: `new-${Date.now().toString(36)}-${seq}`, slots, scores: [{ ...EMPTY_PAIR }] }
+    return { key: `new-${Date.now().toString(36)}-${seq}`, slots, score: { ...EMPTY_PAIR } }
 }
 
 /** 자리를 바꾼다 — 같은 게임의 다른 자리에 있던 사람을 고르면 두 자리를 맞바꾼다 */
@@ -115,16 +117,14 @@ export function swapTeam(rows: BoardRow[], rowKey: string, team: 1 | 2): BoardRo
 }
 
 /** 점수 칸 — 숫자만, 두 자리까지 */
-export function setScore(rows: BoardRow[], rowKey: string, setIndex: number, side: 't1' | 't2', value: string): BoardRow[] {
+export function setScore(rows: BoardRow[], rowKey: string, side: 't1' | 't2', value: string): BoardRow[] {
     const clean = value.replace(/\D/g, '').slice(0, 2)
-    return rows.map((r) =>
-        r.key === rowKey ? { ...r, scores: r.scores.map((s, i) => (i === setIndex ? { ...s, [side]: clean } : s)) } : r,
-    )
+    return rows.map((r) => (r.key === rowKey ? { ...r, score: { ...r.score, [side]: clean } } : r))
 }
 
-export const isPlanned = (row: BoardRow) => row.scores.every((s) => s.t1 === '' && s.t2 === '')
+export const isPlanned = (row: BoardRow) => row.score.t1 === '' && row.score.t2 === ''
 
-/** 세트 하나의 이긴 팀 — 칸이 비었거나 같으면 null */
+/** 스코어의 이긴 팀 — 칸이 비었거나 같으면 null */
 export function setWinner(s: ScorePair): 1 | 2 | null {
     if (s.t1 === '' || s.t2 === '') return null
     const a = Number(s.t1)
@@ -132,15 +132,8 @@ export function setWinner(s: ScorePair): 1 | 2 | null {
     return a === b ? null : a > b ? 1 : 2
 }
 
-/**
- * 줄의 이긴 팀 — **모든 세트를 같은 팀이 이겼을 때만**(세트가 갈리거나 무승부가 섞이면 null).
- * 행 단위 승자는 통계에 없으므로(세트가 경기 하나) 이름 강조는 분명할 때만 한다.
- */
-export function rowWinner(row: BoardRow): 1 | 2 | null {
-    const winners = row.scores.map(setWinner)
-    const first = winners[0] ?? null
-    return first !== null && winners.every((w) => w === first) ? first : null
-}
+/** 줄의 이긴 팀 — 보기 모드의 이름 강조가 읽는다(예정·무승부는 null) */
+export const rowWinner = (row: BoardRow): 1 | 2 | null => setWinner(row.score)
 
 /**
  * 자동 대진표 적용 — **점수가 들어간 줄은 그대로 두고** 점수 없는 줄만 새 대진으로 바꾼다.
@@ -158,10 +151,9 @@ export function validateRow(r: BoardRow, pool: PoolPlayer[]): string | null {
     if (new Set(r.slots).size !== r.slots.length) return '같은 사람이 두 자리에 있습니다.'
     if (!r.slots.some((s) => pool.find((p) => p.key === s)?.isMember)) return '회원이 한 명은 있어야 합니다.'
     if (isPlanned(r)) return null
-    for (const s of r.scores) {
-        if (s.t1 === '' || s.t2 === '') return '스코어를 양쪽 다 넣거나 둘 다 비워 주세요.'
-        if (s.t1 === '0' && s.t2 === '0') return '0:0은 기록할 수 없습니다.'
-    }
+    const s = r.score
+    if (s.t1 === '' || s.t2 === '') return '스코어를 양쪽 다 넣거나 둘 다 비워 주세요.'
+    if (s.t1 === '0' && s.t2 === '0') return '0:0은 기록할 수 없습니다.'
     return null
 }
 
@@ -174,11 +166,12 @@ export function validateBoard(rows: BoardRow[], pool: PoolPlayer[]): string | nu
     return null
 }
 
-/** 줄 → 저장할 세트. 복식은 세트마다 「둘째 자리 = 백(애드)」을 남긴다(t1Ad = t2Ad = 2) */
+/** 줄 → 저장할 `sets`(길이 0 = 예정 · 1). 복식은 「둘째 자리 = 백(애드)」을 남긴다(t1Ad = t2Ad = 2) */
 function toSets(row: BoardRow): GameSet[] {
     if (isPlanned(row)) return []
     const doubles = row.slots.length === 4
-    return row.scores.map((s) => (doubles ? { t1: Number(s.t1), t2: Number(s.t2), t1Ad: 2, t2Ad: 2 } : { t1: Number(s.t1), t2: Number(s.t2) }))
+    const set = { t1: Number(row.score.t1), t2: Number(row.score.t2) }
+    return [doubles ? { ...set, t1Ad: 2, t2Ad: 2 } : set]
 }
 
 function toPlayers(row: BoardRow, byKey: Map<string, PoolPlayer>): BoardPlayerInput[] {
@@ -190,7 +183,7 @@ function toPlayers(row: BoardRow, byKey: Map<string, PoolPlayer>): BoardPlayerIn
     })
 }
 
-const sameRow = (a: BoardRow, b: BoardRow) => a.slots.join() === b.slots.join() && JSON.stringify(a.scores) === JSON.stringify(b.scores)
+const sameRow = (a: BoardRow, b: BoardRow) => a.slots.join() === b.slots.join() && a.score.t1 === b.score.t1 && a.score.t2 === b.score.t2
 const savedOf = (loaded: BoardRow[], row: BoardRow) => (row.id ? loaded.find((r) => r.id === row.id) : undefined)
 
 /** 저장할 것이 있는 줄 — 새 줄이거나, 읽은 값과 자리·점수가 다르다 */
