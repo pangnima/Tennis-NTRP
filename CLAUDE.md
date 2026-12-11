@@ -34,7 +34,7 @@ src/
 │   ├── matches/join/[token]/    초대 링크 착지(route handler, **보호 라우트 아님**) — 로그인 회원은 참가시키고 매칭으로, 비로그인은 `/invite/<token>`으로
 │   ├── api/keepalive/           Vercel Cron(매일 1회) — prod 무활동 정지 방지
 │   ├── (main)/                  로그인 후 셸 + 프로필 완성 게이트
-│   │   ├── home/                홈 — 진입 카드 둘(게임 기록하기·매칭 만들기) + 숫자 셋(게임·승률·NTRP) + 다가오는 내 매칭 + 최근 경기
+│   │   ├── home/                홈 — 진입 카드 둘(게임 기록하기·매칭 만들기) + 숫자 셋(게임·승률·NTRP) + **「내 일정」 달력** + 다가오는 내 매칭 + 최근 경기
 │   │   ├── matches/             목록(전체/내 매칭) · new · [id](상세)
 │   │   ├── invite/[token]/      초대받은 매칭(0108) — **비로그인도 열린다**: 요약 · [회원으로 참가]/[비회원으로 참가] · 명단 · 대진(읽기 전용)
 │   │   ├── record/              게임 기록하기(직접 기록 — 메뉴 이름은 `NAV_LABEL.record`) — 한 장: 경기 정보 → 누구와(참가자 여러 명) → 게임(줄마다 대진·스코어)
@@ -56,13 +56,13 @@ src/
 │   ├── styleguide/              /styleguide의 색 견본·팝업 견본
 │   ├── stats/ profile/          통계 카드 한 벌·프로필 헤더·설정 폼·**PayoutAccountCard**(정산 계좌)
 │   ├── admin/                   코트명 정리 — CourtMergeBox(이름 칩 + 공식 명칭 + 합치기)·CourtOfficialRow(이름 바꾸기·별칭 빼기)
-│   ├── home/                    HomeEntryCard(홈의 진입 카드 — 버튼이 아니라 설명 붙은 카드 링크, 색은 아이콘 원만)·HomeStat(숫자 한 칸)·HomeExample(0게임의 예시 조각)
+│   ├── home/                    **HomeCalendar**(「내 일정」 달력 — 날짜 칸 + 고른 날의 줄 `HomeCalendarDayList`)·HomeEntryCard(홈의 진입 카드 — 버튼이 아니라 설명 붙은 카드 링크, 색은 아이콘 원만)·HomeStat(숫자 한 칸)·HomeExample(0게임의 예시 조각)
 │   ├── landing/                 랜딩 벤토 — BentoTile(면 셋: 회색·노랑·카드)·LoginTile·기능 타일 — 사진은 `lib/photos.ts`의 표 하나(랜딩·인증 화면 공용)를 `common/PhotoBackdrop`(사진 + 스크림)이 깐다
 │   ├── auth/                    **AuthShell**(인증 화면 다섯의 틀 — 넓으면 왼쪽 사진 타일 + 오른쪽 폼, 좁으면 사진 띠 + 폼)·폼과 칸들
 │   └── notifications/ onboarding/ theme/ legal/
 ├── lib/
 │   ├── games/                   게임 규칙(순수, vitest) — perspective(관점 변환)·input(직접 기록 입력·검증)·permissions·summary·**list(묶음·필터·구분·월 묶기)**·**history(수정 기록 문구)**·**lineup(자동 대진표)**·**board(보드 편집·저장 차이)**·errors·map·defaults / recompute(레이팅 캐시, server-only)
-│   ├── matches/                 when.ts — 시간 표기·종료 시각·상태(DB `match_end_at`의 거울) · court.ts(코트명 찾기 규칙) · court-clusters.ts(관리자 화면의 「합칠 만한 묶음」 제안) · **invite.ts**(초대 링크로 읽는 매칭 — `toInviteView`) · invite-landing.ts(로그인·가입 직후의 초대 링크 착지, server-only)
+│   ├── matches/                 when.ts — 시간 표기·종료 시각·상태(DB `match_end_at`의 거울) · **calendar.ts**(홈 달력의 재료 — 달의 날짜 표(일~토) · 날짜마다 내 매칭·전적) · **holidays.ts**(공휴일 표 — **해마다 다음 해를 덧붙인다**, 지금 2026·2027) · court.ts(코트명 찾기 규칙) · court-clusters.ts(관리자 화면의 「합칠 만한 묶음」 제안) · **invite.ts**(초대 링크로 읽는 매칭 — `toInviteView`) · invite-landing.ts(로그인·가입 직후의 초대 링크 착지, server-only)
 │   ├── actions/                 Server Actions — 쓰기는 전부 여기(games·matches·auth·**recovery**(아이디·비밀번호 찾기)·profile·onboarding·notifications·admin-courts·**comments**·**settlement**·**payout-account** — 로그인 확인 → RPC → 다시 그리기는 `call-rpc.ts`의 `callRpc` 하나)
 │   ├── queries/                 read-only(games·matches·invite·analytics·notifications·users·courts·comments·settlement)
 │   ├── analytics/ rating/       통계 집계·레이팅 엔진(순수) — 입력은 `PersonalMatch` 관점 모양
@@ -87,7 +87,7 @@ supabase/                        migrations/(00NN_slug) · history/(재현 정�
 | `/` | 랜딩(정적, 다크 — 로그인 상태면 `/home`). 로그인 타일이 있다. [로그아웃]의 착지 |
 | `/login` `/signup` `/find-id` `/forgot-password` `/reset-password` | 인증 화면 다섯 — `AuthShell` 한 틀, 언제나 다크 |
 | `/auth/confirm` · `/auth/callback` · `/onboarding/profile` | 계정 메일 링크 / 소셜 로그인 착지 / 소셜 가입자 프로필 완성 |
-| `/home` | 로그인 후 착지 — 진입 카드 둘 · 숫자 셋(게임·승률·NTRP) · 다가오는 내 매칭 · 최근 경기(0게임이면 예시 패널) |
+| `/home` | 로그인 후 착지 — 진입 카드 둘 · 숫자 셋(게임·승률·NTRP) · 「내 일정」 달력(일~토 · 빨간날 · 점 둘: 매칭 예정 · 친 날) · 다가오는 내 매칭 · 최근 경기(0게임이면 예시 패널) |
 | `/matches` · `/matches/new` · `/matches/[id]` · `/matches/[id]/edit` | 매칭 리스트(탭 전체/내 매칭) · 만들기 · 상세(참가자 표 + 게임 보드 + 댓글, 정산은 참가자 표 안) · 수정(호스트·확정 전) |
 | `/matches/join/[token]` · `/invite/[token]` | 초대 링크 착지(route handler) · 초대받은 매칭(**비로그인도 열린다**) |
 | `/record` | 게임 기록하기 — 매칭 없이 친 경기, 한 장(경기 정보 → 누구와 → 게임) |
@@ -148,6 +148,7 @@ Client Component (read)  → lib/supabase/client.ts — RLS로 보호된 read-on
 | **모집 마감** | 호스트의 [모집 마감](0101, `closed_at`) — 대기 중 신청 자동 취소(알림 `match_declined` + `reason:'closed'`), 새 신청·비밀번호·초대 링크 입장 막음(호스트의 직접 초대는 된다), [마감 해제]로 다시 엶. 매칭 상태가 아니다. 화면에는 경기 시작·확정·**정원이 참**과 함께 「모집 마감」 한 말(`isRecruitmentClosed`) |
 | **코트 비용 · 정원** | 0104(`lib/matches/fee.ts`). 비용 = 코트 **총액**(선택) — 화면이 정원으로 나눠 「1인당 약 N원」(100원 올림)을 보여 준다. 이 줄은 안내이고, 실제로 걷는 금액은 [정산 시작]이 정한다(「정산」). 정원 = 호스트 포함 인원(**회원 + 명단의 비회원**, 0108) — 차면 새 신청·비밀번호·초대 링크·승인·참가자의 비회원 추가가 막히고(저장하는 상태가 아니라 그때그때 센다) 누가 나가거나 정원을 늘리면 다시 열린다. 호스트의 직접 초대와 호스트의 비회원 추가는 정원을 넘겨도 된다 |
 | **코트명** | 함께 쌓는 코트 목록(0102) — 운영자가 코트를 등록하지 않는다. 칸의 후보 = 「최근 코트」(내 것) + 「함께 쓰는 코트」(매칭에 쓰인 이름, 매칭 수) + 「새 코트로 쓰기」, 찾기는 띄어쓰기 무시·줄임말(양시숲)·초성(ㅇㅈㅅㅁ)(`lib/matches/court.ts` ↔ DB). 새로 쓰는데 비슷한 이름이 있으면 칸 아래 「비슷한 코트가 있어요 [이걸로]」(막지 않음). 매칭은 필수, 직접 기록은 선택. 코트 번호는 매칭만(`formatCourt` — 숫자면 「3번 코트」). **공식 코트 · 별칭(0103)**: 이름이 갈리면(「올공·올림픽·올림픽공원」) 관리자가 `/admin/courts`에서 정식 명칭 하나로 합친다 — 지난 매칭·경기의 코트명까지 바뀌고, 합친 옛 이름은 별칭이 되어 그 이름으로 적어도 공식 명칭으로 저장된다. 칸의 후보 맨 위 묶음 「공식 코트」(별칭으로 걸리면 「다른 이름: 올공」) |
+| **호스트 표기(목록)** | 매칭 리스트·홈의 매칭 줄은 호스트를 **「닉네임(김*수)」**로 적는다(12-11 오너 결정 — 참가하지 않은 사람도 보는 자리라 실명을 가린다. `lib/profile/mask-name.ts` `maskName`·`hostLabel`, 가리는 곳은 서버 `fetchMatchList` — `MatchListItem.hostName`은 이미 가린 이름이다). 참가한 뒤의 매칭룸(머리·참가자 표)은 실명 그대로 |
 | **방 제목** | 목록·상세의 이름(`displayMatchTitle` — 없으면 「남복 매칭」). 알림의 매칭 한 줄은 그대로 일시·코트·종목(`matchTitle`) |
 | **공개 / 비공개 · 초대** | **공개** = 목록에서 누구나 [참가 신청] → 호스트 [승인]/[거절](둘 다 알림), 신청자는 언제든 취소, 경기 시작이면 신청 마감. **비공개** = 목록에 자물쇠, **비밀번호**(4~20자, bcrypt — 호스트도 다시 볼 수 없고 바꾸기만)를 넣으면 바로 참가, 명단·게임은 참가 전 비공개. **초대**(호스트가 회원을 부르기·초대 링크) = 신청·비밀번호 없이 즉시 참가 — 그래서 초대는 호스트만. 호스트는 참가자를 **[내보내기]**(게임은 남고, 다시 신청·입장할 수 있다 — 차단 목록 없음). **초대 링크는 비로그인에게도 열린다**(0108) — 로그인하지 않은 사람은 `/invite/<token>`에서 매칭을 보고 [회원으로 참가](로그인·가입 후 자동 참가) 또는 [비회원으로 참가]를 고른다. 링크로 보이는 것은 참가자의 이름·성별·구분과 대진·스코어뿐이고 매칭 종료 7일 뒤 닫힌다(재발급은 없다) |
 | **비회원** | 계정 없이 이름으로 적는 선수. **매칭에서는 명단에 등록한다**(0108, `match_guests` — 정원에 포함. 참가자 누구나 넣고 호스트·넣은 사람이 뺀다, 초대 링크로 본인이 직접 등록할 수도 있다. 넣는 곳은 명단 하나 — 참가자 표의 [+ 비회원 추가]와 보드의 [+ 비회원]이 같은 문), 직접 기록에서는 그 기록의 참가자로만 존재한다. 계정이 없어 스코어 입력·통계·레이팅이 없고, 나중에 가입해도 기록이 이어지지 않는다. 초대 화면은 **기기로 본인을 알아본다**(0109 — 등록한 기기 = 쿠키의 비회원 id → 강조 + 본인 취소 / 다른 기기 = 명단에서 이름 고르기 → 강조만. `lib/matches/invite.ts` `InviteMe`). 넣을 때 이름·NTRP·**성별**·주력손을 받는다(`GuestAddForm` 하나 — 참가자 표·자동 대진표·초대 화면·경기 기록 공용). 성별은 종목과 상관없이 받되 **남복 = 남 · 여복 = 여로 고정**(`fixedGuestGender` — 화면 규칙, 회원은 막지 않는다), 게임과 함께 저장된다(0107). 게임마다 회원이 한 명은 있어야 한다 |
