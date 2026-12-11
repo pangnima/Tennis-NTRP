@@ -40,16 +40,17 @@
 - [x] 계정 메일 켜기 + 아이디 계정에 붙은 소셜 로그인 거절(아래 「계정 메일」)
 - [x] 배포 뒤: ntrp.me `/forgot-password`에 폼이 보인다 · 랜딩·가이드 예시가 「플래티넘 1 54P」
 - [x] 운영 대시보드의 「Confirm email」 꺼짐(오너 확인 12-11)
-- [ ] **오너**: 운영에서 재설정 메일 한 통 받아 보기
+- [x] 운영에서 재설정 메일 받기(오너 12-11 — 새 관리자 아이디 계정 `pangnima`로 비밀번호 찾기 정상)
+- [x] **운영 관리자 옮기기**(오너 요청 12-11) — 아이디 계정 `pangnima`(닉네임 「관리자」)를 `admin`으로, 구글 계정은 `member`로. 운영 관리자는 아이디 계정 하나다
 
 ### 12-11 점검·정리 (유지보수 — 동작은 바꾸지 않는다)
 전체 점검(문서 어긋남 · 죽은 코드 · 과설계)의 실행 순서. 단계마다 커밋 하나.
 - [x] 1 문서를 코드에 맞추기 — `CLAUDE.md` 80KB → 53KB(화면 명세는 `docs/screens.md`, RPC 목록은 `docs/db-rpc.md`로) · 계정 시나리오 · 소셜 로그인 문서 · 끝난 로드맵 단계는 `docs/history/roadmap-done-2026-12.md`
 - [x] 2 죽은 코드 걷기(12-11) — `ui/badge.tsx` · 안 쓰는 export(`isSettlementOpen` 등) · 닿지 않는 분기(`canEditGame`의 match 인자 · 탭 숫자 뱃지 · 수정 폼의 매칭 분기) · `callRpc` 사본 · 낡은 주석 · 옛 정산 마감(「다시 열기」)
-- [ ] 3 메일 스위치의 꺼짐 분기 걷기(`AUTH_MAIL_ENABLED`) — **운영에서 메일을 받아 본 뒤에**
+- [x] 3 메일 스위치의 꺼짐 분기 걷기(12-11, 운영 수신 확인 뒤) — `AUTH_MAIL_ENABLED` · `PasswordResetContactNotice` · 액션의 거절 갈래 · 가이드 FAQ의 꺼짐 문구 삭제. 운영자 문의 주소는 `lib/auth/admin-contact.ts`로
 - [x] 4 다세트 모양 걷기(12-11) — 「역전」 진단·늘 0인 `setsWon` 삭제 · 상대 전적 라벨 「득점·실점·득실」 · explode 층을 `toPersonalMatch`에 합침(승패 변환은 `outcomeOf` 하나) · 보드 `scores[]` → `score` · 수정 폼 `useGameScore`. DB의 `sets`는 그대로. 전후 dev 전 회원 `personal_ntrp` 동일 확인
 - [x] 5 작은 과설계 정리(12-11) — 예시 카드 고정 목록(`pick.ts` 삭제) · 규칙 지킴이 테스트(공용 파일 순회 `design/testing/source-files.ts` · import 금지는 ESLint) · `PlayerStats` → `WinLoss` · `seatCount`·`GamePlayerInput` · `uploadAvatar`·`resolveProfileImage`·`parseProfileBasics` · `TOUCH_Y` 상수 하나 · 통계 집계 `buildStatsView` · 크기 규칙 「100줄 안팎, 150줄 넘으면 나눈다」. 하지 않은 것: 티어 예시 두 벌(각 5줄·배치가 달라 그대로) · `match-member-row.tsx`(108줄 — 새 규칙 안)
-- [ ] 6 DB 잔재(선택) — `close_match_settlement` 삭제(앱 먼저 → DB)
+- [x] 6 DB 잔재(12-11) — `close_match_settlement` 삭제(0124 — dev 롤백 스모크 → dev → prod. 앱은 12-10부터 부르지 않았고 마감 행은 양쪽 0건. `closed_at` 컬럼은 그대로)
 - 그대로 두기로 한 것: 보드의 병합 로직 · 자동 대진표 · 앱↔DB 거울 술어 · OG 색 거울 · 카카오 자리. 통계 카드의 가짓수(코드 3,700줄)는 제품 결정이라 따로 논의
 
 ### 남은 확인 (오너 · 실기기)
@@ -57,7 +58,7 @@
 - [ ] 실서비스에서 눌러 보기: 댓글·정산 · 기록 없는 계정의 예시 패널(첫 게임 뒤 사라지는 것)
 - [ ] 실기기: iOS Safari의 [계좌 복사] · 터치로 [정산 완료] · 화면 키보드가 입력·버튼을 가리는지 · 아이폰 노치 · 폴드 커버 화면 · 카카오톡 인앱 브라우저
 - [ ] 실기기 사파리: WebKit 콘솔의 `Load failed` — 댓글·로그인 직후 이동에 오류 화면이 뜨지 않는지
-- [ ] 히어로 h1을 NTRP 쪽으로 바꿀지(오너 — 후보 「오늘 친 테니스가 / 내 NTRP가 됩니다」)
+- [x] 히어로 h1(오너 결정 12-11) — NTRP 문구로 바꾸지 않고 「오늘 경기한 기록, / 전적으로 남기세요」(화면 `hero-tile.tsx` + 공유 이미지 `opengraph-image.tsx`)
 - 하지 않기로 한 것: RS-12 가로 폰(844×390 — PC 틀로 바뀐다) · 보드의 선수 선택 상자 36px(보드 줄의 밀도와 맞바꿨다) · `personal-matches` 폴더 이름 바꾸기(4단계에서 층이 줄면 다시 본다)
 - 끝난 단계(P0~P3 · 기기별 사용성 · 댓글·정산 · 예시 패널 · NTRP 앞세우기)와 릴리스 기록은 `docs/history/roadmap-done-2026-12.md`
 
