@@ -7,13 +7,10 @@ import { createClient } from '@/lib/supabase/server'
 import { isSafeNext } from '@/lib/auth/safe-next'
 import { resolveInviteLanding } from '@/lib/matches/invite-landing'
 import { HOME_PATH } from '@/lib/nav-items'
-import { parseYearMonth, toStartDateString } from '@/lib/format/year-month'
-import {
-    isGenderValue, isHandValue, isSignupNtrp, normalizeRacketModel, resolveRacketBrand,
-} from '@/lib/profile/signup-fields'
+import { normalizeRacketModel, parseProfileBasics, resolveRacketBrand } from '@/lib/profile/signup-fields'
 import { checkIdentityFields, isNicknameConflict } from '@/lib/profile/identity-fields'
 import { NICKNAME_TAKEN_MESSAGE } from '@/lib/profile/nickname'
-import { AVATAR_UPLOAD_FAILED, avatarExtension, avatarFileError } from '@/lib/profile/avatar-limits'
+import { resolveProfileImage } from '@/lib/profile/avatar-upload'
 
 export type OnboardingActionState = { error: string } | null
 
@@ -50,23 +47,10 @@ export async function completeProfileAction(
         return { error: '개인정보 수집·이용에 동의해 주세요.' }
     }
 
-    const gender = formData.get('gender')
-    const dominantHand = formData.get('dominant_hand')
-    const ntrp = formData.get('ntrp')
-    if (!isGenderValue(gender) || !isHandValue(dominantHand)) {
-        return { error: '성별과 주력손을 선택해 주세요.' }
-    }
-    if (!isSignupNtrp(ntrp)) {
-        return { error: 'NTRP를 1.0~4.0 사이에서 선택해 주세요.' }
-    }
-
-    // 시작일은 Week 56부터 필수다 — 한 번 비우면 어느 화면에서도 채울 수 없었기 때문이다.
-    // 문구는 signupAction과 한 글자도 다르지 않아야 한다(두 경로가 같은 말을 해야 한다).
-    const startRaw = ((formData.get('tennis_start_date') as string | null) ?? '').trim()
-    if (!startRaw) return { error: '테니스 시작일을 입력해 주세요.' }
-    const parsedStart = parseYearMonth(startRaw)
-    if (!parsedStart) return { error: '테니스 시작일은 2022/07 형식(년/월)으로 입력해 주세요.' }
-    const tennisStartDate = toStartDateString(parsedStart)
+    // 가입 폼과 같은 검증·같은 문구(`parseProfileBasics`)
+    const basics = parseProfileBasics(formData)
+    if (!basics.ok) return { error: basics.error }
+    const { gender, dominantHand, ntrp, tennisStartDate } = basics.values
 
     // 이름·닉네임도 함께 받는다 — 둘 다 트리거가 provider 값에서 만든 임시값이다(0084).
     // `name`을 넘기면 `validateName`(1~20자·숫자 금지)이 따라온다 — 가입 폼과 같은 검증이다.
@@ -78,20 +62,9 @@ export async function completeProfileAction(
     if (!identity.ok) return { error: identity.error }
 
     // 프로필 사진 — 손대지 않았으면 provider 사진을 그대로 둔다(updateProfileAction과 같은 순서).
-    let profileImage: string | undefined
-    const avatar = formData.get('avatar') as File | null
-    const defaultAvatar = (formData.get('default_avatar') as string) || null
-    if (avatar && avatar.size > 0) {
-        const avatarError = avatarFileError(avatar, 'upload')
-        if (avatarError) return { error: avatarError }
-        const path = `${user.id}/avatar.${avatarExtension(avatar.type)}`
-        const { error: upErr } = await supabase.storage.from('avatars').upload(path, avatar, { upsert: true })
-        if (upErr) return { error: AVATAR_UPLOAD_FAILED }
-        const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(path)
-        profileImage = urlData.publicUrl
-    } else if (defaultAvatar) {
-        profileImage = defaultAvatar
-    }
+    const photo = await resolveProfileImage(supabase, user.id, formData)
+    if (photo.error) return { error: photo.error }
+    const profileImage = photo.image
 
     const { error } = await supabase
         .from('users')

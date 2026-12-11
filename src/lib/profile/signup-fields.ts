@@ -6,6 +6,7 @@
  * 닉네임은 프로필 설정에서 수정 가능해 이 모듈이 아니라 `nickname.ts`가 규칙을 쥔다.
  */
 
+import { parseYearMonth, toStartDateString } from '@/lib/format/year-month'
 import { RESERVED_WITHDRAWN_NAME } from '@/lib/profile/nickname'
 
 /** users_name_check(0079)와 동일 — 앞뒤 공백을 뺀 길이 */
@@ -55,6 +56,25 @@ export type SignupNtrp = (typeof SIGNUP_NTRP_OPTIONS)[number]
 
 export function isSignupNtrp(v: unknown): v is SignupNtrp {
     return SIGNUP_NTRP_OPTIONS.some((o) => o === v)
+}
+
+export type ProfileBasics = { gender: GenderValue; dominantHand: HandValue; ntrp: SignupNtrp; tennisStartDate: string }
+
+/**
+ * 가입 폼과 소셜 가입자의 프로필 완성 폼이 함께 받는 테니스 정보(성별·주력손·NTRP·시작일)의 검증 —
+ * 두 경로가 같은 규칙·같은 문구를 말하도록 한 곳에 둔다. 시작일은 필수다(한 번 비우면 어느 화면에서도 채울 수 없었다, Week 56).
+ */
+export function parseProfileBasics(formData: FormData): { ok: true; values: ProfileBasics } | { ok: false; error: string } {
+    const gender = formData.get('gender')
+    const dominantHand = formData.get('dominant_hand')
+    const ntrp = formData.get('ntrp')
+    if (!isGenderValue(gender) || !isHandValue(dominantHand)) return { ok: false, error: '성별과 주력손을 선택해 주세요.' }
+    if (!isSignupNtrp(ntrp)) return { ok: false, error: 'NTRP를 1.0~4.0 사이에서 선택해 주세요.' }
+    const startRaw = ((formData.get('tennis_start_date') as string | null) ?? '').trim()
+    if (!startRaw) return { ok: false, error: '테니스 시작일을 입력해 주세요.' }
+    const parsedStart = parseYearMonth(startRaw)
+    if (!parsedStart) return { ok: false, error: '테니스 시작일은 2022/07 형식(년/월)으로 입력해 주세요.' }
+    return { ok: true, values: { gender, dominantHand, ntrp, tennisStartDate: toStartDateString(parsedStart) } }
 }
 
 /** 주력 라켓 라디오 선택지. 'other'는 브랜드명 직접 입력 */

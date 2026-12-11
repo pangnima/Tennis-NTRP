@@ -6,7 +6,7 @@ import { resolveRacketBrand, normalizeRacketModel } from '@/lib/profile/signup-f
 import { parseYearMonth, toStartDateString } from '@/lib/format/year-month'
 import { checkIdentityFields, isNicknameConflict } from '@/lib/profile/identity-fields'
 import { NICKNAME_TAKEN_MESSAGE } from '@/lib/profile/nickname'
-import { AVATAR_UPLOAD_FAILED, avatarExtension, avatarFileError } from '@/lib/profile/avatar-limits'
+import { resolveProfileImage } from '@/lib/profile/avatar-upload'
 import { hasPasswordIdentity } from '@/lib/auth/account-providers'
 import { PASSWORD_MISMATCH_MESSAGE, validatePassword } from '@/lib/auth/password-policy'
 import { validateEmailChange } from '@/lib/auth/email-change'
@@ -33,24 +33,10 @@ export async function updateProfileAction(
     })
     if (!identity.ok) return { error: identity.error }
 
-    let profileImage: string | undefined
-
-    const avatar = formData.get('avatar') as File | null
-    const defaultAvatar = (formData.get('default_avatar') as string) || null
-    if (avatar && avatar.size > 0) {
-        // 파일 업로드가 있으면 Storage에 저장 (업로드 우선). 크기·MIME은 필드와 같은 상수로 한 번 더 본다(F-15).
-        const avatarError = avatarFileError(avatar, 'upload')
-        if (avatarError) return { error: avatarError }
-        const path = `${user.id}/avatar.${avatarExtension(avatar.type)}`
-        const { error: upErr } = await supabase.storage.from('avatars').upload(path, avatar, { upsert: true })
-        // 실패를 삼키면 깨진 URL이 저장된다(E2E 조사) — 사람 말로 거절한다
-        if (upErr) return { error: AVATAR_UPLOAD_FAILED }
-        const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(path)
-        profileImage = urlData.publicUrl
-    } else if (defaultAvatar) {
-        // 업로드 없이 "기본 이미지로 변경"을 선택한 경우, 미리보기로 보여준 기본 아바타 경로를 그대로 저장
-        profileImage = defaultAvatar
-    }
+    // 올린 사진이 먼저, 없으면 고른 기본 이미지(크기·MIME은 필드와 같은 상수로 한 번 더 본다, F-15)
+    const photo = await resolveProfileImage(supabase, user.id, formData)
+    if (photo.error) return { error: photo.error }
+    const profileImage = photo.image
 
     // 테니스 시작일만 예외 — **비어 있을 때 1회** 받는다(Week 56).
     // 필수로 올리기 전에 가입한 회원은 null로 남아 있는데, 설정은 읽기 전용이고 완성 화면은

@@ -8,11 +8,11 @@ import { randomAvatarPath } from '@/lib/default-images'
 import { ACCOUNT_DELETED_NOTICE, DELETED_ACCOUNT_MESSAGE, INVALID_CREDENTIALS_MESSAGE, isRateLimited, lookupFailureMessage, mapAuthError, OAUTH_ERROR_PARAM, RATE_LIMITED_MESSAGE } from '@/lib/auth/auth-error-messages'
 import { isEnabledSocialProvider, PASSWORD_PROVIDER } from '@/lib/auth/account-providers'
 import { isSafeNext } from '@/lib/auth/safe-next'
-import { parseYearMonth, toStartDateString } from '@/lib/format/year-month'
-import { isGenderValue, isHandValue, isSignupNtrp, resolveRacketBrand, normalizeRacketModel } from '@/lib/profile/signup-fields'
+import { parseProfileBasics, resolveRacketBrand, normalizeRacketModel } from '@/lib/profile/signup-fields'
 import { checkIdentityFields } from '@/lib/profile/identity-fields'
 import { NICKNAME_TAKEN_MESSAGE } from '@/lib/profile/nickname'
-import { avatarExtension, avatarFileError } from '@/lib/profile/avatar-limits'
+import { avatarFileError } from '@/lib/profile/avatar-limits'
+import { uploadAvatar } from '@/lib/profile/avatar-upload'
 import { EMAIL_TAKEN_MESSAGE, normalizeEmail } from '@/lib/auth/email'
 import { PASSWORD_MISMATCH_MESSAGE, validatePassword, WEAK_PASSWORD_NOTICE } from '@/lib/auth/password-policy'
 import { classifyLoginInput, LOGIN_ID_TAKEN_MESSAGE, LOGIN_WITH_EMAIL_MESSAGE, normalizeLoginId, validateLoginId } from '@/lib/auth/login-id'
@@ -97,21 +97,9 @@ export async function signupAction(
 
     // 테니스 정보 검증 — handle_new_user 트리거는 auth.users INSERT와 같은 트랜잭션이라
     // 캐스팅/CHECK 실패 시 가입 전체가 불투명한 에러로 롤백된다. 반드시 signUp 호출 전에 걸러낸다.
-    const gender = formData.get('gender')
-    const dominantHand = formData.get('dominant_hand')
-    const ntrp = formData.get('ntrp')
-    if (!isGenderValue(gender) || !isHandValue(dominantHand)) {
-        return { error: '성별과 주력손을 선택해 주세요.' }
-    }
-    if (!isSignupNtrp(ntrp)) {
-        return { error: 'NTRP를 1.0~4.0 사이에서 선택해 주세요.' }
-    }
-    // 시작일은 Week 56부터 필수다 — 한 번 비우면 어느 화면에서도 채울 수 없었기 때문이다
-    const startRaw = ((formData.get('tennis_start_date') as string | null) ?? '').trim()
-    if (!startRaw) return { error: '테니스 시작일을 입력해 주세요.' }
-    const parsedStart = parseYearMonth(startRaw)
-    if (!parsedStart) return { error: '테니스 시작일은 2022/07 형식(년/월)으로 입력해 주세요.' }
-    const tennisStartDate = toStartDateString(parsedStart)
+    const basics = parseProfileBasics(formData)
+    if (!basics.ok) return { error: basics.error }
+    const { gender, dominantHand, ntrp, tennisStartDate } = basics.values
     const racketBrand = resolveRacketBrand(
         formData.get('racket_choice') as string | null,
         formData.get('racket_other') as string | null
@@ -187,17 +175,8 @@ export async function signupAction(
     if (data.user) {
         let profileImage = defaultAvatar || randomAvatarPath()
         if (avatar && avatar.size > 0) {
-            const path = `${data.user.id}/avatar.${avatarExtension(avatar.type)}`
-            const { error: upErr } = await supabase.storage
-                .from('avatars')
-                .upload(path, avatar, { upsert: true })
-            if (!upErr) {
-                const { data: urlData } = supabase.storage
-                    .from('avatars')
-                    .getPublicUrl(path)
-                profileImage = urlData.publicUrl
-            }
-            // 업로드 실패 시 randomAvatarPath() 폴백 유지
+            // 가입은 이미 끝났다 — 올리지 못하면 기본 이미지로 둔다
+            profileImage = (await uploadAvatar(supabase, data.user.id, avatar)) ?? profileImage
         }
         await supabase
             .from('users')

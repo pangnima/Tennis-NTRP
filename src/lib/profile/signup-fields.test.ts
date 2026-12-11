@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
     NAME_MAX_LEN,
     validateName,
+    parseProfileBasics,
     resolveRacketBrand,
     splitRacketBrand,
     normalizeRacketModel,
@@ -103,5 +104,30 @@ describe('validateName', () => {
         ['가'.repeat(NAME_MAX_LEN + 1), '상한 초과'],
     ])('%s 거부 (%s)', (input) => {
         expect(validateName(input)).not.toBeNull()
+    })
+})
+
+describe('parseProfileBasics — 가입·프로필 완성이 함께 보는 검증', () => {
+    const form = (over: Record<string, string> = {}) => {
+        const fd = new FormData()
+        const base = { gender: 'male', dominant_hand: 'right', ntrp: '3.0', tennis_start_date: '2022/07', ...over }
+        for (const [k, v] of Object.entries(base)) fd.set(k, v)
+        return fd
+    }
+
+    it('통과 — 시작일은 그 달 1일로 정규화한다', () => {
+        expect(parseProfileBasics(form())).toEqual({
+            ok: true, values: { gender: 'male', dominantHand: 'right', ntrp: '3.0', tennisStartDate: '2022-07-01' },
+        })
+    })
+
+    it.each([
+        [{ gender: '' }, '성별과 주력손을 선택해 주세요.'],
+        [{ dominant_hand: 'both' }, '성별과 주력손을 선택해 주세요.'],
+        [{ ntrp: '4.5' }, 'NTRP를 1.0~4.0 사이에서 선택해 주세요.'],
+        [{ tennis_start_date: '  ' }, '테니스 시작일을 입력해 주세요.'],
+        [{ tennis_start_date: '작년' }, '테니스 시작일은 2022/07 형식(년/월)으로 입력해 주세요.'],
+    ])('%o → %s', (over, error) => {
+        expect(parseProfileBasics(form(over))).toEqual({ ok: false, error })
     })
 })
