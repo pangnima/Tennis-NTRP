@@ -1,25 +1,9 @@
-import type { MatchType } from '@/types'
-
-type MatchTypeStats = {
-    matchType: MatchType
-    wins: number
-    losses: number
-    draws: number
-    totalMatches: number
-    winRate: number
-    setsWon: number
-    setsLost: number
-}
-
 export type PlayerStats = {
     wins: number
     losses: number
     draws: number
     totalMatches: number
     winRate: number
-    setsWon: number
-    setsLost: number
-    byMatchType: MatchTypeStats[]
 }
 
 /**
@@ -37,9 +21,6 @@ export const EMPTY_PLAYER_STATS: PlayerStats = {
     draws: 0,
     totalMatches: 0,
     winRate: 0,
-    setsWon: 0,
-    setsLost: 0,
-    byMatchType: [],
 }
 
 /** 여러 PlayerStats를 합산해 '전체' 카드용 단일 PlayerStats 생성. winRate는 무승부 제외 재계산. */
@@ -50,15 +31,12 @@ export function combinePlayerStats(...parts: PlayerStats[]): PlayerStats {
             losses: s.losses + p.losses,
             draws: s.draws + p.draws,
             totalMatches: s.totalMatches + p.totalMatches,
-            setsWon: s.setsWon + p.setsWon,
-            setsLost: s.setsLost + p.setsLost,
         }),
-        { wins: 0, losses: 0, draws: 0, totalMatches: 0, setsWon: 0, setsLost: 0 },
+        { wins: 0, losses: 0, draws: 0, totalMatches: 0 },
     )
     return {
         ...a,
         winRate: winRateOf(a.wins, a.losses) ?? 0,
-        byMatchType: [],
     }
 }
 

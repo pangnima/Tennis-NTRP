@@ -1,6 +1,5 @@
 import type { BundleWithPersonal, BundleWithUserMap } from '@/lib/analytics/shared'
 import { aggregateRecentForm } from '@/lib/analytics/form'
-import { aggregateComebackRate } from '@/lib/analytics/form'
 import { aggregateByNtrpDiff } from '@/lib/analytics/ntrp'
 import { aggregateBySurface } from '@/lib/analytics/surface'
 import { formatRecord } from '@/lib/design/outcome'
@@ -21,10 +20,6 @@ const TH = {
     // 최근 폼: 최소 게임 수 + 승패 차
     formMinGames: 5,
     formDiff: 2,
-    // 컴백(역전): 풀세트 최소 경기 + 강/약 기준
-    comebackMinGames: 3,
-    comebackStrong: 50,
-    comebackWeak: 30,
     // NTRP 강자 상대: 최소 경기 + 강/약 승률
     strongerMinGames: 5,
     strongerStrong: 40,
@@ -46,7 +41,6 @@ export function diagnoseStrengthsWeaknesses(
     const weaknesses: DiagnosticItem[] = []
 
     const form = aggregateRecentForm(bundle)
-    const comeback = aggregateComebackRate(bundle)
     const ntrp = aggregateByNtrpDiff(bundle, userNtrp)
     const surface = aggregateBySurface(bundle)
 
@@ -56,15 +50,6 @@ export function diagnoseStrengthsWeaknesses(
             strengths.push({ label: '최근 상승세', description: `최근 ${form.last10.length}게임 ${formatRecord(form.recentWins, form.recentLosses, form.recentDraws)}로 좋은 흐름을 유지하고 있습니다.` })
         } else if (form.recentLosses - form.recentWins >= TH.formDiff) {
             weaknesses.push({ label: '최근 하락세', description: `최근 ${form.last10.length}게임 ${formatRecord(form.recentWins, form.recentLosses, form.recentDraws)} — 패턴 점검이 필요합니다.` })
-        }
-    }
-
-    // 컴백 능력 진단 (2세트 이상 + 무승부 아닌 경기가 최소 N경기)
-    if (comeback.total >= TH.comebackMinGames) {
-        if (comeback.comebackRate >= TH.comebackStrong) {
-            strengths.push({ label: '강한 역전 능력', description: `결정 세트에서 ${comeback.comebackRate}%의 역전 성공률을 보입니다.` })
-        } else if (comeback.comebackRate <= TH.comebackWeak && comeback.comebackWins + comeback.comebackLosses >= 3) {
-            weaknesses.push({ label: '역전 취약', description: `풀세트 경기에서 역전 성공률이 ${comeback.comebackRate}%로 낮습니다. 체력·멘탈 관리가 필요합니다.` })
         }
     }
 

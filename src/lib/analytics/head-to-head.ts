@@ -14,8 +14,6 @@ export type UnifiedHeadToHead = {
     wins: number
     losses: number
     draws: number
-    setsWon: number
-    setsLost: number
 }
 
 // ── H2H 목록 빌더 ─────────────────────────────────────────────────────────
@@ -29,7 +27,6 @@ export function buildHeadToHeadList(bundle: BundleWithPersonal): UnifiedHeadToHe
         opponentUserId: string | undefined,
         opponentName: string | undefined,
         outcome: 'win' | 'loss' | 'draw',
-        sets: { me: number; opp: number }[],
     ) => {
         let key: string
         let entryUserId: string | null
@@ -48,20 +45,19 @@ export function buildHeadToHeadList(bundle: BundleWithPersonal): UnifiedHeadToHe
         const existing: UnifiedHeadToHead = map.get(key) ?? {
             opponentUserId: entryUserId,
             opponentName: entryName,
-            matches: 0, wins: 0, losses: 0, draws: 0, setsWon: 0, setsLost: 0,
+            matches: 0, wins: 0, losses: 0, draws: 0,
         }
         existing.matches++
         if (outcome === 'win') existing.wins++
         else if (outcome === 'loss') existing.losses++
         else existing.draws++
-        for (const s of sets) { existing.setsWon += s.me; existing.setsLost += s.opp }
         map.set(key, existing)
     }
 
     for (const pm of bundle.personalMatches) {
         const outcome = pm.winner === 'me' ? 'win' : pm.winner === 'opponent' ? 'loss' : 'draw'
-        addPersonalOpponent(pm.opponentUserId, pm.opponentName, outcome, pm.setScores)
-        addPersonalOpponent(pm.opponent2UserId, pm.opponent2Name, outcome, pm.setScores)
+        addPersonalOpponent(pm.opponentUserId, pm.opponentName, outcome)
+        addPersonalOpponent(pm.opponent2UserId, pm.opponent2Name, outcome)
     }
 
     // 총 경기 내림차순 정렬
@@ -95,8 +91,8 @@ export type UnifiedHeadToHeadDetail = {
     myLosses: number
     draws: number
     winRate: number
-    mySetsWon: number
-    mySetsLost: number
+    myScored: number
+    myConceded: number
     last5: ('W' | 'L' | 'D')[]
     matches: HeadToHeadMatchEntry[]
     // 요약 분해 (경기수 내림차순)
@@ -117,7 +113,7 @@ export function aggregateHeadToHeadUnified(
 
     const entries: HeadToHeadMatchEntry[] = []
 
-    let mySetsWon = 0; let mySetsLost = 0
+    let myScored = 0; let myConceded = 0
 
     // 헤더용 상대 손잡이/NTRP — 최신(날짜 큰) 경기의 값을 채택
     let handCand: { date: string; hand: 'right' | 'left' } | null = null
@@ -138,8 +134,8 @@ export function aggregateHeadToHeadUnified(
 
         // 세트 합산
         for (const s of pm.setScores) {
-            mySetsWon += s.me
-            mySetsLost += s.opp
+            myScored += s.me
+            myConceded += s.opp
         }
 
         // 복식 파트너: 내 파트너 + 상대 파트너(매칭된 슬롯의 반대편)
@@ -215,8 +211,8 @@ export function aggregateHeadToHeadUnified(
         myLosses,
         draws,
         winRate: winRateOf(myWins, myLosses) ?? 0,
-        mySetsWon,
-        mySetsLost,
+        myScored,
+        myConceded,
         last5: entries.slice(0, 5).map((e) => e.outcome),
         matches: entries,
         byMatchType,
@@ -290,10 +286,10 @@ export function summarizeHeadToHead(detail: UnifiedHeadToHeadDetail, opponentNam
         lines.push(`${SURFACE_LABELS[weakSurface.surface]} 코트에서 약세예요 (${formatRecord(weakSurface.wins, weakSurface.losses, weakSurface.draws)}).`)
     }
 
-    // 5. 세트 득실
-    const diff = detail.mySetsWon - detail.mySetsLost
-    if (diff >= 4) lines.push(`세트 득실 +${diff}로 내용도 우위예요.`)
-    else if (diff <= -4) lines.push(`세트 득실 ${diff}로 내용상 밀리고 있어요.`)
+    // 5. 득실(스코어 숫자의 합 — 6:4면 득점 6 · 실점 4)
+    const diff = detail.myScored - detail.myConceded
+    if (diff >= 4) lines.push(`득실 +${diff}로 내용도 우위예요.`)
+    else if (diff <= -4) lines.push(`득실 ${diff}로 내용상 밀리고 있어요.`)
 
     return lines.slice(0, 4)
 }

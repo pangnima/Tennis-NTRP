@@ -23,7 +23,7 @@ type Props = {
 /** 상대 한 명의 맞대결 상세 — 헤더 · 승/패 대비 · 세트 · 분석 · 분해 · 최근 5 · 전체 내역 */
 export function H2HDetail({ detail, myName, opponentDisplayName }: Props) {
     const commentLines = summarizeHeadToHead(detail, opponentDisplayName)
-    const setDiff = detail.mySetsWon - detail.mySetsLost
+    const scoreDiff = detail.myScored - detail.myConceded
 
     return (
         <div className="space-y-4">
@@ -48,9 +48,9 @@ export function H2HDetail({ detail, myName, opponentDisplayName }: Props) {
             </div>
 
             <div className="grid grid-cols-3 gap-3 py-1">
-                <StatBlock label="세트 획득" value={detail.mySetsWon} />
-                <StatBlock label="세트 실점" value={detail.mySetsLost} />
-                <StatBlock label="세트 차" value={setDiff > 0 ? `+${setDiff}` : setDiff} />
+                <StatBlock label="득점" value={detail.myScored} />
+                <StatBlock label="실점" value={detail.myConceded} />
+                <StatBlock label="득실" value={scoreDiff > 0 ? `+${scoreDiff}` : scoreDiff} />
             </div>
 
             <H2HAnalysisComment lines={commentLines} />

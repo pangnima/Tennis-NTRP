@@ -50,34 +50,3 @@ export function aggregateRecentForm(bundle: BundleWithPersonal, n = 10): RecentF
     return { last10, currentStreak, recentWins, recentLosses, recentDraws }
 }
 
-// ── 컴백률 ──────────────────────────────────────────
-
-export type ComebackStats = {
-    comebackWins: number     // 첫 세트 패 후 역전 승리
-    comebackLosses: number   // 첫 세트 승 후 역전 패배
-    /** 2세트 이상이고 무승부가 아닌 경기 수. comebackRate의 분모와는 다르다.
-     *  comebackRate 분모 = comebackWins + comebackLosses (역전이 발생한 경기만). */
-    total: number
-    comebackRate: number     // comebackWins / (comebackWins + comebackLosses) × 100
-}
-
-export function aggregateComebackRate(bundle: BundleWithPersonal): ComebackStats {
-    let comebackWins = 0
-    let comebackLosses = 0
-    let total = 0
-
-    for (const pm of bundle.personalMatches) {
-        if (!pm.setScores || pm.setScores.length < 2) continue
-        if (pm.winner === 'draw') continue
-        const firstSetWon = pm.setScores[0].me > pm.setScores[0].opp
-        total++
-        if (!firstSetWon && pm.winner === 'me') comebackWins++
-        if (firstSetWon && pm.winner === 'opponent') comebackLosses++
-    }
-
-    const comebackRate = comebackWins + comebackLosses > 0
-        ? Math.round((comebackWins / (comebackWins + comebackLosses)) * 100)
-        : 0
-
-    return { comebackWins, comebackLosses, total, comebackRate }
-}

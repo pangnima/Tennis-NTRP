@@ -118,8 +118,8 @@ describe('buildHeadToHeadList', () => {
             ],
         })
         expect(list).toEqual([
-            { opponentUserId: OPP, opponentName: '상대', matches: 2, wins: 1, losses: 1, draws: 0, setsWon: 10, setsLost: 10 },
-            { opponentUserId: null, opponentName: '김비회원', matches: 1, wins: 0, losses: 1, draws: 0, setsWon: 4, setsLost: 6 },
+            { opponentUserId: OPP, opponentName: '상대', matches: 2, wins: 1, losses: 1, draws: 0 },
+            { opponentUserId: null, opponentName: '김비회원', matches: 1, wins: 0, losses: 1, draws: 0 },
         ])
     })
 })
@@ -130,7 +130,7 @@ function detail(over: Partial<UnifiedHeadToHeadDetail>): UnifiedHeadToHeadDetail
     return {
         key: 'k', opponentUserId: OPP, opponentName: '김철수',
         totalMatches: 0, myWins: 0, myLosses: 0, draws: 0, winRate: 0,
-        mySetsWon: 0, mySetsLost: 0, last5: [], matches: [],
+        myScored: 0, myConceded: 0, last5: [], matches: [],
         byMatchType: [], bySurface: [],
         opponentDominantHand: null, opponentNtrp: null,
         ...over,
@@ -179,11 +179,11 @@ describe('summarizeHeadToHead', () => {
         expect(lines).toContain('최근 2연승 중이에요.')
     })
 
-    it('타입·표면 강약과 세트 득실 문장', () => {
+    it('타입·표면 강약과 득실 문장', () => {
         const lines = summarizeHeadToHead(
             detail({
                 totalMatches: 6, myWins: 4, myLosses: 2, winRate: 67,
-                mySetsWon: 10, mySetsLost: 4,
+                myScored: 10, myConceded: 4,
                 byMatchType: [{ matchType: 'mixed_doubles', wins: 2, losses: 0, draws: 0 }],
                 bySurface: [{ surface: 'clay', wins: 0, losses: 2, draws: 0 }],
             }),
@@ -191,7 +191,7 @@ describe('summarizeHeadToHead', () => {
         )
         expect(lines.some((l) => l.includes('혼복에서 특히 강해요'))).toBe(true)
         expect(lines.some((l) => l.includes('클레이 코트에서 약세'))).toBe(true)
-        expect(lines.some((l) => l.includes('세트 득실 +6'))).toBe(true)
+        expect(lines.some((l) => l.includes('득실 +6'))).toBe(true)
         expect(lines.length).toBeLessThanOrEqual(4) // 최대 4줄 캡
     })
 })

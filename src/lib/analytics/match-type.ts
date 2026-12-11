@@ -16,7 +16,7 @@ export type QuadStats = {
     mixedDoubles: PlayerStats
 }
 
-/** WinLoss → PlayerStats. 전적 카드는 세트를 그리지 않으므로 setsWon/setsLost는 0. */
+/** WinLoss → PlayerStats(전적 카드가 읽는 모양). */
 export function toPlayerStats(wl: WinLoss): PlayerStats {
     return {
         wins: wl.wins,
@@ -24,9 +24,6 @@ export function toPlayerStats(wl: WinLoss): PlayerStats {
         draws: wl.draws,
         totalMatches: wl.total,
         winRate: wl.winRate,
-        setsWon: 0,
-        setsLost: 0,
-        byMatchType: [],
     }
 }
 
