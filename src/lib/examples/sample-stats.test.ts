@@ -14,7 +14,6 @@ describe('예시 통계 — 카드마다 그릴 것이 있다', () => {
         expect(s.rating.matchesPlayed).toBe(24)
         expect(s.rating.provisional).toBe(false)
         expect(s.rating.history).toHaveLength(24)
-        expect(s.trendYears.length).toBeGreaterThan(0)
         expect(s.rivals.map((r) => r.key)).toEqual(['sample-doyun'])
         expect(s.chemistry.length).toBe(2)
         expect(s.diagnosis.strengths.length).toBeGreaterThan(0)

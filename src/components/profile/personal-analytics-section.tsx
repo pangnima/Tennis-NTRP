@@ -55,7 +55,7 @@ export async function PersonalAnalyticsSection({ bundle, me, viewer = 'self' }: 
     // 기록이 없으면 빈 카드 열두 장을 늘어놓지 않는다 — 본인에게는 **예시 조각**으로 무엇이 채워지는지 보인다
     // (안내와 [게임 기록하기]는 머리 카드가 한 번만 말한다). 남의 프로필은 한 줄
     if (bundle.personalMatches.length === 0) {
-        if (isSelf) return <StatsExample userId={me.id} today={todayIsoKst()} />
+        if (isSelf) return <StatsExample today={todayIsoKst()} />
         return <EmptyState size="md" image="/empty/record-empty.svg" title="아직 기록된 경기가 없습니다" />
     }
     const games = { personalMatches: bundle.personalMatches }

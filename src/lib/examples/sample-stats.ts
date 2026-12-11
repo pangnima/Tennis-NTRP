@@ -7,7 +7,6 @@ import { diagnoseStrengthsWeaknesses } from '@/lib/analytics/diagnostics'
 import { aggregatePartnerChemistry } from '@/lib/analytics/partner-chemistry'
 import { selectRivals } from '@/lib/analytics/rival'
 import { aggregateBySurface } from '@/lib/analytics/surface'
-import { aggregateMonthOfYearStats, aggregateWeekOfYearStats, aggregateWeekdayStats, listMatchYears } from '@/lib/analytics/trend-stats'
 import { groupGamesIntoSessions } from '@/lib/games/list'
 import { summarizeGames } from '@/lib/games/summary'
 import { replayPersonalRatings } from '@/lib/rating/personal-rating'
@@ -30,12 +29,6 @@ export function buildSampleStats(today: string) {
         rating,
         /** 경기 결과의 묶음(최신순) — 매칭 묶음은 남이 연 매칭(구분 「게스트」) */
         sessions: groupGamesIntoSessions(games, buildSampleMatches(today), new Set(), new Map()),
-        trendYears: listMatchYears(bundle).map((year) => ({
-            year,
-            daily: aggregateWeekdayStats(bundle, year),
-            weekly: aggregateWeekOfYearStats(bundle, year),
-            monthly: aggregateMonthOfYearStats(bundle, year),
-        })),
         rivals: selectRivals(bundle, core.h2hList, userMap),
         chemistry: aggregatePartnerChemistry(bundle, SAMPLE_ME.gender),
         diagnosis: diagnoseStrengthsWeaknesses({ ...bundle, userMap: ntrpMap }, SAMPLE_ME.ntrp),
