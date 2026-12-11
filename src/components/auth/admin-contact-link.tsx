@@ -1,5 +1,5 @@
 import { authButtonClass } from '@/components/auth/auth-button-class'
-import { ADMIN_CONTACT_EMAIL } from '@/lib/auth/auth-mail-mode'
+import { ADMIN_CONTACT_EMAIL } from '@/lib/auth/admin-contact'
 
 /**
  * 운영자 문의 — 메일 버튼 + **고를 수 있는 주소 글자**. PC에 메일 앱이 없으면 `mailto:`는 아무 일도 하지 않으므로

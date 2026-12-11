@@ -2,17 +2,13 @@ import Link from 'next/link'
 
 import { AuthShell } from '@/components/auth/auth-shell'
 import { ForgotPasswordForm } from '@/components/auth/forgot-password-form'
-import { PasswordResetContactNotice } from '@/components/auth/password-reset-contact-notice'
 import { FormError } from '@/components/common/form-error'
 import { mapResetQueryError } from '@/lib/auth/auth-error-messages'
-import { AUTH_MAIL_ENABLED } from '@/lib/auth/auth-mail-mode'
 
 const linkCls = 'text-foreground hover:text-primary underline underline-offset-2 transition-colors'
 
 /**
- * 비밀번호 찾기. 메일 재설정이 켜져 있으면 「아이디」 폼, 꺼져 있으면(도메인·SMTP 준비 전)
- * 운영자 문의 안내 — 스위치는 `auth-mail-mode.ts` 하나다. 어느 쪽이든 만료 링크 배너는 그린다
- * (운영자가 대시보드에서 보낸 재설정 링크가 이 화면으로 돌아온다).
+ * 비밀번호 찾기 — 「아이디」를 받아 가입한 이메일로 재설정 링크를 보낸다. 만료된 링크로 돌아오면 위에 배너를 그린다.
  */
 export default async function ForgotPasswordPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
     const { error } = await searchParams
@@ -23,13 +19,11 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
             <div className="mb-8">
                 <h1 className="text-h2 font-bold text-foreground">비밀번호 찾기</h1>
                 <p className="mt-1.5 text-body2 text-muted-foreground">
-                    {AUTH_MAIL_ENABLED
-                        ? '아이디를 입력하면 가입한 이메일로 재설정 링크를 보내드립니다.'
-                        : '비밀번호를 잊으셨나요? 아래 안내를 따라 주세요.'}
+                    아이디를 입력하면 가입한 이메일로 재설정 링크를 보내드립니다.
                 </p>
             </div>
             <FormError className="mb-4">{notice}</FormError>
-            {AUTH_MAIL_ENABLED ? <ForgotPasswordForm /> : <PasswordResetContactNotice />}
+            <ForgotPasswordForm />
             <p className="mt-6 text-center text-body2 text-muted-foreground">
                 <Link href="/find-id" className={linkCls}>아이디 찾기</Link>
                 {' · '}

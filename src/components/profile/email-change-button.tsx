@@ -11,8 +11,8 @@ import { notify } from '@/lib/feedback/notify'
 
 /**
  * 내 정보의 [이메일 변경] — 새 이메일 + 현재 비밀번호 두 칸(짧은 입력 팝업). 바로 바뀌지 않는다 — 새 주소로 간
- * 확인 메일의 링크를 눌러야 바뀐다(그 전까지 카드에는 지금 주소가 그대로 보인다). 메일을 보낼 수 있을 때만 그린다
- * (`AUTH_MAIL_ENABLED`). 보냈다는 것은 화면이 그대로라 토스트, 오류는 칸 아래 한 줄.
+ * 확인 메일의 링크를 눌러야 바뀐다(그 전까지 카드에는 지금 주소가 그대로 보인다).
+ * 보냈다는 것은 화면이 그대로라 토스트, 오류는 칸 아래 한 줄.
  */
 export function EmailChangeButton() {
     const [open, setOpen] = useState(false)

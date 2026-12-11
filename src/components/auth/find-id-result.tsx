@@ -5,7 +5,6 @@ import { BrowserSocialLoginButtons } from '@/components/auth/browser-social-logi
 import { authButtonClass } from '@/components/auth/auth-button-class'
 import { ActionButton } from '@/components/common/action-button'
 import { providerLabel } from '@/lib/auth/account-providers'
-import { AUTH_MAIL_ENABLED } from '@/lib/auth/auth-mail-mode'
 import type { FindIdResult } from '@/lib/auth/find-id'
 
 const cardCls = 'rounded-md border border-border bg-muted/40 px-4 py-5 text-body text-foreground space-y-4'
@@ -22,15 +21,15 @@ type Props = {
 
 /**
  * 아이디 찾기 결과 카드(0086 → 0113). 둘 중 하나 — `none`은 폼이 자기 자리에서 말하므로 여기 오지 않는다.
- * 가린 값을 그대로 보인다(원문은 서버에도 오지 않는다). 전체 아이디는 메일로(`AUTH_MAIL_ENABLED`) —
- * 메일이 꺼진 동안은 운영자 문의(연락처를 함께 보인다). 다음 손을 함께 준다 — 로그인·비밀번호 찾기·다시 찾기.
+ * 가린 값을 그대로 보인다(원문은 서버에도 오지 않는다). 전체 아이디는 메일로 받는다
+ * (찾은 이름·이메일이 없으면 운영자 문의). 다음 손을 함께 준다 — 로그인·비밀번호 찾기·다시 찾기.
  * 소셜 가입 계정은 **그 provider의 버튼만** 보인다.
  */
 export function FindIdResultCard({ result, query, onRetry }: Props) {
     const retry = <ActionButton variant="ghost" size="lg" onClick={onRetry} className="w-full">다시 찾기</ActionButton>
 
     if (result.kind === 'login_id') {
-        const canMail = AUTH_MAIL_ENABLED && !!query
+        const canMail = !!query
         return (
             <div className={cardCls}>
                 <p className="break-keep">

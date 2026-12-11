@@ -3,7 +3,7 @@
  *
  * 가입 때 이메일을 확인하지 않으므로, 오타를 낸 사람이 스스로 바로잡는 문이 여기다. 바꾸면 Supabase가 **새 주소로
  * 확인 메일**을 보내고(11-30 dev에서 확인 — Confirm email이 꺼져 있어도 변경은 확인을 거친다), 그 링크를 눌러야 바뀐다.
- * 그래서 메일을 보낼 수 있을 때만 연다(`AUTH_MAIL_ENABLED`). 액션은 현재 비밀번호도 다시 확인한다.
+ * 액션은 현재 비밀번호도 다시 확인한다.
  * 중복은 Supabase가 판정한다(`already been registered` → `mapAuthError`).
  */
 import { looksLikeEmail, normalizeEmail } from '@/lib/auth/email'

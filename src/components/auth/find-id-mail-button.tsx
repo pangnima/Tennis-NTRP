@@ -10,7 +10,7 @@ type Props = { query: { name: string; email: string } }
 /**
  * 아이디 찾기 결과의 [메일로 전체 아이디 받기] — 화면에는 가린 아이디만 보이므로, 전체는 메일함을 가진 사람만
  * 본다. 메일의 링크를 열면 전체 아이디를 보여 주고 비밀번호도 새로 정할 수 있다(링크는 재설정 링크 하나).
- * 서버가 이름 + 이메일을 다시 확인한다 — 넘긴 값은 믿지 않는다. `AUTH_MAIL_ENABLED`가 켜졌을 때만 그린다.
+ * 서버가 이름 + 이메일을 다시 확인한다 — 넘긴 값은 믿지 않는다.
  */
 export function FindIdMailButton({ query }: Props) {
     const [state, setState] = useState<MailActionState | null>(null)

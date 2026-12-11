@@ -687,7 +687,7 @@ https://ntrp.me 에서:
 - **Authentication → URL Configuration → Site URL** — prod = `https://ntrp.me`, dev = `http://localhost:3000`(템플릿의 `{{ .SiteURL }}`이 이 값이다. dev 값이 운영 주소면 dev에서 보낸 메일이 운영 사이트로 간다).
 
 **8. 스위치 켜기 — 여기부터는 Claude에게 맡긴다**(「메일 켜기 8단계 해 줘」)
-- `src/lib/auth/auth-mail-mode.ts`의 `AUTH_MAIL_ENABLED = true` → 로컬(dev DB)에서 비밀번호 찾기로 내 지메일·네이버 메일에 실제로 오는지 → 스팸함이 아닌지 → 링크를 눌러 `/reset-password`가 아이디와 새 비밀번호 칸을 보이는지 → 이메일 변경 확인 메일(11-30에 확인 못 한 것) → E2E A3.8 · A4.5 · A6.7b.
+- (12-11에 끝난 단계 — 이 스위치와 파일은 운영 수신을 확인한 뒤 걷어 지금은 없다. 메일은 늘 나간다) `src/lib/auth/auth-mail-mode.ts`의 `AUTH_MAIL_ENABLED = true` → 로컬(dev DB)에서 비밀번호 찾기로 내 지메일·네이버 메일에 실제로 오는지 → 스팸함이 아닌지 → 링크를 눌러 `/reset-password`가 아이디와 새 비밀번호 칸을 보이는지 → 이메일 변경 확인 메일(11-30에 확인 못 한 것) → E2E A3.8 · A4.5 · A6.7b.
 - 함께 고친 것(12-11 완료): 운영자 문의 카드(`PasswordResetContactNotice`)를 「메일이 오지 않으면 운영자에게 문의」 한 줄로 · 개인정보처리방침의 처리 위탁·국외 이전에 Resend(미국) 추가(문구는 오너 확인, 시행 7일 전 공지).
 - 릴리스는 §6 순서대로(DB 변경 없음).
 

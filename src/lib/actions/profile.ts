@@ -10,7 +10,6 @@ import { resolveProfileImage } from '@/lib/profile/avatar-upload'
 import { hasPasswordIdentity } from '@/lib/auth/account-providers'
 import { PASSWORD_MISMATCH_MESSAGE, validatePassword } from '@/lib/auth/password-policy'
 import { validateEmailChange } from '@/lib/auth/email-change'
-import { AUTH_MAIL_ENABLED } from '@/lib/auth/auth-mail-mode'
 import { mapAuthError } from '@/lib/auth/auth-error-messages'
 import type { ActionResult } from '@/lib/actions/result'
 
@@ -141,12 +140,10 @@ export async function updatePasswordAction(
 /**
  * 이메일 변경(11-30) — 이메일은 아이디·비밀번호 찾기 메일을 받는 주소다. 가입 때 확인하지 않으므로 오타를 스스로 고치는 문.
  * 즉시 바뀌지 않는다 — Supabase가 **새 주소로 확인 메일**을 보내고, 그 링크(`/auth/confirm?type=email_change`)를 눌러야 바뀐다.
- * 그래서 메일을 보낼 수 있을 때만 연다(`AUTH_MAIL_ENABLED` — 화면이 버튼을 감춘 동안 액션도 거절한다).
  * 현재 비밀번호도 다시 받는다(열려 있는 기기에서 남이 주소를 바꾸지 못하게). 소셜 계정의 이메일은 그쪽 것이라 받지 않는다.
  * 확인이 끝나 auth.users.email이 바뀌면 public.users.email은 트리거가 따라 쓴다(0114).
  */
 export async function changeEmailAction(newEmail: string, currentPassword: string): Promise<ActionResult> {
-    if (!AUTH_MAIL_ENABLED) return { error: '지금은 이메일을 바꿀 수 없습니다. 운영자에게 문의해 주세요.' }
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user?.email) return { error: '로그인이 필요합니다.' }

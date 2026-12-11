@@ -4,7 +4,7 @@ import { GUIDE_FLOWS, GUIDE_OVERVIEW, guideFaq, splitGuideText } from './content
 
 const ALL_TEXT = [
     ...[GUIDE_OVERVIEW, ...GUIDE_FLOWS].flatMap((f) => [f.title, f.summary, ...f.steps.flatMap((s) => [s.title, s.body])]),
-    ...[true, false].flatMap((mail) => guideFaq(mail).flatMap((f) => [f.q, f.a])),
+    ...guideFaq().flatMap((f) => [f.q, f.a]),
 ]
 
 /** 바로가기가 가리킬 수 있는 화면 — 로그인 뒤의 실제 주소 */

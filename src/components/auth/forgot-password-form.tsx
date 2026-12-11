@@ -4,7 +4,7 @@ import { useActionState, useState } from 'react'
 import { ActionButton } from '@/components/common/action-button'
 import { FormError } from '@/components/common/form-error'
 import { requestPasswordResetAction } from '@/lib/actions/recovery'
-import { ADMIN_CONTACT_EMAIL } from '@/lib/auth/auth-mail-mode'
+import { ADMIN_CONTACT_EMAIL } from '@/lib/auth/admin-contact'
 import { TEXT_LINK } from '@/lib/design/tokens'
 import { TextField } from '@/components/common/text-field'
 

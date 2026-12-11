@@ -3,7 +3,6 @@ import { PageHeader } from '@/components/common/page-header'
 import { GuideFaq } from '@/components/guide/guide-faq'
 import { GuideFlowSection } from '@/components/guide/guide-flow-section'
 import { GuideToc } from '@/components/guide/guide-toc'
-import { AUTH_MAIL_ENABLED } from '@/lib/auth/auth-mail-mode'
 import { GUIDE_FLOWS, GUIDE_OVERVIEW, guideFaq } from '@/lib/guide/content'
 
 export const metadata = { title: '사용 가이드' }
@@ -27,7 +26,7 @@ export default function GuidePage() {
                 </div>
                 <div className="min-w-0 space-y-6">
                     {SECTIONS.map((flow) => <GuideFlowSection key={flow.id} flow={flow} />)}
-                    <GuideFaq id={FAQ.id} title={FAQ.title} items={guideFaq(AUTH_MAIL_ENABLED)} />
+                    <GuideFaq id={FAQ.id} title={FAQ.title} items={guideFaq()} />
                 </div>
             </div>
         </PageContainer>

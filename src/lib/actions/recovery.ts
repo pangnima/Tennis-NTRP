@@ -3,7 +3,6 @@
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 
-import { AUTH_MAIL_ENABLED } from '@/lib/auth/auth-mail-mode'
 import { lookupFailureMessage, mapAuthError, PASSWORD_RESET_NOTICE } from '@/lib/auth/auth-error-messages'
 import { looksLikeEmail, normalizeEmail } from '@/lib/auth/email'
 import type { FindIdResult } from '@/lib/auth/find-id'
@@ -14,8 +13,6 @@ import { lookupFindId, lookupLoginEmail, sendRecoveryMail } from '@/lib/auth/ser
 import { createClient } from '@/lib/supabase/server'
 
 /** 아이디·비밀번호 찾기 — 로그인 전 계정 되찾기 액션 한 벌(11-30, `auth.ts`에서 분리). 조회는 `server-lookup`만 한다 */
-
-const MAIL_OFF_MESSAGE = '지금은 메일을 보내지 않습니다. 운영자에게 문의해 주세요.'
 
 export type FindIdActionState = { error?: string; result?: FindIdResult; query?: { name: string; email: string } }
 
@@ -42,7 +39,6 @@ export type MailActionState = { error?: string; success?: boolean }
  * 링크를 열면 `/reset-password`가 전체 아이디를 보여 준다. 결과와 무관하게 같은 답을 준다(존재 여부 비노출).
  */
 export async function sendLoginIdMailAction(rawName: string, rawEmail: string): Promise<MailActionState> {
-    if (!AUTH_MAIL_ENABLED) return { error: MAIL_OFF_MESSAGE }
     const name = String(rawName ?? '').trim()
     const email = normalizeEmail(String(rawEmail ?? ''))
     if (!name || !looksLikeEmail(email)) return { success: true }
@@ -61,9 +57,6 @@ export async function sendLoginIdMailAction(rawName: string, rawEmail: string): 
  * 아이디가 없거나 형식이 틀려도 같은 화면을 준다("없는 아이디"를 말하면 열거가 된다).
  */
 export async function requestPasswordResetAction(_prev: MailActionState | null, formData: FormData): Promise<MailActionState> {
-    // 노출 조건과 짝을 맞춘 가드 — 화면이 폼을 감춘 동안 액션도 거절한다
-    if (!AUTH_MAIL_ENABLED) return { error: MAIL_OFF_MESSAGE }
-
     const input = classifyLoginInput(formData.get('identifier') as string | null)
     if (input.kind !== 'login_id') return input.kind === 'email' ? { error: '이메일이 아니라 아이디를 입력해 주세요.' } : { success: true }
 
