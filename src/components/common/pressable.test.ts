@@ -20,6 +20,7 @@ const RAW_BUTTON_ALLOWED = new Set([
     'components/common/member-search/member-result-row.tsx',   // 검색 결과 행(행 전체가 선택 영역)
     'components/auth/avatar-upload-field.tsx',                 // 사진 선택 영역
     'components/profile/profile-avatar-field.tsx',             // 사진 선택 영역
+    'components/home/home-calendar.tsx',                       // 달력의 날짜 칸(누르면 그날의 일정 — 표의 칸이지 버튼 모양이 아니다)
     'components/common/password-field.tsx',                    // 입력칸 안의 비밀번호 보기 아이콘(로그인·가입·재설정·변경 공용)
 ])
 

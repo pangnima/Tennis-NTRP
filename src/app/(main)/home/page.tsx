@@ -6,6 +6,7 @@ import { DataList } from '@/components/common/data-list'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { GameSessionBlock } from '@/components/games/game-session'
+import { HomeCalendar } from '@/components/home/home-calendar'
 import { HomeEntryCard } from '@/components/home/home-entry-card'
 import { HomeExample } from '@/components/home/home-example'
 import { HomeStat } from '@/components/home/home-stat'
@@ -17,6 +18,7 @@ import { groupGamesIntoSessions } from '@/lib/games/list'
 import { milestoneText, nextMilestone } from '@/lib/games/milestones'
 import { toPersonalMatches } from '@/lib/games/perspective'
 import { summarizeGames } from '@/lib/games/summary'
+import { buildCalendarDays } from '@/lib/matches/calendar'
 import { splitMatchesByEnd } from '@/lib/matches/when'
 import { MATCH_NEW_PATH, NAV_LABEL, RECORD_PATH, statsHref } from '@/lib/nav-items'
 import { fetchUserGames } from '@/lib/queries/games'
@@ -33,7 +35,8 @@ const LINK_HIT = "relative after:absolute after:-inset-x-1 after:-inset-y-2.5 af
 export const metadata = { title: NAV_LABEL.home }
 
 /**
- * 홈 — 들어오면 **할 수 있는 일**이 먼저 보인다: 게임 기록하기 · 매칭 만들기(같은 무게의 진입 카드 둘). 그 아래 숫자 셋, 내 다가오는 매칭, 최근 경기.
+ * 홈 — 들어오면 **할 수 있는 일**이 먼저 보인다: 게임 기록하기 · 매칭 만들기(같은 무게의 진입 카드 둘). 그 아래 숫자 셋, 「내 일정」 달력, 내 다가오는 매칭, 최근 경기.
+ * 달력은 이미 받은 두 재료(내 매칭 · 내 게임)로 그린다 — 둘 다 0건이면 그리지 않는다(빈 달력을 먼저 보이지 않는다).
  * 자세한 통계는 「통계」의 일이다(기록이 없는 사람에게 빈 카드 열두 장을 먼저 보이지 않는다).
  * 기록이 0건이면 숫자 셋과 최근 경기 자리에 **예시 조각**(`HomeExample`)을, 10게임 전까지는 숫자 아래 다음 목표 한 줄을 그린다.
  */
@@ -57,6 +60,8 @@ export default async function HomePage() {
     // 마지막 게임이 움직인 만큼 — 「NTRP가 경기로 조정된다」를 홈에서 체감하는 한 줄
     const lastDelta = snapshot.history.at(-1)?.delta
     const milestone = nextMilestone(summary.games)
+    const today = todayIsoKst()
+    const calendarDays = myMatches.length > 0 || games.length > 0 ? buildCalendarDays(myMatches, games, user.id) : null
 
     return (
         <PageContainer>
@@ -78,6 +83,8 @@ export default async function HomePage() {
                 </div>
             )}
 
+            {calendarDays && <HomeCalendar days={calendarDays} today={today} />}
+
             <section className="space-y-3">
                 <div className="flex items-baseline justify-between">
                     <h2 className={TYPO.h3}>다가오는 내 매칭</h2>
@@ -94,7 +101,7 @@ export default async function HomePage() {
                 )}
             </section>
 
-            {summary.games === 0 && <HomeExample today={todayIsoKst()} />}
+            {summary.games === 0 && <HomeExample today={today} />}
 
             {games.length > 0 && (
                 <section className="space-y-3">

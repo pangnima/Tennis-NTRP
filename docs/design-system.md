@@ -39,6 +39,7 @@
 | `input` · `field` · `ring` | 입력 칸 테두리 · 입력 칸 바탕 · 포커스 | ink-500 · 바탕 / ink-600 · 입력 30% |
 | `primary` | **행동** — 링크·포커스·눌린 탭 | blue-700 / mint-400 |
 | `spot-solid` · `spot` | **채움 CTA**(ActionButton `solid`·하단 탭 가운데·알림 수) · 주의 글자(「신청 중」) | yellow-300 · yellow-700 / yellow-300 |
+| `holiday` | 달력의 빨간날(일요일·공휴일) 숫자 — 패·오류의 코랄(`loss`·`destructive`)과 다른 빨강이다. 홈 달력만 쓴다 |
 | `win` · `loss` | 승 · 패 (결과에만 — 단, `win`은 「완료」 톤도 맡는다: `Notice`의 `win` · 비밀번호 규칙 충족 · 사건 아이콘 `done`) | mint-700 · coral-700 / mint-400 · coral-300 |
 | `destructive` | 위험 행동·오류 — `loss`와 같은 코랄(구분은 자리·모양) | = loss |
 | `info` | 보조 정보 | blue-700 / blue-400 |

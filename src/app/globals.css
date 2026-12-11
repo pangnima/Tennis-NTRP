@@ -44,6 +44,7 @@
   --color-loss-solid: var(--loss-solid);
   --color-loss-foreground: var(--loss-foreground);
   --color-info: var(--info);
+  --color-holiday: var(--holiday);
   --color-info-foreground: var(--info-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -249,6 +250,7 @@
   --selected-solid: var(--palette-yellow-300);/* 고른 것(채움) — 폼의 택일 토글(FieldToggle·애드/듀스) */
   --selected-foreground: var(--palette-ink-800);
   --data: var(--palette-mint-700);            /* 순차 데이터(활동량 히트맵) — 결과색이 아니다 */
+  --holiday: var(--palette-red-700);          /* 달력의 빨간날(일요일·공휴일) 숫자 — 패·오류(코랄)가 아니다 */
 
   /* L3 도메인 */
   --match-singles: var(--palette-pink-700);
@@ -326,6 +328,7 @@
   --selected-solid: var(--palette-yellow-300);
   --selected-foreground: var(--palette-ink-950);
   --data: var(--palette-mint-400);
+  --holiday: var(--palette-red-400);
 
   --match-singles: var(--palette-pink-300);
   --match-mens: var(--palette-cobalt-300);

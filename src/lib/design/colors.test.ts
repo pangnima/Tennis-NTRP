@@ -180,6 +180,7 @@ const TEXT_ON_SURFACE: [string, number][] = [
     ['self', 4.5],
     ['selected', 4.5],
     ['data', 4.5],
+    ['holiday', 4.5], // 달력의 빨간날 숫자
     ...DOMAIN_TOKENS.map((n): [string, number] => [n, 4.5]),
 ]
 
