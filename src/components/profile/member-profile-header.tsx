@@ -3,12 +3,13 @@ import { UserAvatar } from '@/components/common/user-avatar'
 import { chipClass, CHIP_NEUTRAL } from '@/components/common/chip-class'
 import { DeletedBadge } from '@/components/common/deleted-badge'
 import { TierIcon } from '@/components/common/tier-icon'
+import { TierStars } from '@/components/common/tier-stars'
 import { ProfileTierProgress } from '@/components/profile/profile-tier-progress'
 import { ProfileSummaryRow, type ProfileSummary } from '@/components/profile/profile-summary-row'
 import { ProfileEmptyGuide } from '@/components/profile/profile-empty-guide'
 import { WinRateRing } from '@/components/stats/win-rate-ring'
 import { RecentFormStrip } from '@/components/stats/recent-form-strip'
-import { rungLabel, tierOfRung, TIER_TEXT } from '@/lib/rating/tier'
+import { tierOfRung, TIER_LABELS, TIER_TEXT } from '@/lib/rating/tier'
 import { derivePublicNtrp } from '@/lib/personal-matches/ntrp'
 import { formatNtrp } from '@/lib/rating/display'
 import { CARD_BASE } from '@/lib/design/tokens'
@@ -47,7 +48,8 @@ export function MemberProfileHeader({ user, summary, recentForm, personalRating,
                 {tier && personalRating ? (
                     <div className="flex flex-col items-center gap-1 shrink-0 self-center sm:self-auto">
                         <TierIcon tier={tier} className="h-[100px] sm:h-[124px]" />
-                        <span className={cn('text-body2 font-bold', TIER_TEXT[tier])}>{rungLabel(personalRating.rung)}</span>
+                        <span className={cn('text-body2 font-bold', TIER_TEXT[tier])}>{TIER_LABELS[tier]}</span>
+                        <TierStars rung={personalRating.rung} size={16} />
                         {summary && (
                             <span className="text-caption tabular-nums">
                                 <span className="text-win font-semibold">{summary.wins}승</span>{' '}

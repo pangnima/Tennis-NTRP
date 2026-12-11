@@ -32,8 +32,8 @@ const TABS = [
     { key: 'doubles', label: '복식', href: '/ranking?kind=doubles' },
 ]
 
-// 마지막 칸 = 아이콘 + 가장 긴 이름(「다이아몬드 중」) + 「99P」가 한 줄에 서는 고정 폭(실측 128px)
-const RANK_COLS = '@4xl:grid-cols-[3rem_minmax(0,1fr)_4.5rem_4.5rem_4.5rem_10rem]'
+// 마지막 칸 = 아이콘 + 가장 긴 이름(「다이아몬드 2」) + 「99P」가 한 줄에 서는 고정 폭(이름 + 별 셋 + 점수, 실측 최대 약 156px)
+const RANK_COLS = '@4xl:grid-cols-[3rem_minmax(0,1fr)_4.5rem_4.5rem_4.5rem_11rem]'
 const RANK_HEAD = { cols: RANK_COLS, labels: ['순위', '회원', '게임', '승', '승률', '티어 · 점수'] } as const
 const CARD_ONLY = '@max-4xl:rounded-lg @max-4xl:border @max-4xl:border-border @max-4xl:bg-card @max-4xl:px-4 @max-4xl:py-3'
 /** 숫자 칸 — 표 모드에서만 따로 선다(카드 모드는 이름 아래 한 줄로 합쳐 말한다) */
@@ -41,7 +41,7 @@ const NUM = cn(TYPO.body2, 'hidden tabular-nums @4xl:block')
 /** 카드에서는 16px 굵게, 표에서는 14px */
 const STRONG = cn(TYPO.bodyStrong, 'tabular-nums @4xl:text-body2 @4xl:font-medium')
 
-/** 티어 · 점수 한 칸(「다이아몬드 중 95P」) — 표에서는 마지막 열, 카드에서는 이름 줄 오른쪽. 값이 없으면 「-」 */
+/** 티어 · 점수 한 칸(「다이아몬드 2 95P」) — 표에서는 마지막 열, 카드에서는 이름 줄 오른쪽. 값이 없으면 「-」 */
 function RankTier({ rating, step, className }: { rating: number | null; step: number | null; className?: string }) {
     if (rating == null) return <span className={cn(STRONG, className)}>-</span>
     const value = Number(rating)
@@ -57,8 +57,8 @@ async function myRankingNote(userId: string, kind: 'all' | 'singles' | 'doubles'
 }
 
 /**
- * 개인 랭킹 — **티어 · 단계 + 점수**로 말한다(「골드 중 84P」). 순서는 지키고 있는 칸 → 경기로 움직인 NTRP의 내림차순(0123)이라 「티어 → 단계 → 점수」 순서와 언제나 같고
- * (강등 완충 중인 「플래티넘 하 0P」는 값이 조금 높은 「골드 상 94P」보다 위다),
+ * 개인 랭킹 — **티어 · 단계 + 점수**로 말한다(「골드 2 84P」). 순서는 지키고 있는 칸 → 경기로 움직인 NTRP의 내림차순(0123)이라 「티어 → 단계 → 점수」 순서와 언제나 같고
+ * (강등 완충 중인 「플래티넘 1 0P」는 값이 조금 높은 「골드 3 94P」보다 위다),
  * NTRP 숫자 자체는 여기 그리지 않는다(숫자 = NTRP는 홈·통계, 랭킹 = 티어 + 점수 — 같은 값의 두 표현을 한 줄에 나란히 두지 않는다).
  * 탭은 "그 종목을 몇 게임 뛰었나"로 명단을 가른다(값은 종목을 가리지 않는 하나다). 통계를 비공개로 둔 회원은 오르지 않는다.
  */

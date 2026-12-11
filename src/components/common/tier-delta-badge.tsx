@@ -7,7 +7,7 @@ type Props = {
     pointsOnly?: boolean
 }
 
-// 게임 전/후(값 + 지키던 칸) → 점수 변동(▲17P / ▼17P) 또는 칸 변동(「▲골드 상 승급」 · 「▼골드 하 강등」) 인라인 표시.
+// 게임 전/후(값 + 지키던 칸) → 점수 변동(▲17P / ▼17P) 또는 칸 변동(「▲골드 3 승급」 · 「▼골드 1 강등」) 인라인 표시.
 // 점수는 실제로 움직인 양이다 — 강등 완충 중에 져도 줄어든 만큼 보인다. 변동이 없거나 값이 없으면 아무것도 렌더하지 않는다.
 export function TierDeltaBadge({ before, after, pointsOnly = false }: Props) {
     if (!before || !after) return null

@@ -1,7 +1,7 @@
 import { tierIconSrc, TIER_LABELS, type RatingTier } from '@/lib/rating/tier'
 
 type Props = {
-    /** 티어 — 칸에서 얻는다(`tierOfRung`). 단계(하·중·상)는 아이콘이 아니라 글자로 말한다 */
+    /** 티어 — 칸에서 얻는다(`tierOfRung`). 단계(1·2·3)는 아이콘이 아니라 별(`TierStars`)과 글자로 말한다 */
     tier: RatingTier
     /** 아이콘 높이(px). 엠블럼이 세로로 길어 height 기준, 폭은 비율 유지. 미지정 시 className의 h-*로 반응형 제어 가능. */
     size?: number

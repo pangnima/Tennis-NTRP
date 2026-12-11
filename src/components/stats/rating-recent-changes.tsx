@@ -9,7 +9,7 @@ const SHOWN = 5
 
 /**
  * 「NTRP 추세」 카드의 최근 게임 줄 — 어느 게임이 얼마나 움직였는지(최근 것 먼저). 상대 NTRP를 곁들여
- * 「강한 상대를 이기면 많이 오른다」가 숫자로 보이게 한다. 칸이 바뀐 게임은 「▲골드 상 승급」, 점수가 그대로인 게임은 「±0P」.
+ * 「강한 상대를 이기면 많이 오른다」가 숫자로 보이게 한다. 칸이 바뀐 게임은 「▲골드 3 승급」, 점수가 그대로인 게임은 「±0P」.
  */
 export function RatingRecentChanges({ points }: { points: PersonalRatingPoint[] }) {
     const recent = points.slice(-SHOWN).reverse()

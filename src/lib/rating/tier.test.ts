@@ -9,7 +9,7 @@ import {
 
 /** 점수(P) → NTRP */
 const P = (points: number) => (points / 100) * STEP_WIDTH
-/** 「골드 중」의 하한 — 티어 3 × 3 + 단계 1 = 칸 10 */
+/** 「골드 2」의 하한 — 티어 3 × 3 + 단계 1 = 칸 10 */
 const GOLD_MID = 10
 const floorOf = (rung: number) => 0.75 + rung * STEP_WIDTH
 /** 기록이 없는 값(가입 값·예시)의 티어·단계·점수 — 값의 칸으로 본다 */
@@ -19,7 +19,7 @@ const tierOf = (rating: number) => tierOfRung(rungOf(rating))
 const at = (rating: number) => ({ rating, rung: rungOf(rating) })
 
 describe('가입 값과 사다리의 맞물림', () => {
-    it('가입 선택지 일곱은 차례로 아이언~마스터의 「중 50P」다', () => {
+    it('가입 선택지 일곱은 차례로 아이언~마스터의 「2단계 50P」다', () => {
         SIGNUP_NTRP_OPTIONS.forEach((option, i) => {
             const p = fresh(Number(option))
             expect(p.tier, option).toBe(TIER_ORDER[i])
@@ -29,14 +29,14 @@ describe('가입 값과 사다리의 맞물림', () => {
         })
     })
 
-    it('기본값은 「골드 중 50P」', () => {
+    it('기본값은 「골드 2 50P」', () => {
         const p = fresh(DEFAULT_RATING)
-        expect(p.label).toBe('골드 중')
+        expect(p.label).toBe('골드 2')
         expect(p.points).toBe(50)
     })
 
-    it('값의 바닥(1.0)은 「아이언 중 50P」 — 「아이언 하」는 나오지 않는다', () => {
-        expect(fresh(MIN_RATING).label).toBe('아이언 중')
+    it('값의 바닥(1.0)은 「아이언 2 50P」 — 「아이언 1」는 나오지 않는다', () => {
+        expect(fresh(MIN_RATING).label).toBe('아이언 2')
         expect(rungOf(MIN_RATING)).toBe(1)
     })
 })
@@ -51,11 +51,11 @@ describe('rungOf - 값의 칸', () => {
         expect(tierOf(4.25)).toBe('challenger')
     })
 
-    it('한 티어는 하·중·상 세 칸(칸마다 NTRP 0.167)', () => {
-        expect(rungLabel(rungOf(2.3))).toBe('골드 하')
-        expect(rungLabel(rungOf(2.5))).toBe('골드 중')
-        expect(rungLabel(rungOf(2.7))).toBe('골드 상')
-        expect(rungLabel(rungOf(2.76))).toBe('플래티넘 하')
+    it('한 티어는 1·2·3 세 칸(칸마다 NTRP 0.167)', () => {
+        expect(rungLabel(rungOf(2.3))).toBe('골드 1')
+        expect(rungLabel(rungOf(2.5))).toBe('골드 2')
+        expect(rungLabel(rungOf(2.7))).toBe('골드 3')
+        expect(rungLabel(rungOf(2.76))).toBe('플래티넘 1')
     })
 
     it('칸의 경계값은 위 칸에 든다(부동소수점에 흔들리지 않는다)', () => {
@@ -96,9 +96,9 @@ describe('nextRung - 승급은 경계에서, 강등은 완충 아래에서', () 
 
     it('티어 이름이 바뀌는 경계에서도 같은 완충이 선다', () => {
         const platinumLow = rungOf(2.75)
-        expect(rungLabel(platinumLow)).toBe('플래티넘 하')
+        expect(rungLabel(platinumLow)).toBe('플래티넘 1')
         expect(nextRung(platinumLow, 2.75 - P(30))).toBe(platinumLow)
-        expect(rungLabel(nextRung(platinumLow, 2.75 - P(45)))).toBe('골드 상')
+        expect(rungLabel(nextRung(platinumLow, 2.75 - P(45)))).toBe('골드 3')
     })
 
     it('한 번에 여러 칸을 넘으면 값의 칸으로 간다(오를 때도 내릴 때도)', () => {
@@ -106,9 +106,9 @@ describe('nextRung - 승급은 경계에서, 강등은 완충 아래에서', () 
         expect(nextRung(GOLD_MID, 2.0)).toBe(rungOf(2.0))
     })
 
-    it('챌린저에서도 완충 아래로 내려가야 마스터 상', () => {
+    it('챌린저에서도 완충 아래로 내려가야 마스터 3', () => {
         expect(nextRung(TOP_RUNG, 4.25 - P(40))).toBe(TOP_RUNG)
-        expect(rungLabel(nextRung(TOP_RUNG, 4.25 - P(41)))).toBe('마스터 상')
+        expect(rungLabel(nextRung(TOP_RUNG, 4.25 - P(41)))).toBe('마스터 3')
     })
 })
 
@@ -129,18 +129,18 @@ describe('getTierProgress - 점수', () => {
 
     it('완충 중이면 점수는 0P에 서고 강등까지 남은 점수를 말한다', () => {
         const p = getTierProgress(floorOf(GOLD_MID) - P(15), GOLD_MID)
-        expect(p.label).toBe('골드 중')
+        expect(p.label).toBe('골드 2')
         expect(p.points).toBe(0)
         expect(p.pointsToPromote).toBe(100)
         expect(p.pointsToDemote).toBe(25)
     })
 
     it('3자리로 반올림한 캐시 값이 경계에서 흔들려도 완충 중으로 읽지 않는다', () => {
-        // 실제 값 2.5834(골드 상 0P)가 2.583으로 저장되면 하한(2.58333…)보다 0.2P 아래다
+        // 실제 값 2.5834(골드 3 0P)가 2.583으로 저장되면 하한(2.58333…)보다 0.2P 아래다
         const p = getTierProgress(2.583, GOLD_MID + 1)
         expect(p.points).toBe(0)
         expect(p.pointsToDemote).toBeNull()
-        // 실제 값 2.74996(골드 상 99P)이 2.750으로 저장돼도 칸은 그대로 — 점수는 99P에 선다
+        // 실제 값 2.74996(골드 3 99P)이 2.750으로 저장돼도 칸은 그대로 — 점수는 99P에 선다
         expect(getTierProgress(2.75, GOLD_MID + 1).points).toBe(99)
     })
 

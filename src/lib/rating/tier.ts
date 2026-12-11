@@ -1,4 +1,4 @@
-// 티어 사다리 — 티어(아이언~챌린저) · 단계(하·중·상) · 점수(칸 안 0~99P). docs/rating.md §2.
+// 티어 사다리 — 티어(아이언~챌린저) · 단계(1·2·3 — 화면의 별 세 칸) · 점수(칸 안 0~99P). docs/rating.md §2.
 // NTRP 값(1.0~7.0)은 그대로 두고 표시만 칸으로 묶는다. 오를 때는 경계에서, 내릴 때는 완충만큼 더 내려가야 하므로
 // 칸은 「지난 칸 + 지금 값」으로 정해진다(`nextRung`) — 지금 칸은 `users.personal_step`에 저장한다.
 
@@ -64,18 +64,19 @@ const LADDER_FLOOR = 1.0 - TIER_WIDTH / 2
 
 // ── 단계 · 칸 ─────────────────────────────────────────────
 
-/** 티어 안의 단계 수 — 하·중·상. 홀수라야 가입 값이 가운데 단계의 50P에 선다 */
+/** 티어 안의 단계 수 — 1·2·3(별 ★☆☆ · ★★☆ · ★★★, 다 차면 다음 티어의 1). 홀수라야 가입 값이 가운데 단계의 50P에 선다 */
 export const STEPS_PER_TIER = 3
 /** 한 단계의 폭(NTRP) = 100P */
 export const STEP_WIDTH = TIER_WIDTH / STEPS_PER_TIER
-export const STEP_LABELS = ['하', '중', '상'] as const
+/** 글자로 말하는 단계 — 숫자가 클수록 높다(「골드 3」 다음이 「플래티넘 1」). 그림 자리는 별(`TierStars`) */
+export const STEP_LABELS = ['1', '2', '3'] as const
 export type TierStep = 0 | 1 | 2
 
 /** 강등 완충(P) — 칸의 하한보다 이만큼 더 내려가야 아래 칸으로 간다. 승급선은 그대로다 */
 export const DEMOTION_BUFFER_POINTS = 40
 export const DEMOTION_BUFFER = (DEMOTION_BUFFER_POINTS / 100) * STEP_WIDTH
 
-/** 맨 위 칸(챌린저 — 단계 없음). 칸 번호 = 티어 × 3 + 단계 (0 = 아이언 하 … 20 = 마스터 상 · 21 = 챌린저) */
+/** 맨 위 칸(챌린저 — 단계 없음). 칸 번호 = 티어 × 3 + 단계 (0 = 아이언 1 … 20 = 마스터 3 · 21 = 챌린저) */
 export const TOP_RUNG = (TIER_ORDER.length - 1) * STEPS_PER_TIER
 
 /** 경계값의 부동소수점 흔들림(2.75가 2.7499999로 잡히는 일)을 흡수한다 */
@@ -118,7 +119,7 @@ export function stepOfRung(rung: number): TierStep | null {
     return rung >= TOP_RUNG ? null : ((rung % STEPS_PER_TIER) as TierStep)
 }
 
-/** 칸의 이름 — 「골드 중」 · 「챌린저」 */
+/** 칸의 이름 — 「골드 2」 · 「챌린저」 */
 export function rungLabel(rung: number): string {
     const step = stepOfRung(rung)
     const name = TIER_LABELS[tierOfRung(rung)]
@@ -135,7 +136,7 @@ export type TierProgress = {
     rung: number
     tier: RatingTier
     step: TierStep | null
-    /** 「골드 중」 */
+    /** 「골드 2」 */
     label: string
     /** 칸 안의 점수 0~99(100 = 다음 칸 0P). 완충 중이면 0. 챌린저는 위가 열려 있어 100을 넘는다 */
     points: number

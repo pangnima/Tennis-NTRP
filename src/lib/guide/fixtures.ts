@@ -46,7 +46,7 @@ export const FIXTURE_SESSION: GameSession = {
 }
 
 /**
- * 랜딩 통계 타일의 예시 NTRP — 티어·단계와 점수는 이 값에서 파생한다(`getTierProgress` — 2.84 = 「플래티넘 하 54P」). 따로 적으면 서로 어긋난다.
+ * 랜딩 통계 타일의 예시 NTRP — 티어·단계와 점수는 이 값에서 파생한다(`getTierProgress` — 2.84 = 「플래티넘 1 54P」). 따로 적으면 서로 어긋난다.
  * 화면에는 「예시」라고 적는다.
  */
 export const FIXTURE_NTRP = 2.84

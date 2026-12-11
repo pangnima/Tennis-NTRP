@@ -195,9 +195,9 @@ describe('replayPersonalRatings — 칸(티어 · 단계) 추적', () => {
             }),
         )
 
-    it('게임이 없으면 가입 값의 칸 — 2.5는 「골드 중」', () => {
+    it('게임이 없으면 가입 값의 칸 — 2.5는 「골드 2」', () => {
         const snap = replayPersonalRatings([], 2.5, noResolver)
-        expect(rungLabel(snap.rung)).toBe('골드 중')
+        expect(rungLabel(snap.rung)).toBe('골드 2')
     })
 
     it('기록 줄의 칸은 이어진다(앞 게임의 뒤 = 다음 게임의 앞)', () => {
@@ -208,24 +208,24 @@ describe('replayPersonalRatings — 칸(티어 · 단계) 추적', () => {
     })
 
     it('승급한 뒤 한 판 져도 칸을 지킨다 — 값의 칸은 내려갔어도', () => {
-        // 잠정기(K 0.10)의 6:4 승 두 번 = 약 +65P → 「골드 상」. 바로 한 판 지면 하한 아래로 내려가지만 완충(40P) 안이다
+        // 잠정기(K 0.10)의 6:4 승 두 번 = 약 +65P → 「골드 3」. 바로 한 판 지면 하한 아래로 내려가지만 완충(40P) 안이다
         const snap = replayPersonalRatings(series(['me', 'me', 'opponent']), 2.5, noResolver)
         const [, promoted, lost] = snap.history
-        expect(rungLabel(promoted.rungAfter)).toBe('골드 상')
+        expect(rungLabel(promoted.rungAfter)).toBe('골드 3')
         expect(rungOf(lost.ratingAfter)).toBeLessThan(lost.rungAfter)
-        expect(rungLabel(lost.rungAfter)).toBe('골드 상')
+        expect(rungLabel(lost.rungAfter)).toBe('골드 3')
         expect(snap.rung).toBe(lost.rungAfter)
     })
 
     it('완충보다 더 내려가면 강등한다', () => {
         const snap = replayPersonalRatings(series(['me', 'me', 'opponent', 'opponent']), 2.5, noResolver)
-        expect(rungLabel(snap.history[2].rungAfter)).toBe('골드 상')
-        expect(rungLabel(snap.rung)).toBe('골드 중')
+        expect(rungLabel(snap.history[2].rungAfter)).toBe('골드 3')
+        expect(rungLabel(snap.rung)).toBe('골드 2')
         expect(snap.rung).toBe(rungOf(snap.rating))
     })
 
     it('가입 값에서 첫 게임을 져도 강등하지 않는다(가운데 단계의 50P에서 출발)', () => {
         const snap = replayPersonalRatings(series(['opponent']), 2.5, noResolver)
-        expect(rungLabel(snap.rung)).toBe('골드 중')
+        expect(rungLabel(snap.rung)).toBe('골드 2')
     })
 })

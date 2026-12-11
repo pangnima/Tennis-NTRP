@@ -1,6 +1,7 @@
 import { TierIcon } from '@/components/common/tier-icon'
+import { TierStars } from '@/components/common/tier-stars'
 import { isProvisional } from '@/lib/rating/display'
-import { getTierProgress, TIER_TEXT } from '@/lib/rating/tier'
+import { getTierProgress, TIER_LABELS, TIER_TEXT } from '@/lib/rating/tier'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -22,7 +23,7 @@ type Props = {
     className?: string
 }
 
-// 가로형 티어 엠블럼: [아이콘] 골드 중 84P — 통계의 추세 카드와 랭킹의 「티어 · 점수」 칸이 함께 쓴다. 아이콘으로 계급을 식별하고 이름·계급색 포인트를 병기.
+// 가로형 티어 엠블럼: [아이콘] 골드 2 84P — 통계의 추세 카드와 랭킹의 「티어 · 점수」 칸이 함께 쓴다. 아이콘으로 계급을 식별하고 이름·계급색 포인트를 병기.
 export function TierEmblem({
     rating, rung, matchesPlayed, provisional, size = 28,
     showLabel = true, showPoints = true, showProvisional = true, className,
@@ -32,7 +33,8 @@ export function TierEmblem({
     return (
         <span title={label} className={cn('inline-flex items-center gap-1.5', className)}>
             <TierIcon tier={tier} size={size} />
-            {showLabel && <span className="whitespace-nowrap text-body2 font-medium text-foreground">{label}</span>}
+            {showLabel && <span className="whitespace-nowrap text-body2 font-medium text-foreground">{TIER_LABELS[tier]}</span>}
+            <TierStars rung={rung} />
             {showPoints && (
                 <span className={cn('text-caption font-mono tabular-nums font-semibold', TIER_TEXT[tier])}>{points}P</span>
             )}

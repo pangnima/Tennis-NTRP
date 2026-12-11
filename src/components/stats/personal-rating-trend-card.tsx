@@ -12,7 +12,7 @@ type Props = {
     provisional?: boolean
 }
 
-// 경기로 움직인 NTRP의 시간순 추세 (SVG 스파크라인, 무의존). 화면 이름은 「NTRP 추세」 — 머리는 티어 · 단계 + 점수(「골드 중 84P」),
+// 경기로 움직인 NTRP의 시간순 추세 (SVG 스파크라인, 무의존). 화면 이름은 「NTRP 추세」 — 머리는 티어 · 단계 + 점수(「골드 2 84P」),
 // 아래 줄에 시작·현재 NTRP, 맨 아래 최근 게임마다의 변동(상대 NTRP와 함께). 통계 화면에서 전적 바로 아래에 선다 — 핵심 가치.
 // docs/rating.md §3.
 export function PersonalRatingTrendCard({ points, provisional }: Props) {
