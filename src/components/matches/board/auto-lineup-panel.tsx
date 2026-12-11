@@ -7,6 +7,7 @@ import { fieldClass } from '@/components/common/field-class'
 import { SegmentedToggle } from '@/components/common/segmented-toggle'
 import { LineupPoolPicker } from '@/components/matches/board/lineup-pool-picker'
 import type { PoolPlayer } from '@/lib/games/board'
+import { seatCount } from '@/lib/games/input'
 import {
     COURT_OPTIONS, PER_PLAYER_OPTIONS, buildLineup, gamesForPerPlayer, recommendPerPlayer, toLineupPlayers, type LineupGame,
 } from '@/lib/games/lineup'
@@ -45,7 +46,7 @@ export function AutoLineupPanel({ pool, matchType, durationMinutes, hasScored, o
     const per = perPlayer ?? recommended ?? 4
     const total = gamesForPerPlayer(picked.length, per, matchType)
     // 한 게임에 필요한 인원보다 적으면 버튼을 잠그고 이유를 말한다 — 눌러도 아무 일이 없으면 고장으로 보인다(E2E 11-27)
-    const need = matchType === 'singles' ? 2 : 4
+    const need = seatCount(matchType)
     const tooFew = picked.length < need
 
     function build(nextSeed: number) {

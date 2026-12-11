@@ -42,6 +42,9 @@ export function isDoubles(matchType: MatchType): boolean {
     return matchType !== 'singles'
 }
 
+/** 한 게임의 자리 수 — 단식 2, 복식 4 */
+export const seatCount = (matchType: MatchType) => (isDoubles(matchType) ? 4 : 2)
+
 /** 종목이 요구하는 자리 — 단식 2(slot 1), 복식 4 */
 export function seatsOf(matchType: MatchType): Array<{ team: 1 | 2; slot: 1 | 2 }> {
     return isDoubles(matchType)

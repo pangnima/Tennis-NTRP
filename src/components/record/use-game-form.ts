@@ -4,8 +4,8 @@ import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { recordGameAction } from '@/lib/actions/games'
-import { emptyRow, isPlanned, rowUpsert, setScore, setSlot, slotCount, swapTeam, validateRow, type BoardRow, type PoolPlayer } from '@/lib/games/board'
-import { isDoubles, MAX_RECORD_GAMES, validateRecordInput, type RecordInput } from '@/lib/games/input'
+import { emptyRow, isPlanned, rowUpsert, setScore, setSlot, swapTeam, validateRow, type BoardRow, type PoolPlayer } from '@/lib/games/board'
+import { isDoubles, MAX_RECORD_GAMES, seatCount, validateRecordInput, type RecordInput } from '@/lib/games/input'
 import { DEFAULT_DURATION_MINUTES } from '@/lib/matches/when'
 import { derivePublicNtrp } from '@/lib/personal-matches/ntrp'
 import type { OpponentCandidate } from '@/lib/queries/users'
@@ -55,9 +55,9 @@ export function useGameForm(d: GameFormDefaults) {
     const [notes, setNotes] = useState('')
     const [members, setMembers] = useState<PoolPlayer[]>([])
     const [guests, setGuests] = useState<PoolPlayer[]>([])
-    const [rows, setRows] = useState<BoardRow[]>(() => [emptyRow(slotCount(d.matchType))])
+    const [rows, setRows] = useState<BoardRow[]>(() => [emptyRow(seatCount(d.matchType))])
 
-    const size = slotCount(matchType)
+    const size = seatCount(matchType)
     const pool = useMemo((): PoolPlayer[] => [
         { key: d.viewerId, userId: d.viewerId, name: d.viewerName, isMember: true },
         ...members,
@@ -107,7 +107,7 @@ export function useGameForm(d: GameFormDefaults) {
         /** 종목을 바꾸면 자리 수가 달라져 줄을 새로 연다(참가자는 그대로) */
         setMatchType: (next: MatchType) => {
             setType(next)
-            if (slotCount(next) !== size) setRows(fillFirst([emptyRow(slotCount(next))], keysOf(members, guests), slotCount(next)))
+            if (seatCount(next) !== size) setRows(fillFirst([emptyRow(seatCount(next))], keysOf(members, guests), seatCount(next)))
             setRowErrors({})
         },
         /** 검색 결과의 [추가] — 이름·NTRP·주력손은 프로필에서 따라온다(저장할 때 DB가 다시 채운다) */

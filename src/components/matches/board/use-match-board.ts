@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation'
 
 import { saveMatchBoardAction } from '@/lib/actions/matches'
 import {
-    applyLineup, applySaved, diffBoard, emptyRow, fromGames, isRowDirty, mergePool, rowUpsert, setScore, setSlot, slotCount, swapTeam, syncBoard,
+    applyLineup, applySaved, diffBoard, emptyRow, fromGames, isRowDirty, mergePool, rowUpsert, setScore, setSlot, swapTeam, syncBoard,
     validateBoard, validateRow, type BoardRow, type BoardState, type PoolPlayer,
 } from '@/lib/games/board'
+import { seatCount } from '@/lib/games/input'
 import type { LineupGame } from '@/lib/games/lineup'
 import type { Game, MatchType } from '@/types'
 
@@ -24,7 +25,7 @@ const without = (set: ReadonlySet<string>, key: string) => new Set([...set].filt
 export function useMatchBoard(input: Input) {
     const { matchId, matchType } = input
     const router = useRouter()
-    const size = slotCount(matchType)
+    const size = seatCount(matchType)
     const [seen, setSeen] = useState(input.games)
     const [state, setState] = useState<BoardState>(() => {
         const first = fromGames(input.games, input.roster, matchType)

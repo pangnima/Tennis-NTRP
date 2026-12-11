@@ -7,6 +7,7 @@
  * 통계의 코트 사이드 집계가 읽는다. 다른 경로(상세 수정의 토글)로 `Ad = 1`이 저장된 게임은 읽을 때 두 자리를 바꿔 그린다.
  * 저장은 바뀐 줄만 보낸다(`diffBoard`) — 같은 매칭을 두 사람이 고쳐도 서로 다른 게임이면 둘 다 남는다.
  */
+import { seatCount, type GamePlayerInput } from '@/lib/games/input'
 import type { LineupGame } from '@/lib/games/lineup'
 import type { Game, GameSet, MatchType } from '@/types'
 
@@ -38,12 +39,10 @@ export type BoardRow = {
     memo?: string
 }
 
-export type BoardPlayerInput = { team: 1 | 2; slot: 1 | 2; userId?: string; name?: string; ntrp?: number; hand?: 'right' | 'left'; gender?: 'male' | 'female' }
-export type BoardUpsert = { id?: string; version?: string; players: BoardPlayerInput[]; sets: GameSet[] }
+export type BoardUpsert = { id?: string; version?: string; players: GamePlayerInput[]; sets: GameSet[] }
 export type BoardDiff = { upserts: BoardUpsert[]; deletes: string[] }
 
 export const guestKey = (name: string) => `guest:${name.trim()}`
-export const slotCount = (matchType: MatchType) => (matchType === 'singles' ? 2 : 4)
 
 /**
  * 비회원을 넣을 때 종목이 정하는 성별 — 남복 = 남, 여복 = 여(고를 수 없다). 단식·혼복은 null(고른다).
@@ -64,7 +63,7 @@ export function seatOf(index: number, size: number): { team: 1 | 2; slot: 1 | 2 
 export function fromGames(games: Game[], members: PoolPlayer[], matchType: MatchType): { pool: PoolPlayer[]; rows: BoardRow[] } {
     const pool = [...members]
     const seen = new Set(pool.map((p) => p.key))
-    const size = slotCount(matchType)
+    const size = seatCount(matchType)
     const rows = games.map((g): BoardRow => {
         const slots: (string | null)[] = Array(size).fill(null)
         for (const p of g.players) {
@@ -174,7 +173,7 @@ function toSets(row: BoardRow): GameSet[] {
     return [doubles ? { ...set, t1Ad: 2, t2Ad: 2 } : set]
 }
 
-function toPlayers(row: BoardRow, byKey: Map<string, PoolPlayer>): BoardPlayerInput[] {
+function toPlayers(row: BoardRow, byKey: Map<string, PoolPlayer>): GamePlayerInput[] {
     return row.slots.map((key, i) => {
         const p = byKey.get(key as string)
         const seat = seatOf(i, row.slots.length)
