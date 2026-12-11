@@ -24,7 +24,7 @@ export function LinkSegments({ items, activeKey, ariaLabel }: Props) {
                         href={item.href}
                         aria-current={active ? 'true' : undefined}
                         className={cn(
-                            PRESS_HEIGHT.sm, TOUCH_Y.sm, 'inline-flex items-center rounded-sm px-3 text-body2 font-medium whitespace-nowrap transition-colors',
+                            PRESS_HEIGHT.sm, TOUCH_Y, 'inline-flex items-center rounded-sm px-3 text-body2 font-medium whitespace-nowrap transition-colors',
                             active ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
                         )}
                     >

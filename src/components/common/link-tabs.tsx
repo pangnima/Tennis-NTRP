@@ -34,7 +34,7 @@ export function LinkTabs({ items, activeKey, ariaLabel, trailing }: Props) {
                             href={item.href}
                             aria-current={active ? 'page' : undefined}
                             className={cn(
-                                PRESS_HEIGHT.md, TOUCH_Y.md, 'inline-flex items-center gap-1.5 px-3 text-body2 whitespace-nowrap border-b-2 -mb-px transition-colors',
+                                PRESS_HEIGHT.md, TOUCH_Y, 'inline-flex items-center gap-1.5 px-3 text-body2 whitespace-nowrap border-b-2 -mb-px transition-colors',
                                 active
                                     ? 'border-primary text-foreground font-medium'
                                     : 'border-transparent text-muted-foreground hover:text-foreground',

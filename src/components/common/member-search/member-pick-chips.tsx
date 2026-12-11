@@ -25,7 +25,7 @@ export function MemberPickChips({ picks, onRemove, removeLabel = '선택 해제'
                         type="button"
                         onClick={() => onRemove(row.userId)}
                         aria-label={`${row.name} ${removeLabel}`}
-                        className={`${chipClass({ size: 'sm' })} ${TOUCH_Y.sm} rounded-full border-selected/40 text-selected hover:bg-selected/10 transition-colors`}
+                        className={`${chipClass({ size: 'sm' })} ${TOUCH_Y} rounded-full border-selected/40 text-selected hover:bg-selected/10 transition-colors`}
                     >
                         {row.name}
                         <X className="size-3" />

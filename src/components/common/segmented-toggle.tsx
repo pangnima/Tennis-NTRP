@@ -43,7 +43,7 @@ export function SegmentedToggle<T extends string>({
                         disabled={disabled}
                         onClick={() => onValueChange(opt.value)}
                         className={cn(
-                            PRESS_HEIGHT.sm, TOUCH_Y.sm, 'inline-flex items-center rounded-sm px-3 text-body2 font-medium transition-colors',
+                            PRESS_HEIGHT.sm, TOUCH_Y, 'inline-flex items-center rounded-sm px-3 text-body2 font-medium transition-colors',
                             'disabled:cursor-not-allowed disabled:opacity-50',
                             active
                                 ? 'bg-card text-foreground shadow-sm'
