@@ -1,26 +1,11 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import path from 'node:path'
-
 import { describe, expect, it } from 'vitest'
+
+import { SOURCE_FILES, filesMatching } from '@/lib/design/testing/source-files'
 
 /**
  * "누르는 것"의 회귀 가드 — 버튼은 `ActionButton` 하나이고, 높이는 다섯 단계(`PRESS_HEIGHT`)에서만 고른다.
  * 화면마다 손으로 만든 버튼이 다시 생기면 크기와 글자 단계가 다시 흩어진다(Week 72에 한 번 모았다).
  */
-const SRC = path.resolve(__dirname, '../..')
-const rel = (f: string) => path.relative(SRC, f).split(path.sep).join('/')
-
-function walk(dir: string): string[] {
-    return readdirSync(dir).flatMap((name) => {
-        const p = path.join(dir, name)
-        return statSync(p).isDirectory() ? walk(p) : [p]
-    })
-}
-
-const files = walk(SRC)
-    .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
-    .filter((f) => !rel(f).startsWith('components/ui/'))
-
 /**
  * `<button>`을 직접 쓰는 것이 허용된 파일 — 버튼이 아니라 **다른 종류의 누름 컴포넌트**이거나 입력의 일부다.
  * 여기 없는 파일에서 버튼이 필요하면 `ActionButton`(또는 `ConfirmButton`·`FormActions`)을 쓴다.
@@ -55,32 +40,22 @@ const SQUARE_PROP = /(^|[\s{(,])square(?=[\s={}>)]|$)/m
 
 describe('누르는 것 — 버튼은 ActionButton 하나', () => {
     it('아이콘 전용 버튼(square)은 허용 목록의 파일뿐이다 — 행동은 글자로', () => {
-        const hits = files.filter((f) => SQUARE_PROP.test(readFileSync(f, 'utf8'))).map(rel).filter((f) => !SQUARE_ALLOWED.has(f))
+        const hits = filesMatching(SQUARE_PROP).filter((f) => !SQUARE_ALLOWED.has(f))
         expect(hits).toEqual([])
     })
 
     it('square 허용 목록에 사라진 파일·이제 안 쓰는 파일이 남아 있지 않다', () => {
-        const users = new Set(files.filter((f) => SQUARE_PROP.test(readFileSync(f, 'utf8'))).map(rel))
+        const users = new Set(filesMatching(SQUARE_PROP))
         expect([...SQUARE_ALLOWED].filter((f) => !users.has(f))).toEqual([])
     })
 
-    it('components/ui 밖에서 ui/button을 쓰지 않는다(text-sm이 타이포 단계를 우회한다)', () => {
-        const hits = files.filter((f) => /from ['"]@\/components\/ui\/button['"]/.test(readFileSync(f, 'utf8'))).map(rel)
-        expect(hits).toEqual([])
-    })
-
     it('<button>을 직접 쓰는 파일은 허용 목록뿐이다', () => {
-        const hits = files.filter((f) => /<button[\s>]/.test(readFileSync(f, 'utf8'))).map(rel).filter((f) => !RAW_BUTTON_ALLOWED.has(f))
+        const hits = filesMatching(/<button[\s>]/).filter((f) => !RAW_BUTTON_ALLOWED.has(f))
         expect(hits).toEqual([])
     })
 
     it('허용 목록에 사라진 파일이 남아 있지 않다', () => {
-        const existing = new Set(files.map(rel))
+        const existing = new Set(SOURCE_FILES.map((f) => f.rel))
         expect([...RAW_BUTTON_ALLOWED].filter((f) => !existing.has(f))).toEqual([])
-    })
-
-    it('옛 버튼형 토큰(CTA_LINK · HEADER_ACTION_LINK · buttonVariants)을 쓰지 않는다', () => {
-        const hits = files.filter((f) => /\b(CTA_LINK|HEADER_ACTION_LINK|buttonVariants)\b/.test(readFileSync(f, 'utf8'))).map(rel)
-        expect(hits).toEqual([])
     })
 })

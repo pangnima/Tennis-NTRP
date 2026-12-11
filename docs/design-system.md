@@ -286,8 +286,8 @@
 |---|---|
 | `src/lib/design/colors.test.ts` | 팔레트 클래스(`text-gray-500`)·임의 hex·hex 리터럴 · **`dark:` 분기** · **`cat-N`** · L2/L3의 hex · 대비(기본·보조 7:1, 악센트·도메인 4.5:1) · 종목 칩과 역할색의 거리 · OG/브라우저 크롬 미러 값 |
 | `src/lib/design/typography.test.ts` | 단계 밖 크기(`text-sm`·`text-[13px]`) · `TYPO` 값마다 크기 하나 · 글자색 두 단계 |
-| `src/components/common/pressable.test.ts` | `ui/button` import · 허용 목록 밖의 `<button>` · `square` |
+| `src/components/common/pressable.test.ts` | 허용 목록 밖의 `<button>` · `square` |
 | `src/components/common/field.test.ts` | 칸 높이 · 칸 규칙 없는 `<input>`·`<select>`·`<textarea>` · `SelectTrigger` 직접 사용 |
-| `src/components/common/chip.test.ts` | 칩 모양을 손으로 적기(`px-2 py-0.5 rounded-sm` 조합) · `ui/badge` import · `rounded-[Npx]` |
+| `src/components/common/chip.test.ts` | 칩 모양을 손으로 적기(`px-2 py-0.5 rounded-sm` 조합) · `rounded-[Npx]` |
 | `src/lib/design/notation.test.ts` | 정사각형 크기를 `w-N h-N` 쌍으로 적기(`size-N` 하나) · 진행 중 글자의 말줄임표 문자(마침표 셋) |
-| `src/lib/feedback/notify.test.ts` | `sonner`의 `toast` 직접 호출 |
+| `eslint.config.mjs`(`no-restricted-imports` — 에디터에서 바로 보인다) | `ui/button`·`ui/badge`·`sonner` import |

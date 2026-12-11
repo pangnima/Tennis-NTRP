@@ -1,7 +1,8 @@
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { SOURCE_FILES, SRC, filesMatching, isCommentLine } from './testing/source-files'
 import { OG } from '@/lib/og/brand'
 
 /**
@@ -12,30 +13,17 @@ import { OG } from '@/lib/og/brand'
  * 4) OG 이미지·브라우저 크롬의 수동 미러 값이 토큰과 어긋나지 않았는지
  */
 
-const SRC = path.resolve(__dirname, '../..')
 const GLOBALS = path.join(SRC, 'app/globals.css')
 
 // ── 파일 수집 ────────────────────────────────────────────────────────
 /** 팔레트 교체 대상에서 제외되는 경로 — 이유는 docs/design-system.md §1 「예외」 */
 const ALLOWLIST = [
-    'components/ui', // shadcn 자동 생성, 수정 금지
     'lib/og/brand.ts', // Satori는 CSS 변수 미지원 — 아래에서 값 일치를 따로 검증
     'app/layout.tsx', // viewport.themeColor(브라우저 크롬)는 CSS 변수 미지원 — 〃
     'components/auth/provider-marks.tsx', // 제3자 브랜드 마크 — 구글 가이드가 정한 색이라 팔레트 교체 대상이 아니다
 ]
 
-function collectSources(dir: string, acc: string[] = []): string[] {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-        const full = path.join(dir, entry.name)
-        const rel = path.relative(SRC, full).split(path.sep).join('/')
-        if (ALLOWLIST.some((p) => rel === p || rel.startsWith(`${p}/`))) continue
-        if (entry.isDirectory()) collectSources(full, acc)
-        else if (/\.tsx?$/.test(entry.name) && !entry.name.endsWith('.test.ts')) acc.push(full)
-    }
-    return acc
-}
-
-const SOURCES = collectSources(SRC)
+const SOURCES = SOURCE_FILES.filter((f) => !ALLOWLIST.some((p) => f.rel === p || f.rel.startsWith(`${p}/`)))
 
 const TAILWIND_HUES =
     'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose'
@@ -55,21 +43,15 @@ describe('색상 하드코딩 금지', () => {
     })
 
     it('Tailwind 기본 팔레트 클래스를 쓰지 않는다', () => {
-        const hits = SOURCES.filter((f) => BANNED_PALETTE.test(readFileSync(f, 'utf-8')))
-            .map((f) => path.relative(SRC, f))
-        expect(hits).toEqual([])
+        expect(filesMatching(BANNED_PALETTE, SOURCES)).toEqual([])
     })
 
     it('임의값 색상(bg-[#...])을 쓰지 않는다', () => {
-        const hits = SOURCES.filter((f) => BANNED_ARBITRARY.test(readFileSync(f, 'utf-8')))
-            .map((f) => path.relative(SRC, f))
-        expect(hits).toEqual([])
+        expect(filesMatching(BANNED_ARBITRARY, SOURCES)).toEqual([])
     })
 
     it('hex 색상 리터럴을 쓰지 않는다', () => {
-        const hits = SOURCES.filter((f) => BANNED_HEX.test(readFileSync(f, 'utf-8')))
-            .map((f) => path.relative(SRC, f))
-        expect(hits).toEqual([])
+        expect(filesMatching(BANNED_HEX, SOURCES)).toEqual([])
     })
 })
 
@@ -87,12 +69,9 @@ const OPACITY_ALLOWED: string[] = []
 
 /** 줄 단위로 찾는다 — 주석 줄(금지 예시를 적어 둔 곳)은 건너뛰고, 실패하면 `파일:줄`을 보여 준다 */
 function hitsOf(re: RegExp, keep: (m: RegExpMatchArray) => boolean = () => true): string[] {
-    return SOURCES.flatMap((f) => {
-        const rel = path.relative(SRC, f).split(path.sep).join('/')
-        return readFileSync(f, 'utf-8').split('\n').flatMap((line, i) =>
-            /^\s*(\/\/|\*|\/\*|\{\/\*)/.test(line) ? [] : [...line.matchAll(re)].filter(keep).map((m) => `${rel}:${i + 1}: ${m[0]}`),
-        )
-    })
+    return SOURCES.flatMap((f) =>
+        f.text.split('\n').flatMap((line, i) => (isCommentLine(line) ? [] : [...line.matchAll(re)].filter(keep).map((m) => `${f.rel}:${i + 1}: ${m[0]}`))),
+    )
 }
 
 describe('글자색은 두 단계 — 흐리게 만드는 다른 길 금지', () => {
