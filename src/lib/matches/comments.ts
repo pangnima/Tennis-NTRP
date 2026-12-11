@@ -3,6 +3,9 @@
  * 댓글은 둘: 사람이 쓴 글(`user`)과 **자동 댓글**(`system` — 정산 사건이 한 줄씩 남긴다).
  * 자동 댓글의 문구는 DB에 넣지 않고 여기서 event·payload로 만든다(알림과 같은 이유 — 어휘가 바뀌어도 쌓인 행이 낡지 않는다).
  */
+import { CircleCheck, Undo2, Wallet } from 'lucide-react'
+
+import type { EventVisual } from '@/lib/design/event-visual'
 import { formatRelativeTime } from '@/lib/format'
 import { editStamp } from '@/lib/games/history'
 import { formatWon } from '@/lib/matches/fee'
@@ -62,5 +65,27 @@ export function systemCommentText(event: string | undefined, p: SystemCommentPay
         case 'payment_paid': return p.name ? `${p.name}님 정산 완료` : ''
         case 'payment_unpaid': return p.name ? `${p.name}님 정산 완료 취소` : ''
         default: return ''
+    }
+}
+
+/** 자동 댓글이 말하는 사건 전부 — `systemCommentText`·`systemCommentVisual`의 갈래와 같다(테스트가 지킨다) */
+export const SYSTEM_COMMENT_EVENTS = ['settlement_started', 'settlement_amount_changed', 'settlement_closed', 'payment_paid', 'payment_unpaid'] as const
+
+// 정산 사건의 그림(docs/design-system.md §6.4) — 알림의 정산 그림도 이 표를 읽는다(`lib/notifications/visuals.ts`).
+// 색은 그 일 뒤에 참가자 표에 서는 칩을 따른다: 「미정산」이 되는 일 = 주의(노랑), 「정산 완료」 = 완료(민트).
+const SETTLEMENT_ASK: EventVisual = { icon: Wallet, tone: 'attention' }
+const SETTLEMENT_CLOSED: EventVisual = { icon: Wallet, tone: 'neutral' }
+const PAYMENT_PAID: EventVisual = { icon: CircleCheck, tone: 'done' }
+const PAYMENT_UNPAID: EventVisual = { icon: Undo2, tone: 'attention' }
+
+/** 자동 댓글 앞의 사건 아이콘 — 모르는 사건은 null(줄을 그리지 않는다) */
+export function systemCommentVisual(event: string | undefined): EventVisual | null {
+    switch (event) {
+        case 'settlement_started':
+        case 'settlement_amount_changed': return SETTLEMENT_ASK
+        case 'settlement_closed': return SETTLEMENT_CLOSED
+        case 'payment_paid': return PAYMENT_PAID
+        case 'payment_unpaid': return PAYMENT_UNPAID
+        default: return null
     }
 }

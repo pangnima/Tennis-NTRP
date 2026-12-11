@@ -39,7 +39,7 @@
 | `input` · `field` · `ring` | 입력 칸 테두리 · 입력 칸 바탕 · 포커스 | ink-500 · 바탕 / ink-600 · 입력 30% |
 | `primary` | **행동** — 링크·포커스·눌린 탭 | blue-700 / mint-400 |
 | `spot-solid` · `spot` | **채움 CTA**(ActionButton `solid`·하단 탭 가운데·알림 수) · 주의 글자(「신청 중」) | yellow-300 · yellow-700 / yellow-300 |
-| `win` · `loss` | 승 · 패 (결과에만) | mint-700 · coral-700 / mint-400 · coral-300 |
+| `win` · `loss` | 승 · 패 (결과에만 — 단, `win`은 「완료」 톤도 맡는다: `Notice`의 `win` · 비밀번호 규칙 충족 · 사건 아이콘 `done`) | mint-700 · coral-700 / mint-400 · coral-300 |
 | `destructive` | 위험 행동·오류 — `loss`와 같은 코랄(구분은 자리·모양) | = loss |
 | `info` | 보조 정보 | blue-700 / blue-400 |
 | `self` | **내 것** — 내 이름·내 줄·「참가 중」(내가 만든 매칭은 색이 아니라 제목 뒤 「호스트」 칩) | blue-700 / mint-400 |
@@ -221,6 +221,27 @@
 
 고른 회원·참가자처럼 누르면 빠지는 칩은 `chipClass({ size: 'sm' })` + `selected` 틴트 + 끝에 ✕(`size-3`). 넣는 방법이 여럿이어도 들어간 사람은 **한 목록에 같은 모양**이다.
 
+### 6.4 사건 아이콘 — `EventIcon` (12-11)
+
+알림 줄과 매칭 댓글의 자동 댓글 앞에 서는 **아이콘 원**이다(`src/components/common/event-icon.tsx`). 글자를 읽기 전에 무슨 일인지 보이게 한다 — **아이콘이 "무슨 일"을, 색이 "나에게 어떤 일"을** 말한다. 뜻은 옆의 글자가 말하므로 `aria-hidden`.
+
+| 크기 | 원 · 아이콘 | 쓰임 |
+|---|---|---|
+| `md` | 32 · 16 | 알림 줄(종 드롭다운 · `/me/notifications`) — 아바타 `md`와 같은 크기 |
+| `sm` | 24 · 14 | 자동 댓글 — 아바타 자리(32px)의 가운데에 서서 문구가 사람 댓글의 글자와 같은 x에서 시작한다 |
+
+| 톤(`EVENT_TONE` — `src/lib/design/event-visual.ts`) | 뜻 | 모양 |
+|---|---|---|
+| `attention` | 내가 볼 일이 생겼다 — 매칭에 초대됨 · 참가 신청 · 내일 매칭 · 정산 시작 · 정산 완료 취소 | `spot` 틴트 원 |
+| `done` | 기다리던 일이 됐다 — 참가 확정 · 정산 완료 | `win` 틴트 원 |
+| `danger` | 없어졌거나 빠졌다 — 신청 거절 · 내보내짐 · 매칭 삭제 · 경기 삭제 | `destructive` 틴트 원 |
+| `neutral` | 그 밖의 소식 — 새 참가자 · 나감 · 매칭 확정 · 새 댓글 · 경기 기록 · 수정 | 테두리 원(`CHIP_NEUTRAL`과 같은 문법) |
+
+- **색은 이 넷뿐이다.** 타입마다 색을 만들지 않는다 — 가르는 것은 아이콘이다(달력 = 매칭 · 클립보드 = 경기 기록 · 사람 = 명단 · 지갑 = 정산, 메뉴 아이콘과 같은 가족). 타입 → 그림의 표는 `lib/notifications/visuals.ts`(알림 15종), 정산 사건은 `lib/matches/comments.ts`의 `systemCommentVisual`이다. **알림의 정산 그림은 그 표를 그대로 읽는다** — 종에서 본 「정산 완료」(체크 · 민트)와 댓글의 「정산 완료」가 같은 그림이고, 「정산 완료 취소」는 되돌리기 · 노랑(참가자 표의 「미정산」 칩과 같은 색으로 돌아간다).
+- **이모지를 쓰지 않는다** — 기기마다 그림이 다르고, 토큰의 색(라이트 · 다크)을 따르지 않으며, 스크린리더가 이모지 이름을 읽는다.
+- ⚠ **아이콘 색은 `text-*`가 아니라 `stroke-*`로 싣는다.** 종 드롭다운의 `DropdownMenuItem`(ui 생성물)이 포커스된 줄의 모든 자식 글자색을 덮는다(`focus:**:text-accent-foreground`) — 글자색으로 칠하면 마우스를 올린 줄의 아이콘만 검게 바뀐다. 중립 원이 회색 채움이 아니라 테두리인 것도 같은 이유다(포커스된 줄의 회색 바탕 · 자동 댓글의 회색 띠 위에서도 보인다).
+- 견본은 `/styleguide` 「사건 아이콘」 — 톤 넷 + 알림 전부 + 자동 댓글 전부를 실제 줄로 그린다.
+
 ---
 
 ## 7. 레이어 팝업 — 세 가지
@@ -289,5 +310,6 @@
 | `src/components/common/pressable.test.ts` | 허용 목록 밖의 `<button>` · `square` |
 | `src/components/common/field.test.ts` | 칸 높이 · 칸 규칙 없는 `<input>`·`<select>`·`<textarea>` · `SelectTrigger` 직접 사용 |
 | `src/components/common/chip.test.ts` | 칩 모양을 손으로 적기(`px-2 py-0.5 rounded-sm` 조합) · `rounded-[Npx]` |
+| `src/lib/notifications/visuals.test.ts` · `src/lib/matches/comments.test.ts` | 그림 없는 알림 타입 · 정산 알림과 자동 댓글의 그림이 갈리기 · 정산 완료와 취소가 같은 그림이 되기 · 사건 아이콘 색을 글자색(`text-*`)으로 싣기 |
 | `src/lib/design/notation.test.ts` | 정사각형 크기를 `w-N h-N` 쌍으로 적기(`size-N` 하나) · 진행 중 글자의 말줄임표 문자(마침표 셋) |
 | `eslint.config.mjs`(`no-restricted-imports` — 에디터에서 바로 보인다) | `ui/button`·`ui/badge`·`sonner` import |

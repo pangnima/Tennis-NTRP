@@ -1,0 +1,41 @@
+import {
+    Bell, CalendarCheck, CalendarClock, CalendarX, ClipboardList, ClipboardPen, DoorOpen, Hand, MailPlus,
+    MessageCircle, Trash2, UserRoundCheck, UserRoundMinus, UserRoundPlus, UserRoundX,
+} from 'lucide-react'
+
+import type { EventVisual } from '@/lib/design/event-visual'
+import { systemCommentVisual } from '@/lib/matches/comments'
+import type { Notification, NotificationType } from '@/types'
+
+/**
+ * 알림의 그림 — 타입마다 아이콘 하나 + 톤(docs/design-system.md §6.4). 문구·링크는 `labels.ts`, 여기는 그림만.
+ * 아이콘의 가족: 달력 = 매칭 · 클립보드 = 경기 기록(메뉴 「매칭 리스트」·「경기 결과」와 같은 그림) · 사람 = 명단.
+ * 톤은 넷: 주의(내가 볼 일) · 완료(기다리던 일이 됐다) · 빠짐(없어졌거나 빠졌다) · 중립(그 밖의 소식).
+ */
+const VISUAL: Record<Exclude<NotificationType, 'match_settlement'>, EventVisual> = {
+    match_added: { icon: MailPlus, tone: 'attention' },
+    match_applied: { icon: Hand, tone: 'attention' },
+    match_tomorrow: { icon: CalendarClock, tone: 'attention' },
+    match_approved: { icon: UserRoundCheck, tone: 'done' },
+    match_declined: { icon: UserRoundX, tone: 'danger' },
+    match_removed: { icon: DoorOpen, tone: 'danger' },
+    match_deleted: { icon: CalendarX, tone: 'danger' },
+    game_deleted: { icon: Trash2, tone: 'danger' },
+    match_joined: { icon: UserRoundPlus, tone: 'neutral' },
+    match_left: { icon: UserRoundMinus, tone: 'neutral' },
+    match_confirmed: { icon: CalendarCheck, tone: 'neutral' },
+    match_commented: { icon: MessageCircle, tone: 'neutral' },
+    game_recorded: { icon: ClipboardList, tone: 'neutral' },
+    game_updated: { icon: ClipboardPen, tone: 'neutral' },
+}
+
+/** 모르는 타입(배포 순서가 어긋난 순간의 새 타입) — 화면을 깨지 않고 종으로 둔다 */
+export const FALLBACK_VISUAL: EventVisual = { icon: Bell, tone: 'neutral' }
+
+export function notificationVisual(n: Pick<Notification, 'type' | 'payload'>): EventVisual {
+    // 정산 알림은 자동 댓글의 표를 그대로 읽는다 — 종에서 본 「정산 완료」와 댓글의 「정산 완료」가 같은 그림이다
+    if (n.type === 'match_settlement') {
+        return systemCommentVisual(n.payload.event === 'paid' ? 'payment_paid' : 'settlement_started') ?? FALLBACK_VISUAL
+    }
+    return VISUAL[n.type] ?? FALLBACK_VISUAL
+}

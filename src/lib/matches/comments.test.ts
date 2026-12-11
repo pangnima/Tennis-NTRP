@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { COMMENT_MAX, commentsClosed, systemCommentText, validateComment } from '@/lib/matches/comments'
+import { COMMENT_MAX, commentsClosed, SYSTEM_COMMENT_EVENTS, systemCommentText, systemCommentVisual, validateComment } from '@/lib/matches/comments'
 
 describe('validateComment', () => {
     it('빈 글과 공백만 있는 글은 거절한다', () => {
@@ -30,5 +30,26 @@ describe('systemCommentText', () => {
     it('모르는 사건과 이름 없는 사건은 빈 글이다', () => {
         expect(systemCommentText('something_new', {})).toBe('')
         expect(systemCommentText('payment_paid', {})).toBe('')
+    })
+})
+
+describe('systemCommentVisual', () => {
+    it('말하는 사건은 전부 글과 그림이 있다', () => {
+        for (const event of SYSTEM_COMMENT_EVENTS) {
+            expect(systemCommentText(event, { actorName: '남자10', name: '여자03', amount: 10000 }), event).not.toBe('')
+            expect(systemCommentVisual(event), event).not.toBeNull()
+        }
+    })
+    it('정산 완료와 정산 완료 취소는 아이콘도 톤도 다르다', () => {
+        const paid = systemCommentVisual('payment_paid')
+        const unpaid = systemCommentVisual('payment_unpaid')
+        expect(paid?.icon).not.toBe(unpaid?.icon)
+        expect(paid?.tone).toBe('done')
+        expect(unpaid?.tone).toBe('attention')
+    })
+    it('모르는 사건(옛 「환불」 포함)은 그림이 없다 — 줄을 그리지 않는다', () => {
+        expect(systemCommentVisual('something_new')).toBeNull()
+        expect(systemCommentVisual('payment_refunded')).toBeNull()
+        expect(systemCommentVisual(undefined)).toBeNull()
     })
 })

@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { ActionButton } from '@/components/common/action-button'
 import { CHIP_ATTENTION, CHIP_NEUTRAL, CHIP_SCALE, chipClass } from '@/components/common/chip-class'
 import { ColorSwatches } from '@/components/styleguide/color-swatches'
+import { EventIconSamples } from '@/components/styleguide/event-icon-samples'
 import { OverlayDemos } from '@/components/styleguide/overlay-demos'
 import { getMatchTypeBadgeClass } from '@/lib/design/match-type-style'
 import { TIER_STYLE } from '@/lib/rating/tier'
@@ -160,6 +161,10 @@ export default function StyleguidePage() {
                         </div>
                     ))}
                 </div>
+            </Section>
+
+            <Section title="사건 아이콘" summary="알림 줄과 매칭 댓글의 자동 댓글 앞에 서는 아이콘 원입니다. 아이콘이 무슨 일인지, 색이 나에게 어떤 일인지 말합니다 — 색은 넷뿐이고(주의·완료·빠짐·중립) 이모지는 쓰지 않습니다. 종에서 본 「정산 완료」와 댓글의 「정산 완료」는 같은 그림입니다.">
+                <EventIconSamples />
             </Section>
 
             <Section title="팝업과 알림" summary="팝업은 셋 — 확인(되돌릴 수 없는 행동), 짧은 입력(칸 1~2개), 메뉴. 버튼 줄은 언제나 주 행동 왼쪽·취소 오른쪽입니다. 화면이 그대로인 성공은 토스트, 오류는 그 자리의 한 줄로 알립니다.">
