@@ -126,9 +126,13 @@ export function rungLabel(rung: number): string {
     return step === null ? name : `${name} ${STEP_LABELS[step]}`
 }
 
-/** 계급 아이콘 정적 경로. 교체 시 public/tiers/{tier}.svg 만 갈아끼우면 됨. */
-export function tierIconSrc(tier: RatingTier): string {
-    return `/tiers/${tier}.svg`
+/**
+ * 엠블럼 정적 경로 — 칸마다 한 장(`public/tiers/{tier}-{1·2·3}.svg`, 방패 아래 별의 수 = 단계).
+ * 챌린저는 단계가 없어 별 셋짜리 한 장을 쓴다. 교체는 같은 이름의 파일만 갈아 끼우면 된다.
+ */
+export function tierIconSrc(rung: number): string {
+    const step = stepOfRung(rung)
+    return `/tiers/${tierOfRung(rung)}-${step === null ? STEPS_PER_TIER : step + 1}.svg`
 }
 
 export type TierProgress = {

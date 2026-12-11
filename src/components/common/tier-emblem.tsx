@@ -32,7 +32,7 @@ export function TierEmblem({
     const isProv = showProvisional && (provisional ?? (matchesPlayed !== undefined && isProvisional(matchesPlayed)))
     return (
         <span title={label} className={cn('inline-flex items-center gap-1.5', className)}>
-            <TierIcon tier={tier} size={size} />
+            <TierIcon rung={rung} size={size} />
             {showLabel && <span className="whitespace-nowrap text-body2 font-medium text-foreground">{TIER_LABELS[tier]}</span>}
             <TierStars rung={rung} />
             {showPoints && (

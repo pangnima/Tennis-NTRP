@@ -26,7 +26,7 @@ function TierSample() {
     return (
         <div className="max-w-xs space-y-3 py-2">
             <div className="flex items-center gap-3">
-                <TierIcon tier={tier} size={48} />
+                <TierIcon rung={rung} size={48} />
                 <p className="flex flex-col">
                     <span className={cn(TYPO.h3, 'tabular-nums')}>{TIER_LABELS[tier]} <TierStars rung={rung} size={16} className="align-middle" /> <span className={TIER_TEXT[tier]}>{points}P</span></span>
                     <span className={cn(TYPO.caption, 'tabular-nums')}>예시 · NTRP {formatNtrp(FIXTURE_NTRP, 2)}</span>

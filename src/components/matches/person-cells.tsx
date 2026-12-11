@@ -7,7 +7,7 @@ import { UserAvatar } from '@/components/common/user-avatar'
 import { TYPO } from '@/lib/design/tokens'
 import { derivePublicNtrp } from '@/lib/personal-matches/ntrp'
 import { GENDER_SHORT_LABEL } from '@/lib/profile/signup-fields'
-import { cachedRung, rungLabel, tierOfRung } from '@/lib/rating/tier'
+import { cachedRung, rungLabel } from '@/lib/rating/tier'
 import type { OpponentCandidate } from '@/lib/queries/users'
 import { cn } from '@/lib/utils'
 import { formatNtrp } from '@/lib/rating/display'
@@ -56,7 +56,7 @@ export function NtrpTierCell({ person, label = false }: { person: Person; label?
             {ntrp == null ? '-' : formatNtrp(ntrp)}
             {rung !== null && (
                 <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                    <TierIcon tier={tierOfRung(rung)} size={16} />
+                    <TierIcon rung={rung} size={16} />
                     <span className="text-caption">{rungLabel(rung)}</span>
                 </span>
             )}

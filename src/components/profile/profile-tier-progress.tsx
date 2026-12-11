@@ -1,7 +1,7 @@
 import { TierIcon } from '@/components/common/tier-icon'
 import { TierStars } from '@/components/common/tier-stars'
 import { isProvisional } from '@/lib/rating/display'
-import { getTierProgress, rungLabel, tierOfRung, TIER_LABELS, TIER_TEXT } from '@/lib/rating/tier'
+import { getTierProgress, rungLabel, TIER_LABELS, TIER_TEXT } from '@/lib/rating/tier'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -18,7 +18,7 @@ type Props = {
 function RungName({ rung }: { rung: number }) {
     return (
         <>
-            <TierIcon tier={tierOfRung(rung)} size={16} />
+            <TierIcon rung={rung} size={16} />
             <span className="font-medium text-foreground">{rungLabel(rung)}</span>
         </>
     )

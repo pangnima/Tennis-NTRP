@@ -30,7 +30,7 @@ export function RatingTile({ enter, className }: Props) {
             <div className="mt-auto space-y-3 pt-6">
                 <div className="flex items-center gap-3">
                     <span aria-hidden className="shrink-0">
-                        <TierIcon tier={tier} size={64} />
+                        <TierIcon rung={rung} size={64} />
                     </span>
                     <p className="flex min-w-0 flex-col">
                         <span className={cn(TYPO.h2, 'tabular-nums')}>

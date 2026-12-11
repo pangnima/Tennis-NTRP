@@ -3,7 +3,6 @@ import { UserAvatar } from '@/components/common/user-avatar'
 import { chipClass, CHIP_NEUTRAL } from '@/components/common/chip-class'
 import { DeletedBadge } from '@/components/common/deleted-badge'
 import { TierIcon } from '@/components/common/tier-icon'
-import { TierStars } from '@/components/common/tier-stars'
 import { ProfileTierProgress } from '@/components/profile/profile-tier-progress'
 import { ProfileSummaryRow, type ProfileSummary } from '@/components/profile/profile-summary-row'
 import { ProfileEmptyGuide } from '@/components/profile/profile-empty-guide'
@@ -47,9 +46,8 @@ export function MemberProfileHeader({ user, summary, recentForm, personalRating,
                 {/* 왼쪽 히어로 — 경기로 움직인 NTRP가 있으면 티어 방패(+승패), 없으면 승률 링. 모바일=상단 중앙 */}
                 {tier && personalRating ? (
                     <div className="flex flex-col items-center gap-1 shrink-0 self-center sm:self-auto">
-                        <TierIcon tier={tier} className="h-[100px] sm:h-[124px]" />
+                        <TierIcon rung={personalRating.rung} className="h-[100px] sm:h-[124px]" />
                         <span className={cn('text-body2 font-bold', TIER_TEXT[tier])}>{TIER_LABELS[tier]}</span>
-                        <TierStars rung={personalRating.rung} size={16} />
                         {summary && (
                             <span className="text-caption tabular-nums">
                                 <span className="text-win font-semibold">{summary.wins}승</span>{' '}
