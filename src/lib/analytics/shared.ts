@@ -1,3 +1,4 @@
+import type { WinLoss } from '@/lib/stats'
 import type { PersonalMatch } from '@/types'
 
 // ── 번들 구성 타입 ──────────────────────────────────────
@@ -5,14 +6,7 @@ import type { PersonalMatch } from '@/types'
 export type BundleWithPersonal = { personalMatches: PersonalMatch[] }
 export type BundleWithUserMap = { userMap: Map<string, { ntrp?: number }> }
 
-// ── 공통 승패 타입 ──────────────────────────────────────
-export type WinLoss = {
-    wins: number
-    losses: number
-    draws: number
-    total: number
-    winRate: number   // decisive 기준 (draws 제외)
-}
+export type { WinLoss }
 
 export function emptyWL(): WinLoss {
     return { wins: 0, losses: 0, draws: 0, total: 0, winRate: 0 }

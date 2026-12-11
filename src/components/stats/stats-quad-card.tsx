@@ -1,12 +1,12 @@
 import { chipClass } from '@/components/common/chip-class'
 import type { MatchType } from '@/types'
-import type { PlayerStats } from '@/lib/stats'
+import type { WinLoss } from '@/lib/stats'
 import { getMatchTypeStyle } from '@/lib/design/match-type-style'
 import { CARD_BASE } from '@/lib/design/tokens'
 
 type Props = {
     matchType?: MatchType
-    stats: PlayerStats
+    stats: WinLoss
     // 'neutral'은 경기 종류가 아닌 '전체' 종합 카드용 중립 스타일
     variant?: 'match' | 'neutral'
     masked?: boolean
@@ -61,7 +61,7 @@ export function StatsQuadCard({ matchType, stats, variant = 'match', masked }: P
             {/* 푸터(총경기). mt-auto로 카드 하단 고정 */}
             <div className="pt-2 mt-auto">
                 <p className="text-caption text-foreground text-right">
-                    {masked ? '* 게임' : `총 ${stats.totalMatches}게임`}
+                    {masked ? '* 게임' : `총 ${stats.total}게임`}
                 </p>
             </div>
         </div>

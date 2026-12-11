@@ -1,5 +1,5 @@
 import type { MatchType } from '@/types'
-import { type PlayerStats, winRateOf } from '@/lib/stats'
+import { winRateOf } from '@/lib/stats'
 import {
     type WinLoss, type BundleWithPersonal, emptyWL, addOutcome, outcomeOf,
 } from '@/lib/analytics/shared'
@@ -8,32 +8,20 @@ export type { WinLoss }
 
 export type MatchTypeSummary = Record<MatchType, WinLoss>
 
-/** 종목 4분기 PlayerStats — AnalyticsBundle.stats와 동일 형태 (순수 모듈에 두어 픽스처/테스트에서도 재사용). */
+/** 종목 넷의 전적 — 전적 카드(`StatsQuadGrid`)의 prop 이름 그대로 */
 export type QuadStats = {
-    singles: PlayerStats
-    menDoubles: PlayerStats
-    womenDoubles: PlayerStats
-    mixedDoubles: PlayerStats
+    singles: WinLoss
+    menDoubles: WinLoss
+    womenDoubles: WinLoss
+    mixedDoubles: WinLoss
 }
 
-/** WinLoss → PlayerStats(전적 카드가 읽는 모양). */
-export function toPlayerStats(wl: WinLoss): PlayerStats {
-    return {
-        wins: wl.wins,
-        losses: wl.losses,
-        draws: wl.draws,
-        totalMatches: wl.total,
-        winRate: wl.winRate,
-    }
-}
-
-/** MatchTypeSummary → 종목 4분기 PlayerStats. */
 export function toQuadStats(summary: MatchTypeSummary): QuadStats {
     return {
-        singles: toPlayerStats(summary.singles),
-        menDoubles: toPlayerStats(summary.men_doubles),
-        womenDoubles: toPlayerStats(summary.women_doubles),
-        mixedDoubles: toPlayerStats(summary.mixed_doubles),
+        singles: summary.singles,
+        menDoubles: summary.men_doubles,
+        womenDoubles: summary.women_doubles,
+        mixedDoubles: summary.mixed_doubles,
     }
 }
 

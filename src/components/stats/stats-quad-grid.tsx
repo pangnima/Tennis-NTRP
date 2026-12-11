@@ -4,18 +4,17 @@ import { useState, useEffect, useTransition } from 'react'
 import { ActionButton } from '@/components/common/action-button'
 import { Eye, EyeOff } from 'lucide-react'
 import type { User, MatchType } from '@/types'
-import type { PlayerStats } from '@/lib/stats'
-import { combinePlayerStats } from '@/lib/stats'
+import { combineWinLoss, type WinLoss } from '@/lib/stats'
 import { StatsQuadCard } from '@/components/stats/stats-quad-card'
 import { StatsQuadCardEmpty } from '@/components/stats/stats-quad-card-empty'
 import { toggleStatsHiddenAction } from '@/lib/actions/profile'
 
 type Props = {
     gender: User['gender']
-    singles: PlayerStats
-    menDoubles: PlayerStats
-    womenDoubles: PlayerStats
-    mixedDoubles: PlayerStats
+    singles: WinLoss
+    menDoubles: WinLoss
+    womenDoubles: WinLoss
+    mixedDoubles: WinLoss
     privacy?: 'public' | 'self' | 'locked'
     // 종목 카드가 0경기일 때의 [경기 기록] (본인 화면에서만 주입 — 타인은 일러스트+메시지만)
     emptyRecordHref?: string
@@ -54,7 +53,7 @@ export function StatsQuadGrid({
     const genderDoubles = showWomenDoubles ? womenDoubles : menDoubles
     const genderDoublesType = showWomenDoubles ? 'women_doubles' : 'men_doubles'
     // '전체' 종합 카드 = 4분기 합산 (winRate 재계산)
-    const totalStats = combinePlayerStats(singles, menDoubles, womenDoubles, mixedDoubles)
+    const totalStats = combineWinLoss(singles, menDoubles, womenDoubles, mixedDoubles)
 
     const isLocked = privacy === 'locked'
     const isSelf = privacy === 'self'
@@ -62,8 +61,8 @@ export function StatsQuadGrid({
     const isBlurred = (isSelf && !revealed) || isLocked
 
     // 매치타입별 카드 — 0경기면 빈 카드로 대체 (전체 카드는 합산이라 항상 일반 렌더)
-    const renderCard = (matchType: MatchType, stats: PlayerStats) =>
-        stats.totalMatches === 0 ? (
+    const renderCard = (matchType: MatchType, stats: WinLoss) =>
+        stats.total === 0 ? (
             <StatsQuadCardEmpty matchType={matchType} recordHref={emptyRecordHref} />
         ) : (
             <StatsQuadCard matchType={matchType} stats={stats} masked={isLocked} />

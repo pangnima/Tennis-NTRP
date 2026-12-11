@@ -8,6 +8,7 @@ import type { ProfileSummary } from '@/components/profile/profile-summary-row'
 import { WeakPasswordNotice } from '@/components/profile/weak-password-notice'
 import { StatsQuadGrid } from '@/components/stats/stats-quad-grid'
 import { aggregateRecentForm } from '@/lib/analytics/form'
+import type { QuadStats } from '@/lib/analytics/match-type'
 import { WEAK_PASSWORD_NOTICE } from '@/lib/auth/password-policy'
 import { TYPO } from '@/lib/design/tokens'
 import { milestoneText, nextMilestone } from '@/lib/games/milestones'
@@ -15,7 +16,7 @@ import { NAV_LABEL, statsHref } from '@/lib/nav-items'
 import { fetchAnalyticsBundle } from '@/lib/queries/analytics'
 import { fetchUserById } from '@/lib/queries/users'
 import { replayPersonalRatings } from '@/lib/rating/personal-rating'
-import { combinePlayerStats, EMPTY_PLAYER_STATS, type PlayerStats } from '@/lib/stats'
+import { combineWinLoss, EMPTY_WIN_LOSS } from '@/lib/stats'
 import { createClient } from '@/lib/supabase/server'
 import type { MatchType } from '@/types'
 
@@ -26,16 +27,14 @@ type Props = {
     searchParams: Promise<{ notice?: string }>
 }
 
-type QuarterStats = { singles: PlayerStats; menDoubles: PlayerStats; womenDoubles: PlayerStats; mixedDoubles: PlayerStats }
-
 // 헤더 요약: 승률 링 + 보조 행. 주력 종목 = 경기 수 최다 종류.
-function deriveSummary(stats: QuarterStats): ProfileSummary {
-    const overall = combinePlayerStats(stats.singles, stats.menDoubles, stats.womenDoubles, stats.mixedDoubles)
+function deriveSummary(stats: QuadStats): ProfileSummary {
+    const overall = combineWinLoss(stats.singles, stats.menDoubles, stats.womenDoubles, stats.mixedDoubles)
     const counts: Array<[MatchType, number]> = [
-        ['singles', stats.singles.totalMatches],
-        ['men_doubles', stats.menDoubles.totalMatches],
-        ['women_doubles', stats.womenDoubles.totalMatches],
-        ['mixed_doubles', stats.mixedDoubles.totalMatches],
+        ['singles', stats.singles.total],
+        ['men_doubles', stats.menDoubles.total],
+        ['women_doubles', stats.womenDoubles.total],
+        ['mixed_doubles', stats.mixedDoubles.total],
     ]
     const top = counts.reduce((a, b) => (b[1] > a[1] ? b : a))
     return {
@@ -79,10 +78,10 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
                 <MemberProfileHeader user={target} />
                 <StatsQuadGrid
                     gender={target.gender}
-                    singles={EMPTY_PLAYER_STATS}
-                    menDoubles={EMPTY_PLAYER_STATS}
-                    womenDoubles={EMPTY_PLAYER_STATS}
-                    mixedDoubles={EMPTY_PLAYER_STATS}
+                    singles={EMPTY_WIN_LOSS}
+                    menDoubles={EMPTY_WIN_LOSS}
+                    womenDoubles={EMPTY_WIN_LOSS}
+                    mixedDoubles={EMPTY_WIN_LOSS}
                     privacy="locked"
                 />
             </PageContainer>

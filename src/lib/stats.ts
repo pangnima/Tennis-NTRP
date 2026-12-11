@@ -1,9 +1,10 @@
-export type PlayerStats = {
+/** 승패 한 벌 — 통계의 집계 단위(종목별·표면별·상대 수준별 …)와 전적 카드가 함께 읽는다 */
+export type WinLoss = {
     wins: number
     losses: number
     draws: number
-    totalMatches: number
-    winRate: number
+    total: number
+    winRate: number   // 무승부를 뺀 승률(%)
 }
 
 /**
@@ -15,29 +16,14 @@ export function winRateOf(wins: number, losses: number): number | null {
     return decisive === 0 ? null : Math.round((wins / decisive) * 100)
 }
 
-export const EMPTY_PLAYER_STATS: PlayerStats = {
-    wins: 0,
-    losses: 0,
-    draws: 0,
-    totalMatches: 0,
-    winRate: 0,
-}
+export const EMPTY_WIN_LOSS: WinLoss = { wins: 0, losses: 0, draws: 0, total: 0, winRate: 0 }
 
-/** 여러 PlayerStats를 합산해 '전체' 카드용 단일 PlayerStats 생성. winRate는 무승부 제외 재계산. */
-export function combinePlayerStats(...parts: PlayerStats[]): PlayerStats {
-    const a = parts.reduce(
-        (s, p) => ({
-            wins: s.wins + p.wins,
-            losses: s.losses + p.losses,
-            draws: s.draws + p.draws,
-            totalMatches: s.totalMatches + p.totalMatches,
-        }),
-        { wins: 0, losses: 0, draws: 0, totalMatches: 0 },
-    )
-    return {
-        ...a,
-        winRate: winRateOf(a.wins, a.losses) ?? 0,
-    }
+/** 여러 벌을 더해 「전체」 한 벌로 — 승률은 더한 뒤 다시 계산한다 */
+export function combineWinLoss(...parts: WinLoss[]): WinLoss {
+    const sum = (pick: (p: WinLoss) => number) => parts.reduce((n, p) => n + pick(p), 0)
+    const wins = sum((p) => p.wins)
+    const losses = sum((p) => p.losses)
+    return { wins, losses, draws: sum((p) => p.draws), total: sum((p) => p.total), winRate: winRateOf(wins, losses) ?? 0 }
 }
 
 // ── 코트 통계 타입 ──────────────────────
