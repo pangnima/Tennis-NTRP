@@ -755,6 +755,7 @@ export type Database = {
           nickname: string
           ntrp: number | null
           personal_ntrp: number | null
+          personal_step: number | null
           phone: string | null
           profile_image: string | null
           racket_brand: string | null
@@ -776,6 +777,7 @@ export type Database = {
           nickname: string
           ntrp?: number | null
           personal_ntrp?: number | null
+          personal_step?: number | null
           phone?: string | null
           profile_image?: string | null
           racket_brand?: string | null
@@ -796,6 +798,7 @@ export type Database = {
           nickname?: string
           ntrp?: number | null
           personal_ntrp?: number | null
+          personal_step?: number | null
           phone?: string | null
           profile_image?: string | null
           racket_brand?: string | null
@@ -921,6 +924,7 @@ export type Database = {
           nickname: string
           profile_image: string
           rating: number
+          step: number
           user_id: string
           wins: number
         }[]
