@@ -846,10 +846,6 @@ export type Database = {
         Args: { p_actor: string; p_match_id: string; p_reason: string }
         Returns: undefined
       }
-      close_match_settlement: {
-        Args: { p_match_id: string }
-        Returns: undefined
-      }
       court_key: { Args: { p: string }; Returns: string }
       create_match: {
         Args: {
