@@ -112,6 +112,14 @@ export async function PersonalAnalyticsSection({ bundle, me, viewer = 'self' }: 
                 />
             </section>
 
+            {/* NTRP 추세 — 핵심 가치(경기 결과로 움직이는 NTRP)라 전적 바로 아래 (경기가 있을 때) */}
+            {personalRating.history.length > 0 && (
+                <PersonalRatingTrendCard
+                    points={personalRating.history}
+                    provisional={personalRating.provisional}
+                />
+            )}
+
             {/* 내 승률 추이 + 경기 활동 히트맵 */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <WinRateTrendCard years={trendYears} />
@@ -142,15 +150,6 @@ export async function PersonalAnalyticsSection({ bundle, me, viewer = 'self' }: 
                     userMap={bundle.userMap}
                 />
             </Suspense>
-
-            {/* 개인 레이팅 추세 (경기가 있을 때) */}
-            {personalRating.history.length > 0 && (
-                <PersonalRatingTrendCard
-                    points={personalRating.history}
-                    provisional={personalRating.provisional}
-                />
-            )}
-
         </div>
     )
 }

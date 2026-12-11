@@ -19,6 +19,8 @@ import { combinePlayerStats, EMPTY_PLAYER_STATS, type PlayerStats } from '@/lib/
 import { createClient } from '@/lib/supabase/server'
 import type { MatchType } from '@/types'
 
+export const metadata = { title: NAV_LABEL.stats }
+
 type Props = {
     params: Promise<{ userId: string }>
     searchParams: Promise<{ notice?: string }>

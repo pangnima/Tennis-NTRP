@@ -31,12 +31,12 @@ export const metadata: Metadata = {
         default: 'ntrp.me — 테니스 매칭·경기 기록',
         template: '%s · ntrp.me',
     },
-    description: '함께 칠 사람을 모으고, 친 게임을 한 장에 기록하면 승률·NTRP·랭킹이 쌓이는 테니스 서비스',
+    description: '친 게임의 스코어를 적으면 상대와 결과에 맞춰 내 NTRP가 게임마다 조정되고, 승률·강약점·랭킹이 쌓이는 테니스 기록 서비스',
     openGraph: {
         // images는 src/app/opengraph-image.tsx(파일 컨벤션)가 자동 주입한다.
         siteName: 'ntrp.me',
         title: 'ntrp.me — 테니스 매칭·경기 기록',
-        description: '함께 칠 사람을 모으고, 친 게임을 한 장에 기록하면 승률·NTRP·랭킹이 쌓이는 테니스 서비스',
+        description: '친 게임의 스코어를 적으면 상대와 결과에 맞춰 내 NTRP가 게임마다 조정되고, 승률·강약점·랭킹이 쌓이는 테니스 기록 서비스',
         url: '/',
         locale: 'ko_KR',
         type: 'website',
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
         // twitter:image는 og:image로 폴백된다. 카카오/슬랙/페북은 og:image 사용.
         card: 'summary_large_image',
         title: 'ntrp.me — 테니스 매칭·경기 기록',
-        description: '함께 칠 사람을 모으고, 친 게임을 한 장에 기록하면 승률·NTRP·랭킹이 쌓이는 테니스 서비스',
+        description: '친 게임의 스코어를 적으면 상대와 결과에 맞춰 내 NTRP가 게임마다 조정되고, 승률·강약점·랭킹이 쌓이는 테니스 기록 서비스',
     },
 }
 

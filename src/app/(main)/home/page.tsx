@@ -9,6 +9,7 @@ import { GameSessionBlock } from '@/components/games/game-session'
 import { HomeEntryCard } from '@/components/home/home-entry-card'
 import { HomeExample } from '@/components/home/home-example'
 import { HomeStat } from '@/components/home/home-stat'
+import { NtrpLastChange } from '@/components/home/ntrp-last-change'
 import { MATCH_HEAD, MatchCard } from '@/components/matches/match-card'
 import { CARD_BASE, CARD_HOVER, TEXT_LINK, TYPO } from '@/lib/design/tokens'
 import { todayIsoKst } from '@/lib/format'
@@ -54,6 +55,8 @@ export default async function HomePage() {
     // NTRP(경기로 움직이는 값)는 통계 화면과 같은 식으로 그 자리에서 계산한다 — 캐시(users.personal_ntrp)를 읽으면 두 화면의 숫자가 갈릴 수 있다
     const snapshot = replayPersonalRatings(explodePersonalMatchSets(toPersonalMatches(games, user.id)), me?.ntrp ?? null, () => undefined)
     const rating = snapshot.matchesPlayed > 0 ? snapshot.rating : me?.ntrp
+    // 마지막 게임이 움직인 만큼 — 「NTRP가 경기로 조정된다」를 홈에서 체감하는 한 줄
+    const lastDelta = snapshot.history.at(-1)?.delta
     const milestone = nextMilestone(summary.games)
 
     return (
@@ -70,7 +73,7 @@ export default async function HomePage() {
                     <div className="grid grid-cols-3 gap-3">
                         <HomeStat label="게임" value={String(summary.games)} />
                         <HomeStat label="승률" value={summary.winRate == null ? '-' : `${summary.winRate}%`} />
-                        <HomeStat label="NTRP" value={rating == null ? '-' : formatNtrp(rating, 2)} />
+                        <HomeStat label="NTRP" value={rating == null ? '-' : formatNtrp(rating, 2)} sub={lastDelta == null ? undefined : <NtrpLastChange delta={lastDelta} />} />
                     </div>
                     {milestone && <p className={cn(TYPO.body2Muted, 'px-1')}>{milestoneText(milestone)}</p>}
                 </div>

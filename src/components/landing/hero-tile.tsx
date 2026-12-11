@@ -34,7 +34,7 @@ export function HeroTile({ className }: { className?: string }) {
                     전적으로 남기세요
                 </h1>
                 <p className={cn(TYPO.body, 'mt-4 max-w-md break-keep lg:mt-6')}>
-                    매칭을 열어 함께 칠 사람을 모으고, 친 게임의 스코어를 적으면 승률과 NTRP에 바로 반영됩니다.
+                    친 게임의 스코어를 적으면 상대의 NTRP와 결과에 맞춰 내 NTRP가 게임마다 다시 매겨집니다. 함께 칠 사람은 매칭으로 모으세요.
                 </p>
             </div>
         </BentoTile>

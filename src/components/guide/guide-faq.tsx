@@ -6,7 +6,7 @@ import type { GuideFaq as Faq } from '@/lib/guide/content'
 import { cn } from '@/lib/utils'
 
 /**
- * 자주 묻는 것 — 질문 한 줄씩, 누르면 답이 펼쳐진다. 네이티브 `<details>`라 스크립트 없이 열린다
+ * 자주 묻는 질문 — 질문 한 줄씩, 누르면 답이 펼쳐진다. 네이티브 `<details>`라 스크립트 없이 열린다
  * (경기 결과의 「수정 기록」·메모와 같은 문법). 질문 줄은 누름 높이 44.
  */
 export function GuideFaq({ id, title, items }: { id: string; title: string; items: readonly Faq[] }) {

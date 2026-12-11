@@ -1,6 +1,8 @@
 import { SectionCard } from '@/components/common/section-card'
 import { TierEmblem } from '@/components/common/tier-emblem'
 import { TierDeltaBadge } from '@/components/common/tier-delta-badge'
+import { RatingRecentChanges } from '@/components/stats/rating-recent-changes'
+import { formatNtrp } from '@/lib/rating/display'
 import { TIER_LABELS, getTier } from '@/lib/rating/tier'
 import { TEXT_MUTED } from '@/lib/design/tokens'
 import type { PersonalRatingPoint } from '@/lib/rating/personal-rating'
@@ -10,7 +12,8 @@ type Props = {
     provisional?: boolean
 }
 
-// 경기로 움직인 NTRP의 시간순 추세 (SVG 스파크라인, 무의존). 화면 이름은 「NTRP 추세」 — 숫자 대신 티어 + 점수(P)로 말한다.
+// 경기로 움직인 NTRP의 시간순 추세 (SVG 스파크라인, 무의존). 화면 이름은 「NTRP 추세」 — 머리는 티어 + 점수(P),
+// 아래 줄에 시작·현재 NTRP, 맨 아래 최근 게임마다의 변동(상대 NTRP와 함께). 통계 화면에서 전적 바로 아래에 선다 — 핵심 가치.
 // docs/rating.md §3.
 export function PersonalRatingTrendCard({ points, provisional }: Props) {
     const isEmpty = points.length === 0
@@ -20,7 +23,7 @@ export function PersonalRatingTrendCard({ points, provisional }: Props) {
             title="NTRP 추세"
             isEmpty={isEmpty}
             emptyMessage="기록된 개인 경기가 없습니다"
-            headerRight={<span className={`text-caption ${TEXT_MUTED}`}>개인전 기준</span>}
+            headerRight={<span className={`text-caption ${TEXT_MUTED}`}>상대와 결과로 게임마다 조정</span>}
         >
             {!isEmpty && <TrendBody points={points} provisional={provisional} />}
         </SectionCard>
@@ -80,10 +83,11 @@ function TrendBody({ points, provisional }: { points: PersonalRatingPoint[]; pro
                     vectorEffect="non-scaling-stroke"
                 />
             </svg>
-            <div className={`flex justify-between text-caption ${TEXT_MUTED}`}>
-                <span>시작 <span className="text-foreground">{TIER_LABELS[getTier(start)]}</span></span>
-                <span>현재 <span className="text-foreground">{TIER_LABELS[getTier(current)]}</span></span>
+            <div className={`flex justify-between text-caption tabular-nums ${TEXT_MUTED}`}>
+                <span>시작 <span className="text-foreground">{TIER_LABELS[getTier(start)]} · NTRP {formatNtrp(start, 2)}</span></span>
+                <span>현재 <span className="text-foreground">{TIER_LABELS[getTier(current)]} · NTRP {formatNtrp(current, 2)}</span></span>
             </div>
+            <RatingRecentChanges points={points} />
         </div>
     )
 }
