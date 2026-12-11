@@ -14,22 +14,7 @@ import { RivalAnalysisCard } from '@/components/stats/rival-analysis-card'
 import { PartnerChemistryCard } from '@/components/stats/partner-chemistry-card'
 import { OpponentHandStatsCard } from '@/components/stats/opponent-hand-stats-card'
 import { DoublesCourtStatsCard } from '@/components/stats/doubles-court-stats'
-import { aggregateBySurface } from '@/lib/analytics/surface'
-import { aggregateByDoublesCourtSide } from '@/lib/analytics/doubles-court'
-import { aggregateByNtrpDiff } from '@/lib/analytics/ntrp'
-import { aggregateByOpponentHand } from '@/lib/analytics/opponent-hand'
-import { diagnoseStrengthsWeaknesses } from '@/lib/analytics/diagnostics'
-import {
-    listMatchYears,
-    aggregateWeekdayStats,
-    aggregateWeekOfYearStats,
-    aggregateMonthOfYearStats,
-} from '@/lib/analytics/trend-stats'
-import { aggregateHourHeatmap } from '@/lib/analytics/hour-heatmap'
-import { selectRivals } from '@/lib/analytics/rival'
-import { aggregatePartnerChemistry } from '@/lib/analytics/partner-chemistry'
-import { replayPersonalRatings } from '@/lib/rating/personal-rating'
-import { effectiveNtrp } from '@/lib/rating/display'
+import { buildStatsView } from '@/lib/analytics/stats-view'
 import { todayIsoKst } from '@/lib/format'
 import { TYPO } from '@/lib/design/tokens'
 import { EmptyState } from '@/components/common/empty-state'
@@ -58,32 +43,8 @@ export async function PersonalAnalyticsSection({ bundle, me, viewer = 'self' }: 
         if (isSelf) return <StatsExample today={todayIsoKst()} />
         return <EmptyState size="md" image="/empty/record-empty.svg" title="아직 기록된 경기가 없습니다" />
     }
-    const games = { personalMatches: bundle.personalMatches }
-
-    const surfaceStats = aggregateBySurface(games)
-    // NTRP 차이 분석은 진화 NTRP(personalNtrp 우선) 기준 — 실제 실력 대비 성적.
-    const ntrpUserMap = new Map([...bundle.userMap.entries()].map(([id, u]) => [id, { ntrp: effectiveNtrp(u) }]))
-    const myEffectiveNtrp = effectiveNtrp(me) || null
-    const ntrpStats = aggregateByNtrpDiff({ ...games, userMap: ntrpUserMap }, myEffectiveNtrp)
-    const diagnosis = diagnoseStrengthsWeaknesses({ ...games, userMap: ntrpUserMap }, myEffectiveNtrp)
-    const opponentHandStats = aggregateByOpponentHand({ ...games, userMap: bundle.userMap })
-    const doublesCourtStats = aggregateByDoublesCourtSide(games)
-
-    // ── 고도화 집계 ───────────────────────────────────────────
     const today = todayIsoKst()
-    const trendYears = listMatchYears(games).map((year) => ({
-        year,
-        daily: aggregateWeekdayStats(games, year),
-        weekly: aggregateWeekOfYearStats(games, year),
-        monthly: aggregateMonthOfYearStats(games, year),
-    }))
-    const weeklyHeatmap = aggregateHourHeatmap(games, today, 28)   // 최근 4주
-    const monthlyHeatmap = aggregateHourHeatmap(games, today, 182) // 최근 약 6개월
-    const rivals = selectRivals(games, bundle.h2hList, bundle.userMap)
-    const chemistry = aggregatePartnerChemistry(games, me.gender)
-
-    // 경기 승패 기반 개인 레이팅 (온더플라이)
-    const personalRating = replayPersonalRatings(bundle.personalMatches, me.ntrp ?? null, (id) => bundle.userMap.get(id)?.ntrp)
+    const view = buildStatsView(bundle, me, today)
 
     // 타인에게는 행동 유도가 없다 — 남의 프로필에서 [경기 기록]을 눌러도 내 일이 아니다
     const emptyRecordHref = isSelf ? RECORD_PATH : undefined
@@ -112,42 +73,34 @@ export async function PersonalAnalyticsSection({ bundle, me, viewer = 'self' }: 
             </section>
 
             {/* NTRP 추세 — 핵심 가치(경기 결과로 움직이는 NTRP)라 전적 바로 아래 (경기가 있을 때) */}
-            {personalRating.history.length > 0 && (
-                <PersonalRatingTrendCard
-                    points={personalRating.history}
-                    provisional={personalRating.provisional}
-                />
+            {view.rating.history.length > 0 && (
+                <PersonalRatingTrendCard points={view.rating.history} provisional={view.rating.provisional} />
             )}
 
             {/* 내 승률 추이 + 경기 활동 히트맵 */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <WinRateTrendCard years={trendYears} />
-                <ActivityHourHeatmapCard weekly={weeklyHeatmap} monthly={monthlyHeatmap} />
+                <WinRateTrendCard years={view.trendYears} />
+                <ActivityHourHeatmapCard weekly={view.weeklyHeatmap} monthly={view.monthlyHeatmap} />
             </div>
 
             {/* 진단성 카드 4종 (라이벌 · 파트너 · NTRP 대비 · 강점약점) — 1행 4칸 */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 items-start">
-                <RivalAnalysisCard rivals={rivals} userMap={bundle.userMap} today={today} />
-                <PartnerChemistryCard partners={chemistry} userMap={bundle.userMap} />
-                <NtrpDifferentialCard ntrpStats={ntrpStats} />
-                <StrengthWeaknessCard diagnosis={diagnosis} />
+                <RivalAnalysisCard rivals={view.rivals} userMap={bundle.userMap} today={today} />
+                <PartnerChemistryCard partners={view.chemistry} userMap={bundle.userMap} />
+                <NtrpDifferentialCard ntrpStats={view.ntrpStats} />
+                <StrengthWeaknessCard diagnosis={view.diagnosis} />
             </div>
 
             {/* 코트 표면 · 상대 손잡이 · 복식 코트 성향 — 1행 3칸 */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
-                <SurfaceStatsCard surfaceStats={surfaceStats} />
-                <OpponentHandStatsCard handStats={opponentHandStats} />
-                <DoublesCourtStatsCard court={doublesCourtStats} />
+                <SurfaceStatsCard surfaceStats={view.surfaceStats} />
+                <OpponentHandStatsCard handStats={view.opponentHandStats} />
+                <DoublesCourtStatsCard court={view.doublesCourtStats} />
             </div>
 
             {/* 1:1 맞대결 비교 */}
             <Suspense>
-                <HeadToHeadCard
-                    h2hList={bundle.h2hList}
-                    bundle={games}
-                    userId={me.id}
-                    userMap={bundle.userMap}
-                />
+                <HeadToHeadCard h2hList={bundle.h2hList} bundle={view.games} userId={me.id} userMap={bundle.userMap} />
             </Suspense>
         </div>
     )

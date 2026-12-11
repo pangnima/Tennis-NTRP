@@ -165,7 +165,7 @@ Client Component (read)  → lib/supabase/client.ts — RLS로 보호된 read-on
 
 ## 코딩 규칙
 - TypeScript strict, `any` 금지. named export만(Next 규약 파일 제외). 파일 kebab-case, 컴포넌트 PascalCase
-- 컴포넌트 100줄 이내(길면 분리), shadcn/ui 우선
+- 컴포넌트는 100줄 안팎 — **150줄을 넘으면 나눈다**(몇 줄 넘는다고 쪼개 파일과 prop만 늘리지 않는다. 계산이 길면 `lib/`의 순수 함수로 뺀다). shadcn/ui 우선
 - **화면 규칙은 `docs/design-system.md` 하나**(색·크기·글자·버튼·칸·칩·팝업·피드백·목록). 요약:
   - **색은 역할 이름만** — hex는 `globals.css`의 L1 팔레트(`--palette-*`)에만, 컴포넌트는 L2 역할(`primary`·`spot-solid`·`self`·`selected`·`win`…)·L3 도메인(`match-*`·`surface-*`·`tier-*`)만 쓴다. Tailwind 팔레트·`bg-[#hex]`·`dark:` 분기·`cat-N` 금지(`colors.test.ts`). 「내 것」은 `self`, 「고른 것」은 `selected`/`selected-solid` — 지금 값이 `primary`·`spot`과 같아도 바꿔 쓰지 않는다
   - **글자색 두 단계** — 기본(`text-foreground`) = 값, 보조(`text-muted-foreground`) = 값이 아닌 것. 위계는 굵기로, 알파·`opacity`로 흐리지 않는다

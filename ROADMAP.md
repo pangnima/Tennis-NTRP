@@ -35,7 +35,7 @@
 - [x] 2 죽은 코드 걷기(12-11) — `ui/badge.tsx` · 안 쓰는 export(`isSettlementOpen` 등) · 닿지 않는 분기(`canEditGame`의 match 인자 · 탭 숫자 뱃지 · 수정 폼의 매칭 분기) · `callRpc` 사본 · 낡은 주석 · 옛 정산 마감(「다시 열기」)
 - [ ] 3 메일 스위치의 꺼짐 분기 걷기(`AUTH_MAIL_ENABLED`) — **운영에서 메일을 받아 본 뒤에**
 - [x] 4 다세트 모양 걷기(12-11) — 「역전」 진단·늘 0인 `setsWon` 삭제 · 상대 전적 라벨 「득점·실점·득실」 · explode 층을 `toPersonalMatch`에 합침(승패 변환은 `outcomeOf` 하나) · 보드 `scores[]` → `score` · 수정 폼 `useGameScore`. DB의 `sets`는 그대로. 전후 dev 전 회원 `personal_ntrp` 동일 확인
-- [ ] 5 작은 과설계 정리 — 예시 카드 고르기 · 규칙 지킴이 테스트 · 중복 도우미 · 100줄 규칙 손보기
+- [x] 5 작은 과설계 정리(12-11) — 예시 카드 고정 목록(`pick.ts` 삭제) · 규칙 지킴이 테스트(공용 파일 순회 `design/testing/source-files.ts` · import 금지는 ESLint) · `PlayerStats` → `WinLoss` · `seatCount`·`GamePlayerInput` · `uploadAvatar`·`resolveProfileImage`·`parseProfileBasics` · `TOUCH_Y` 상수 하나 · 통계 집계 `buildStatsView` · 크기 규칙 「100줄 안팎, 150줄 넘으면 나눈다」. 하지 않은 것: 티어 예시 두 벌(각 5줄·배치가 달라 그대로) · `match-member-row.tsx`(108줄 — 새 규칙 안)
 - [ ] 6 DB 잔재(선택) — `close_match_settlement` 삭제(앱 먼저 → DB)
 - 그대로 두기로 한 것: 보드의 병합 로직 · 자동 대진표 · 앱↔DB 거울 술어 · OG 색 거울 · 카카오 자리. 통계 카드의 가짓수(코드 3,700줄)는 제품 결정이라 따로 논의
 
