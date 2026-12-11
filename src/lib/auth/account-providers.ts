@@ -71,6 +71,22 @@ export function authProviders(signals: ProviderSignals): string[] {
     return [...new Set(merged)]
 }
 
+/**
+ * 소셜 로그인이 **아이디(비밀번호) 계정에 붙었는가** — 소셜 콜백이 이 로그인을 거절할지 가른다(12-11, 오너 결정 B).
+ *
+ * 가입 때 이메일을 확인하지 않아 Supabase는 모든 이메일을 「확인됨」으로 둔다. 그래서 남의 이메일로 아이디 가입을 해 두면,
+ * 그 이메일 주인의 구글 로그인이 그 계정에 **자동으로 합쳐진다**(Supabase 자동 연결 — 미확인 계정이면 비밀번호를 지우지만
+ * 우리 계정은 모두 확인됨이다). 주인은 남이 만든 계정 안으로, 만든 사람은 아이디로 같은 계정에 들어온다.
+ * 우리 서비스에는 두 로그인을 잇는 기능이 없으므로 「비밀번호 계정 + 소셜」은 정상 경로로 생기지 않는다 — 보이면 거절한다.
+ *
+ * ⚠ `hasPasswordIdentity`와 달리 **신호가 없으면 false**다(fail-open이 반대 방향 — 모르면 막지 않는다. 콜백 직후의
+ * `getUser()`는 identities를 늘 싣는다).
+ */
+export function isSocialOnPasswordAccount(signals: ProviderSignals): boolean {
+    const providers = authProviders(signals)
+    return providers.includes(PASSWORD_PROVIDER) && providers.some((p) => p !== PASSWORD_PROVIDER)
+}
+
 /** 비밀번호로 로그인할 수 있는 계정인가. 신호가 없으면 true(위 fail-open 주석 참고) */
 export function hasPasswordIdentity(signals: ProviderSignals): boolean {
     const providers = authProviders(signals)

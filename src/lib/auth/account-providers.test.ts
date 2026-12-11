@@ -1,8 +1,29 @@
 import { describe, expect, it } from 'vitest'
 import {
-    authProviders, enabledSocialProviders, hasPasswordIdentity, isEnabledSocialProvider, providesRealName,
+    authProviders, enabledSocialProviders, hasPasswordIdentity, isEnabledSocialProvider, isSocialOnPasswordAccount, providesRealName,
     SOCIAL_PROVIDERS, socialProviderLabel,
 } from './account-providers'
+
+describe('isSocialOnPasswordAccount — 소셜 콜백이 거절할 로그인(12-11)', () => {
+    it('아이디 계정에 구글이 붙었으면 거절 대상 — 두 신호 어느 쪽으로 와도', () => {
+        expect(isSocialOnPasswordAccount({ identities: [{ provider: 'email' }, { provider: 'google' }] })).toBe(true)
+        expect(isSocialOnPasswordAccount({ providers: ['email', 'google'] })).toBe(true)
+        expect(isSocialOnPasswordAccount({ identities: [{ provider: 'google' }], providers: ['email'] })).toBe(true)
+    })
+
+    it('구글 전용 계정은 통과한다', () => {
+        expect(isSocialOnPasswordAccount({ identities: [{ provider: 'google' }], providers: ['google'] })).toBe(false)
+    })
+
+    it('아이디 전용 계정은 소셜이 아니다', () => {
+        expect(isSocialOnPasswordAccount({ providers: ['email'] })).toBe(false)
+    })
+
+    it('신호가 없으면 막지 않는다 — hasPasswordIdentity와 반대 방향', () => {
+        expect(isSocialOnPasswordAccount({})).toBe(false)
+        expect(isSocialOnPasswordAccount({ identities: null, providers: null })).toBe(false)
+    })
+})
 
 describe('hasPasswordIdentity — 비밀번호 변경 폼을 내보일지 가르는 술어', () => {
     it('구글 전용 계정은 비밀번호가 없다 (app_metadata 실측 모양)', () => {

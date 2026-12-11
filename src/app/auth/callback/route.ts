@@ -7,7 +7,8 @@ import { type NextRequest } from 'next/server'
 
 import { createClient } from '@/lib/supabase/server'
 import { isSafeNext } from '@/lib/auth/safe-next'
-import { DELETED_ERROR_PARAM, OAUTH_ERROR_PARAM } from '@/lib/auth/auth-error-messages'
+import { isSocialOnPasswordAccount } from '@/lib/auth/account-providers'
+import { DELETED_ERROR_PARAM, ID_ACCOUNT_ERROR_PARAM, OAUTH_ERROR_PARAM } from '@/lib/auth/auth-error-messages'
 import { redirectTo } from '@/lib/auth/route-redirect'
 import { HOME_PATH } from '@/lib/nav-items'
 import { PROFILE_ONBOARDING_PATH } from '@/lib/profile/onboarding-gate'
@@ -40,6 +41,14 @@ export async function GET(request: NextRequest) {
 
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return back(OAUTH_ERROR_PARAM)
+
+    // 아이디 계정에 붙은 소셜 로그인은 거절한다(12-11, 오너 결정 — 가입 이메일 확인 대신). 남의 이메일로 아이디 가입을
+    // 해 두면 그 이메일 주인의 구글 로그인이 그 계정에 자동으로 합쳐진다 — 주인을 남이 만든 계정 안으로 들이지 않는다.
+    // 매번 거절한다(처음 붙는 순간만이 아니다 — 한 번 붙은 identity는 남아 있다). 이유는 `isSocialOnPasswordAccount`
+    if (isSocialOnPasswordAccount({ identities: user.identities, providers: user.app_metadata?.providers })) {
+        await supabase.auth.signOut()
+        return back(ID_ACCOUNT_ERROR_PARAM)
+    }
 
     // 탈퇴 차단 — 0115부터 탈퇴는 로그인 계정까지 지우므로 평소에는 걸리지 않는다. 그 전에 탈퇴한 계정과,
     // 로그인 계정 삭제가 빠진 행을 위한 안전망이다. 이 검사가 없으면 익명화된 '탈퇴한 회원'이 그대로 로그인된다.

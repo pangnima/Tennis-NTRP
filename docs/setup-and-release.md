@@ -601,6 +601,109 @@ https://ntrp.me 에서:
 
 > 회원 탈퇴는 로그인 계정까지 지운다(0115). 탈퇴한 사람이 다시 가입하면 새 계정이고 예전 기록은 이어지지 않는다 — 되살려 달라는 문의에는 그렇게 답한다.
 
+---
+
+### 7.6 계정 메일 켜기 — `ntrp.me`에서 메일 보내기 (Resend)
+
+> 2026-12-11 작성 — **같은 날 1~8단계 완료**(dev에서 세 메일 수신 확인, 배포 전). 남은 것: 배포(9단계 가입 이메일 확인은 하지 않기로 — 오너 12-11, 콜백 거절로 대신). 할 일 목록은 `ROADMAP.md` 「도메인 산 날 — 계정 메일 켜기」.
+
+**왜 필요한가** — 지금은 메일을 보낼 수단이 없어 셋이 꺼져 있다: 비밀번호 찾기 · 아이디 찾기의 [메일로 전체 아이디 받기] · 내 정보의 [이메일 변경]. Supabase의 기본 메일은 팀원 주소로만 가고 시간당 몇 통뿐이라 실서비스에 쓸 수 없다. **Resend**(메일 발송 서비스, 무료 = 하루 100통·월 3,000통)를 Supabase에 붙인다. 코드는 준비돼 있고 마지막에 스위치 하나(`AUTH_MAIL_ENABLED`)만 켠다.
+
+**걸리는 시간**: 1~5단계 30분 + DNS 반영 대기(보통 몇 분, 길면 몇 시간). 순서를 지킨다 — 도메인 인증(3단계)이 끝나기 전에 Supabase에 넣으면 메일이 거절된다.
+
+**1. Resend 계정 만들기**
+- <https://resend.com> → [Sign up] → 구글 계정으로 가입해도 된다.
+
+**2. 도메인 추가**
+- 왼쪽 **Domains → [Add Domain]** → 이름 `ntrp.me`, 지역(Region)은 **Tokyo(ap-northeast-1)** — 한국에서 가장 가깝다.
+- **Records** 탭에 **DNS 레코드 표**가 나온다. 이 화면을 열어 둔다 — **화면 값이 정본**이다(아래는 12-11에 실제로 본 모양 — Resend가 바꿀 수 있다).
+
+  | 묶음 | 종류 | 이름(호스트) | 값 | 무엇 |
+  |---|---|---|---|---|
+  | DKIM | `TXT` | `resend._domainkey` | `p=MIGfMA0…AQAB`(긴 값 — 화면에는 중간이 `[…]`로 줄어 보인다. **복사 버튼으로 전체를**) | 「이 도메인이 보낸 메일이 맞다」는 서명 |
+  | SPF | `CNAME` | `rsend` | `rsend-apne1.forge.rmta.net` | 「이 서버가 보내도 된다」 |
+  | SPF | `CNAME` | `send` | `send.forge.rmta.net` | 〃 |
+  | DMARC | `TXT` | `_dmarc` | `v=DMARC1; p=none;` | 지메일·네이버가 스팸으로 보내지 않게 |
+
+  (예전 Resend는 SPF를 `MX`·`TXT`로 줬다 — 어느 쪽이든 화면에 나온 그대로 넣는다.) **Enable Sending**은 켠 채로, **Enable receiving**은 끈 채로 둔다(받는 메일은 쓰지 않는다).
+- **Configuration** 탭은 **건드리지 않는다**(12-11 화면): 「Enable tracking metrics」는 [Configure]를 눌러야 켜지는 것이라 그대로 두면 꺼져 있다(켜면 메일 속 링크가 추적 주소로 바뀌어 재설정 링크가 스팸처럼 보인다) · TLS는 `Opportunistic` 그대로(`Enforced`면 보안 연결을 못 하는 받는 서버에 메일이 안 간다) · 「Resend Forge: Pending」은 DNS가 인증되면 저절로 풀린다.
+
+**3. DNS에 레코드 넣기** — `ntrp.me`를 산 곳의 DNS 관리 화면(§7.4에서 Vercel용 `A`·`CNAME`을 넣은 그 화면)
+- 2단계 표의 줄마다 [레코드 추가](네 줄 — DMARC 포함). **값은 복사해서 붙인다**(한 글자만 달라도 인증이 안 된다).
+  - 이름 칸에 `rsend`·`send`·`resend._domainkey`·`_dmarc`만 적는다. 업체가 뒤에 `.ntrp.me`를 자동으로 붙인다 — `send.ntrp.me`라고 적으면 `send.ntrp.me.ntrp.me`가 되는 업체가 있다.
+  - CNAME 값 끝에 점(`.`)을 붙여야 받는 업체가 있다(`send.forge.rmta.net.`) — 저장이 거절되면 붙여 본다.
+- 이미 있는 `A`(`@`)·`CNAME`(`www`)는 건드리지 않는다. 네임서버도 바꾸지 않는다.
+- Resend Domains 화면으로 돌아가 **[Verify DNS Records]** → 줄마다 `Verified`(초록)가 될 때까지 기다린다. 한 시간이 넘어도 `Pending`이면 PowerShell에서 확인한다:
+  ```powershell
+  nslookup -type=TXT resend._domainkey.ntrp.me
+  nslookup -type=CNAME send.ntrp.me
+  nslookup -type=CNAME rsend.ntrp.me
+  nslookup -type=TXT _dmarc.ntrp.me
+  ```
+  값이 안 나오면 DNS 화면의 이름 칸을 다시 본다(위의 `.ntrp.me` 중복이 가장 흔하다).
+
+**4. API 키 만들기**
+- 왼쪽 **API Keys → [Create API Key]** → 이름 `supabase-prod`, 권한 **Sending access**, 도메인 `ntrp.me` → `re_…`로 시작하는 키가 **한 번만** 보인다. 바로 다음 단계에 붙여 넣는다(어디에도 저장하지 않는다 — 잃어버리면 새로 만든다).
+- 같은 방법으로 `supabase-dev` 키를 하나 더 만든다(나중에 한쪽만 끊을 수 있게).
+
+**5. Supabase에 SMTP 넣기 — prod·dev 각각**(`Tennis-NTRP-prod` 먼저, 그다음 `Tennis-NTRP-dev`)
+- **Authentication → Emails → SMTP Settings** → **Enable Custom SMTP** 켜기
+
+  | 칸 | 값 |
+  |---|---|
+  | Sender email | `noreply@ntrp.me` |
+  | Sender name | `ntrp.me` |
+  | Host | `smtp.resend.com` |
+  | Port | `465` |
+  | Username | `resend` |
+  | Password | 4단계의 키(prod에는 `supabase-prod`, dev에는 `supabase-dev`) |
+
+- [Save]. 저장하면 **Authentication → Rate Limits**의 이메일 발송 한도를 고칠 수 있다 — 시간당 **30**으로(Resend 무료의 하루 100통 안쪽).
+
+**6. 메일 문구 — 두 프로젝트 각각 Authentication → Emails → Templates**
+- **Reset Password**
+  - Subject: `[ntrp.me] 아이디 확인·비밀번호 재설정`
+  - Body(그대로 붙인다):
+    ```html
+    <h2>ntrp.me 아이디 확인·비밀번호 재설정</h2>
+    <p>아래 버튼을 누르면 아이디를 확인하고 새 비밀번호를 정할 수 있습니다. 링크는 한 번만, 1시간 안에 쓸 수 있습니다.</p>
+    <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery">아이디 확인·비밀번호 재설정</a></p>
+    <p>요청하지 않았다면 이 메일을 무시하세요. 비밀번호는 바뀌지 않습니다.</p>
+    ```
+- **Change Email Address**
+  - Subject: `[ntrp.me] 이메일 변경 확인`
+  - Body:
+    ```html
+    <h2>ntrp.me 이메일 변경 확인</h2>
+    <p>계정의 이메일을 {{ .NewEmail }}(으)로 바꾸려면 아래 버튼을 누르세요.</p>
+    <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change">이메일 변경 확인</a></p>
+    <p>요청하지 않았다면 이 메일을 무시하세요.</p>
+    ```
+- 같은 화면의 보안 알림(Security notifications)에서 **Password changed**를 켠다(비밀번호가 바뀌면 본인에게 알림).
+- ⚠ 링크는 반드시 `{{ .SiteURL }}/auth/confirm?token_hash=…` 모양이다. 기본 템플릿의 `{{ .ConfirmationURL }}`을 그대로 두면 앱의 `/auth/confirm`을 거치지 않아 재설정 화면이 열리지 않는다.
+
+**7. 그 밖의 Supabase 설정 — 두 프로젝트 각각**
+- **Authentication → Providers → Email → Secure email change 끄기** — 켜 두면 옛 주소로도 확인 메일이 가서, 오타 난 주소를 고치려는 사람(옛 주소를 못 받는 사람)이 바꾸지 못한다.
+- **Authentication → URL Configuration → Site URL** — prod = `https://ntrp.me`, dev = `http://localhost:3000`(템플릿의 `{{ .SiteURL }}`이 이 값이다. dev 값이 운영 주소면 dev에서 보낸 메일이 운영 사이트로 간다).
+
+**8. 스위치 켜기 — 여기부터는 Claude에게 맡긴다**(「메일 켜기 8단계 해 줘」)
+- `src/lib/auth/auth-mail-mode.ts`의 `AUTH_MAIL_ENABLED = true` → 로컬(dev DB)에서 비밀번호 찾기로 내 지메일·네이버 메일에 실제로 오는지 → 스팸함이 아닌지 → 링크를 눌러 `/reset-password`가 아이디와 새 비밀번호 칸을 보이는지 → 이메일 변경 확인 메일(11-30에 확인 못 한 것) → E2E A3.8 · A4.5 · A6.7b.
+- 함께 고칠 것: 운영자 문의 카드(`PasswordResetContactNotice`)를 「메일이 오지 않으면 운영자에게 문의」 한 줄로 · 개인정보처리방침의 처리 위탁·국외 이전에 Resend(미국) 추가(문구는 오너 확인, 시행 7일 전 공지).
+- 릴리스는 §6 순서대로(DB 변경 없음).
+
+**9. 가입 이메일 확인 — 켜지 않는다**(오너 결정 12-11)
+- Supabase의 **Confirm email은 dev·prod 모두 꺼 둔다.** 가입은 지금처럼 한 번에 끝난다.
+- 그 대신 코드가 「아이디 계정에 붙은 구글 로그인」을 거절한다(`/auth/callback` — `ROADMAP.md` 같은 절). 그래서 Confirm email을 켜지 않아도 남의 이메일로 만든 계정에 진짜 주인이 끌려 들어가지 않는다.
+- 회원이 「구글로는 로그인할 수 없습니다」 안내를 보고 「가입한 적이 없다」고 문의하면: 그 이메일의 아이디 계정은 남이 만든 것이다. 대시보드(Authentication → Users)에서 그 계정을 확인하고, 운영자 판단으로 지운다(기록이 있으면 먼저 오너가 판단).
+
+**잘 안 될 때**
+| 증상 | 볼 곳 |
+|---|---|
+| 메일이 아예 안 온다 | Supabase **Logs → Auth**에서 `mail_from`·오류 문구 / Resend **Emails** 목록에 보낸 기록이 있는지(없으면 SMTP 값, 있으면 받는 쪽 스팸함) |
+| Resend에 `Bounced` | 받는 주소 오타 |
+| 지메일 스팸함으로 간다 | DMARC 줄이 있는지(3단계), Resend의 추적이 꺼졌는지(2단계) |
+| 링크를 누르면 로그인 화면으로 | 템플릿 링크가 `{{ .ConfirmationURL }}`인지(6단계) · Site URL(7단계) · 링크가 1시간이 지났는지 |
+
 ## 8. 문제 해결
 
 | 증상 | 원인 | 해결 |
