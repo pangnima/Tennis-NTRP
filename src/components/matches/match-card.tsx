@@ -86,6 +86,6 @@ export function MatchCard({ match, showJoined = true }: Props) {
 
     const passwordEntry = !match.isListed && !match.joined && !match.confirmedAt && !match.closedAt
     return passwordEntry
-        ? <PrivateMatchLink matchId={match.id} hostName={hostLabel(match.hostNickname, match.hostName)} title={title} className={className}>{body}</PrivateMatchLink>
+        ? <PrivateMatchLink matchId={match.id} hostId={match.hostNickname ? match.hostId : undefined} hostName={hostLabel(match.hostNickname, match.hostName)} title={title} className={className}>{body}</PrivateMatchLink>
         : <Link href={`/matches/${match.id}`} className={className}>{body}</Link>
 }

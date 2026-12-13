@@ -4,6 +4,7 @@ import { LinkTabs } from '@/components/common/link-tabs'
 import { PageContainer } from '@/components/common/page-container'
 import { MemberProfileHeader } from '@/components/profile/member-profile-header'
 import { PersonalAnalyticsSection } from '@/components/profile/personal-analytics-section'
+import { ProfilePeerActions } from '@/components/profile/profile-peer-actions'
 import type { ProfileSummary } from '@/components/profile/profile-summary-row'
 import { WeakPasswordNotice } from '@/components/profile/weak-password-notice'
 import { StatsQuadGrid } from '@/components/stats/stats-quad-grid'
@@ -14,6 +15,7 @@ import { TYPO } from '@/lib/design/tokens'
 import { milestoneText, nextMilestone } from '@/lib/games/milestones'
 import { NAV_LABEL, statsHref } from '@/lib/nav-items'
 import { fetchAnalyticsBundle } from '@/lib/queries/analytics'
+import { fetchIsBlockedByMe } from '@/lib/queries/blocks'
 import { fetchUserById } from '@/lib/queries/users'
 import { replayPersonalRatings } from '@/lib/rating/personal-rating'
 import { combineWinLoss, EMPTY_WIN_LOSS } from '@/lib/stats'
@@ -61,6 +63,10 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
     if (!target) notFound()
 
     const isSelf = authUser.id === userId
+    // 남의 프로필의 [쪽지]·[차단] — 내가 한 차단만 안다(상대가 나를 차단했는지는 보내 봐야 안다)
+    const peerActions = isSelf || target.deletedAt
+        ? undefined
+        : <ProfilePeerActions userId={target.id} name={target.nickname || target.name} blocked={await fetchIsBlockedByMe(target.id)} messageOpen={target.messageOpen} />
 
     // 탈퇴한 회원의 URL — 익명화된 행이라 통계도 메타도 없다. 헤더만 배지와 함께 그린다
     if (target.deletedAt) {
@@ -75,7 +81,7 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
     if (!isSelf && target.statsHidden) {
         return (
             <PageContainer>
-                <MemberProfileHeader user={target} />
+                <MemberProfileHeader user={target} actions={peerActions} />
                 <StatsQuadGrid
                     gender={target.gender}
                     singles={EMPTY_WIN_LOSS}
@@ -117,6 +123,7 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
                     personalRating={personalRating}
                     self={isSelf}
                     milestone={isSelf && milestone ? milestoneText(milestone) : undefined}
+                    actions={peerActions}
                 />
             </div>
             {isSelf && notice === WEAK_PASSWORD_NOTICE && <WeakPasswordNotice />}

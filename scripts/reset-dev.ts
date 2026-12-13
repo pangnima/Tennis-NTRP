@@ -84,6 +84,11 @@ async function main() {
     await must('수정 기록', admin.from('game_edits').delete().not('id', 'is', null))
     await must('게임', admin.from('games').delete().not('id', 'is', null))
     await must('매칭', admin.from('matches').delete().not('id', 'is', null))
+    // 커뮤니티 · 쪽지 · 신고(0125~0128) — 본문·댓글·비밀번호·쪽지·읽음은 cascade로 함께 지워진다
+    await must('신고', admin.from('reports').delete().not('id', 'is', null))
+    await must('글', admin.from('posts').delete().not('id', 'is', null))
+    await must('대화', admin.from('conversations').delete().not('id', 'is', null))
+    await must('차단', admin.from('user_blocks').delete().not('blocker_id', 'is', null))
     await must('코트 별칭', admin.from('court_aliases').delete().neq('key', ''))
     await must('코트', admin.from('courts').delete().not('id', 'is', null))
 

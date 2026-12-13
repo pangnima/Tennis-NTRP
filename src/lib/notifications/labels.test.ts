@@ -54,6 +54,14 @@ describe('링크와 매칭 한 줄', () => {
         expect(notificationHref({ matchId: null })).toBe('/games')
     })
 
+    it('글·쪽지 알림은 매칭이 없다 — 글은 payload.postId의 댓글 자리, 쪽지는 보낸 사람과의 대화', () => {
+        expect(notificationHref({ matchId: null, type: 'post_commented', payload: { postId: 'p1' } })).toBe('/community/p1#comments')
+        expect(notificationHref({ matchId: null, type: 'post_commented', payload: {} })).toBe('/community')
+        expect(notificationHref({ matchId: null, type: 'message_received', payload: {}, actorUserId: 'u2' })).toBe('/messages/u2')
+        expect(notificationHref({ matchId: null, type: 'message_received', payload: {}, actorUserId: null })).toBe('/messages')
+        expect(notificationTitleLine({ postTitle: '토요일 대타 구합니다' })).toBe('토요일 대타 구합니다')
+    })
+
     it('스냅샷이 있으면 일시 · 코트 · 종목 한 줄, 없으면 null', () => {
         expect(notificationTitleLine(SNAPSHOT)).toContain('10:00~12:00')
         expect(notificationTitleLine({})).toBeNull()

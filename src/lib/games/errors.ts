@@ -75,6 +75,30 @@ export const GAME_ERROR_MESSAGES: ReadonlyArray<ErrorMapEntry> = [
     ['alias_is_official', '공식 명칭 자신은 뺄 수 없습니다. 이름을 바꾸려면 [이름 바꾸기]를 쓰세요.'],
     ['too_many_names', '한 번에 50개까지 합칠 수 있습니다.'],
     ['protected_column', '바꿀 수 없는 정보입니다.'],
+    // 커뮤니티(0126)
+    ['invalid_post_category', '말머리를 다시 골라 주세요.'],
+    ['invalid_post_title', '제목을 1~60자로 적어 주세요.'],
+    ['invalid_post_body', '내용을 1~4,000자로 적어 주세요.'],
+    ['post_match_not_allowed', '내가 호스트인 확정 전 매칭만 「대타 구함」·「인원 모집」 글에 붙일 수 있습니다.'],
+    ['post_secret_not_allowed', '공지는 비밀글로 쓸 수 없습니다.'],
+    ['post_not_found', '없는 글입니다. 삭제됐거나 볼 수 없는 글입니다.'],
+    ['not_post_owner', '글쓴이만 할 수 있습니다.'],
+    ['post_hidden', '운영자가 숨긴 글이라 바꿀 수 없습니다.'],
+    ['not_post_comment_owner', '쓴 사람만 지울 수 있습니다.'],
+    // 차단(0125) · 쪽지(0127) · 신고(0128)
+    ['cannot_block_self', '나 자신은 차단할 수 없습니다.'],
+    ['block_target_not_found', '찾을 수 없는 회원입니다.'],
+    ['cannot_message_self', '나에게는 쪽지를 보낼 수 없습니다.'],
+    ['invalid_message', '쪽지를 1~1,000자로 적어 주세요.'],
+    ['message_not_allowed', '이 회원에게는 쪽지를 보낼 수 없습니다.'],
+    ['message_disabled_self', '「쪽지 받기」를 꺼 두어 쪽지를 보낼 수 없습니다. 내 정보에서 켜 주세요.'],
+    ['message_awaiting_reply', '답장을 받기 전에는 세 통까지 보낼 수 있습니다.'],
+    ['report_target_not_found', '이미 지워졌거나 볼 수 없는 글입니다.'],
+    ['cannot_report_self', '내가 쓴 글은 신고할 수 없습니다.'],
+    ['invalid_report_reason', '신고 사유를 골라 주세요.'],
+    ['invalid_report_note', '신고 내용은 300자까지 적을 수 있습니다.'],
+    ['report_not_found', '이미 처리된 신고입니다. 새로고침해 주세요.'],
+    ['invalid_report_action', '처리할 수 없는 요청입니다.'],
 ]
 
 export function gameErrorMessage(message: string, fallback: string): string {

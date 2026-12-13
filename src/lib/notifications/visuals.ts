@@ -1,6 +1,6 @@
 import {
     Bell, CalendarCheck, CalendarClock, CalendarX, ClipboardList, ClipboardPen, DoorOpen, Hand, MailPlus,
-    MessageCircle, Trash2, UserRoundCheck, UserRoundMinus, UserRoundPlus, UserRoundX,
+    Mail, MessageCircle, MessageSquareText, Trash2, UserRoundCheck, UserRoundMinus, UserRoundPlus, UserRoundX,
 } from 'lucide-react'
 
 import type { EventVisual } from '@/lib/design/event-visual'
@@ -27,6 +27,8 @@ const VISUAL: Record<Exclude<NotificationType, 'match_settlement'>, EventVisual>
     match_commented: { icon: MessageCircle, tone: 'neutral' },
     game_recorded: { icon: ClipboardList, tone: 'neutral' },
     game_updated: { icon: ClipboardPen, tone: 'neutral' },
+    post_commented: { icon: MessageSquareText, tone: 'neutral' },
+    message_received: { icon: Mail, tone: 'attention' },
 }
 
 /** 모르는 타입(배포 순서가 어긋난 순간의 새 타입) — 화면을 깨지 않고 종으로 둔다 */

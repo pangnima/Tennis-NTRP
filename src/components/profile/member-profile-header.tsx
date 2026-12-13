@@ -15,6 +15,7 @@ import { CARD_BASE } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
 import type { RecentFormResult } from '@/lib/analytics/form'
 import type { User } from '@/types'
+import type { ReactNode } from 'react'
 
 type Props = {
     user: User
@@ -28,11 +29,13 @@ type Props = {
     self?: boolean
     /** 막 시작한 본인의 다음 목표 한 줄(「랭킹까지 2게임 남았습니다」) — 티어 막대 아래 */
     milestone?: string
+    /** NTRP 칩 옆의 행동 자리 — 남의 프로필의 [쪽지]·[차단] */
+    actions?: ReactNode
 }
 
 const handLabel: Record<User['dominantHand'], string> = { right: `${HAND_LABEL.right}잡이`, left: `${HAND_LABEL.left}잡이` }
 
-export function MemberProfileHeader({ user, summary, recentForm, personalRating, self = false, milestone }: Props) {
+export function MemberProfileHeader({ user, summary, recentForm, personalRating, self = false, milestone, actions }: Props) {
     const tier = personalRating ? tierOfRung(personalRating.rung) : null
     // 0게임이면 빈 승률 링(「–」·승 0 패 0)과 '0 게임' 줄을 그리지 않는다 — 본인에게는 안내 + CTA 하나
     const noGames = !!summary && summary.wins + summary.losses + summary.draws === 0
@@ -80,9 +83,12 @@ export function MemberProfileHeader({ user, summary, recentForm, personalRating,
                             </div>
                         </div>
                         {!user.deletedAt && (
-                            <span className={chipClass({ className: `${CHIP_NEUTRAL} tabular-nums` })}>
-                                NTRP {ntrpDisplay}
-                            </span>
+                            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                                <span className={chipClass({ className: `${CHIP_NEUTRAL} tabular-nums` })}>
+                                    NTRP {ntrpDisplay}
+                                </span>
+                                {actions}
+                            </div>
                         )}
                     </div>
 

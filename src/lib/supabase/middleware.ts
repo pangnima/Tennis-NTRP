@@ -62,6 +62,8 @@ export async function updateSession(request: NextRequest) {
         path.startsWith('/games') ||
         path.startsWith('/record') ||
         path.startsWith('/ranking') ||
+        path.startsWith('/community') ||
+        path.startsWith('/messages') ||
         path.startsWith('/admin') ||
         path.startsWith('/onboarding')
     if (isMainRoute && !user) {

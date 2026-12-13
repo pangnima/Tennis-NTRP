@@ -1,0 +1,100 @@
+import { redirect } from 'next/navigation'
+
+import { ActionButton } from '@/components/common/action-button'
+import { DeletedBadge } from '@/components/common/deleted-badge'
+import { EmptyState } from '@/components/common/empty-state'
+import { MemberAvatarLink, MemberName } from '@/components/common/member-identity'
+import { PageContainer } from '@/components/common/page-container'
+import { ReportButton } from '@/components/common/report-button'
+import { MessageBubble } from '@/components/messages/message-bubble'
+import { MessageForm } from '@/components/messages/message-form'
+import { ThreadReadMarker } from '@/components/messages/thread-read-marker'
+import { BlockButton } from '@/components/profile/block-button'
+import { CARD_BASE, TYPO } from '@/lib/design/tokens'
+import { fetchMessageDraft } from '@/lib/messages/context'
+import { MESSAGES_PAGE } from '@/lib/messages/message'
+import { MESSAGES_PATH, NAV_LABEL } from '@/lib/nav-items'
+import { fetchIsBlockedByMe } from '@/lib/queries/blocks'
+import { fetchConversation, fetchMessagePeer } from '@/lib/queries/messages'
+import { fetchUserById } from '@/lib/queries/users'
+import { createClient } from '@/lib/supabase/server'
+import { cn } from '@/lib/utils'
+
+export const metadata = { title: NAV_LABEL.messages }
+
+type Props = { params: Promise<{ userId: string }>; searchParams: Promise<{ post?: string; match?: string; n?: string }> }
+
+const WIDTH = 'mx-auto w-full max-w-3xl space-y-4'
+
+/** 입력 칸 자리의 안내 — 보낼 수 없는 이유를 미리 말한다(차단당했는지는 말하지 않는다 — 보내 보면 같은 한마디로 거절된다) */
+function closedReason(peer: { deleted: boolean; messageOpen: boolean }, blocked: boolean, myOpen: boolean): string | null {
+    if (peer.deleted) return '탈퇴한 회원에게는 쪽지를 보낼 수 없습니다.'
+    if (blocked) return '차단한 회원입니다. 차단을 풀면 쪽지를 보낼 수 있습니다.'
+    if (!myOpen) return '「쪽지 받기」를 꺼 두어 쪽지를 보낼 수 없습니다. 내 정보에서 켤 수 있습니다.'
+    return peer.messageOpen ? null : '쪽지를 받지 않는 회원입니다.'
+}
+
+/**
+ * 한 상대와의 쪽지 — 머리(상대 — 아바타는 통계로, 이름은 메뉴 · [차단]) → 오래된 순 쪽지 → 맨 아래 입력. 실시간이 아니다(새로 그릴 때 읽는다).
+ * 열면 읽음이 된다(`ThreadReadMarker`). `?post=`·`?match=`로 넘어오면 입력 칸에 초안이 채워진다.
+ */
+export default async function MessageThreadPage({ params, searchParams }: Props) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) redirect('/login')
+
+    const [{ userId: peerId }, query] = await Promise.all([params, searchParams])
+    if (peerId === user.id) redirect(MESSAGES_PATH)
+    const shown = Math.max(MESSAGES_PAGE, Math.min(Number(query.n) || MESSAGES_PAGE, 1000))
+    const [peer, me, blocked, { messages, total }, draft] = await Promise.all([
+        fetchMessagePeer(peerId), fetchUserById(user.id), fetchIsBlockedByMe(peerId),
+        fetchConversation(user.id, peerId, shown), fetchMessageDraft(peerId, { postId: query.post, matchId: query.match }),
+    ])
+    const back = <ActionButton href={MESSAGES_PATH} size="sm" variant="ghost">← {NAV_LABEL.messages}</ActionButton>
+
+    if (!peer) {
+        return <PageContainer><EmptyState size="md" title="없는 회원입니다" actions={<ActionButton href={MESSAGES_PATH} size="md" variant="outline">{NAV_LABEL.messages}함으로</ActionButton>} /></PageContainer>
+    }
+
+    const closed = closedReason(peer, blocked, me?.messageOpen ?? true)
+    const lastReceived = [...messages].reverse().find((m) => !m.mine)
+
+    return (
+        <PageContainer>
+            <div className={WIDTH}>
+                <div>{back}</div>
+                <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                        <MemberAvatarLink member={peer} size="md" />
+                        {/* 이름 메뉴는 「차단하기」 하나 — 이미 이 대화 안이라 「쪽지 보내기」가 없다. 차단한 상대는 글자만(푸는 손은 옆의 버튼) */}
+                        <h1 className="flex min-w-0">
+                            <MemberName member={peer} mine={false} messageHref={null} plain={blocked} className={TYPO.h3} />
+                        </h1>
+                        {peer.deleted && <DeletedBadge />}
+                    </div>
+                    {!peer.deleted && <BlockButton userId={peer.id} name={peer.label} blocked={blocked} />}
+                </header>
+
+                {total > messages.length && (
+                    <div className="flex justify-center">
+                        <ActionButton href={`/messages/${peer.id}?n=${shown + MESSAGES_PAGE}`} scroll={false} size="sm" variant="ghost">이전 쪽지 더 보기 · 남은 {total - messages.length}통</ActionButton>
+                    </div>
+                )}
+                {messages.length === 0
+                    ? <p className={cn(TYPO.body2Muted, 'py-6 text-center break-keep')}>아직 주고받은 쪽지가 없습니다.</p>
+                    : (
+                        <ul className="space-y-3">
+                            {messages.map((m) => (
+                                <MessageBubble key={m.id} message={m} actions={!m.mine && <ReportButton kind="message" targetId={m.id} />} />
+                            ))}
+                        </ul>
+                    )}
+
+                {closed
+                    ? <p className={cn(CARD_BASE, TYPO.body2Muted, 'p-4 break-keep')}>{closed}</p>
+                    : <MessageForm key={draft} toUserId={peer.id} draft={draft} />}
+            </div>
+            {lastReceived && <ThreadReadMarker peerId={peer.id} latest={lastReceived.createdAt} />}
+        </PageContainer>
+    )
+}

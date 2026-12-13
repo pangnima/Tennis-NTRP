@@ -1,7 +1,10 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { fetchBlockedMembers } from '@/lib/queries/blocks'
 import { ProfileSettingsForm } from '@/components/profile/profile-settings-form'
 import { AccountLoginCard } from '@/components/profile/account-login-card'
+import { BlockedMembersCard } from '@/components/profile/blocked-members-card'
+import { MessagePolicyCard } from '@/components/profile/message-policy-card'
 import { PayoutAccountCard } from '@/components/profile/payout-account-card'
 import { PasswordChangeForm } from '@/components/profile/password-change-form'
 import { SocialAccountNotice } from '@/components/profile/social-account-notice'
@@ -23,15 +26,16 @@ export default async function ProfileSettingsPage() {
     if (!user) redirect('/login')
 
     // 연락처·아이디는 컬럼 권한으로 가려져 있어(0110) 본인 것도 RPC로 읽는다
-    const [{ data: row }, { data: account }, { data: payout }] = await Promise.all([
+    const [{ data: row }, { data: account }, { data: payout }, blockedMembers] = await Promise.all([
         supabase
             .from('users')
-            .select('name, nickname, gender, dominant_hand, tennis_start_date, ntrp, racket_brand, racket_model, profile_image, stats_hidden, role')
+            .select('name, nickname, gender, dominant_hand, tennis_start_date, ntrp, racket_brand, racket_model, profile_image, stats_hidden, message_policy, role')
             .eq('id', user.id)
             .single(),
         supabase.rpc('get_my_account').maybeSingle(),
         // 정산 계좌(0120) — 정책 0개 테이블이라 본인 것도 RPC로만 읽는다
         supabase.rpc('get_my_payout_account').maybeSingle(),
+        fetchBlockedMembers(),
     ])
 
     if (!row) redirect('/login')
@@ -48,7 +52,7 @@ export default async function ProfileSettingsPage() {
             <PageHeader
                 className="mx-auto w-full max-w-2xl"
                 title="내 정보 수정"
-                description="닉네임, 휴대폰 번호, 주력 라켓, 프로필 사진, 통계 공개 여부, 정산 계좌를 수정하고 로그인 정보를 확인합니다."
+                description="닉네임, 휴대폰 번호, 주력 라켓, 프로필 사진, 통계 공개 여부, 정산 계좌, 쪽지 받기를 수정하고 로그인 정보를 확인합니다."
             />
             <div className="mx-auto w-full max-w-2xl space-y-6">
                 {/* 관리자 화면은 메뉴에 없다 — 관리자에게만 여기 한 줄(PC는 헤더 아바타, 모바일은 하단 탭이 이 화면으로 온다) */}
@@ -56,13 +60,18 @@ export default async function ProfileSettingsPage() {
                     <div className={cn(CARD_BASE, 'flex items-center justify-between gap-3 p-5 sm:p-6')}>
                         <div>
                             <h2 className={TYPO.h4}>관리자</h2>
-                            <p className={cn(TYPO.caption, 'mt-1 break-keep')}>사람들이 쓴 코트명을 정식 명칭으로 합칩니다.</p>
+                            <p className={cn(TYPO.caption, 'mt-1 break-keep')}>코트명을 정식 명칭으로 합치고, 신고된 글·댓글·쪽지를 처리합니다.</p>
                         </div>
-                        <ActionButton href="/admin/courts" size="sm">코트명 정리</ActionButton>
+                        <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                            <ActionButton href="/admin/courts" size="sm">코트명 정리</ActionButton>
+                            <ActionButton href="/admin/reports" size="sm">신고 관리</ActionButton>
+                        </div>
                     </div>
                 )}
                 <ProfileSettingsForm initialProfile={data} userId={user.id} />
                 <PayoutAccountCard initial={payout ? { bank: payout.bank, accountNumber: payout.account_number, holder: payout.holder } : null} />
+                <MessagePolicyCard initialOpen={data.message_policy !== 'none'} />
+                <BlockedMembersCard members={blockedMembers} />
                 <AccountLoginCard
                     loginId={account?.login_id ?? null} email={account?.email ?? user.email ?? null}
                     hasPassword={hasPassword} providerLabel={providerLabel}

@@ -8,7 +8,7 @@ const ALL_TEXT = [
 ]
 
 /** 바로가기가 가리킬 수 있는 화면 — 로그인 뒤의 실제 주소 */
-const KNOWN_PATHS = new Set(['/matches', '/matches/new', '/record', '/games', '/profile', '/ranking'])
+const KNOWN_PATHS = new Set(['/matches', '/matches/new', '/record', '/games', '/profile', '/ranking', '/community', '/messages'])
 
 describe('사용 가이드 문구', () => {
     it('절 id가 겹치지 않는다(목차 앵커)', () => {

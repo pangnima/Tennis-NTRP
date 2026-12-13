@@ -6,6 +6,7 @@ import { MobileTabBar } from '@/components/common/mobile-tab-bar'
 import { Sidebar } from '@/components/common/sidebar'
 import { SidebarProvider } from '@/components/common/sidebar-context'
 import { needsProfileOnboarding, PROFILE_ONBOARDING_PATH } from '@/lib/profile/onboarding-gate'
+import { fetchHasUnreadMessages } from '@/lib/queries/messages'
 import { fetchNotificationInbox } from '@/lib/queries/notifications'
 import { createClient } from '@/lib/supabase/server'
 
@@ -22,7 +23,9 @@ import { createClient } from '@/lib/supabase/server'
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
-    const inbox = user ? await fetchNotificationInbox(user.id) : null
+    const [inbox, unreadMessages] = user
+        ? await Promise.all([fetchNotificationInbox(user.id), fetchHasUnreadMessages()])
+        : [null, false]
 
     let userDisplay: { id: string; name: string; nickname: string; role: string; profileImage: string | null } | null = null
     if (user) {
@@ -51,7 +54,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
             <div className="flex h-dvh overflow-hidden bg-background">
                 <Sidebar userId={user?.id ?? null} />
                 <div className="flex flex-col flex-1 min-w-0">
-                    <Header userDisplay={userDisplay} userId={user?.id ?? null} inbox={inbox} />
+                    <Header userDisplay={userDisplay} userId={user?.id ?? null} inbox={inbox} unreadMessages={unreadMessages} />
                     {/* 스크롤 막대 자리를 늘 비워 둔다 — 짧아서 스크롤이 없는 화면(매칭 리스트)만 15px 넓어져 페이지를 오갈 때 본문이 흔들렸다(12-10) */}
                     <main id="main-content" tabIndex={-1} className={user ? 'relative flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] p-4 pb-7 outline-none md:p-6' : 'relative flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] p-4 outline-none md:p-6'}>
                         {children}

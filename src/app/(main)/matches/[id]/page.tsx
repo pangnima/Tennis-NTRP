@@ -121,7 +121,7 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
             )}
 
             {locked ? (
-                !confirmed && <MatchPasswordGate matchId={match.id} hostName={host?.name ?? '호스트'} closed={closed} />
+                !confirmed && <MatchPasswordGate matchId={match.id} hostName={host?.name ?? '호스트'} hostId={host && !host.deletedAt ? match.hostId : undefined} closed={closed} />
             ) : (
                 <>
                     {isHost && !confirmed && <MatchApplicationList matchId={match.id} applicants={applicants} full={full} />}

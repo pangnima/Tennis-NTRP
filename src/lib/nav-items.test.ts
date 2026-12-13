@@ -31,8 +31,8 @@ describe('메뉴 활성 판정 — 한 경로에 탭은 하나만 켜진다', ()
 })
 
 describe('사이드바 — 1뎁스', () => {
-    it('홈 · 매칭 리스트 · 경기 결과 · 통계 · 랭킹', () => {
-        expect(sideLabels).toEqual([NAV_LABEL.home, NAV_LABEL.matches, NAV_LABEL.games, NAV_LABEL.stats, NAV_LABEL.ranking])
+    it('홈 · 매칭 리스트 · 경기 결과 · 통계 · 랭킹 · 커뮤니티', () => {
+        expect(sideLabels).toEqual([NAV_LABEL.home, NAV_LABEL.matches, NAV_LABEL.games, NAV_LABEL.stats, NAV_LABEL.ranking, NAV_LABEL.community])
     })
 
     it('기록(CTA가 맡는다)과 내 정보(헤더·하단 탭이 맡는다)는 사이드바에 없다', () => {

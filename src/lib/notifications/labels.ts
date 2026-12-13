@@ -56,6 +56,9 @@ export const NOTIFICATION_LABEL: Record<NotificationType, (p: NotificationPayloa
     game_recorded: (p) => ({ title: '경기가 기록됐습니다', body: `${who(p)}님이 함께 뛴 경기를 기록했습니다. 스코어가 틀리면 직접 고칠 수 있습니다.` }),
     game_updated: (p) => ({ title: '경기가 수정됐습니다', body: `${who(p)}님이 경기 기록을 고쳤습니다. 확인해 주세요.` }),
     game_deleted: (p) => ({ title: '경기가 삭제됐습니다', body: `${who(p)}님이 경기 기록을 삭제했습니다.` }),
+    // 글마다 · 대화마다 안 읽은 알림 1건(0126·0127). 이름은 닉네임이다 — 게시판·쪽지는 함께 친 적 없는 사람도 닿는 자리
+    post_commented: (p) => ({ title: '내 글에 새 댓글', body: `${who(p, '회원')}님이 댓글을 남겼습니다.` }),
+    message_received: (p) => ({ title: '새 쪽지', body: `${who(p, '회원')}님이 쪽지를 보냈습니다.` }),
 }
 
 export function notificationLabel(n: Pick<Notification, 'type' | 'payload'>): NotificationLabel {
@@ -63,8 +66,9 @@ export function notificationLabel(n: Pick<Notification, 'type' | 'payload'>): No
     return NOTIFICATION_LABEL[n.type]?.(n.payload) ?? { title: '알림', body: '' }
 }
 
-/** 매칭 한 줄(12.05(토) 10:00~12:00 · 코트 · 남복) — 스냅샷에 날짜·종목이 있을 때만 */
+/** 매칭 한 줄(12.05(토) 10:00~12:00 · 코트 · 남복) — 스냅샷에 날짜·종목이 있을 때만. 글 알림은 그 글의 제목 */
 export function notificationTitleLine(p: NotificationPayload): string | null {
+    if (p.postTitle) return p.postTitle
     if (!p.playedAt || !p.matchType) return null
     return matchTitle({
         playedAt: p.playedAt,
@@ -75,8 +79,13 @@ export function notificationTitleLine(p: NotificationPayload): string | null {
     })
 }
 
-/** 눌렀을 때 갈 곳 — 매칭이 있으면 그 매칭(댓글·정산 알림은 그 자리), 없으면(직접 기록·삭제된 매칭) 내 경기 */
-export function notificationHref(n: Pick<Notification, 'matchId'> & Partial<Pick<Notification, 'type'>>): string {
+/**
+ * 눌렀을 때 갈 곳 — 매칭이 있으면 그 매칭(댓글·정산 알림은 그 자리), 없으면(직접 기록·삭제된 매칭) 내 경기.
+ * 글·쪽지 알림은 매칭이 없다 — 글은 `payload.postId`, 쪽지는 보낸 사람(`actorUserId`)과의 대화로 간다.
+ */
+export function notificationHref(n: Pick<Notification, 'matchId'> & Partial<Pick<Notification, 'type' | 'payload' | 'actorUserId'>>): string {
+    if (n.type === 'post_commented') return n.payload?.postId ? `/community/${n.payload.postId}#comments` : '/community'
+    if (n.type === 'message_received') return n.actorUserId ? `/messages/${n.actorUserId}` : '/messages'
     if (!n.matchId) return '/games'
     // 댓글 알림은 댓글 자리로 — 매칭 화면은 길다(명단·보드 아래)
     if (n.type === 'match_commented') return `/matches/${n.matchId}#comments`

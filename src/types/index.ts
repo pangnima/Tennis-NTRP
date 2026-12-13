@@ -14,6 +14,7 @@ export type User = {
     racketModel?: string      // 주력 라켓 모델명 (선택)
     createdAt: string
     statsHidden: boolean  // true면 승률·승무패를 타인에게 비공개
+    messageOpen: boolean  // 쪽지 받기(0127 — `message_policy`가 'none'이 아니면 true). 끄면 받지도 보내지도 않는다
     deletedAt?: string | null  // 탈퇴 시각(soft delete). 있으면 화면은 이름·메타·NTRP 대신 '탈퇴한 회원'과 배지만
 }
 
@@ -69,6 +70,8 @@ export const NOTIFICATION_TYPES = [
     'match_added', 'match_joined', 'match_left', 'match_confirmed', 'match_deleted', 'match_tomorrow',
     'match_applied', 'match_approved', 'match_declined', 'match_removed', 'match_commented', 'match_settlement',
     'game_recorded', 'game_updated', 'game_deleted',
+    // 커뮤니티 · 쪽지(0126·0127) — 매칭이 아니라 payload.postId · actorUserId가 갈 곳을 말한다
+    'post_commented', 'message_received',
 ] as const
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 
@@ -96,6 +99,9 @@ export type NotificationPayload = {
     event?: 'started' | 'paid'
     /** match_settlement — 1인당 금액(원) */
     amount?: number
+    /** post_commented — 댓글이 달린 내 글(0126). 제목은 스냅샷 */
+    postId?: string
+    postTitle?: string
 }
 
 export type Notification = {

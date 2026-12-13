@@ -8,6 +8,7 @@ import { BrandLogo } from '@/components/common/brand-logo'
 import { MobileNav } from '@/components/common/mobile-nav'
 import { useSidebar } from '@/components/common/sidebar-context'
 import { UserAvatar } from '@/components/common/user-avatar'
+import { MessageIconLink } from '@/components/messages/message-icon-link'
 import { NotificationBell } from '@/components/notifications/notification-bell'
 import { chipClass, CHIP_ATTENTION } from '@/components/common/chip-class'
 import { logoutAction } from '@/lib/actions/auth'
@@ -17,14 +18,15 @@ import type { NotificationInbox } from '@/lib/queries/notifications'
 
 type UserDisplay = { id: string; name: string; nickname: string; role: string; profileImage?: string | null }
 
-type HeaderProps = { userDisplay?: UserDisplay | null; userId?: string | null; inbox?: NotificationInbox | null }
+type HeaderProps = { userDisplay?: UserDisplay | null; userId?: string | null; inbox?: NotificationInbox | null; unreadMessages?: boolean }
 
 /**
- * 전역 헤더 — 모바일: 서랍 · 가운데 로고 · 알림 종 / PC: 사이드바 토글 · 알림 종 · 내 정보 · 로그아웃.
+ * 전역 헤더 — 모바일: 서랍 · 가운데 로고 · 쪽지 · 알림 종 / PC: 사이드바 토글 · 쪽지 · 알림 종 · 내 정보 · 로그아웃.
+ * 쪽지 아이콘은 안 읽은 쪽지가 있으면 점을 단다(숫자가 아니다).
  * 모바일의 로그아웃은 서랍으로 갔다(종 옆에서 잘못 누르기 쉬웠다). 「내 정보」는 PC에서 여기 아바타가,
  * 모바일에서는 하단 탭이 맡는다(PC 사이드바에는 없다).
  */
-export function Header({ userDisplay = null, userId = null, inbox = null }: HeaderProps) {
+export function Header({ userDisplay = null, userId = null, inbox = null, unreadMessages = false }: HeaderProps) {
     const { collapsed, toggle } = useSidebar()
 
     return (
@@ -52,6 +54,7 @@ export function Header({ userDisplay = null, userId = null, inbox = null }: Head
             <nav className="flex items-center gap-2">
                 {userDisplay ? (
                     <>
+                        <MessageIconLink unread={unreadMessages} />
                         {inbox && <NotificationBell inbox={inbox} />}
                         <Link href={SETTINGS_PATH} className="hidden md:flex items-center gap-2 hover:opacity-80 transition-opacity">
                             <UserAvatar size="sm" name={userDisplay.name} nickname={userDisplay.nickname} image={userDisplay.profileImage} userId={userId} />

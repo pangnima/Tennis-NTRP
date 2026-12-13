@@ -154,23 +154,55 @@ export async function fetchMatchList(viewerId: string, filter: 'all' | 'mine'): 
     const { data: applied } = await supabase.from('match_applications').select('match_id').eq('user_id', viewerId)
     const appliedIds = new Set((applied ?? []).map((r) => r.match_id))
 
-    const base = supabase
-        .from('matches')
-        .select('*, host:users!matches_host_id_fkey(name, nickname, deleted_at), members:match_members(count), guests:match_guests(count)')
+    const base = supabase.from('matches').select(MATCH_LIST_COLUMNS)
     const query = filter === 'mine'
         ? base.in('id', [...myIds]).order('played_at', { ascending: false })
         : base.gte('played_at', dayBefore(todayIsoKst())).order('played_at').order('played_time', { nullsFirst: true })
     const { data } = await query.limit(100)
-    return (data ?? []).map((row) => ({
+    return (data ?? []).map((row) => toMatchListItem(row, viewerId, myIds.has(row.id), appliedIds.has(row.id)))
+}
+
+const MATCH_LIST_COLUMNS = '*, host:users!matches_host_id_fkey(name, nickname, deleted_at), members:match_members(count), guests:match_guests(count)'
+
+type MatchListRow = Parameters<typeof mapMatchRow>[0] & {
+    host: { name: string; nickname: string | null; deleted_at: string | null } | null
+    members: { count: number }[]
+    guests: { count: number }[]
+}
+
+/** 목록 한 줄 — 호스트 이름은 여기서 가린다 */
+function toMatchListItem(row: MatchListRow, viewerId: string, joined: boolean, applied: boolean): MatchListItem {
+    return {
         ...mapMatchRow(row),
         // 탈퇴한 호스트는 익명화된 이름(「탈퇴한 회원」) 그대로 — 가릴 실명이 없다
         hostName: !row.host ? '' : row.host.deleted_at ? row.host.name : maskName(row.host.name),
         hostNickname: row.host && !row.host.deleted_at ? (row.host.nickname ?? '') : '',
-        memberCount: row.is_listed || myIds.has(row.id) ? (row.members[0]?.count ?? 0) + (row.guests[0]?.count ?? 0) : null,
-        joined: myIds.has(row.id),
-        applied: appliedIds.has(row.id),
+        memberCount: row.is_listed || joined ? (row.members[0]?.count ?? 0) + (row.guests[0]?.count ?? 0) : null,
+        joined,
+        applied,
         hosted: row.host_id === viewerId,
-    }))
+    }
+}
+
+/** 매칭 한 건을 목록 줄 모양으로 — 커뮤니티 글에 붙은 매칭 카드가 쓴다. 지워졌으면 null */
+export async function fetchMatchListItem(viewerId: string, matchId: string): Promise<MatchListItem | null> {
+    const supabase = await createClient()
+    const [rowRes, memberRes, appliedRes] = await Promise.all([
+        supabase.from('matches').select(MATCH_LIST_COLUMNS).eq('id', matchId).maybeSingle(),
+        supabase.from('match_members').select('match_id').eq('match_id', matchId).eq('user_id', viewerId).maybeSingle(),
+        supabase.from('match_applications').select('match_id').eq('match_id', matchId).eq('user_id', viewerId).maybeSingle(),
+    ])
+    if (!rowRes.data) return null
+    return toMatchListItem(rowRes.data, viewerId, memberRes.data != null, appliedRes.data != null)
+}
+
+/** 내가 호스트인 **확정 전** 매칭 — 커뮤니티 글에 붙일 수 있는 것(DB `assert_post_input`의 거울). 가까운 일정부터 */
+export async function fetchMyOpenHostedMatches(viewerId: string): Promise<TennisMatch[]> {
+    const supabase = await createClient()
+    const { data } = await supabase
+        .from('matches').select('*').eq('host_id', viewerId).is('confirmed_at', null)
+        .gte('played_at', dayBefore(todayIsoKst())).order('played_at').order('played_time', { nullsFirst: true }).limit(30)
+    return (data ?? []).map(mapMatchRow)
 }
 
 /** 호스트가 보는 참가 신청 목록(신청 순). 호스트가 아니면 RLS가 본인 신청만 준다 */

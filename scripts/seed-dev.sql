@@ -6,6 +6,7 @@
 --   3) npm run db:backfill-personal-ntrp ← 레이팅 캐시
 -- 기록만 다시 넣고 싶으면 1) 대신:
 --   delete from public.notifications; delete from public.game_edits; delete from public.games; delete from public.matches;
+--   delete from public.reports; delete from public.posts; delete from public.conversations; delete from public.user_blocks;
 --   update public.users set personal_ntrp = null;
 --
 -- 테이블에 직접 넣지 않고 **RPC를 회원 권한으로 부른다**(request.jwt.claims) — 화면과 같은 검증을 통과한 데이터만 들어간다.
@@ -265,6 +266,59 @@ begin
     perform pg_temp.rec('남자10', 'men_doubles', -40, '21:00', 120, 'clay', '양재 시민의숲', null, jsonb_build_array(
         pg_temp.d('남자08', '남자10', '남자17', '관리인 아저씨', 0, 6), pg_temp.d('남자08', '남자10', '남자17', '관리인 아저씨', 3, 6)));
 
+    -- ── 커뮤니티 · 쪽지(0125~0128) ─────────────────────────────────────────
+    -- 공지 1 · 글 8(말머리 넷) · 비밀글 1(비밀번호 1234) · 매칭을 붙인 글 2(공개 · 비공개) · 댓글 · 쪽지 대화 2.
+    -- 글쓰기는 10분에 5건까지라 쓰는 사람을 나눈다. 남자01·여자01은 글도 쪽지도 없다(빈 화면 확인용)
+    declare
+        v_admin uuid := (select id from public.users where role = 'admin' and deleted_at is null limit 1);
+        v_pub record;
+        v_priv record;
+        v_post uuid;
+    begin
+        perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+        perform public.create_post('notice', '커뮤니티가 열렸습니다', E'대타를 구하고, 함께 칠 사람을 모으고, 바라는 점을 적는 곳입니다.\n서로 존중하며 이용해 주세요. 불쾌한 글은 [신고]로 알려 주시면 운영자가 확인합니다.');
+
+        perform pg_temp.act('남자10');
+        v_post := public.create_post('free', '양재 시민의숲 클레이 상태 어떤가요?', E'지난주에 비가 많이 왔는데 요즘 코트 상태 아시는 분 계신가요?\n주말에 예약하려고 합니다.');
+        perform public.create_post('request', '경기 결과에서 상대별로 모아 보고 싶어요', '같은 상대와 친 게임만 모아 보는 거르기가 있으면 좋겠습니다.');
+        perform public.create_post('free', '혼복 파트너 구합니다 (비밀글)', E'자세한 일정은 아는 분들께만 공유합니다.\n비밀번호는 쪽지로 물어봐 주세요.', null, '1234');
+        perform pg_temp.act('여자03');
+        perform public.add_post_comment(v_post, '어제 쳤는데 물기 다 빠졌어요. 3번 코트가 제일 좋았습니다.');
+        perform pg_temp.act('남자05');
+        perform public.add_post_comment(v_post, '주말 오전은 예약이 금방 차니 서두르세요!');
+
+        perform pg_temp.act('여자03');
+        perform public.create_post('free', '초보 여복 라켓 추천 부탁드려요', E'NTRP 2.5 정도인데 지금 쓰는 라켓이 좀 무겁게 느껴집니다.\n280g대 추천해 주실 만한 모델 있을까요?');
+        perform public.create_post('request', '매칭 알림을 하루 전 말고 3시간 전에도 받고 싶어요', '당일에 한 번 더 알려 주면 좋겠습니다.');
+        perform pg_temp.act('남자05');
+        perform public.create_post('sub', '이번 주 토요일 오전 남복 대타 한 분', E'한 분이 갑자기 빠지셨습니다. NTRP 3.0 안팎이면 좋겠습니다.\n쪽지 주세요.');
+        perform pg_temp.act('여자12');
+        perform public.create_post('recruit', '평일 저녁 단식 연습 상대 구해요', E'화·목 저녁 8시 이후, 목동 근처에서 꾸준히 치실 분 찾습니다.');
+
+        -- 매칭을 붙인 글 — 그 매칭의 호스트가 쓴다(공개 하나 · 비공개 하나, 아직 시작하지 않은 미확정 매칭)
+        select m.id, m.host_id into v_pub from public.matches m
+         where m.confirmed_at is null and m.closed_at is null and m.is_listed and m.played_at > current_date order by m.played_at limit 1;
+        select m.id, m.host_id into v_priv from public.matches m
+         where m.confirmed_at is null and m.closed_at is null and not m.is_listed and m.played_at > current_date order by m.played_at limit 1;
+        if v_pub.id is not null then
+            perform set_config('request.jwt.claims', json_build_object('sub', v_pub.host_id, 'role', 'authenticated')::text, true);
+            perform public.create_post('recruit', '같이 치실 분 모집합니다 — 아래 매칭으로 신청해 주세요', '자리가 남았습니다. 글 아래 매칭에서 바로 참가를 신청하시면 됩니다.', v_pub.id);
+        end if;
+        if v_priv.id is not null then
+            perform set_config('request.jwt.claims', json_build_object('sub', v_priv.host_id, 'role', 'authenticated')::text, true);
+            perform public.create_post('sub', '비공개 매칭 대타 구합니다 — 비밀번호는 쪽지로', '아는 분들끼리 치는 모임인데 한 자리가 비었습니다. 쪽지 주시면 비밀번호 알려 드릴게요.', v_priv.id);
+        end if;
+
+        -- 쪽지 — 대화 둘: 답장이 오간 대화(남자10 ↔ 여자03) · 안 읽은 쪽지가 있는 대화(남자05 → 남자10)
+        perform pg_temp.act('여자03');
+        perform public.send_message(pg_temp.uid('남자10'), '안녕하세요! 혼복 파트너 글 보고 연락드립니다. 비밀번호 알려 주실 수 있을까요?');
+        perform pg_temp.act('남자10');
+        perform public.mark_conversation_read(pg_temp.uid('여자03'));
+        perform public.send_message(pg_temp.uid('여자03'), '안녕하세요. 비밀번호는 1234입니다. 토요일에 뵙겠습니다!');
+        perform pg_temp.act('남자05');
+        perform public.send_message(pg_temp.uid('남자10'), '토요일 오전 대타 가능하신가요? 양재 10시입니다.');
+    end;
+
     -- 예약 작업을 한 번 돌린다 — 오래된 매칭은 확정, 8일 넘은 직접 기록은 잠금(평소에는 30분마다 돈다)
     perform set_config('request.jwt.claims', '', true);
     perform public.run_match_jobs();
@@ -280,6 +334,9 @@ select (select count(*) from public.matches) as matches,
        (select count(*) from public.games where match_id is null) as direct_games,
        (select count(*) from public.game_edits) as edits,
        (select count(*) from public.match_applications) as applications,
+       (select count(*) from public.posts) as posts,
+       (select count(*) from public.post_comments) as post_comments,
+       (select count(*) from public.messages) as messages,
        (select min(played_at) || ' ~ ' || max(played_at) from public.games where jsonb_array_length(sets) > 0) as game_range,
        (select string_agg(mon || ' ' || n, ' · ' order by mon) from (
             select to_char(played_at, 'YYYY-MM') as mon, count(*) as n from public.games where jsonb_array_length(sets) > 0 group by 1) t) as games_by_month,
