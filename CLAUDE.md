@@ -42,20 +42,25 @@ src/
 │   │   ├── ranking/             개인 랭킹(전체/단식/복식)
 │   │   ├── profile/[userId]     통계(본인/타인) · profile/settings(내 정보)
 │   │   ├── me/notifications/    알림 전체 목록
+│   │   ├── community/           커뮤니티(0126) — 목록(말머리 탭 · 제목 검색) · new · [id](본문 + 댓글 — 비밀글이면 관문) · [id]/edit
+│   │   ├── messages/            쪽지(0127) — 쪽지함(상대 목록) · [userId](주고받은 쪽지 + 입력 칸)
 │   │   ├── admin/courts/        코트명 정리(**관리자 전용**, 메뉴 없음 — 관리자가 아니면 404)
+│   │   ├── admin/reports/       신고 관리(관리자 전용 — 스냅샷 · [숨기기]·[문제없음]·[되돌리기])
 │   │   └── guide/               사용 가이드 — 비로그인도 열린다
 │   └── page.tsx                 랜딩(정적, 다크)
 ├── components/
 │   ├── ui/                      shadcn 생성물 — 직접 수정 금지
-│   ├── common/                  셸(Header·Sidebar·MobileTabBar·MobileNav)·PageHeader·FormActions·**ActionButton**(+`action-button-class.ts` 단계표)·ConfirmButton·**AppDialog**(짧은 입력 팝업)·**chip-class**(칩 모양)·**OutcomeCell**(결과 칸 「승·패·무」 — 최근 폼·상대 전적)·**EventIcon**(사건 아이콘 — 알림 줄·자동 댓글 앞의 아이콘 원)·Toaster·**DataList**(표/카드 그릇)·LinkTabs(화면을 가르는 축, 오른쪽 `trailing`)·**ExamplePanel**(기록 0건의 빈 자리를 맡는 벤토 패널 — 「예시」 칩·제목·돌아오는 것 셋 │ 화면 조각)·**ExampleFrame**(조각의 창 — `inert` + sr-only 한 줄)·**TileLinks**(글자 바로가기 — 랜딩 타일·가이드 절)·**LinkSegments**(거르는 축 — 링크 세그먼트 토글)·member-search/
+│   ├── common/                  셸(Header·Sidebar·MobileTabBar·MobileNav)·PageHeader·FormActions·**ActionButton**(+`action-button-class.ts` 단계표)·ConfirmButton(+**ConfirmDialog** — 메뉴 항목이 여는 확인 팝업)·**AppDialog**(짧은 입력 팝업)·**MemberMenu**(회원 이름 메뉴 — 쪽지 보내기 · 차단하기, +`member-identity.tsx`의 이름·아바타 조각)·**ReportButton**([신고] — 사유 팝업)·**chip-class**(칩 모양)·**OutcomeCell**(결과 칸 「승·패·무」 — 최근 폼·상대 전적)·**EventIcon**(사건 아이콘 — 알림 줄·자동 댓글 앞의 아이콘 원)·Toaster·**DataList**(표/카드 그릇)·LinkTabs(화면을 가르는 축, 오른쪽 `trailing`)·**ExamplePanel**(기록 0건의 빈 자리를 맡는 벤토 패널 — 「예시」 칩·제목·돌아오는 것 셋 │ 화면 조각)·**ExampleFrame**(조각의 창 — `inert` + sr-only 한 줄)·**TileLinks**(글자 바로가기 — 랜딩 타일·가이드 절)·**LinkSegments**(거르는 축 — 링크 세그먼트 토글)·member-search/
 │   ├── record/                  GameForm(직접 기록 폼)·use-game-form(참가자 풀 + 게임 줄)·RecordPoolField(참가자 목록 하나 + 검색 결과 [추가]·[+ 비회원])·RecordGameRows(보드의 `BoardRow`를 그대로, `plain`)
 │   ├── games/                   **GameSessionBlock**(묶음: 머리 줄 + 메모 줄 `GameSessionMemo` + 게임 줄 + 수정 기록)·GameRow(게임 한 줄)·GameHistory(아코디언)·GameCardActions·GameEditForm
 │   ├── matches/                 MatchCard·MatchForm(+MatchAccessField 공개/비공개·비밀번호)·match-actions(헤더·나가기·내보내기)·MatchApplyButton·MatchApplicationList(호스트의 신청 목록)·MatchPasswordGate·MatchHostTools(초대·링크·비밀번호 변경)·**MatchHeadline**(머리 한 덩어리 — 상세·초대 화면 공용)·MatchMembersSection/MatchMemberRow·**MatchGuestRow**(명단의 비회원 줄)·match-guest-actions([+ 비회원 추가]·[빼기])·**invite/**(초대 화면 — InviteJoinPanel·InviteRoster)·person-cells(이름·성별·NTRP·티어)·**board/**(게임 보드 — 대진표 + 스코어, 포/백, 자동 대진표 패널. `BoardRow` = 표 한 줄 + `BoardRowCard`(좁은 자리의 좌우 배치), 자리·[⇄]는 `BoardSeat`·`BoardSwapButton`)·**comments/**(댓글 — MatchCommentsSection·줄·폼·삭제)·**MatchMembersHeader**(「참가자 N/정원 · 정산 n/m명」 + 버튼 줄)·**settlement/**(정산 조각 — 참가자 표가 쓴다: settlement-rows(줄의 「정산」 칸 `SettlementCell`)·settlement-actions(줄의 버튼)·SettlementStartButton(금액 팝업)·PayoutCopyButton)
 │   ├── personal-matches/        폼 조각(스코어 줄·애드 토글·경기 정보·코트명 자동완성) — record/·games/·matches/가 쓴다
 │   ├── guide/                   사용 가이드 — GuideFlowSection(절 = 단계 목록 + 화면 조각)·GuideToc(목차)·GuideText(문장 속 `[버튼]` → 굵은 글자)·GuideFaq(`<details>`)
 │   ├── styleguide/              /styleguide의 색 견본·팝업 견본
-│   ├── stats/ profile/          통계 카드 한 벌·프로필 헤더·설정 폼·**PayoutAccountCard**(정산 계좌)
-│   ├── admin/                   코트명 정리 — CourtMergeBox(이름 칩 + 공식 명칭 + 합치기)·CourtOfficialRow(이름 바꾸기·별칭 빼기)
+│   ├── stats/ profile/          통계 카드 한 벌·프로필 헤더·설정 폼·**PayoutAccountCard**(정산 계좌)·MessagePolicyCard(「쪽지 받기」)·BlockButton·BlockedMembersCard·ProfilePeerActions(남의 프로필의 [쪽지]·[차단])
+│   ├── admin/                   코트명 정리 — CourtMergeBox(이름 칩 + 공식 명칭 + 합치기)·CourtOfficialRow(이름 바꾸기·별칭 빼기) / 신고 관리 — ReportRow·report-actions·AdminHideButton
+│   ├── community/               PostRow(목록 줄 — `POST_COLS`)·PostForm(카드 한 장 — PostCategoryField 말머리 │ 제목 · PostAccessToggle 공개 범위 │ PostMatchField 매칭 붙이기 · 맨 아래 PostPasswordField)·PostHeadline·post-actions·PostPasswordGate(비밀글 관문)·PostMatchCard(붙인 매칭)·**comments/**(매칭 댓글과 같은 네 조각)
+│   ├── messages/                ThreadRow(쪽지함 줄)·MessageBubble·MessageForm·ThreadReadMarker(열면 읽음)·MessageIconLink(헤더 아이콘 + 점)·AskByMessage(「쪽지로 묻기」)
 │   ├── home/                    **HomeCalendar**(「내 일정」 달력 — 날짜 칸 + 고른 날의 줄 `HomeCalendarDayList`)·HomeEntryCard(홈의 진입 카드 — 버튼이 아니라 설명 붙은 카드 링크, 색은 아이콘 원만)·HomeStat(숫자 한 칸)·HomeExample(0게임의 예시 조각)
 │   ├── landing/                 랜딩 벤토 — BentoTile(면 셋: 회색·노랑·카드)·LoginTile·기능 타일 — 사진은 `lib/photos.ts`의 표 하나(랜딩·인증 화면 공용)를 `common/PhotoBackdrop`(사진 + 스크림)이 깐다
 │   ├── auth/                    **AuthShell**(인증 화면 다섯의 틀 — 넓으면 왼쪽 사진 타일 + 오른쪽 폼, 좁으면 사진 띠 + 폼)·폼과 칸들
@@ -63,14 +68,15 @@ src/
 ├── lib/
 │   ├── games/                   게임 규칙(순수, vitest) — perspective(관점 변환)·input(직접 기록 입력·검증)·permissions·summary·**list(묶음·필터·구분·월 묶기)**·**history(수정 기록 문구)**·**lineup(자동 대진표)**·**board(보드 편집·저장 차이)**·errors·map·defaults / recompute(레이팅 캐시, server-only)
 │   ├── matches/                 when.ts — 시간 표기·종료 시각·상태(DB `match_end_at`의 거울) · **calendar.ts**(홈 달력의 재료 — 달의 날짜 표(일~토) · 날짜마다 내 매칭·전적) · **holidays.ts**(공휴일 표 — **해마다 다음 해를 덧붙인다**, 지금 2026·2027) · court.ts(코트명 찾기 규칙) · court-clusters.ts(관리자 화면의 「합칠 만한 묶음」 제안) · **invite.ts**(초대 링크로 읽는 매칭 — `toInviteView`) · invite-landing.ts(로그인·가입 직후의 초대 링크 착지, server-only)
-│   ├── actions/                 Server Actions — 쓰기는 전부 여기(games·matches·auth·**recovery**(아이디·비밀번호 찾기)·profile·onboarding·notifications·admin-courts·**comments**·**settlement**·**payout-account** — 로그인 확인 → RPC → 다시 그리기는 `call-rpc.ts`의 `callRpc` 하나)
-│   ├── queries/                 read-only(games·matches·invite·analytics·notifications·users·courts·comments·settlement)
+│   ├── actions/                 Server Actions — 쓰기는 전부 여기(games·matches·auth·**recovery**(아이디·비밀번호 찾기)·profile·onboarding·notifications·admin-courts·**comments**·**settlement**·**payout-account**·**community**·**messages**·**blocks**·**reports** — 로그인 확인 → RPC → 다시 그리기는 `call-rpc.ts`의 `callRpc` 하나)
+│   ├── queries/                 read-only(games·matches·invite·analytics·notifications·users·courts·comments·settlement·community·messages·blocks·reports)
 │   ├── analytics/ rating/       통계 집계·레이팅 엔진(순수) — 입력은 `PersonalMatch` 관점 모양
 │   ├── personal-matches/        analytics가 읽는 관점 타입의 도우미(winner·result-badge·ntrp)
 │   ├── design/                  **화면 토큰** — tokens.ts(TYPO·TYPO_SCALE·TEXT_TONES·CARD)·도메인 스타일 맵(match-type-style·surface·outcome·member-badges·**event-visual**(사건 아이콘의 톤 넷))·강제 테스트(colors·typography) · feedback/notify.ts(토스트 하나)
 │   ├── examples/                **기록 0건인 회원의 예시 조각** 재료 — sample-games.ts(오늘 기준 24게임) → sample-stats.ts(실제 집계 함수에 넣은 값, 테스트가 카드마다 비지 않음을 지킨다)
 │   ├── guide/                   content.ts = 안내 문구 단일 출처(`GUIDE_OVERVIEW` — 랜딩 「이렇게 씁니다」도 읽는다 · `GUIDE_FLOWS` · `guideFaq`) · fixtures.ts = 랜딩·가이드의 화면 조각 더미
-│   ├── notifications/           labels.ts = 알림 15종 문구·링크 단일 출처 · visuals.ts = 알림의 그림(타입마다 아이콘 + 톤)
+│   ├── community/ messages/     커뮤니티·쪽지의 순수 규칙(vitest) — categories.ts(말머리 · 탭 · 누가 고르나)·post.ts(글 입력 검증 · 길이)·report.ts(신고 사유 · 상태) / message.ts(쪽지 검증 · `messageHref` · 초안 문구) + server-only 도우미(form.ts · context.ts)
+│   ├── notifications/           labels.ts = 알림 17종 문구·링크 단일 출처 · visuals.ts = 알림의 그림(타입마다 아이콘 + 톤)
 │   ├── supabase/                env · client · server · middleware · **admin(service_role, server-only)**
 │   └── photos.ts(사진 표 — 자리 이름 → 사진·alt, 스크림 실측 주석) · nav-items.ts(메뉴 단일 출처) · stats.ts(승률 winRateOf·승패 한 벌 WinLoss) · auth/ profile/ format/ legal/ image/ og/(공유 이미지 — 다크 토큰 미러·사진 로더) · brand/(로고 도형 상수 — 화면과 OG가 함께 읽는다)
 ├── middleware.ts                세션 갱신 + 보호 라우트(POST는 통과)
@@ -80,22 +86,24 @@ supabase/                        migrations/(00NN_slug) · history/(재현 정�
 ```
 
 ## 화면 (사이트맵)
-**화면별 상세 명세는 `docs/screens.md`** — 화면을 고치기 전에 그 화면의 줄을 읽고, 고친 뒤 함께 고친다. 메뉴의 단일 출처는 `lib/nav-items.ts`(라벨은 `NAV_LABEL`만 읽는다). 모바일은 하단 탭 다섯(홈 · 매칭 · 게임 기록하기(가운데 노란 원) · 통계 · 내 정보 — 셸 세로 틀의 마지막 칸, `fixed` 아님), PC는 1뎁스 사이드바(맨 위 버튼 둘 [게임 기록하기]·[매칭 만들기]). 숫자 뱃지는 없다 — "일어난 일"은 헤더의 종이 맡는다.
+**화면별 상세 명세는 `docs/screens.md`** — 화면을 고치기 전에 그 화면의 줄을 읽고, 고친 뒤 함께 고친다. 메뉴의 단일 출처는 `lib/nav-items.ts`(라벨은 `NAV_LABEL`만 읽는다). 모바일은 하단 탭 다섯(홈 · 매칭 · 게임 기록하기(가운데 노란 원) · 통계 · 내 정보 — 셸 세로 틀의 마지막 칸, `fixed` 아님), PC는 1뎁스 사이드바(맨 위 버튼 둘 [게임 기록하기]·[매칭 만들기]). **커뮤니티**는 사이드바·서랍 메뉴와 홈의 「커뮤니티 최근 글」로, **쪽지**는 헤더의 종 옆 편지 아이콘으로 들어간다(하단 탭은 그대로 다섯). 숫자 뱃지는 없다 — "일어난 일"은 헤더의 종이 맡고, 안 읽은 쪽지는 편지 아이콘의 **점**이 말한다.
 
 | 경로 | 화면 |
 |---|---|
 | `/` | 랜딩(정적, 다크 — 로그인 상태면 `/home`). 로그인 타일이 있다. [로그아웃]의 착지 |
 | `/login` `/signup` `/find-id` `/forgot-password` `/reset-password` | 인증 화면 다섯 — `AuthShell` 한 틀, 언제나 다크 |
 | `/auth/confirm` · `/auth/callback` · `/onboarding/profile` | 계정 메일 링크 / 소셜 로그인 착지 / 소셜 가입자 프로필 완성 |
-| `/home` | 로그인 후 착지 — 진입 카드 둘 · 숫자 셋(게임·승률·NTRP) · 「내 일정」 달력(일~토 · 빨간날 · 점 둘: 매칭 예정 · 친 날) · 다가오는 내 매칭 · 최근 경기(0게임이면 예시 패널) |
+| `/home` | 로그인 후 착지 — 진입 카드 둘 · 숫자 셋(게임·승률·NTRP) · 「내 일정」 달력(일~토 · 빨간날 · 점 둘: 매칭 예정 · 친 날) · 다가오는 내 매칭 · 커뮤니티 최근 글(3건) · 최근 경기(0게임이면 예시 패널) |
 | `/matches` · `/matches/new` · `/matches/[id]` · `/matches/[id]/edit` | 매칭 리스트(탭 전체/내 매칭) · 만들기 · 상세(참가자 표 + 게임 보드 + 댓글, 정산은 참가자 표 안) · 수정(호스트·확정 전) |
 | `/matches/join/[token]` · `/invite/[token]` | 초대 링크 착지(route handler) · 초대받은 매칭(**비로그인도 열린다**) |
 | `/record` | 게임 기록하기 — 매칭 없이 친 경기, 한 장(경기 정보 → 누구와 → 게임) |
 | `/games` · `/games/[id]/edit` | 경기 결과(묶음 목록 + 수정 기록) · 직접 기록의 스코어 수정(매칭 게임은 매칭 화면으로 보낸다) |
 | `/ranking` | 랭킹(전체/단식/복식, 5게임 이상 — 티어 + 점수로 말한다) |
-| `/profile/[userId]` · `/profile` · `/profile/settings` | 통계(본인/타인) · 내 통계로 보내기 · 내 정보(프로필 · 정산 계좌 · 로그인 정보) |
+| `/profile/[userId]` · `/profile` · `/profile/settings` | 통계(본인/타인 — 남의 것이면 [쪽지]·[차단]) · 내 통계로 보내기 · 내 정보(프로필 · 정산 계좌 · 쪽지 받기 · 차단한 회원 · 로그인 정보) |
 | `/me/notifications` · `/guide` · `/terms` `/privacy` | 알림 목록 · 사용 가이드(비로그인도) · 약관·방침((main) 밖) |
-| `/admin/courts` · `/styleguide` | 코트명 정리(관리자 전용 — 아니면 404) · 스타일 가이드(메뉴 없음·noindex) |
+| `/community` · `/community/new` · `/community/[id]` · `/community/[id]/edit` | 커뮤니티(회원만 — 말머리 탭 전체/자유/대타/모집/건의/공지 · 제목 검색) · 글쓰기 · 글(본문 + 댓글, 비밀글이면 비밀번호 관문) · 수정(글쓴이) |
+| `/messages` · `/messages/[userId]` | 쪽지함(상대 목록) · 한 사람과 주고받은 쪽지 + 입력 칸(`?post=`·`?match=`면 초안) |
+| `/admin/courts` · `/admin/reports` · `/styleguide` | 코트명 정리 · 신고 관리(둘 다 관리자 전용 — 아니면 404) · 스타일 가이드(메뉴 없음·noindex) |
 
 **화면의 버튼 이름·규칙(기간·조건)을 바꾸면 `lib/guide/content.ts`(사용 가이드 문구)도 고친다.** 옛 경로(`/match-rooms/*`·`/me/match-rooms`·`/me/personal-matches/*`·`/me/analytics`·`/me/match-requests`·`/dashboard`·`/clubs/*`·`/tiers`)는 `next.config.ts`가 새 화면으로 리다이렉트한다.
 
@@ -106,7 +114,7 @@ Server Action (mutation) → lib/actions/*.ts → RPC(쓰기는 전부 RPC) → 
 Client Component (read)  → lib/supabase/client.ts — RLS로 보호된 read-only만(회원 검색)
 ```
 
-## DB 스키마 (0096~0097 재구축 — 테이블 17개)
+## DB 스키마 (0096~0097 재구축 + 0125~0128 커뮤니티·쪽지 — 테이블 27개)
 | 테이블 | 핵심 규칙 |
 |---|---|
 | `users` | **email·phone·login_id는 컬럼 권한으로 본인만**(0110 — 남의 것은 API로도 못 읽는다, 본인 것은 `get_my_account()`. 공개 컬럼 목록은 `PUBLIC_USER_COLUMNS`, `select('*')` 금지 — 새 컬럼은 공개라면 `grant select (…)`를 따로). 본인만 UPDATE — **단, 보호 칸은 트리거 `guard_user_protected_columns`가 막는다(0103)**: `role` 변경 불가 · `personal_ntrp`·`personal_step`(0123)은 서버의 service_role만(탈퇴 익명화로 비우는 것만 허용) · `ntrp`·`login_id`는 비어 있을 때 1회 · `email`은 탈퇴 익명화 때만 · `deleted_at`은 되돌릴 수 없다(0110)(어기면 `protected_column`). 화면(PostgREST)에서 온 UPDATE만 본다. `users_select`는 `authenticated` 전용. 행 생성은 `handle_new_user` 트리거. `login_id`(가입 시 1회 후 불변)·`ntrp`(자가선언, 가입 1회)·`personal_ntrp`(개인 경기 레이팅 **캐시**)·`personal_step`(티어 사다리의 지금 칸 0~21 **캐시**, 0123)·`deleted_at`(soft delete)·`stats_hidden`. 닉네임·아이디 부분 유니크(탈퇴 행 제외) |
@@ -117,19 +125,26 @@ Client Component (read)  → lib/supabase/client.ts — RLS로 보호된 read-on
 | `match_guests` | **명단의 비회원**(0108) — `match_id`(cascade)·`name`(1~20자, 매칭 안에서 유일 = 보드의 선수 키 `guest:<이름>`)·`ntrp`(필수)·`gender`·`hand`·`added_by`(null = 초대 링크로 스스로 등록). **정원에 포함**(`match_headcount` = 회원 + 비회원). SELECT = `can_see_match`, 쓰기는 RPC 전용. 게임의 비회원 선수(`game_players`)와 FK로 묶지 않는다 — 명단에서 빼도 게임은 남는다 |
 | `games` | **게임 1건 = 1행 = 스코어 하나**(0105 — `sets`는 `[{t1,t2,t1Ad?,t2Ad?}]` **한 개까지**, `games_one_set_check`. Ad = 애드 코트에 선 사람의 slot). `match_id`(null = 매칭 없이 직접 기록)·`created_by`·종목·일시·표면·코트·메모·`duration_minutes`·`court_no`(직접 기록의 길이·코트 번호 — 매칭 게임은 매칭의 값)·`updated_by/at`·`locked_at`(매칭 밖 게임의 잠금)·`created_at`(기본 `clock_timestamp()`, 0106 — 한 번에 저장한 게임들의 순서). **`sets = []`은 매칭 게임만**(대진만 짠 「예정」 게임, 0098 — 직접 기록은 점수 필수). SELECT: 참가자 ∪ 볼 수 있는 매칭의 게임 |
 | `game_players` | `(game_id, team 1/2, slot 1/2)` + `user_id`(null = 비회원)·`name`(스냅샷)·`hand`·`ntrp`(스냅샷)·`gender`(**비회원만**, 0107 — 회원은 프로필이 정본이라 null). 단식 2행/복식 4행 |
-| `notifications` | 사건 기록. `match_id`(set null)·`game_id`(FK 없음)·`payload`(매칭 스냅샷 + actorName)·`dedupe_key`. 본인 행만 SELECT, 쓰기는 `send_notifications` 전용. 타입 15종 |
+| `notifications` | 사건 기록. `match_id`(set null)·`game_id`(FK 없음)·`payload`(매칭 스냅샷 + actorName)·`dedupe_key`. 본인 행만 SELECT, 쓰기는 `send_notifications` 전용. 타입 17종 |
 | `game_edits` | **수정 기록**(0105) — 스코어가 있던 게임의 스코어·선수 변경(`edit`)과 삭제(`delete`). `game_id`(FK 없음 — 지워진 뒤에도 남는다)·`match_id`(cascade)·`actor_id`·`before`/`after`(스코어 + 선수 스냅샷)·`member_ids`·묶음 찾기용 종목·일시·코트. SELECT = 본인이 `member_ids`에 있거나 그 매칭을 볼 수 있을 때, 쓰기는 RPC 안에서만(`log_game_edit`) |
 | `rpc_rate_limits` | anon RPC 시도 제한 카운터(0093) |
 | `match_comments` | **매칭 댓글**(0119) — `match_id`(cascade)·`author_id`(set null)·`kind`(`user`/`system`)·`body`(1~500자)·`event`·`payload`(자동 댓글의 재료 — 문구는 앱 `systemCommentText`가 만든다)·`created_at`. SELECT = `is_match_member`(참가 회원만 — 나가면 못 읽는다), 쓰기는 RPC |
 | `user_payout_accounts` | **정산 계좌**(0120) — `user_id` PK·`bank`·`account_number_enc`(**암호화** — pgcrypto + Vault 키 `payout_account_key`, 마이그레이션이 환경마다 만든다)·`account_last4`·`holder`. **정책 0개**(읽기도 RPC). 탈퇴하면 지운다 |
 | `match_settlements` · `match_payments` | **정산**(0121·0122) — 매칭당 한 행(`payee_id`(지금은 호스트)·`amount` = 1인당 금액·`closed_at`) · **낸 표시**(`user_id`(null = 비회원)·`name`·`amount`·`paid_at` — **행이 있으면 낸 것**. 낸 사람은 명단에서 빠지지 않는다, 0122). SELECT = `is_match_member`, 쓰기는 RPC |
 | `courts` · `court_aliases` | **공식 코트**(0103, 관리자가 합쳐 만든 정식 명칭 1~40자) · 그 코트를 가리키는 **키 전부**(`key` = `court_key(alias)` PK — 공식 명칭 자신의 키도 한 줄이라 공식끼리 겹칠 수 없다). 정책 0개(읽기·쓰기 모두 RPC) |
+| `user_blocks` | **차단**(0125) — `(blocker_id, blocked_id)`. SELECT = 내가 건 것만(차단당한 사실은 읽을 수 없다). 정책식은 `block_peer_ids()`(양방향 상대 배열)를 읽는다. **쪽지·게시판에만** 적용 — 매칭 참가·매칭 댓글은 그대로 |
+| `posts` · `post_bodies` · `post_secrets` · `post_unlocks` | **커뮤니티 글**(0126) — `posts` = 목록에 보이는 것(`category` free/sub/recruit/request/notice · `title` 1~60 · `match_id`(붙인 매칭, set null) · `is_secret` · `comment_count` · `hidden_at`) / `post_bodies` = 본문(1~4000) / `post_secrets` = 비밀글 비밀번호(bcrypt, 정책 0개) / `post_unlocks` = 연 사람. **본문·댓글의 문은 `can_read_post()` 하나**(숨김 아님 ∧ 차단 아님 ∧ (비밀글 아님 ∨ 글쓴이 ∨ 연 사람)) — 비밀글도 `posts` 행(제목)은 보인다. SELECT는 `authenticated`만(비로그인에게 열지 않는다) |
+| `post_comments` | 글의 댓글(1~500자) — `author_id`(set null)·`hidden_at`. SELECT = `can_read_post` ∧ 차단 아님 ∧ (숨김 아님 ∨ 내 것) |
+| `conversations` · `messages` · `conversation_reads` | **쪽지**(0127) — 대화 = 두 사람당 한 행(`user_low < user_high`, `kind`는 지금 `direct`뿐 — P5·P8이 갈래를 더한다) · 쪽지(1~1000자, 지우기 없음) · 읽은 자리. SELECT = `is_conversation_member`. `users.message_policy`(`all`/`none` — 「쪽지 받기」, 공개 컬럼) |
+| `reports` | **신고**(0128) — 대상 `post`/`post_comment`/`message` · 사유 다섯 · **스냅샷**(신고 시점의 글자 — 관리자는 이것만 본다) · 상태 `open`/`hidden`/`dismissed`. 정책 0개(관리자 RPC 전용 — RLS에 관리자 갈래를 두지 않는다) |
 
 **쓰기는 전부 RPC**(테이블에 쓰기 정책이 없다. 신규 RPC는 `revoke execute … from public, anon` + `set search_path = public`). **RPC별 자격·오류 코드는 `docs/db-rpc.md`** — DB를 건드리기 전에 그 갈래를 읽고, 고친 뒤 함께 고친다. 뼈대만:
 - **게임을 쓰는 문은 종류마다 하나**: 직접 기록 = `record_game`, 매칭 게임 = `save_match_games`(보드 저장 — 줄마다 `version`이 다르면 `game_conflict`). 선수 검증·삽입은 내부 `insert_game_players` 하나, 수정·삭제 자격과 잠금 검사는 `lock_editable_game` 한 곳
 - **매칭**: `create_match`·`update_match`·`join_match`(토큰 = 바로 참가 / 비공개 + 비밀번호 / 공개는 `apply_match` → 호스트 `decide_application`)·`leave_match`·`remove_match_member`·`set_match_closed`·`set_match_confirmed`(되돌릴 수 없다)·`delete_match`. 정원 판정은 내부 `match_is_full` 하나
 - **비회원·초대 링크**: `add_match_guest`·`remove_match_guest` / anon에게 연 것은 가입 중복 검사 셋과 `get_invited_match`·`join_match_as_guest`·`leave_match_as_guest`뿐이다(열쇠는 32자 토큰)
 - **댓글·정산·정산 계좌**: `add_match_comment`·`delete_match_comment` / `start_match_settlement`·`set_match_payment`·`get_match_payout_account` / `set_my_payout_account`. 정산 완료된 사람은 명단에서 못 빠진다(내부 `assert_payment_not_settled`)
+- **커뮤니티**: `create_post`·`update_post`·`delete_post`(글쓴이 ∨ 관리자)·`unlock_post`(오답은 raise 없이 `wrong_password` 상태)·`add_post_comment`·`delete_post_comment`. 매칭을 붙일 수 있는 것은 **내가 호스트인 확정 전 매칭 · 말머리 대타/모집**뿐, 공지는 관리자만
+- **쪽지 · 차단 · 신고**: `send_message`(거절 사유 탈퇴·차단·받지 않음은 **`message_not_allowed` 하나** — 차단 사실이 드러나지 않게 · 답장 전 3통 `message_awaiting_reply`)·`mark_conversation_read`·`get_message_threads`·`has_unread_messages` / `set_user_block` / `report_content` · 관리자 `admin_report_list`·`resolve_report`·`admin_hide_content`. 쓰기 전 자격은 내부 `assert_can_write()` 한 곳(이용 제한을 넣을 자리)
 - **코트명**: `search_court_names` · 관리자 `merge_court_names`·`rename_court`·`remove_court_alias`(`is_admin()`). 저장 전 내부 `canonical_court_name`
 - **읽기**: `get_user_games`(통계·전적의 재료 — 예정 게임 제외) · `get_member_rankings` · `get_my_account`
 - **계정**: `delete_my_account`(익명화 + 로그인 계정 삭제) · 로그인 전 조회 `resolve_login_email`·`find_login_id`(**service_role 전용** — `lib/auth/server-lookup.ts`만 부른다)
@@ -156,7 +171,10 @@ Client Component (read)  → lib/supabase/client.ts — RLS로 보호된 read-on
 | **레이팅 캐시** | 게임을 기록·수정·삭제하면 액션이 **참가 회원 전원**의 캐시(값 `personal_ntrp` + 칸 `personal_step`)를 다시 계산한다(`lib/games/recompute.ts`). **`SUPABASE_SERVICE_ROLE_KEY`가 꼭 있어야 한다**(0103·0123 — 두 칸은 회원 세션으로 쓸 수 없게 잠겼다. 키가 없으면 아무것도 갱신되지 않는다). 일괄 보정은 `npm run db:backfill-personal-ntrp` |
 | **댓글** | 매칭룸의 1차 소통 창구(0119, 오너 결정 12-10 — 실시간 대화 P5 전까지). **참가 회원만** 읽고 쓴다(비회원·초대 화면·비참가자에게는 없다). 실시간이 아니다(새로 그려야 보인다) — 새 글은 알림으로 안다. 확정된 매칭에서도 쓴다. 안전판은 호스트 삭제·500자·시도 제한(신고·차단은 P4). **자동 댓글** = 정산 사건의 한 줄(`kind = 'system'`, 지울 수 없다 — `lib/matches/comments.ts`). 줄 앞에 **사건 아이콘**이 선다(「정산 완료」 = 체크·민트 ↔ 「정산 완료 취소」 = 되돌리기·노랑 — `systemCommentVisual`, 알림의 정산 그림과 같은 표) |
 | **정산 · 정산 계좌** | 코트비를 **누가 냈는지** 매칭룸에서 본다(0120~0122, 오너 결정 12-10). **돈은 서비스 밖에서 오가고 표시만 한다.** 정산 계좌 = 내 정보에 한 번 적어 두는 계좌(선택 — 가입·온보딩 폼에는 없다). 호스트의 **[정산 시작]**이 1인당 금액을 확정하고, 그때부터 **그 매칭의 참가 회원만 · 정산 중에만** [계좌 복사]로 계좌를 받는다(전원 완료 · 매칭 종료 7일 뒤 저절로 닫힌다 — 마감 버튼은 없다. 비회원·초대 링크에는 안 보인다). **화면은 참가자 표 하나**(12-10 — 제목의 「정산 2/3명 · 1인당 N원」, 줄의 「정산」 칸, 제목 오른쪽 버튼. 정산 섹션을 따로 두지 않는다 — 같은 사람을 두 목록에 세우지 않는다). **[정산 완료]는 받는 사람만** 누른다(기다리는 단계 없음 — 보낸 사람은 댓글로 말한다). **상태는 둘**(0122, 오너 결정 12-10): 미정산 ↔ 정산 완료([취소]로 되돌린다) — 환불이라는 상태는 없다. **정산 완료된 사람은 명단에서 빠지지 않는다**(나가기·내보내기·빼기가 꺼진다, DB `payment_settled`) — 빠져야 하면 호스트가 [취소]한 뒤에 나가고, 돈을 돌려주는 일은 서비스 밖에서 한다. **매칭 상태가 아니다**(상태는 둘뿐 — 확정된 매칭에서도 한다). 독촉 알림은 없다 |
-| **알림** | "일어난 일" 15종 — 매칭에 추가됨·참가·나감·확정·삭제·내일 매칭 / **참가 신청(호스트)·승인·거절·내보내짐** / **새 댓글 · 정산**(시작·정산 완료 — `payload.event`) / 게임 기록·수정·삭제. 독촉 알림은 없다. 비회원이 명단에 오른 것도 「참가」다(`match_joined` + `payload.guestName` — 타입을 늘리지 않는다, 0108). 문구는 `labels.ts`가 type·스냅샷에서 만든다(금지어: 수락·강퇴 — 내보낼 때는 「내보내기」). **그림은 `visuals.ts`** — 줄 앞의 사건 아이콘(`EventIcon`): 타입마다 아이콘 하나, 색은 넷뿐(주의 = 내가 볼 일 · 완료 = 기다리던 일이 됐다 · 빠짐 = 없어졌거나 빠졌다 · 중립). 이모지는 쓰지 않는다(`docs/design-system.md` §6.4) |
+| **커뮤니티** | 말머리 있는 게시판 하나(0126, 오너 결정 12-12) — **회원 누구나 쓰고 회원만 읽는다**. 말머리 = 자유 · 대타 구함 · 인원 모집 · 건의·요청 + **공지**(관리자만, 「전체」 탭 맨 위에 최근 3건). 글자만(이미지 없음). 글쓴이 표기는 목록의 호스트와 같은 **「닉네임(김*수)」**(서버가 가린다 — `toPostAuthor`). **비밀글** = 목록에 자물쇠 + 제목, 비밀번호(4~20자 — 글쓴이도 다시 못 보고 바꾸기만)를 넣은 회원만 본문·댓글을 읽고 한 번 열면 계속 열린다(비밀번호를 바꾸면 다시 잠긴다). **매칭 붙이기** = 대타·모집 글에 내가 호스트인 확정 전 매칭을 붙인다(글 아래 「붙인 매칭」 카드 — 비공개면 「호스트에게 쪽지로 묻기」). 없는 글·숨긴 글·차단된 글은 가르지 않고 「없는 글입니다」 하나. 탈퇴해도 글·댓글은 남고 글쓴이만 「탈퇴한 회원」 |
+| **쪽지** | 회원끼리 주고받는 짧은 글(0127 — P6 「1:1 대화」의 비실시간판). **상대별로 묶인다**(쪽지함 = 사람 목록, 한 사람을 열면 주고받은 것 + 입력 칸). 실시간이 아니다 — 새 쪽지는 알림 + 헤더 편지 아이콘의 점. **지우기는 없다.** 제한: 10분 30통 · 하루 새 상대 10명 · **답장 받기 전 3통까지**. 「쪽지 받기」를 끄면 받지도 보내지도 않는다. 시작점은 [쪽지](남의 프로필 · 글·댓글의 글쓴이) · 「쪽지로 묻기」(비밀글 · 비공개 매칭) — 주소의 `?post=`·`?match=`를 **서버가 읽어 초안 문구**를 채운다(`lib/messages/context.ts`, 그 글·매칭이 상대의 것일 때만) |
+| **차단 · 신고** | 안전판(0125·0128). **차단** = 서로의 글·댓글이 안 보이고 쪽지를 주고받지 못한다 — **쪽지·게시판에만**(매칭 참가·매칭 댓글은 그대로), 상대에게 알리지 않고 거절 문구도 차단이라고 말하지 않는다. 거는 손은 둘: **이름 메뉴**(글쓴이 · 댓글 쓴 사람 · 쪽지 화면의 상대 이름을 누르면 「쪽지 보내기 · 차단하기」 — 12-13 오너 결정, 그 자리의 아바타는 통계로 간다)와 프로필·쪽지 화면의 [차단] 버튼. 내 정보 「차단한 회원」에서 푼다. **신고** = 글·댓글·쪽지의 [신고](사유 다섯 + 내용) → 관리자가 `/admin/reports`에서 **스냅샷**을 보고 [숨기기]·[문제없음]·[되돌리기]. 숨긴 것은 쓴 사람에게만 「숨김」 칩과 함께 보인다. 관리자도 게시판에서는 보통 회원이고 **남의 쪽지함을 읽는 길은 없다**. 이용 제한(쓰기 정지)은 없다(P4) |
+| **알림** | "일어난 일" 17종 — 매칭에 추가됨·참가·나감·확정·삭제·내일 매칭 / **참가 신청(호스트)·승인·거절·내보내짐** / **새 댓글 · 정산**(시작·정산 완료 — `payload.event`) / 게임 기록·수정·삭제 / **내 글의 새 댓글**(`post_commented` — 글마다 안 읽은 1건, `payload.postId`) · **새 쪽지**(`message_received` — 대화마다 1건, 링크는 `actor_user_id`). 독촉 알림은 없다. 비회원이 명단에 오른 것도 「참가」다(`match_joined` + `payload.guestName` — 타입을 늘리지 않는다, 0108). 문구는 `labels.ts`가 type·스냅샷에서 만든다(금지어: 수락·강퇴 — 내보낼 때는 「내보내기」). **그림은 `visuals.ts`** — 줄 앞의 사건 아이콘(`EventIcon`): 타입마다 아이콘 하나, 색은 넷뿐(주의 = 내가 볼 일 · 완료 = 기다리던 일이 됐다 · 빠짐 = 없어졌거나 빠졌다 · 중립). 이모지는 쓰지 않는다(`docs/design-system.md` §6.4) |
 | **아이디 / 이메일** | **로그인은 아이디만**(`login_id`, 0113 — 로그인 칸에 이메일을 넣으면 「아이디로 로그인합니다」로 바로잡는다, `classifyLoginInput`). 이메일은 가입 때 받되 확인하지 않고, **아이디·비밀번호 찾기 메일을 받는 주소**로만 쓴다(본인에게만 보인다 — 내 정보의 「로그인 정보」 카드). 비밀번호 8자 + 영문 + 숫자 + 특수(`password-policy.ts`) |
 | **계정 메일** | 12-11부터 늘 나간다(Resend `noreply@ntrp.me`, Supabase dev·prod 커스텀 SMTP — 설정 절차는 `docs/setup-and-release.md` §7.6. 꺼 두던 스위치 `AUTH_MAIL_ENABLED`는 운영 수신을 확인하고 걷었다). 메일로 하는 일은 셋: 비밀번호 찾기 폼 · 아이디 찾기의 [메일로 전체 아이디 받기] · 내 정보의 [이메일 변경](새 주소로 확인 메일). **메일은 한 종류**(Supabase의 재설정 메일) — 링크를 열면 `/reset-password`가 전체 아이디와 새 비밀번호 칸을 함께 보인다. 운영자 문의 주소는 `lib/auth/admin-contact.ts` |
 | **재설정 세션** | `/reset-password`와 `resetPasswordAction`은 **재설정 링크로 들어온 세션만** 받는다(서명된 JWT `amr`에 메일 링크 검증 기록 `otp`가 30분 안 — `lib/auth/recovery-session.ts`·`recovery-guard.ts`. ⚠ `token_hash` 검증은 `recovery`가 아니라 `otp`로 기록된다, dev 실측). 평소 로그인 세션은 내 정보의 비밀번호 변경(현재 비밀번호 확인)으로 보낸다. 저장하면 모든 기기에서 로그아웃. 평소 [로그아웃]은 **이 기기만**(`scope: 'local'`, 착지는 랜딩), 내 정보의 비밀번호 변경은 **다른 기기만** 끊는다 |
@@ -211,5 +229,5 @@ npm run db:reset-dev   # dev 초기화만(계정 53개). 그 뒤 scripts/seed-de
 1. **12-11 4차 릴리스까지 운영에 나갔다**(`main` = 4f98a46, prod 0124 그대로 — 홈 「내 일정」 달력 · 목록의 호스트 표기 「닉네임(김*수)」. 3차 = 8b9513d: 사건 아이콘 · 랜딩 헤드라인 · 메일 스위치 걷기). 운영 비밀번호 찾기 메일은 12-11에 받았다(오너 — 관리자 아이디 계정 `pangnima`)
 2. **정리 계획(12-11 점검)은 끝났다** — 메일 스위치의 꺼짐 분기를 걷었고 DB 잔재 `close_match_settlement`는 0124로 지웠다
 3. **오너의 일**: 실서비스에서 댓글·정산 눌러 보기 · 실기기 사파리의 `Load failed` 확인
-4. **P4 공통 토대** — 차단·신고, 약관·방침 개정 + 재동의(약관 2·4·5조의 「상대가 확인해야 확정」도 이때), 대화 모델(매칭·1:1·클럽 한 벌)
-5. **P5 매칭룸 대화**(대화 화면만 실시간) → P6 1:1 대화 → P7 커뮤니티 → P8 클럽(추후 오픈)
+4. **커뮤니티 + 쪽지(12-12 순서 변경 — P7을 먼저)** — 12-13에 단계 A~D의 코드 · dev DB(0125~0128) · E2E(C·T·S) · 가이드 · 문서 · 시드까지 끝났다(**아직 `dev`에만, 커밋 전**). 남은 것: **약관·방침 문구의 오너 확인** → 릴리스(prod 0125~0128은 더하기만이라 DB 먼저 → `main`). 오너 결정 표는 `ROADMAP.md`
+5. 그 뒤: **P4의 남은 것**(이용 제한 · 약관 재동의 · 대화 모델의 매칭·클럽 갈래 · Realtime) → **P5 매칭룸 대화** → P6(쪽지에 실시간 얹기) → P8 클럽(추후 오픈)
