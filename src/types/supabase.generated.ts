@@ -16,6 +16,83 @@ export type Database = {
   }
   public: {
     Tables: {
+      conversation_reads: {
+        Row: {
+          conversation_id: string
+          last_read_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id: string
+          last_read_at: string
+          user_id: string
+        }
+        Update: {
+          conversation_id?: string
+          last_read_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_reads_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversation_reads_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversations: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          last_message_at: string | null
+          user_high: string
+          user_low: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind?: string
+          last_message_at?: string | null
+          user_high: string
+          user_low: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          last_message_at?: string | null
+          user_high?: string
+          user_low?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_user_high_fkey"
+            columns: ["user_high"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_user_low_fkey"
+            columns: ["user_low"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       court_aliases: {
         Row: {
           alias: string
@@ -210,8 +287,9 @@ export type Database = {
           surface: string | null
           updated_at: string | null
           updated_by: string | null
+          game_end_at: string | null
         }
-        ComputedFields: never
+        ComputedFields: "game_end_at"
         Insert: {
           court_name?: string | null
           court_no?: string | null
@@ -570,10 +648,14 @@ export type Database = {
           played_time: string | null
           surface: string | null
           title: string | null
+          match_auto_confirm_at: string | null
           match_end_at: string | null
           match_start_at: string | null
         }
-        ComputedFields: "match_end_at" | "match_start_at"
+        ComputedFields:
+          | "match_auto_confirm_at"
+          | "match_end_at"
+          | "match_start_at"
         Insert: {
           capacity: number
           closed_at?: string | null
@@ -616,6 +698,49 @@ export type Database = {
           {
             foreignKeyName: "matches_host_id_fkey"
             columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          hidden_at: string | null
+          id: string
+          sender_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          conversation_id: string
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          sender_id?: string | null
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          sender_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]
@@ -684,6 +809,254 @@ export type Database = {
           },
         ]
       }
+      post_bodies: {
+        Row: {
+          body: string
+          post_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          post_id: string
+        }
+        Update: {
+          body?: string
+          post_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_bodies_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      post_comments: {
+        Row: {
+          author_id: string | null
+          body: string
+          created_at: string
+          hidden_at: string | null
+          id: string
+          post_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          body: string
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          post_id: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          post_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_comments_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "post_comments_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      post_secrets: {
+        Row: {
+          password_hash: string
+          post_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          password_hash: string
+          post_id: string
+        }
+        Update: {
+          password_hash?: string
+          post_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_secrets_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      post_unlocks: {
+        Row: {
+          created_at: string
+          post_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_unlocks_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "post_unlocks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      posts: {
+        Row: {
+          author_id: string | null
+          category: string
+          comment_count: number
+          created_at: string
+          hidden_at: string | null
+          id: string
+          is_secret: boolean
+          match_id: string | null
+          title: string
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          category: string
+          comment_count?: number
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          is_secret?: boolean
+          match_id?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          author_id?: string | null
+          category?: string
+          comment_count?: number
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          is_secret?: boolean
+          match_id?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "posts_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reports: {
+        Row: {
+          created_at: string
+          id: string
+          note: string | null
+          reason: string
+          reporter_id: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          snapshot: NonNullable<Json>
+          status: string
+          target_author_id: string | null
+          target_id: string
+          target_kind: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          reason: string
+          reporter_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          snapshot: NonNullable<Json>
+          status?: string
+          target_author_id?: string | null
+          target_id: string
+          target_kind: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          reason?: string
+          reporter_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          snapshot?: NonNullable<Json>
+          status?: string
+          target_author_id?: string | null
+          target_id?: string
+          target_kind?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_target_author_id_fkey"
+            columns: ["target_author_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rpc_rate_limits: {
         Row: {
           bucket: string
@@ -705,6 +1078,40 @@ export type Database = {
           window_start?: string
         }
         Relationships: []
+      }
+      user_blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_blocks_blocked_id_fkey"
+            columns: ["blocked_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_blocks_blocker_id_fkey"
+            columns: ["blocker_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_payout_accounts: {
         Row: {
@@ -751,6 +1158,7 @@ export type Database = {
           gender: string | null
           id: string
           login_id: string | null
+          message_policy: string
           name: string
           nickname: string
           ntrp: number | null
@@ -773,6 +1181,7 @@ export type Database = {
           gender?: string | null
           id: string
           login_id?: string | null
+          message_policy?: string
           name: string
           nickname: string
           ntrp?: number | null
@@ -794,6 +1203,7 @@ export type Database = {
           gender?: string | null
           id?: string
           login_id?: string | null
+          message_policy?: string
           name?: string
           nickname?: string
           ntrp?: number | null
@@ -832,8 +1242,35 @@ export type Database = {
         Args: { p_match_id: string; p_user_ids: string[] }
         Returns: number
       }
+      add_post_comment: {
+        Args: { p_body: string; p_post_id: string }
+        Returns: string
+      }
       admin_court_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_hide_content: {
+        Args: { p_kind: string; p_target_id: string }
+        Returns: undefined
+      }
+      admin_report_list: { Args: { p_status?: string }; Returns: Json }
       apply_match: { Args: { p_match_id: string }; Returns: undefined }
+      assert_can_write: { Args: Record<PropertyKey, never>; Returns: string }
+      assert_payment_not_settled: {
+        Args: { p_guest_name: string; p_match_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      assert_post_input: {
+        Args: {
+          p_body: string
+          p_category: string
+          p_keep_match?: string
+          p_match_id: string
+          p_title: string
+          p_uid: string
+        }
+        Returns: undefined
+      }
+      block_peer_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      can_read_post: { Args: { p_post_id: string }; Returns: boolean }
       can_see_game: { Args: { p_game_id: string }; Returns: boolean }
       can_see_match: { Args: { p_match_id: string }; Returns: boolean }
       cancel_application: { Args: { p_match_id: string }; Returns: undefined }
@@ -866,6 +1303,16 @@ export type Database = {
         }
         Returns: string
       }
+      create_post: {
+        Args: {
+          p_body: string
+          p_category: string
+          p_match_id?: string
+          p_password?: string
+          p_title: string
+        }
+        Returns: string
+      }
       decide_application: {
         Args: { p_approve: boolean; p_match_id: string; p_user_id: string }
         Returns: undefined
@@ -884,9 +1331,23 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      delete_post: { Args: { p_post_id: string }; Returns: undefined }
+      delete_post_comment: {
+        Args: { p_comment_id: string }
+        Returns: undefined
+      }
       find_login_id: {
         Args: { p_email: string; p_name: string; p_subject: string }
         Returns: Json
+      }
+      game_end_at: {
+        Args: {
+          g: Omit<
+            Database["public"]["Tables"]["games"]["Row"],
+            Database["public"]["Tables"]["games"]["ComputedFields"]
+          >
+        }
+        Returns: string
       }
       game_member_ids: { Args: { p_game_id: string }; Returns: string[] }
       game_snapshot: { Args: { p_game_id: string }; Returns: Json }
@@ -925,6 +1386,20 @@ export type Database = {
           wins: number
         }[]
       }
+      get_message_threads: {
+        Args: { p_limit?: number }
+        Returns: {
+          last_at: string
+          last_body: string
+          last_mine: boolean
+          peer_deleted: boolean
+          peer_id: string
+          peer_image: string
+          peer_name: string
+          peer_nickname: string
+          unread: boolean
+        }[]
+      }
       get_my_account: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -944,6 +1419,10 @@ export type Database = {
       }
       get_user_games: { Args: { p_user_id: string }; Returns: Json }
       hangul_choseong: { Args: { p: string }; Returns: string }
+      has_unread_messages: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       hash_match_password: { Args: { p_password: string }; Returns: string }
       insert_game_players: {
         Args: {
@@ -976,6 +1455,10 @@ export type Database = {
       }
       is_active_member: { Args: { p_user_id: string }; Returns: boolean }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_conversation_member: {
+        Args: { p_conversation_id: string }
+        Returns: boolean
+      }
       is_email_taken: { Args: { p_email: string }; Returns: boolean }
       is_login_id_taken: { Args: { p_login_id: string }; Returns: boolean }
       is_match_member: { Args: { p_match_id: string }; Returns: boolean }
@@ -1042,7 +1525,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      mark_conversation_read: { Args: { p_peer: string }; Returns: undefined }
       mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
+      match_auto_confirm_at: {
+        Args: {
+          m: Omit<
+            Database["public"]["Tables"]["matches"]["Row"],
+            Database["public"]["Tables"]["matches"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
       match_end_at: {
         Args: {
           m: Omit<
@@ -1099,9 +1592,29 @@ export type Database = {
         Args: { p_court_id: string; p_name: string }
         Returns: Json
       }
+      report_content: {
+        Args: {
+          p_kind: string
+          p_note?: string
+          p_reason: string
+          p_target_id: string
+        }
+        Returns: undefined
+      }
+      report_target: {
+        Args: { p_kind: string; p_target_id: string }
+        Returns: {
+          author_id: string
+          snapshot: Json
+        }[]
+      }
       resolve_login_email: {
         Args: { p_login_id: string; p_subject: string }
         Returns: string
+      }
+      resolve_report: {
+        Args: { p_action: string; p_report_id: string }
+        Returns: undefined
       }
       rewrite_court_records: { Args: { p_court_id: string }; Returns: Json }
       run_match_jobs: { Args: Record<PropertyKey, never>; Returns: undefined }
@@ -1118,6 +1631,7 @@ export type Database = {
           via: string
         }[]
       }
+      send_message: { Args: { p_body: string; p_to: string }; Returns: string }
       send_notifications: {
         Args: {
           p_actor: string
@@ -1129,6 +1643,10 @@ export type Database = {
           p_user_ids: string[]
         }
         Returns: number
+      }
+      set_content_hidden: {
+        Args: { p_hidden: boolean; p_kind: string; p_target_id: string }
+        Returns: undefined
       }
       set_game_locked: {
         Args: { p_game_id: string; p_locked: boolean }
@@ -1142,6 +1660,10 @@ export type Database = {
         Args: { p_confirmed: boolean; p_match_id: string }
         Returns: undefined
       }
+      set_match_password: {
+        Args: { p_match_id: string; p_password: string }
+        Returns: undefined
+      }
       set_match_payment: {
         Args: {
           p_guest_name: string
@@ -1151,12 +1673,12 @@ export type Database = {
         }
         Returns: undefined
       }
-      set_match_password: {
-        Args: { p_match_id: string; p_password: string }
-        Returns: undefined
-      }
       set_my_payout_account: {
         Args: { p_account_number: string; p_bank: string; p_holder: string }
+        Returns: undefined
+      }
+      set_user_block: {
+        Args: { p_blocked: boolean; p_user_id: string }
         Returns: undefined
       }
       start_match_settlement: {
@@ -1178,6 +1700,10 @@ export type Database = {
             Returns: undefined
           }
       throttle_subject: { Args: Record<PropertyKey, never>; Returns: string }
+      unlock_post: {
+        Args: { p_password: string; p_post_id: string }
+        Returns: Json
+      }
       update_game: {
         Args: {
           p_court_name?: string
@@ -1207,6 +1733,18 @@ export type Database = {
           p_played_at: string
           p_played_time: string
           p_surface: string
+          p_title: string
+        }
+        Returns: undefined
+      }
+      update_post: {
+        Args: {
+          p_body: string
+          p_category: string
+          p_match_id?: string
+          p_password?: string
+          p_post_id: string
+          p_secret?: boolean
           p_title: string
         }
         Returns: undefined

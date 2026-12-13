@@ -35,6 +35,10 @@ type FunctionOverrides = {
     get_member_rankings: Fix<'get_member_rankings', never, 'profile_image' | 'rating' | 'step'>
     search_court_names: Fix<'search_court_names', never, 'via'>
     set_match_payment: Fix<'set_match_payment', 'p_user_id' | 'p_guest_name'>
+    create_post: Fix<'create_post', 'p_match_id' | 'p_password'>
+    update_post: Fix<'update_post', 'p_match_id' | 'p_password'>
+    report_content: Fix<'report_content', 'p_note'>
+    get_message_threads: Fix<'get_message_threads', never, 'peer_image' | 'last_body' | 'last_at'>
 }
 
 export type Database = Omit<Generated, 'public'> & {
