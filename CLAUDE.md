@@ -47,6 +47,7 @@ src/
 │   │   ├── admin/courts/        코트명 정리(**관리자 전용**, 메뉴 없음 — 관리자가 아니면 404)
 │   │   ├── admin/reports/       신고 관리(관리자 전용 — 스냅샷 · [숨기기]·[문제없음]·[되돌리기])
 │   │   └── guide/               사용 가이드 — 비로그인도 열린다
+│   ├── manifest.ts              PWA 매니페스트(1단계 = 홈 화면 설치·전체 화면) — 아이콘은 `public/icons/`, 워커는 `public/sw.js`
 │   └── page.tsx                 랜딩(정적, 다크)
 ├── components/
 │   ├── ui/                      shadcn 생성물 — 직접 수정 금지
@@ -64,7 +65,7 @@ src/
 │   ├── home/                    **HomeCalendar**(「내 일정」 달력 — 날짜 칸 + 고른 날의 줄 `HomeCalendarDayList`)·HomeEntryCard(홈의 진입 카드 — 버튼이 아니라 설명 붙은 카드 링크, 색은 아이콘 원만)·HomeStat(숫자 한 칸)·HomeExample(0게임의 예시 조각)
 │   ├── landing/                 랜딩 벤토 — BentoTile(면 셋: 회색·노랑·카드)·LoginTile·기능 타일 — 사진은 `lib/photos.ts`의 표 하나(랜딩·인증 화면 공용)를 `common/PhotoBackdrop`(사진 + 스크림)이 깐다
 │   ├── auth/                    **AuthShell**(인증 화면 다섯의 틀 — 넓으면 왼쪽 사진 타일 + 오른쪽 폼, 좁으면 사진 띠 + 폼)·폼과 칸들
-│   └── notifications/ onboarding/ theme/ legal/
+│   └── notifications/ onboarding/ pwa/(서비스 워커 등록 — 운영 빌드에서만) theme/ legal/
 ├── lib/
 │   ├── games/                   게임 규칙(순수, vitest) — perspective(관점 변환)·input(직접 기록 입력·검증)·permissions·summary·**list(묶음·필터·구분·월 묶기)**·**history(수정 기록 문구)**·**lineup(자동 대진표)**·**board(보드 편집·저장 차이)**·errors·map·defaults / recompute(레이팅 캐시, server-only)
 │   ├── matches/                 when.ts — 시간 표기·종료 시각·상태(DB `match_end_at`의 거울) · **calendar.ts**(홈 달력의 재료 — 달의 날짜 표(일~토) · 날짜마다 내 매칭·전적) · **holidays.ts**(공휴일 표 — **해마다 다음 해를 덧붙인다**, 지금 2026·2027) · court.ts(코트명 찾기 규칙) · court-clusters.ts(관리자 화면의 「합칠 만한 묶음」 제안) · **invite.ts**(초대 링크로 읽는 매칭 — `toInviteView`) · invite-landing.ts(로그인·가입 직후의 초대 링크 착지, server-only)

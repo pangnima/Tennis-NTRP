@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import localFont from 'next/font/local'
 import './globals.css'
+import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { DEFAULT_SITE_URL } from '@/lib/site-url'
 
@@ -32,6 +33,13 @@ export const metadata: Metadata = {
         template: '%s · ntrp.me',
     },
     description: '친 게임의 스코어를 적으면 상대와 결과에 맞춰 내 NTRP가 게임마다 조정되고, 승률·강약점·랭킹이 쌓이는 테니스 기록 서비스',
+    // 홈 화면에서 앱처럼 열린다(PWA 1단계). 매니페스트는 app/manifest.ts가 만들고 Next가 자동으로 링크한다.
+    applicationName: 'ntrp.me',
+    appleWebApp: {
+        capable: true,
+        title: 'ntrp.me',
+        statusBarStyle: 'default',
+    },
     openGraph: {
         // images는 src/app/opengraph-image.tsx(파일 컨벤션)가 자동 주입한다.
         siteName: 'ntrp.me',
@@ -75,6 +83,7 @@ export default function RootLayout({
             <body className="min-h-full bg-background">
                 <ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange>
                     {children}
+                    <ServiceWorkerRegister />
                 </ThemeProvider>
             </body>
         </html>

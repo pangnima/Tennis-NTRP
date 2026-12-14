@@ -20,6 +20,7 @@ const GLOBALS = path.join(SRC, 'app/globals.css')
 const ALLOWLIST = [
     'lib/og/brand.ts', // Satori는 CSS 변수 미지원 — 아래에서 값 일치를 따로 검증
     'app/layout.tsx', // viewport.themeColor(브라우저 크롬)는 CSS 변수 미지원 — 〃
+    'app/manifest.ts', // PWA 매니페스트(theme_color·background_color)도 정적 파일 — 〃
     'components/auth/provider-marks.tsx', // 제3자 브랜드 마크 — 구글 가이드가 정한 색이라 팔레트 교체 대상이 아니다
 ]
 
@@ -286,6 +287,19 @@ describe('브라우저 크롬 색 미러 값 (viewport.themeColor는 CSS 변수 
     it('각 값이 해당 모드의 --background와 같다', () => {
         expect(declared[0]?.[2]).toBe(resolve(LIGHT, 'background'))
         expect(declared[1]?.[2]).toBe(resolve(DARK, 'background'))
+    })
+})
+
+describe('PWA 매니페스트 색 미러 값 (매니페스트는 정적 파일 — CSS 변수 미지원)', () => {
+    const MANIFEST = readFileSync(path.join(SRC, 'app/manifest.ts'), 'utf-8')
+    const declared = [...MANIFEST.matchAll(/^\s*(theme_color|background_color):\s*'(#[0-9a-f]{6})',?$/gm)]
+
+    it('theme_color·background_color를 모두 선언한다', () => {
+        expect(declared.map(([, key]) => key)).toEqual(['theme_color', 'background_color'])
+    })
+
+    it('두 값이 다크 모드의 --background와 같다(앱의 기본 테마가 다크)', () => {
+        for (const [, , value] of declared) expect(value).toBe(resolve(DARK, 'background'))
     })
 })
 
