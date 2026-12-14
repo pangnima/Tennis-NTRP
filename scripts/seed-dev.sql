@@ -73,6 +73,12 @@ end;
 $$;
 
 -- ── 3달 치 생성용 ──
+-- 요일 이름 — 제목에 요일을 적는 견본은 날짜가 상대일(current_date ± n)이라 요일을 함께 계산한다.
+-- 적어 두면 실행한 날에 따라 「일요일」이 수요일에 붙는다(12-14 QA: 「혼복 12.16 (수) … · 일요일 아침 혼복」).
+create or replace function pg_temp.weekday(p_day integer) returns text language sql stable as $$
+    select (array['일', '월', '화', '수', '목', '금', '토'])[extract(dow from current_date + p_day)::integer + 1];
+$$;
+
 -- 자가선언 NTRP(없으면 3.0)
 create or replace function pg_temp.ntrp(p_name text) returns numeric language sql stable as $$
     select coalesce((select ntrp from public.users where id = pg_temp.uid(p_name)), 3.0);
@@ -111,7 +117,7 @@ declare
     courts text[] := array['양재 시민의숲', '올림픽공원', '목동 실내코트', '장충 테니스장', '반포 종합운동장', '서남물재생센터'];
     surfaces text[] := array['hard', 'clay', 'grass'];
     times time[] := array['07:00', '10:00', '14:00', '19:00', '20:00']::time[];
-    titles text[] := array['주중 저녁 정기전', '주말 아침 모임', '퇴근 후 한 게임', '동네 클럽 연습', '가볍게 몸풀기'];
+    titles text[] := array['저녁 정기전', '아침 모임', '가볍게 한 게임', '동네 클럽 연습', '몸풀기 게임'];
     pool text[];
     k integer := 0;
     cs integer := 0; cm integer := 0; cw integer := 0; cx integer := 0;
@@ -170,7 +176,7 @@ begin
 
     -- ═══ 견본 — 지난 매칭(게임이 있다) ══════════════════════════════════════════
     -- M1 그저께 남복 4명 · 4게임(파트너를 바꿔 가며) + 수정 기록(스코어 수정 1 · 삭제 1)
-    m := pg_temp.mk('남자10', '목요 저녁 남복 — 게임 돌려 가며 쳐요', 'men_doubles', -2, '20:00', 120, 'hard', '양재 시민의숲', '3', 40000, 4, true,
+    m := pg_temp.mk('남자10', pg_temp.weekday(-2) || '요일 저녁 남복 — 게임 돌려 가며 쳐요', 'men_doubles', -2, '20:00', 120, 'hard', '양재 시민의숲', '3', 40000, 4, true,
                     array['남자02', '남자03', '남자04'], '주차 가능 · 공은 호스트가 가져갑니다');
     v := public.save_match_games(m, jsonb_build_array(
         pg_temp.d('남자10', '남자02', '남자03', '남자04', 6, 4), pg_temp.d('남자10', '남자03', '남자02', '남자04', 6, 3),
@@ -183,7 +189,7 @@ begin
     perform public.save_match_games(m, '[]'::jsonb, array[(v->'rows'->4->>'id')::uuid]);
 
     -- M2 닷새 전 혼복 6명 · 5게임
-    m := pg_temp.mk('여자05', '주말 혼복 로테이션 (NTRP 3.0 이상)', 'mixed_doubles', -5, '10:00', 180, 'hard', '올림픽공원', '1', 60000, 6, true,
+    m := pg_temp.mk('여자05', pg_temp.weekday(-5) || '요일 혼복 로테이션 (NTRP 3.0 이상)', 'mixed_doubles', -5, '10:00', 180, 'hard', '올림픽공원', '1', 60000, 6, true,
                     array['남자10', '남자06', '여자07', '남자09', '여자09']);
     perform public.save_match_games(m, jsonb_build_array(
         pg_temp.d('남자10', '여자05', '남자06', '여자07', 6, 2), pg_temp.d('남자09', '여자09', '남자10', '여자07', 5, 7),
@@ -191,7 +197,7 @@ begin
         pg_temp.d('남자09', '여자07', '남자10', '여자05', 4, 6)));
 
     -- M3 아흐레 전 단식 3명(비공개) · 3게임 — 아래 예약 작업이 자동 확정한다
-    m := pg_temp.mk('남자13', '평일 저녁 단식 돌리기', 'singles', -9, '19:00', 120, 'hard', '목동 실내코트', null, null, 3, false, array['남자10', '남자12']);
+    m := pg_temp.mk('남자13', pg_temp.weekday(-9) || '요일 저녁 단식 돌리기', 'singles', -9, '19:00', 120, 'hard', '목동 실내코트', null, null, 3, false, array['남자10', '남자12']);
     perform public.save_match_games(m, jsonb_build_array(
         pg_temp.s('남자13', '남자10', 6, 3), pg_temp.s('남자10', '남자12', 6, 4), pg_temp.s('남자13', '남자12', 7, 6)));
 
@@ -219,7 +225,7 @@ begin
     perform pg_temp.act('남자08'); perform public.apply_match(m);
 
     -- M7 모레 혼복(비공개, 정원 4 꽉 참, 비용 미정, 긴 제목) + 예정 대진 2게임
-    m := pg_temp.mk('남자10', '토요일 오후 혼복 — 초보 환영, 끝나고 같이 식사해요 (비공개 모임)', 'mixed_doubles', 2, '14:00', 120, 'clay', '양시숲', null, null, 4, false,
+    m := pg_temp.mk('남자10', pg_temp.weekday(2) || '요일 오후 혼복 — 초보 환영, 끝나고 같이 식사해요 (비공개 모임)', 'mixed_doubles', 2, '14:00', 120, 'clay', '양시숲', null, null, 4, false,
                     array['여자05', '남자04', '여자07'], '비밀번호는 단톡방에 있습니다');
     perform public.save_match_games(m, jsonb_build_array(
         pg_temp.d('남자10', '여자05', '남자04', '여자07', null, null), pg_temp.d('남자10', '여자07', '남자04', '여자05', null, null)));
@@ -236,7 +242,7 @@ begin
     perform pg_temp.act('남자10'); perform public.apply_match(m);
 
     -- M11 일주일 뒤 혼복(무료) — 누구나 신청할 수 있다. 명단에 비회원 둘(0108): 참가자가 넣은 사람 + 초대 링크로 스스로 등록한 사람 → 5/6명
-    m := pg_temp.mk('여자15', '일요일 아침 혼복', 'mixed_doubles', 7, '08:00', 120, 'grass', '서남물', null, 0, 6, true, array['남자14', '여자16']);
+    m := pg_temp.mk('여자15', pg_temp.weekday(7) || '요일 아침 혼복', 'mixed_doubles', 7, '08:00', 120, 'grass', '서남물', null, 0, 6, true, array['남자14', '여자16']);
     perform pg_temp.act('여자16'); perform public.add_match_guest(m, '박서연', 2.5, 'female', 'right');
     perform set_config('request.jwt.claims', '', true);   -- 비로그인(초대 링크)
     perform public.join_match_as_guest((select invite_token from public.match_secrets where match_id = m), '정하늘', 3.0, 'male', 'left');
@@ -291,7 +297,7 @@ begin
         perform public.create_post('free', '초보 여복 라켓 추천 부탁드려요', E'NTRP 2.5 정도인데 지금 쓰는 라켓이 좀 무겁게 느껴집니다.\n280g대 추천해 주실 만한 모델 있을까요?');
         perform public.create_post('request', '매칭 알림을 하루 전 말고 3시간 전에도 받고 싶어요', '당일에 한 번 더 알려 주면 좋겠습니다.');
         perform pg_temp.act('남자05');
-        perform public.create_post('sub', '이번 주 토요일 오전 남복 대타 한 분', E'한 분이 갑자기 빠지셨습니다. NTRP 3.0 안팎이면 좋겠습니다.\n쪽지 주세요.');
+        perform public.create_post('sub', '주말 오전 남복 대타 한 분', E'한 분이 갑자기 빠지셨습니다. NTRP 3.0 안팎이면 좋겠습니다.\n쪽지 주세요.');
         perform pg_temp.act('여자12');
         perform public.create_post('recruit', '평일 저녁 단식 연습 상대 구해요', E'화·목 저녁 8시 이후, 목동 근처에서 꾸준히 치실 분 찾습니다.');
 
@@ -314,9 +320,9 @@ begin
         perform public.send_message(pg_temp.uid('남자10'), '안녕하세요! 혼복 파트너 글 보고 연락드립니다. 비밀번호 알려 주실 수 있을까요?');
         perform pg_temp.act('남자10');
         perform public.mark_conversation_read(pg_temp.uid('여자03'));
-        perform public.send_message(pg_temp.uid('여자03'), '안녕하세요. 비밀번호는 1234입니다. 토요일에 뵙겠습니다!');
+        perform public.send_message(pg_temp.uid('여자03'), '안녕하세요. 비밀번호는 1234입니다. 그날 뵙겠습니다!');
         perform pg_temp.act('남자05');
-        perform public.send_message(pg_temp.uid('남자10'), '토요일 오전 대타 가능하신가요? 양재 10시입니다.');
+        perform public.send_message(pg_temp.uid('남자10'), '모레 오후 대타 가능하신가요? 양시숲 2시입니다.');
     end;
 
     -- 예약 작업을 한 번 돌린다 — 오래된 매칭은 확정, 8일 넘은 직접 기록은 잠금(평소에는 30분마다 돈다)
