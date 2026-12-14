@@ -37,7 +37,7 @@ src/
 │   │   ├── home/                홈 — 진입 카드 둘(게임 기록하기·매칭 만들기) + 숫자 셋(게임·승률·NTRP) + **「내 일정」 달력** + 다가오는 내 매칭 + 최근 경기
 │   │   ├── matches/             목록(전체/내 매칭) · new · [id](상세)
 │   │   ├── invite/[token]/      초대받은 매칭(0108) — **비로그인도 열린다**: 요약 · [회원으로 참가]/[비회원으로 참가] · 명단 · 대진(읽기 전용)
-│   │   ├── record/              게임 기록하기(직접 기록 — 메뉴 이름은 `NAV_LABEL.record`) — 한 장: 경기 정보 → 누구와(참가자 여러 명) → 게임(줄마다 대진·스코어)
+│   │   ├── record/              게임 기록하기(메뉴 이름은 `NAV_LABEL.record`) — **지금 기록할 곳을 고른다**(12-14): 치는 중인 매칭의 보드 / 오늘 적던 자리에 이어 적는 폼 / 빈 폼(`?mode=new`는 언제나 빈 폼). 폼은 한 장: 경기 정보 → 누구와(참가자 여러 명) → 게임(줄마다 대진·스코어)
 │   │   ├── games/               경기 결과(묶음 목록 + 수정 기록) · [id]/edit(직접 기록의 게임 하나 — 스코어 수정)
 │   │   ├── ranking/             개인 랭킹(전체/단식/복식)
 │   │   ├── profile/[userId]     통계(본인/타인) · profile/settings(내 정보)
@@ -52,7 +52,7 @@ src/
 ├── components/
 │   ├── ui/                      shadcn 생성물 — 직접 수정 금지
 │   ├── common/                  셸(Header·Sidebar·MobileTabBar·MobileNav)·PageHeader·FormActions·**ActionButton**(+`action-button-class.ts` 단계표)·ConfirmButton(+**ConfirmDialog** — 메뉴 항목이 여는 확인 팝업)·**AppDialog**(짧은 입력 팝업)·**MemberMenu**(회원 이름 메뉴 — 쪽지 보내기 · 차단하기, +`member-identity.tsx`의 이름·아바타 조각)·**ReportButton**([신고] — 사유 팝업)·**chip-class**(칩 모양)·**OutcomeCell**(결과 칸 「승·패·무」 — 최근 폼·상대 전적)·**EventIcon**(사건 아이콘 — 알림 줄·자동 댓글 앞의 아이콘 원)·Toaster·**DataList**(표/카드 그릇)·LinkTabs(화면을 가르는 축, 오른쪽 `trailing`)·**ExamplePanel**(기록 0건의 빈 자리를 맡는 벤토 패널 — 「예시」 칩·제목·돌아오는 것 셋 │ 화면 조각)·**ExampleFrame**(조각의 창 — `inert` + sr-only 한 줄)·**TileLinks**(글자 바로가기 — 랜딩 타일·가이드 절)·**LinkSegments**(거르는 축 — 링크 세그먼트 토글)·member-search/
-│   ├── record/                  GameForm(직접 기록 폼)·use-game-form(참가자 풀 + 게임 줄)·RecordPoolField(참가자 목록 하나 + 검색 결과 [추가]·[+ 비회원])·RecordGameRows(보드의 `BoardRow`를 그대로, `plain`)
+│   ├── record/                  **RecordLiveMatch**(치는 중인 매칭의 기록 화면 — 머리 한 줄 + 보드만)·**RecordContextFold**(이어 적기의 접힌 자리 정보)·GameForm(직접 기록 폼)·use-game-form(참가자 풀 + 게임 줄)·RecordPoolField(참가자 목록 하나 + 검색 결과 [추가]·[+ 비회원])·RecordGameRows(보드의 `BoardRow`를 그대로, `plain`)
 │   ├── games/                   **GameSessionBlock**(묶음: 머리 줄 + 메모 줄 `GameSessionMemo` + 게임 줄 + 수정 기록)·GameRow(게임 한 줄)·GameHistory(아코디언)·GameCardActions·GameEditForm
 │   ├── matches/                 MatchCard·MatchForm(+MatchAccessField 공개/비공개·비밀번호)·match-actions(헤더·나가기·내보내기)·MatchApplyButton·MatchApplicationList(호스트의 신청 목록)·MatchPasswordGate·MatchHostTools(초대·링크·비밀번호 변경)·**MatchHeadline**(머리 한 덩어리 — 상세·초대 화면 공용)·MatchMembersSection/MatchMemberRow·**MatchGuestRow**(명단의 비회원 줄)·match-guest-actions([+ 비회원 추가]·[빼기])·**invite/**(초대 화면 — InviteJoinPanel·InviteRoster)·person-cells(이름·성별·NTRP·티어)·**board/**(게임 보드 — 대진표 + 스코어, 포/백, 자동 대진표 패널. `BoardRow` = 표 한 줄 + `BoardRowCard`(좁은 자리의 좌우 배치), 자리·[⇄]는 `BoardSeat`·`BoardSwapButton`)·**comments/**(댓글 — MatchCommentsSection·줄·폼·삭제)·**MatchMembersHeader**(「참가자 N/정원 · 정산 n/m명」 + 버튼 줄)·**settlement/**(정산 조각 — 참가자 표가 쓴다: settlement-rows(줄의 「정산」 칸 `SettlementCell`)·settlement-actions(줄의 버튼)·SettlementStartButton(금액 팝업)·PayoutCopyButton)
 │   ├── personal-matches/        폼 조각(스코어 줄·애드 토글·경기 정보·코트명 자동완성) — record/·games/·matches/가 쓴다
@@ -67,7 +67,7 @@ src/
 │   ├── auth/                    **AuthShell**(인증 화면 다섯의 틀 — 넓으면 왼쪽 사진 타일 + 오른쪽 폼, 좁으면 사진 띠 + 폼)·폼과 칸들
 │   └── notifications/ onboarding/ pwa/(서비스 워커 등록 — 운영 빌드에서만) theme/ legal/
 ├── lib/
-│   ├── games/                   게임 규칙(순수, vitest) — perspective(관점 변환)·input(직접 기록 입력·검증)·permissions·summary·**list(묶음·필터·구분·월 묶기)**·**history(수정 기록 문구)**·**lineup(자동 대진표)**·**board(보드 편집·저장 차이)**·errors·map·defaults / recompute(레이팅 캐시, server-only)
+│   ├── games/                   게임 규칙(순수, vitest) — perspective(관점 변환)·input(직접 기록 입력·검증)·permissions·summary·**list(묶음·필터·구분·월 묶기)**·**history(수정 기록 문구)**·**lineup(자동 대진표)**·**board(보드 편집·저장 차이)**·**live(「치는 중」 — 지금 기록할 곳 고르기)**·errors·map·defaults / recompute(레이팅 캐시, server-only)
 │   ├── matches/                 when.ts — 시간 표기·종료 시각·상태(DB `match_end_at`의 거울) · **calendar.ts**(홈 달력의 재료 — 달의 날짜 표(일~토) · 날짜마다 내 매칭·전적) · **holidays.ts**(공휴일 표 — **해마다 다음 해를 덧붙인다**, 지금 2026·2027) · court.ts(코트명 찾기 규칙) · court-clusters.ts(관리자 화면의 「합칠 만한 묶음」 제안) · **invite.ts**(초대 링크로 읽는 매칭 — `toInviteView`) · invite-landing.ts(로그인·가입 직후의 초대 링크 착지, server-only)
 │   ├── actions/                 Server Actions — 쓰기는 전부 여기(games·matches·auth·**recovery**(아이디·비밀번호 찾기)·profile·onboarding·notifications·admin-courts·**comments**·**settlement**·**payout-account**·**community**·**messages**·**blocks**·**reports** — 로그인 확인 → RPC → 다시 그리기는 `call-rpc.ts`의 `callRpc` 하나)
 │   ├── queries/                 read-only(games·matches·invite·analytics·notifications·users·courts·comments·settlement·community·messages·blocks·reports)
@@ -87,7 +87,7 @@ supabase/                        migrations/(00NN_slug) · history/(재현 정�
 ```
 
 ## 화면 (사이트맵)
-**화면별 상세 명세는 `docs/screens.md`** — 화면을 고치기 전에 그 화면의 줄을 읽고, 고친 뒤 함께 고친다. 메뉴의 단일 출처는 `lib/nav-items.ts`(라벨은 `NAV_LABEL`만 읽는다). 모바일은 하단 탭 다섯(홈 · 매칭 · 게임 기록하기(가운데 노란 원) · 통계 · 내 정보 — 셸 세로 틀의 마지막 칸, `fixed` 아님), PC는 1뎁스 사이드바(맨 위 버튼 둘 [게임 기록하기]·[매칭 만들기]). **커뮤니티**는 사이드바·서랍 메뉴와 홈의 「커뮤니티 최근 글」로, **쪽지**는 헤더의 종 옆 편지 아이콘으로 들어간다(하단 탭은 그대로 다섯). 숫자 뱃지는 없다 — "일어난 일"은 헤더의 종이 맡고, 안 읽은 쪽지는 편지 아이콘의 **점**이 말한다.
+**화면별 상세 명세는 `docs/screens.md`** — 화면을 고치기 전에 그 화면의 줄을 읽고, 고친 뒤 함께 고친다. 메뉴의 단일 출처는 `lib/nav-items.ts`(라벨은 `NAV_LABEL`만 읽는다). 모바일은 하단 탭 다섯(**홈 · 매칭 · 새 기록(가운데 노란 원 `+` — 언제나 빈 기록 폼) · 기록(「게임 기록하기」 — 치는 중이면 그 자리로 바로) · 통계**, 12-14 오너 결정 — 셸 세로 틀의 마지막 칸, `fixed` 아님. 「내 정보」는 PC·모바일 모두 헤더의 아바타), PC는 1뎁스 사이드바(맨 위 버튼 둘 [게임 기록하기]·[매칭 만들기]). **커뮤니티**는 사이드바·서랍 메뉴와 홈의 「커뮤니티 최근 글」로, **쪽지**는 헤더의 종 옆 편지 아이콘으로 들어간다(하단 탭은 그대로 다섯). 숫자 뱃지는 없다 — "일어난 일"은 헤더의 종이 맡고, 안 읽은 쪽지는 편지 아이콘의 **점**이 말한다.
 
 | 경로 | 화면 |
 |---|---|
@@ -97,7 +97,7 @@ supabase/                        migrations/(00NN_slug) · history/(재현 정�
 | `/home` | 로그인 후 착지 — 진입 카드 둘 · 숫자 셋(게임·승률·NTRP) · 「내 일정」 달력(일~토 · 빨간날 · 점 둘: 매칭 예정 · 친 날) · 다가오는 내 매칭 · 커뮤니티 최근 글(3건) · 최근 경기(0게임이면 예시 패널) |
 | `/matches` · `/matches/new` · `/matches/[id]` · `/matches/[id]/edit` | 매칭 리스트(탭 전체/내 매칭) · 만들기 · 상세(참가자 표 + 게임 보드 + 댓글, 정산은 참가자 표 안) · 수정(호스트·확정 전) |
 | `/matches/join/[token]` · `/invite/[token]` | 초대 링크 착지(route handler) · 초대받은 매칭(**비로그인도 열린다**) |
-| `/record` | 게임 기록하기 — 매칭 없이 친 경기, 한 장(경기 정보 → 누구와 → 게임) |
+| `/record` | 게임 기록하기 — **지금 기록할 곳을 고른다**: ① 치는 중인 매칭 → 게임 보드만 있는 기록 화면 ② 오늘 적던 직접 기록 자리 → 이어 적는 폼 ③ 빈 폼(매칭 없이 친 경기, 한 장: 경기 정보 → 누구와 → 게임). `?mode=new` = 언제나 빈 폼 |
 | `/games` · `/games/[id]/edit` | 경기 결과(묶음 목록 + 수정 기록) · 직접 기록의 스코어 수정(매칭 게임은 매칭 화면으로 보낸다) |
 | `/ranking` | 랭킹(전체/단식/복식, 5게임 이상 — 티어 + 점수로 말한다) |
 | `/profile/[userId]` · `/profile` · `/profile/settings` | 통계(본인/타인 — 남의 것이면 [쪽지]·[차단]) · 내 통계로 보내기 · 내 정보(프로필 · 정산 계좌 · 쪽지 받기 · 차단한 회원 · 로그인 정보) |
@@ -159,6 +159,7 @@ Client Component (read)  → lib/supabase/client.ts — RLS로 보호된 read-on
 | **수정 기록** | 참가자 누구나 고치고 지울 수 있어 **누가·언제·무엇을** 바꿨는지 남긴다(`game_edits`) — 스코어가 있던 게임의 스코어·선수 변경과 삭제. 예정 대진을 고치거나 처음 스코어를 넣는 것은 「기록」이라 남지 않는다. 묶음 아래 아코디언(`GameHistory`, 문구는 `lib/games/history.ts`) |
 | **대진표 / 예정 게임** | 매칭의 게임 보드에서 선수만 배치하고 스코어를 비운 게임 = 「예정」. 저장하면 참가자 모두가 같은 대진을 보고, 전적·통계·경기 결과에는 **스코어가 들어간 게임만** 들어간다. 참가자 누구나 대진·스코어를 고친다. **자동 대진표**(`lib/games/lineup.ts`, 옛 Week 40 알고리즘 이식) = 참가자 체크(+비회원 바로 추가) · 코트 1~4면 · 1인당 게임 수(권장 = 소요 시간 ÷ 30분) → 출전 편차 ≤1·파트너/상대 반복 회피·팀 NTRP 균형·혼복 1남1녀(선호)·같은 라운드 한 사람 한 코트·게임마다 회원 1명 이상, 같은 시드 = 같은 대진. 다시 만들면 **예정 게임만** 바뀐다 |
 | **관점** | 게임은 절대 좌표(team/slot)로 **한 번만** 저장되고, "나·파트너·상대"는 읽을 때 만든다 — `lib/games/perspective.ts`의 `toPersonalMatch(game, viewerId)`가 통계가 읽는 `PersonalMatch` 모양으로 바꾼다. 기록 폼과 게임 보드는 절대 좌표(자리 = team/slot) 그대로 받는다(`lib/games/board.ts`) |
+| **치는 중** | 「게임 기록하기」(`/record`)가 지금 기록할 곳을 고르는 규칙(12-14 오너 결정, `lib/games/live.ts`). **범위 = 시작 30분 전 ~ 종료 1시간 30분 뒤**(종료 = 시작 + 길이, 직접 기록에 길이가 없으면 2시간). ① **지금 치는 매칭**(내가 참가 · 확정 전 · 범위 안 — 둘이면 가장 최근에 시작한 것) → 게임 보드만 있는 기록 화면 ② **오늘 적던 직접 기록 자리**(같은 묶음, 범위 안) → 경기 정보·참가자·직전 대진이 채워진 폼 ③ 빈 폼. **저장되는 상태가 아니다** — 그때그때 시각으로 판정하고, 「이어 적기」는 같은 `sessionKey`로 저장되게 폼을 채워 줄 뿐이다. 빈 폼으로 가는 문은 `?mode=new` 하나(하단 탭 `+` · 두 화면의 링크). 모든 [게임 기록하기] 입구가 같은 규칙이다 |
 | **확정 / 잠금** | 기록은 저장 즉시 반영된다. 잠그는 손은 하나씩 — 매칭은 **호스트의 [최종 확정]**(`confirmed_at`), 매칭 밖 게임은 **기록한 사람의 [확정]**(`locked_at`). 잠기면 수정·삭제·게임 추가·참가·나가기가 막히고 **되돌릴 수 없다**(0118 오너 결정 12-10 — 확정한 사람도 못 푼다. 지난 기록이 랭킹·레이팅을 뒤늦게 흔들지 않게). 아무도 안 눌러도 **경기가 끝나고 스코어가 24시간 동안 바뀌지 않으면** 자동으로 잠긴다(스코어를 고치면 24시간이 다시 시작된다). 앱 술어 `canEditGame`·`canLockGame` ↔ DB `lock_editable_game`·`set_game_locked` |
 | **매칭 상태** | 둘뿐: `확정 전` / `확정됨`(`lib/matches/when.ts` `MATCH_STATUS_LABEL`, 12-14 — 옛 라벨 「진행 중」은 경기 진행 중으로 읽혀 바꿨다). 「신청 중」은 매칭 상태가 아니라 한 회원의 신청 여부다 |
 | **모집 마감** | 호스트의 [모집 마감](0101, `closed_at`) — 대기 중 신청 자동 취소(알림 `match_declined` + `reason:'closed'`), 새 신청·비밀번호·초대 링크 입장 막음(호스트의 직접 초대는 된다), [마감 해제]로 다시 엶. 매칭 상태가 아니다. 화면에는 경기 시작·확정·**정원이 참**과 함께 「모집 마감」 한 말(`isRecruitmentClosed`) |
