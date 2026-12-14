@@ -75,6 +75,13 @@
 - [x] 시드 제목의 요일을 실행일에서 계산한다(`pg_temp.weekday` — 「일요일 아침 혼복」이 수요일에 붙던 것)
 - 남긴 것: 게임이 느리게 그려질 때의 **첫 진입** 빈 화면은 레이아웃 구조(셸이 `getUser()`·알림을 먼저 읽는다)에서 온다 — 스켈레톤을 보이게 하려면 그 조회를 `page`로 옮기거나 `<Suspense>`로 감싸는 별도 작업이 필요하다
 
+### 교차 QA 개선 — 버튼 진행 표시 · 쪽지 실패 한 줄 · 상태 라벨 (12-14 · dev, DB 변경 없음)
+- [x] **서버 액션이 느릴 때 「안 눌린 것처럼」 보이던 버튼** — [승인]/[거절](`match-application-list` — 어느 쪽을 눌렀는지 버튼마다 따로: 「승인 중...」/「거절 중...」) · [신청 취소](「취소하는 중...」) · [차단 해제](「해제 중...」) · [정산 시작] 팝업(「시작하는 중...」/「바꾸는 중...」 — `FormActions` 기본값을 뜻이 다른 버튼에 두지 않는다). 스피너는 쓰지 않는다(디자인 시스템 §8 — 글자를 바꾸고 비활성). `aria-busy`를 함께 달았다
+- [x] **차단당한 쪽의 쪽지** — 적은 글은 그대로(controlled), 거절은 여전히 보내 봐야 안다(0125 — 입력 칸을 미리 막으면 차단이 드러난다). 실패 한 줄을 **입력 칸 바로 아래**로 옮겨 도움말(남은 글자·실시간 안내)을 덮지 않게 했다
+- [x] **매칭 상태 라벨 「진행 중」 → 「확정 전」**(`MATCH_STATUS_LABEL`) — 시작 2시간 전 매칭이 「진행 중」으로 보여 경기 진행 중으로 읽혔다. 상태는 여전히 둘(확정 전/확정됨), 코드 타입도 `'open'` → `'unconfirmed'`. `CLAUDE.md`·`docs/screens.md`·`when.test.ts` 함께
+- [ ] 남긴 것: 확인 팝업(`ConfirmDialog`)의 진행 문구는 여전히 「처리 중...」 하나 — [모집 마감]·[최종 확정]처럼 뜻이 다른 확인이 같은 문구를 쓴다(팝업마다 `pendingLabel`을 받게 하는 작은 일감)
+- [ ] 남긴 것: 어드민 신고 처리([숨기기]·[문제없음]·[되돌리기])는 아직 비활성만 된다
+
 ### PWA 1단계 — 홈 화면 설치 + 전체 화면 (12-14 · dev, DB 변경 없음)
 - [x] `app/manifest.ts`(name·short_name·icons·`start_url: '/'`·`display: standalone`·`orientation: portrait`) · `layout.tsx`의 `appleWebApp`(capable·statusBarStyle `default`) · `application-name`
 - [x] `public/sw.js` — **요청을 가로채지 않고 캐시도 두지 않는** 최소 워커(RSC·`/auth/`·`/api/`·Supabase 요청을 건드리지 않는다) + `components/pwa/service-worker-register.tsx`(운영 빌드에서만 등록)
