@@ -543,6 +543,10 @@ https://ntrp.me 에서:
 | `SUPABASE_SERVICE_ROLE_KEY` | ✅ prod 키 | ✅ dev 키 | 〃 |
 | `NEXT_PUBLIC_SITE_URL` | ✅ `https://ntrp.me`(12-10에 처음 등록 — 그 전에는 없어서 코드 폴백 `DEFAULT_SITE_URL`이 쓰였다) | 비움 | — |
 | `CRON_SECRET` | (선택) | — | — |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | ✅ prod 공개 키 — **출시일에**(§7.7) | ✅ dev 공개 키 | — |
+| `VAPID_PRIVATE_KEY` | ✅ prod 비밀 키 | ✅ dev 비밀 키 | — |
+| `VAPID_SUBJECT` | (선택) 비우면 사이트 주소 | (선택) | — |
+| `PUSH_DISPATCH_SECRET` | ✅ prod DB Vault `push_dispatch_secret`과 같은 값 | ✅ dev DB Vault와 같은 값 | — |
 
 > ⚠ **환경변수를 추가·수정·삭제해도 이미 떠 있는 배포는 바뀌지 않는다.** Deployments → 해당 환경의 최신 줄 `⋯` → **Redeploy**해야 반영된다. 특히 `NEXT_PUBLIC_…`는 빌드 때 코드에 박히므로 반드시 다시 빌드해야 한다.
 
@@ -703,6 +707,25 @@ https://ntrp.me 에서:
 | Resend에 `Bounced` | 받는 주소 오타 |
 | 지메일 스팸함으로 간다 | DMARC 줄이 있는지(3단계), Resend의 추적이 꺼졌는지(2단계) |
 | 링크를 누르면 로그인 화면으로 | 템플릿 링크가 `{{ .ConfirmationURL }}`인지(6단계) · Site URL(7단계) · 링크가 1시간이 지났는지 |
+
+### 7.7 휴대폰 알림(웹 푸시) 켜기 — 환경마다 한 번
+
+> 2026-12-14 작성(PWA 2단계 단계 4·6). 코드와 DB(0129)는 키가 없으면 **아무것도 하지 않는다** — 화면에 켜기 스위치가 없고, DB 트리거는 요청을 보내지 않고, 발송 라우트는 401이다. 아래를 마친 환경에서만 울린다.
+
+**흐름** — 알림이 DB에 들어가면 → DB 트리거가 Vault의 주소로 `pg_net` POST(헤더 `x-push-secret`) → 앱 `/api/push/dispatch`가 열쇠를 대조하고 → 푸시 서버(구글·애플·모질라)로 암호화해 보낸다. 그래서 값은 **세 곳이 짝**이다: Vercel 환경변수 · 그 환경 DB의 Vault · 회원 브라우저의 구독(공개 키로 만든다).
+
+1. **키 한 쌍 만들기**(환경마다 다른 쌍) — 터미널에서 `npx web-push generate-vapid-keys` → `Public Key`·`Private Key` 두 줄. 열쇠 하나 더 — `openssl rand -hex 32`(발송 라우트 비밀값). ⚠ 공개 키를 나중에 바꾸면 그 환경의 구독이 모두 쓸모없어진다(회원이 다시 켜야 한다) — 한 번 정하면 그대로 둔다. 비밀 키·비밀값은 채팅·이슈에 붙이지 않는다.
+2. **Vercel 환경변수**(§7.1 표) — dev 값은 **Preview**에, prod 값은 **Production**에. 넣은 뒤 그 환경을 **Redeploy**(공개 키는 빌드 때 박힌다).
+3. **발송 주소 정하기** — DB가 부를 **고정 주소**여야 한다. prod = `https://ntrp.me/api/push/dispatch`. dev = `dev` 브랜치의 고정 프리뷰 주소(Vercel → Deployments의 `dev` 브랜치 별칭, `…-git-dev-….vercel.app`) + `/api/push/dispatch`. ⚠ 프리뷰에 **Deployment Protection**(Vercel 로그인 요구)이 켜져 있으면 DB의 요청이 로그인 화면에 막힌다 — Settings → Deployment Protection에서 확인한다(끄거나, 이 경로만 열 방법을 정한다 — 오너 결정).
+4. **그 환경 DB의 Vault에 두 칸** — Supabase 대시보드 → 그 프로젝트 → SQL Editor(prod는 사람이 직접 — Claude는 prod에 데이터를 쓰지 않는다):
+   ```sql
+   select vault.create_secret('<3의 주소>', 'push_dispatch_url');
+   select vault.create_secret('<1의 비밀값>', 'push_dispatch_secret');
+   ```
+   바꿀 때는 `select vault.update_secret((select id from vault.secrets where name = 'push_dispatch_url'), '<새 값>');`. **끄려면** 두 칸 중 하나를 지운다(`delete from vault.secrets where name = 'push_dispatch_url';`) — 트리거가 바로 멈춘다.
+5. **확인** — 그 환경에서 내 정보 → 「이 기기 알림」 켜기 → 다른 계정으로 그 회원에게 쪽지 → 몇 초 안에 휴대폰 알림. 안 오면: Supabase → 그 프로젝트 SQL `select status_code, content::text, error_msg from net._http_response order by created desc limit 5;`(DB → 앱 요청의 결과 — 401이면 비밀값이 짝이 아니다, 로그인 HTML이면 3의 Deployment Protection) · Vercel → Logs에서 `[push]` 줄.
+
+**아이폰**: iOS 16.4 이상에서 사파리의 공유 → 「홈 화면에 추가」로 설치한 앱에서만 켤 수 있다(사파리 탭에서는 스위치 대신 안내 한 줄). 설치한 앱은 사파리와 로그인이 따로다.
 
 ## 8. 문제 해결
 

@@ -77,7 +77,7 @@
 - [x] 단계 2 서버(12-14 — 로컬 검증: 가짜 푸시 서버로 실제 암호화 발송 · 열쇠 없으면 401 · 푸시 대상·구독 있는 회원만 · 410 기기 정리 · 열기 주소 = 읽음 → 목적지, 비로그인은 로그인 뒤 목적지로 바로(로그인 액션이 처리 — 주소창에 핸들러 주소가 남지 않게)) — `web-push` · `lib/notifications/push.ts`(`PUSH_TYPES` · `buildPushMessage`, vitest) · 발송 라우트 · `/me/notifications/open/[id]`(읽음 → 목적지)
 - [x] 단계 3 화면(12-14 — 로컬 검증(시험 키 · 실제 FCM): 켜기 → 구독 저장 + 기기 쿠키 · 푸시 도착(제목·본문·묶음 키·열기 주소) · 끄기 · 로그아웃이면 구독 삭제 · 같은 기기의 다른 회원은 꺼짐 그대로 · 브라우저가 구독을 거두면 다음 열 때 DB도 정리 · 390px. 「켠 회원」은 httpOnly 쿠키 `push_device`가 기억한다) — `sw.js`의 `push`·`notificationclick` · 「이 기기 알림」 카드 · 알림 목록 한 줄 · 구독 동기화 · 로그아웃·비밀번호 재설정/변경 때 구독 정리. 켜기 UI는 `NEXT_PUBLIC_VAPID_PUBLIC_KEY`가 있을 때만(Production은 출시일에 키를 넣는다)
 - [ ] 단계 4 설정 — VAPID 키 두 쌍(dev · prod) · Vercel 환경변수 4개 · dev Vault(dev 브랜치 고정 주소 — 주소와 Deployment Protection은 오너 확인) · `docs/setup-and-release.md`
-- [ ] 단계 5 문서 · 가이드 FAQ · E2E 시나리오 P
+- [x] 단계 5 문서 · 가이드 FAQ · E2E 시나리오 P(12-14 — 화면 명세 · FAQ 둘(「휴대폰으로 알림을 받고 싶어요」·「계속 울리지 않나요?」) · E2E P1~P9(P7 비밀번호 흐름 · P9 실기기는 남음) · runs 한 줄 · 세팅 문서 §7.7 「휴대폰 알림 켜기」(단계 4·6의 절차) · CLAUDE.md 어휘 「휴대폰 알림」)
 - [ ] 단계 6 운영 출시(시행일 이후) — prod 0129(DB 먼저) → Production 환경변수 → `main` → 오너가 prod Vault 두 칸 → 실기기(안드로이드 크롬 · iPhone 설치 앱)
 - 후보: 방해 금지 시간(밤에는 울리지 않기) — 실사용에서 필요해지면
 

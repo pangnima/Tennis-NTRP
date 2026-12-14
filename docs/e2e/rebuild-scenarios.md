@@ -117,5 +117,20 @@
 | S2 | 댓글·쪽지 [신고] → `admin` `/admin/reports` | 신고 팝업(사유 필수 · 내용 선택, 사유를 고르기 전에는 [신고] 비활성). 관리자 목록에 스냅샷(쓴 사람·글 제목·본문·신고 내용). [숨기기] → 「숨김」 탭으로 옮겨지고 [되돌리기]만. 숨긴 댓글은 쓴 사람에게만 「숨김」 칩과 함께 보이고 남에게는 없다. 관리자는 글·댓글에 [숨기기][삭제] | ✅ 12-13 (신고 넣기는 RPC로, 팝업은 열어 보기까지) |
 | S3 | 일반 회원이 `/admin/reports` | 진짜 404(미들웨어) | ✅ 12-13 |
 
+## P. 휴대폰 알림 — 웹 푸시 (0129, PWA 2단계)
+준비: VAPID 키(`npx web-push generate-vapid-keys`)와 `PUSH_DISPATCH_SECRET`을 넣은 **빌드**(`next start` — 개발 모드도 되지만 워커 등록이 켤 때뿐이다). Playwright 크로미움은 `context.grantPermissions(['notifications'])` 뒤 실제 FCM 구독이 된다. DB 트리거는 로컬 주소에 닿지 않으므로(Vault 없음 = 요청 0건) 발송은 `curl -X POST -H 'x-push-secret: …' -d '{"ids":[알림 id]}' <앱>/api/push/dispatch`로 대신 부른다. 알림 행은 `payload.actorName`에 `E2E`. ⚠ 스위치는 `el.click()`으로 누른다(MCP의 click·Space가 닿지 않는다). 끝나면 구독 0건 · E2E 알림 0건.
+
+| ID | 절차 | 기대 | 상태 |
+|---|---|---|---|
+| P1 | 공개 키가 없는 배포 | 내 정보에 「이 기기 알림」 없음 · 알림 목록 위 한 줄 없음 · 동기화 요청 없음 | 코드(조건부) |
+| P2 | `jjjj` 알림 목록 → 내 정보 `#push` → 스위치 켜기 → 새로 고침 | 켜기 전: 목록 위 「이 기기의 휴대폰 알림이 꺼져 있습니다」. 켜면 토스트 · DB 구독 1 · httpOnly 쿠키 `push_device`(`회원 id|endpoint`). 새로 고쳐도 켜짐, 목록 위 한 줄 사라짐 | ✅ 12-14 (로컬 빌드 · FCM) |
+| P3 | `jjjj`에게 `message_received` 알림 1건 → 발송 라우트 | 202 → 워커가 알림 표시: 제목 「새 쪽지」 · 본문 「…님이 쪽지를 보냈습니다.」(쪽지 본문 없음) · tag `message-<보낸 사람 id>` · url `/me/notifications/open/<id>`. 열쇠 없음·틀림은 401, 경기 기록 알림·구독 없는 회원은 보내지 않는다 | ✅ 12-14 (`registration.getNotifications()`로 확인) |
+| P4 | 알림을 눌렀을 때(실기기) · `/me/notifications/open/<id>` 직접 | 읽음 → 알림 목록의 링크와 같은 곳(쪽지 = 그 대화). 비로그인이면 로그인 뒤 그 목적지(주소창에 열기 주소가 남지 않는다). 남의 알림·잘못된 id = 알림 목록 | ✅ 12-14 주소 직접 · 알림 누르기는 실기기 미확인 |
+| P5 | 켠 채로 로그아웃 → 같은 브라우저로 `aaaa` 로그인 | 로그아웃하면 DB 구독 0 · 쿠키 없음(브라우저 구독은 남는다). `aaaa`의 스위치는 꺼짐이고 구독이 `aaaa` 몫으로 옮겨지지 않는다 | ✅ 12-14 |
+| P6 | 켠 뒤 브라우저가 구독을 거둔다(`subscription.unsubscribe()` + `sessionStorage.clear()`) → 아무 화면 | 앱을 연 첫 화면에서 동기화 — DB 구독 0 · 쿠키 없음 | ✅ 12-14 |
+| P7 | 비밀번호 변경(내 정보) · 재설정(메일 링크) | 변경 = 이 기기 구독만 남는다 · 재설정 = 전부 지워진다 | 미확인 |
+| P8 | 막은 브라우저 · 아이폰 사파리 탭 · 390px | 스위치 대신 한 줄(설정에서 허용 / 홈 화면 앱에서). 390에서 카드 넘침 없음 | 390 ✅ 12-14 · 문구는 vitest `pushSupport` |
+| P9 | 실기기 — 안드로이드 크롬 · iPhone 홈 화면 앱(iOS 16.4+), 출시 환경의 트리거(Vault 두 칸) | 다른 계정이 쪽지 → 몇 초 안에 휴대폰 알림 → 누르면 그 대화가 열린다. 같은 상대의 두 번째 쪽지는 읽기 전까지 울리지 않는다 | 단계 6(오너) |
+
 ## 자동 잠금(시각 조작 — SQL)
 `update public.games set played_at = current_date - 9 where court_name like 'E2E-%'; select public.run_match_jobs();` → `locked_at`이 찬다. 매칭은 `played_at`을 9일 전으로 옮긴 뒤 같은 호출 → `confirmed_at`. (롤백 스모크 T10에서 ✅)
