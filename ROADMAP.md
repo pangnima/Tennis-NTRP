@@ -50,6 +50,14 @@
 
 ## 지금 할 일
 
+### 정밀 QA 결함 정리 (12-14 · dev, DB 변경 없음)
+- [x] 랜딩·가이드·스타일 가이드의 **예시 매칭 카드에서 링크를 끊었다**(`MatchCard` `preview` — 픽스처 id `/matches/fixture-match-1`은 「없는 매칭」으로 끝났다)
+- [x] `(main)/loading.tsx` 스켈레톤을 화면 골격(제목 → 탭 → 한 줄 목록)에 맞추고 `role="status"` 한 줄을 두었다. ⚠ `(main)/layout.tsx`가 런타임 데이터를 읽어 **첫 진입에는 이 스켈레톤이 보이지 않는다**(같은 셸 안 이동에서만)
+- [x] 자동 대진표 선수 칩의 NTRP도 명단과 같은 `derivePublicNtrp`를 읽는다(같은 회원이 3.1 ↔ 3.5로 갈리던 것)
+- [x] `viewport.themeColor`는 다크 기본값 하나 + `ThemeColorSync`(테마를 바꾸면 `--background`를 다시 읽는다) · 인증 화면 다섯과 404의 탭 제목 · 「없는 매칭」에 [매칭 리스트로]
+- [x] 시드 제목의 요일을 실행일에서 계산한다(`pg_temp.weekday` — 「일요일 아침 혼복」이 수요일에 붙던 것)
+- 남긴 것: 게임이 느리게 그려질 때의 **첫 진입** 빈 화면은 레이아웃 구조(셸이 `getUser()`·알림을 먼저 읽는다)에서 온다 — 스켈레톤을 보이게 하려면 그 조회를 `page`로 옮기거나 `<Suspense>`로 감싸는 별도 작업이 필요하다
+
 ### PWA 1단계 — 홈 화면 설치 + 전체 화면 (12-14 · dev, DB 변경 없음)
 - [x] `app/manifest.ts`(name·short_name·icons·`start_url: '/'`·`display: standalone`·`orientation: portrait`) · `layout.tsx`의 `appleWebApp`(capable·statusBarStyle `default`) · `application-name`
 - [x] `public/sw.js` — **요청을 가로채지 않고 캐시도 두지 않는** 최소 워커(RSC·`/auth/`·`/api/`·Supabase 요청을 건드리지 않는다) + `components/pwa/service-worker-register.tsx`(운영 빌드에서만 등록)
@@ -208,6 +216,6 @@
 | 카카오 로그인 | 자리는 준비됨(12-01) — 위 「카카오 붙이는 날」 | 오픈 전 |
 | 목록 페이지네이션(`/matches` 100건) · 초대 링크 재발급 | 기존 잔여 | P1~P3 사이 |
 | 비회원 기록을 가입 계정과 잇기 | 오너 보류 | — |
-| NTRP 표시의 남은 어긋남 셋(12-01 조사) | ① 자동 대진표의 선수 칩은 가입 NTRP를 보이는데 배치는 개인 NTRP로 한다(`lineup-pool-picker.tsx`) ② ~~참가자 표에서 숫자는 반올림(「3.0」)·티어는 반올림 전 값(골드)이라 경계에서 어긋난다~~ → 12-11 티어 구간을 가입 값 가운데로 옮겨 없어졌다(3.0 = 플래티넘 2) ③ 홈은 상대 스냅샷이 빈 게임에서 상대 회원의 가입 NTRP로 메우는 단계가 빠져 통계와 값이 갈릴 수 있다(`home/page.tsx`) | 작음, 아무 때나 |
+| NTRP 표시의 남은 어긋남 셋(12-01 조사) | ① ~~자동 대진표의 선수 칩은 가입 NTRP를 보이는데 배치는 개인 NTRP로 한다(`lineup-pool-picker.tsx`)~~ → 12-14에 칩도 `derivePublicNtrp`(명단과 같은 값)를 읽게 통일했다 ② ~~참가자 표에서 숫자는 반올림(「3.0」)·티어는 반올림 전 값(골드)이라 경계에서 어긋난다~~ → 12-11 티어 구간을 가입 값 가운데로 옮겨 없어졌다(3.0 = 플래티넘 2) ③ 홈은 상대 스냅샷이 빈 게임에서 상대 회원의 가입 NTRP로 메우는 단계가 빠져 통계와 값이 갈릴 수 있다(`home/page.tsx`) | 작음, 아무 때나 |
 | 빈 화면 일러스트 색(`public/empty/*.svg` 12개) | `<img>`로 그려 토큰이 닿지 않는다 — 노랑 `#ffd166`(= spot)·회색 `#8d9fa8`이 박혀 있다. 오너: 지금 유지, 이미지를 전체적으로 바꿀 때 함께(그때 인라인 컴포넌트 또는 거울값 테스트) | 이미지 교체 때 |
 | Supabase 플랜 점검 | Realtime 동시 접속·Storage 1GB·DB 500MB — 대화·이미지가 걸린다 | P4 전 |
