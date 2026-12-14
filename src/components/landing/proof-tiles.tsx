@@ -48,7 +48,7 @@ export function MatchProofTile(props: TileProps) {
             links={[{ href: '/matches', label: NAV_LABEL.matches }, { href: MATCH_NEW_PATH, label: NAV_LABEL.newMatch }]}
         >
             <DataList>
-                {PREVIEW_MATCHES.map((match) => <MatchCard key={match.id} match={match} />)}
+                {PREVIEW_MATCHES.map((match) => <MatchCard key={match.id} match={match} preview />)}
             </DataList>
         </ProofTile>
     )

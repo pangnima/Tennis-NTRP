@@ -173,7 +173,7 @@ export default function StyleguidePage() {
 
             <Section title="목록" summary="목록은 한 줄에 하나입니다. 자리가 넓으면 열 제목이 있는 표, 좁으면 카드로 접힙니다(화면을 줄여 보세요). 표의 행은 높이 56px·글자 14px 하나이고, 값은 전부 기본색입니다.">
                 <DataList head={MATCH_HEAD}>
-                    {FIXTURE_MATCHES.map((m) => <MatchCard key={m.id} match={m} />)}
+                    {FIXTURE_MATCHES.map((m) => <MatchCard key={m.id} match={m} preview />)}
                 </DataList>
                 <DataList grouped>
                     <GameSessionBlock session={FIXTURE_SESSION} viewerId={FIXTURE_VIEWER_ID} />

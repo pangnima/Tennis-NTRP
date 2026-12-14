@@ -6,6 +6,9 @@ import { readRequestBrowser } from '@/lib/auth/request-browser'
 import { isSafeNext } from '@/lib/auth/safe-next'
 import { AuthShell } from '@/components/auth/auth-shell'
 
+/** 탭 제목 — 루트 템플릿(`%s · ntrp.me`)이 뒤에 붙는다 */
+export const metadata = { title: '가입' }
+
 /**
  * `?next=` — 가입한 뒤 돌아갈 내부 경로(0108). 초대 링크로 온 사람이 가입해도 초대가 끊기지 않게 폼·소셜 버튼·로그인 링크가
  * 같은 값을 들고 간다(로그인 화면과 같은 규칙 — 내부 경로만).

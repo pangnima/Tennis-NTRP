@@ -2,6 +2,9 @@ import Link from 'next/link'
 import { FindIdForm } from '@/components/auth/find-id-form'
 import { AuthShell } from '@/components/auth/auth-shell'
 
+/** 탭 제목 — 루트 템플릿(`%s · ntrp.me`)이 뒤에 붙는다 */
+export const metadata = { title: '아이디 찾기' }
+
 const linkCls = 'text-foreground hover:text-primary underline underline-offset-2 transition-colors'
 
 /**

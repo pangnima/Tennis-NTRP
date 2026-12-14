@@ -44,7 +44,7 @@ function TierSample() {
 export function GuidePreview({ kind }: { kind: NonNullable<GuideFlow['preview']> }) {
     return (
         <ExampleFrame label={LABEL[kind]} className={cn(kind !== 'tier' && 'max-h-52')}>
-            {kind === 'match' && <DataList>{PREVIEW_MATCHES.map((match) => <MatchCard key={match.id} match={match} />)}</DataList>}
+            {kind === 'match' && <DataList>{PREVIEW_MATCHES.map((match) => <MatchCard key={match.id} match={match} preview />)}</DataList>}
             {kind === 'record' && <DataList grouped><GameSessionBlock session={FIXTURE_SESSION} viewerId={FIXTURE_VIEWER_ID} /></DataList>}
             {kind === 'tier' && <TierSample />}
         </ExampleFrame>

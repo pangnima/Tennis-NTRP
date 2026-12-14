@@ -8,6 +8,9 @@ import { readRequestBrowser } from '@/lib/auth/request-browser'
 import { isSafeNext } from '@/lib/auth/safe-next'
 import { TYPO } from '@/lib/design/tokens'
 
+/** 탭 제목 — 루트 템플릿(`%s · ntrp.me`)이 뒤에 붙는다 */
+export const metadata = { title: '로그인' }
+
 export default async function LoginPage({
     searchParams,
 }: {

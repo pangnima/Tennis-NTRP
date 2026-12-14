@@ -5,6 +5,9 @@ import { ResetPasswordForm } from '@/components/auth/reset-password-form'
 import { recoveryState } from '@/lib/auth/recovery-guard'
 import { createClient } from '@/lib/supabase/server'
 
+/** 탭 제목 — 루트 템플릿(`%s · ntrp.me`)이 뒤에 붙는다(재설정 링크로 들어온 사람만 여기 선다) */
+export const metadata = { title: '새 비밀번호' }
+
 const SETTINGS_PATH = '/profile/settings'
 
 /**

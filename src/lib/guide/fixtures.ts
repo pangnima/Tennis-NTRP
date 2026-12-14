@@ -1,12 +1,15 @@
 /**
  * 랜딩 타일의 더미 데이터 — 캡처 대신 **실제 카드 컴포넌트**를 이 값으로 그린다(테마·반응형이 공짜이고,
  * 카드가 바뀌면 타입 검사가 잡는다). 날짜는 고정값이다: 랜딩은 정적 프리렌더라 "오늘"을 쓰면 빌드 시각이 박힌다.
+ *
+ * ⚠ 이 id들은 **주소가 없다** — `/matches/fixture-match-1`은 매칭이 아니라 「없는 매칭」 화면이다.
+ * 그래서 이 값을 그리는 카드는 `MatchCard`의 `preview`로 링크를 끊고 그린다(랜딩 · 가이드 · 스타일 가이드).
  */
 import type { GameSession } from '@/lib/games/list'
 import type { MatchListItem } from '@/lib/queries/matches'
 import type { Game } from '@/types'
 
-/** 미리보기의 '나' — 카드가 이 id를 보는 사람으로 삼아 승/패를 그린다 */
+/** 미리보기의 '나' — 카드가 이 id를 보는 사람으로 삼아 승/패를 그린다(회원 id도 아니다) */
 export const FIXTURE_VIEWER_ID = 'fixture-me'
 
 export const FIXTURE_MATCHES: MatchListItem[] = [

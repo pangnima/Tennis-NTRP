@@ -278,15 +278,23 @@ describe.each([
 
 describe('브라우저 크롬 색 미러 값 (viewport.themeColor는 CSS 변수 미지원)', () => {
     const LAYOUT = readFileSync(path.join(SRC, 'app/layout.tsx'), 'utf-8')
-    const declared = [...LAYOUT.matchAll(/prefers-color-scheme:\s*(light|dark)\)',\s*color:\s*'(#[0-9a-f]{6})'/g)]
+    const declared = [...LAYOUT.matchAll(/themeColor:\s*'(#[0-9a-f]{6})'/g)]
 
-    it('라이트·다크 두 항목을 모두 선언한다', () => {
-        expect(declared.map(([, scheme]) => scheme)).toEqual(['light', 'dark'])
+    it('기본 테마(다크)의 --background 하나를 선언한다', () => {
+        expect(declared.map(([, hex]) => hex)).toEqual([resolve(DARK, 'background')])
     })
 
-    it('각 값이 해당 모드의 --background와 같다', () => {
-        expect(declared[0]?.[2]).toBe(resolve(LIGHT, 'background'))
-        expect(declared[1]?.[2]).toBe(resolve(DARK, 'background'))
+    it('OS 설정(prefers-color-scheme)으로 가르지 않는다 — 테마는 사용자가 고른다', () => {
+        // 라이트 OS + 다크 앱에서 브라우저 상단 바만 밝게 떴다(12-14 QA)
+        expect(LAYOUT).not.toMatch(/media:\s*['\"]\(prefers-color-scheme/)
+    })
+
+    it('테마를 바꾸면 --background를 다시 읽어 맞춘다', () => {
+        // 값은 토큰에서 읽는다 — 화면 코드에 hex를 두지 않는다
+        const SYNC = readFileSync(path.join(SRC, 'components/theme/theme-color-sync.tsx'), 'utf-8')
+        expect(SYNC).toContain('meta[name="theme-color"]')
+        expect(SYNC).toContain("getPropertyValue('--background')")
+        expect(SYNC).toMatch(/resolvedTheme/)
     })
 })
 

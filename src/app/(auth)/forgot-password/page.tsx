@@ -5,6 +5,9 @@ import { ForgotPasswordForm } from '@/components/auth/forgot-password-form'
 import { FormError } from '@/components/common/form-error'
 import { mapResetQueryError } from '@/lib/auth/auth-error-messages'
 
+/** 탭 제목 — 루트 템플릿(`%s · ntrp.me`)이 뒤에 붙는다 */
+export const metadata = { title: '비밀번호 찾기' }
+
 const linkCls = 'text-foreground hover:text-primary underline underline-offset-2 transition-colors'
 
 /**

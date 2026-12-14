@@ -37,6 +37,12 @@ type Props = {
     match: MatchListItem
     /** 「참가 중」 칩 — 내 매칭 탭에서는 전부 참가 중이라 끈다 */
     showJoined?: boolean
+    /**
+     * 예시 조각(`lib/guide/fixtures.ts`) — 모양은 그대로 그리되 **주소 없는 카드**로 만든다.
+     * 픽스처의 id(`fixture-match-1`)는 실제 매칭이 아니라 `/matches/<id>`가 「없는 매칭」에서 끝나고,
+     * `ExampleFrame`의 `inert` 밖(스타일 가이드)에서는 그 죽은 링크가 눌리기까지 한다.
+     */
+    preview?: boolean
 }
 
 /**
@@ -45,12 +51,13 @@ type Props = {
  *   · 카드 모드: 종목·날짜·시간 / 제목 + 칩 / 경기장 / 호스트·1인당·참가
  * 내가 만든 매칭은 제목 뒤에 「호스트」 칩(줄 배경·이름 색은 칠하지 않는다 — 12-10). 「1인당」 = 코트비 ÷ 정원(안 적었으면 「미정」, 0원은 「무료」 — 총액은 매칭룸 머리에). 참가 칸은 「2/4명」(참가/정원, 0104) — 비공개 매칭에 참가하지 않았으면 인원을 셀 수 없어 「-/4명」.
  * 비밀번호를 넣을 수 있는 비공개 줄(참가 전·확정 전·마감 아님)은 누르면 비밀번호 팝업이 열린다(`PrivateMatchLink`).
+ * `preview`면 링크 없이 같은 모양만 그린다 — 예시 조각이 없는 매칭 주소로 보내지 않게.
  */
-export function MatchCard({ match, showJoined = true }: Props) {
+export function MatchCard({ match, showJoined = true, preview = false }: Props) {
     const place = [formatCourt(match.courtName, match.courtNo), match.surface && SURFACE_LABELS[match.surface]].filter(Boolean).join(' · ') || '장소 미정'
     const title = displayMatchTitle(match)
     const className = cn(
-        'flex flex-col gap-2 transition-colors hover:bg-muted/50', CARD_ONLY, ROW_GRID, ROW_PAD, ROW_BOX, MATCH_COLS,
+        'flex flex-col gap-2 transition-colors', !preview && 'hover:bg-muted/50', CARD_ONLY, ROW_GRID, ROW_PAD, ROW_BOX, MATCH_COLS,
     )
     const body = (
         <>
@@ -84,6 +91,7 @@ export function MatchCard({ match, showJoined = true }: Props) {
         </>
     )
 
+    if (preview) return <div className={className}>{body}</div>
     const passwordEntry = !match.isListed && !match.joined && !match.confirmedAt && !match.closedAt
     return passwordEntry
         ? <PrivateMatchLink matchId={match.id} hostId={match.hostNickname ? match.hostId : undefined} hostName={hostLabel(match.hostNickname, match.hostName)} title={title} className={className}>{body}</PrivateMatchLink>

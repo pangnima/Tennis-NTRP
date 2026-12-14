@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 
+import { ActionButton } from '@/components/common/action-button'
 import { EmptyState } from '@/components/common/empty-state'
 import { PageContainer } from '@/components/common/page-container'
 import { MatchCommentsSection } from '@/components/matches/comments/match-comments-section'
@@ -15,6 +16,7 @@ import { COMMENTS_PAGE, commentsClosed } from '@/lib/matches/comments'
 import { isMatchFull } from '@/lib/matches/fee'
 import { defaultSettlementAmount, summarizeSettlement, type SettlementPerson } from '@/lib/matches/settlement'
 import { isRecruitmentClosed } from '@/lib/matches/when'
+import { NAV_LABEL } from '@/lib/nav-items'
 import { fetchMatchComments } from '@/lib/queries/comments'
 import {
     fetchHasApplied, fetchInviteToken, fetchMatchApplicants, fetchMatchById, fetchMatchGames, fetchMatchGuests, fetchMatchMembers,
@@ -46,7 +48,11 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
     if (!match) {
         return (
             <PageContainer>
-                <EmptyState size="md" title="없는 매칭입니다" description="삭제됐거나 주소가 잘못됐습니다" />
+                {/* 막다른 화면을 두지 않는다 — 목록으로 나가는 버튼이 없으면 뒤로 가기밖에 길이 없다(12-14 QA) */}
+                <EmptyState
+                    size="md" title="없는 매칭입니다" description="삭제됐거나 주소가 잘못됐습니다"
+                    actions={<ActionButton href="/matches" size="md" variant="outline">{NAV_LABEL.matches}로</ActionButton>}
+                />
             </PageContainer>
         )
     }

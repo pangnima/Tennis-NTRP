@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import localFont from 'next/font/local'
 import './globals.css'
 import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register'
+import { ThemeColorSync } from '@/components/theme/theme-color-sync'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { DEFAULT_SITE_URL } from '@/lib/site-url'
 
@@ -62,11 +63,12 @@ export const viewport: Viewport = {
     initialScale: 1,
     // 노치/홈 인디케이터 영역까지 활용 + safe-area-inset env() 값 활성화
     viewportFit: 'cover',
-    // 모바일 브라우저 크롬 색 — globals.css의 --background와 같은 값 (docs/design-system.md §1)
-    themeColor: [
-        { media: '(prefers-color-scheme: light)', color: '#f4f7f9' },
-        { media: '(prefers-color-scheme: dark)', color: '#0b1319' },
-    ],
+    //
+    // 모바일 브라우저 크롬 색 — 기본 테마(다크)의 --background와 같은 값(globals.css L1 `--palette-ink-950`).
+    // `prefers-color-scheme`로 라이트·다크를 가르지 않는다: 이 앱의 테마는 OS가 아니라 사용자가 고르는 것이라
+    // (ThemeProvider defaultTheme="dark" + [라이트 모드] 버튼) 라이트 OS + 다크 앱에서 상단 바만 밝게 떴다(12-14 QA).
+    // 사용자가 테마를 바꾸면 `ThemeColorSync`가 --background를 다시 읽어 맞춘다.
+    themeColor: '#0b1319',
 }
 
 export default function RootLayout({
@@ -83,6 +85,7 @@ export default function RootLayout({
             <body className="min-h-full bg-background">
                 <ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange>
                     {children}
+                    <ThemeColorSync />
                     <ServiceWorkerRegister />
                 </ThemeProvider>
             </body>
