@@ -989,6 +989,45 @@ export type Database = {
           },
         ]
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reports: {
         Row: {
           created_at: string
@@ -1283,6 +1322,10 @@ export type Database = {
         Args: { p_actor: string; p_match_id: string; p_reason: string }
         Returns: undefined
       }
+      clear_my_push_subscriptions: {
+        Args: { p_keep_endpoint?: string }
+        Returns: number
+      }
       court_key: { Args: { p: string }; Returns: string }
       create_match: {
         Args: {
@@ -1334,6 +1377,10 @@ export type Database = {
       delete_post: { Args: { p_post_id: string }; Returns: undefined }
       delete_post_comment: {
         Args: { p_comment_id: string }
+        Returns: undefined
+      }
+      delete_push_subscription: {
+        Args: { p_endpoint: string }
         Returns: undefined
       }
       find_login_id: {
@@ -1417,6 +1464,20 @@ export type Database = {
           updated_at: string
         }[]
       }
+      get_push_jobs: {
+        Args: { p_ids: string[] }
+        Returns: {
+          actor_user_id: string
+          created_at: string
+          game_id: string
+          match_id: string
+          notification_id: string
+          payload: Json
+          subscriptions: Json
+          type: string
+          user_id: string
+        }[]
+      }
       get_user_games: { Args: { p_user_id: string }; Returns: Json }
       hangul_choseong: { Args: { p: string }; Returns: string }
       has_unread_messages: {
@@ -1466,6 +1527,7 @@ export type Database = {
         Args: { p_exclude_user_id?: string; p_nickname: string }
         Returns: boolean
       }
+      is_push_type: { Args: { p_type: string }; Returns: boolean }
       join_match: {
         Args: { p_match_id?: string; p_password?: string; p_token?: string }
         Returns: Json
@@ -1568,6 +1630,10 @@ export type Database = {
       }
       normalize_match_title: { Args: { p_title: string }; Returns: string }
       payout_account_key: { Args: Record<PropertyKey, never>; Returns: string }
+      prune_push_subscriptions: {
+        Args: { p_endpoints: string[] }
+        Returns: number
+      }
       record_game: {
         Args: {
           p_court_name: string
@@ -1621,6 +1687,10 @@ export type Database = {
       save_match_games: {
         Args: { p_deletes?: string[]; p_match_id: string; p_upserts: Json }
         Returns: Json
+      }
+      save_push_subscription: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string }
+        Returns: undefined
       }
       search_court_names: {
         Args: { p_limit?: number; p_query?: string }

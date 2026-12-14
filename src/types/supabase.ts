@@ -39,6 +39,8 @@ type FunctionOverrides = {
     update_post: Fix<'update_post', 'p_match_id' | 'p_password'>
     report_content: Fix<'report_content', 'p_note'>
     get_message_threads: Fix<'get_message_threads', never, 'peer_image' | 'last_body' | 'last_at'>
+    clear_my_push_subscriptions: Fix<'clear_my_push_subscriptions', 'p_keep_endpoint'>
+    get_push_jobs: Fix<'get_push_jobs', never, 'match_id' | 'game_id' | 'actor_user_id'>
 }
 
 export type Database = Omit<Generated, 'public'> & {
