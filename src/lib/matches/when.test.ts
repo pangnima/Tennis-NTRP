@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-    endTimeOptions, formatDurationLabel, formatMatchHours, hasStarted, isRecruitmentClosed, matchEndAt, matchStartAt, matchStatus, matchTitle, nextMatchStart,
+    endTimeOptions, formatDurationLabel, formatMatchHours, hasStarted, isRecruitmentClosed, MATCH_STATUS_LABEL, matchEndAt, matchStartAt, matchStatus, matchTitle, nextMatchStart,
     splitMatchesByEnd,
 } from './when'
 
@@ -55,8 +55,11 @@ describe('matchEndAt — DB match_end_at의 거울', () => {
         expect(matchEndAt({ playedAt: '2026-11-25', durationMinutes: 120 }).toISOString()).toBe('2026-11-25T15:00:00.000Z')
     })
     it('상태는 둘', () => {
-        expect(matchStatus({})).toBe('open')
+        expect(matchStatus({})).toBe('unconfirmed')
         expect(matchStatus({ confirmedAt: '2026-11-25T00:00:00Z' })).toBe('confirmed')
+    })
+    it('상태 라벨은 「확정 전 · 확정됨」 — 「진행 중」을 쓰지 않는다(12-14)', () => {
+        expect(MATCH_STATUS_LABEL).toEqual({ unconfirmed: '확정 전', confirmed: '확정됨' })
     })
 })
 

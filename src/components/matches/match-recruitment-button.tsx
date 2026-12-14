@@ -10,7 +10,7 @@ import { setMatchClosedAction } from '@/lib/actions/matches'
 /**
  * 호스트의 [모집 마감] / [마감 해제](0101) — 「참가자」 제목 옆(누가 들어오느냐를 다루는 자리).
  * 마감: 대기 중 신청을 한 번에 취소하고(신청자에게 알림) 새 신청·비밀번호·초대 링크 입장을 막는다 — 확인을 한 번 묻는다.
- * 해제: 되돌릴 것이 없어 묻지 않는다. 모집 마감은 매칭 상태가 아니다(진행 중/확정됨은 그대로).
+ * 해제: 되돌릴 것이 없어 묻지 않는다. 모집 마감은 매칭 상태가 아니다(확정 전/확정됨은 그대로).
  */
 export function MatchRecruitmentButton({ matchId, closed, applicantCount }: { matchId: string; closed: boolean; applicantCount: number }) {
     const run = useActionRun()

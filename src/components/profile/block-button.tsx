@@ -26,14 +26,14 @@ export function BlockButton({ userId, name, blocked, size = 'sm' }: { userId: st
             <span className="inline-flex items-center gap-2">
                 {error && <span role="alert" className={cn(TYPO.caption, 'text-destructive')}>{error}</span>}
                 <ActionButton
-                    size={size} variant="outline" disabled={isPending} aria-label={`${name}님 차단 해제`}
+                    size={size} variant="outline" disabled={isPending} aria-busy={isPending} aria-label={`${name}님 차단 해제`}
                     onClick={() => startTransition(async () => {
                         const failed = await run(() => setUserBlockAction(userId, false))
                         setError(failed)
                         if (!failed) notify.success(UNBLOCKED_TOAST)
                     })}
                 >
-                    차단 해제
+                    {isPending ? '해제 중...' : '차단 해제'}
                 </ActionButton>
             </span>
         )

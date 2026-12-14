@@ -106,7 +106,7 @@ export function hasStarted(m: Pick<WhenInput, 'playedAt' | 'playedTime'>, now: D
 /**
  * 모집이 닫혔나 — 호스트가 **모집 마감**했거나(0101), 확정됐거나, 경기가 시작됐거나, **정원이 찼다**(0104 — `memberCount`를
  * 넘겼을 때만 본다). 넷 다 화면에는 「모집 마감」 한 말로 보인다.
- * 모집 마감은 매칭 상태가 아니다(상태는 진행 중/확정됨 둘) — 「신청 중」처럼 따로 붙는 표시다.
+ * 모집 마감은 매칭 상태가 아니다(상태는 확정 전/확정됨 둘) — 「신청 중」처럼 따로 붙는 표시다.
  */
 export function isRecruitmentClosed(
     m: Pick<TennisMatch, 'playedAt' | 'playedTime' | 'confirmedAt' | 'closedAt'> & { capacity?: number },
@@ -117,12 +117,17 @@ export function isRecruitmentClosed(
     return m.capacity != null && isMatchFull(m.capacity, memberCount)
 }
 
-/** 화면의 상태는 둘뿐 — 호스트가 확정했으면 '확정됨', 아니면 '진행 중'. */
-export type MatchStatus = 'open' | 'confirmed'
-export const MATCH_STATUS_LABEL: Record<MatchStatus, string> = { open: '진행 중', confirmed: '확정됨' }
+/**
+ * 화면의 상태는 둘뿐 — 호스트가 최종 확정했으면 `확정됨`, 아니면 `확정 전`(`MATCH_STATUS_LABEL`).
+ * 주의: 확정하지 않은 상태의 **옛 라벨은 「진행 중」**이었다(Week 72~12-13). 경기가 진행 중이라는 뜻으로 읽혀
+ * 시작 두 시간 전 매칭도 「진행 중」으로 보였고(12-14 QA), 「확정됨」의 착이 되는 낱말도 아니었다.
+ * 뜻이 하나 늘거나 줄지는 않았다 — 상태는 여전히 둘이다(오너 결정 11-26 유지).
+ */
+export type MatchStatus = 'unconfirmed' | 'confirmed'
+export const MATCH_STATUS_LABEL: Record<MatchStatus, string> = { unconfirmed: '확정 전', confirmed: '확정됨' }
 
 export function matchStatus(m: Pick<TennisMatch, 'confirmedAt'>): MatchStatus {
-    return m.confirmedAt ? 'confirmed' : 'open'
+    return m.confirmedAt ? 'confirmed' : 'unconfirmed'
 }
 
 /**

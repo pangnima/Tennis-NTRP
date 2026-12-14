@@ -30,6 +30,7 @@ type Props = {
  * 누르면 그 금액이 모두에게 고정되어 보이고, 참가 회원이 내 정산 계좌를 복사할 수 있게 된다.
  * 마감 버튼은 없다 — 계좌는 모두 정산을 마치거나 매칭이 끝나고 7일이 지나면 저절로 닫힌다.
  * 정산 계좌가 없으면 같은 팝업이 금액 칸 대신 등록하러 가는 길을 보인다.
+ * 팝업의 저장 버튼은 누르는 동안 글자가 바뀐다 — 버튼의 뜻대로 「시작하는 중...」·「바꾸는 중...」(12-14, docs/design-system.md §8).
  */
 export function SettlementStartButton({ matchId, label, initialAmount, accountLine, restart = false }: Props) {
     const router = useRouter()
@@ -73,7 +74,7 @@ export function SettlementStartButton({ matchId, label, initialAmount, accountLi
             <AppDialog
                 open={open} onOpenChange={setOpen} title={label}
                 description="1인당 금액을 정하면 참가자 모두에게 같은 금액이 보이고, 참가 회원이 내 정산 계좌를 복사할 수 있습니다."
-                footer={<FormActions submitLabel={label} pendingLabel="저장하는 중..." onSubmit={save} onCancel={() => setOpen(false)} isPending={isPending} disabled={!value} />}
+                footer={<FormActions submitLabel={label} pendingLabel={restart ? '바꾸는 중...' : '시작하는 중...'} onSubmit={save} onCancel={() => setOpen(false)} isPending={isPending} disabled={!value} />}
             >
                 <label htmlFor="settlement-amount" className={TYPO.label}>1인당 금액(원)</label>
                 <input

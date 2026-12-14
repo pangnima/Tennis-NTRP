@@ -20,7 +20,7 @@ export function MarkPaidButton({ matchId, payer, name }: { matchId: string; paye
     return (
         <span className="flex flex-col items-start gap-1">
             <ActionButton
-                size="sm" variant="outline" disabled={pending} aria-label={`${name}님 정산 완료`}
+                size="sm" variant="outline" disabled={pending} aria-busy={pending} aria-label={`${name}님 정산 완료`}
                 onClick={() => startTransition(async () => setError(await run(() => setPaymentAction(matchId, payer, true))))}
             >
                 {pending ? '표시하는 중...' : '정산 완료'}

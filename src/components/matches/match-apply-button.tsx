@@ -27,10 +27,12 @@ export function MatchApplyButton({ matchId, hasApplied, closed }: { matchId: str
             {hasApplied ? (
                 <div className="flex items-center gap-2">
                     <span className={cn(chipClass(), CHIP_ATTENTION)}>신청 중 · 호스트 승인 대기</span>
-                    <ActionButton size="md" disabled={isPending} onClick={() => act(() => cancelApplicationAction(matchId))}>신청 취소</ActionButton>
+                    <ActionButton size="md" disabled={isPending} aria-busy={isPending} onClick={() => act(() => cancelApplicationAction(matchId))}>
+                        {isPending ? '취소하는 중...' : '신청 취소'}
+                    </ActionButton>
                 </div>
             ) : (
-                <ActionButton size="md" variant="solid" disabled={isPending} onClick={() => act(() => applyMatchAction(matchId))}>
+                <ActionButton size="md" variant="solid" disabled={isPending} aria-busy={isPending} onClick={() => act(() => applyMatchAction(matchId))}>
                     {isPending ? '신청하는 중...' : '참가 신청'}
                 </ActionButton>
             )}
