@@ -115,7 +115,7 @@ Server Action (mutation) → lib/actions/*.ts → RPC(쓰기는 전부 RPC) → 
 Client Component (read)  → lib/supabase/client.ts — RLS로 보호된 read-only만(회원 검색)
 ```
 
-## DB 스키마 (0096~0097 재구축 + 0125~0128 커뮤니티·쪽지 — 테이블 27개)
+## DB 스키마 (0096~0097 재구축 + 0125~0128 커뮤니티·쪽지 + 0129 웹 푸시 — 테이블 28개)
 | 테이블 | 핵심 규칙 |
 |---|---|
 | `users` | **email·phone·login_id는 컬럼 권한으로 본인만**(0110 — 남의 것은 API로도 못 읽는다, 본인 것은 `get_my_account()`. 공개 컬럼 목록은 `PUBLIC_USER_COLUMNS`, `select('*')` 금지 — 새 컬럼은 공개라면 `grant select (…)`를 따로). 본인만 UPDATE — **단, 보호 칸은 트리거 `guard_user_protected_columns`가 막는다(0103)**: `role` 변경 불가 · `personal_ntrp`·`personal_step`(0123)은 서버의 service_role만(탈퇴 익명화로 비우는 것만 허용) · `ntrp`·`login_id`는 비어 있을 때 1회 · `email`은 탈퇴 익명화 때만 · `deleted_at`은 되돌릴 수 없다(0110)(어기면 `protected_column`). 화면(PostgREST)에서 온 UPDATE만 본다. `users_select`는 `authenticated` 전용. 행 생성은 `handle_new_user` 트리거. `login_id`(가입 시 1회 후 불변)·`ntrp`(자가선언, 가입 1회)·`personal_ntrp`(개인 경기 레이팅 **캐시**)·`personal_step`(티어 사다리의 지금 칸 0~21 **캐시**, 0123)·`deleted_at`(soft delete)·`stats_hidden`. 닉네임·아이디 부분 유니크(탈퇴 행 제외) |
@@ -137,6 +137,7 @@ Client Component (read)  → lib/supabase/client.ts — RLS로 보호된 read-on
 | `posts` · `post_bodies` · `post_secrets` · `post_unlocks` | **커뮤니티 글**(0126) — `posts` = 목록에 보이는 것(`category` free/sub/recruit/request/notice · `title` 1~60 · `match_id`(붙인 매칭, set null) · `is_secret` · `comment_count` · `hidden_at`) / `post_bodies` = 본문(1~4000) / `post_secrets` = 비밀글 비밀번호(bcrypt, 정책 0개) / `post_unlocks` = 연 사람. **본문·댓글의 문은 `can_read_post()` 하나**(숨김 아님 ∧ 차단 아님 ∧ (비밀글 아님 ∨ 글쓴이 ∨ 연 사람)) — 비밀글도 `posts` 행(제목)은 보인다. SELECT는 `authenticated`만(비로그인에게 열지 않는다) |
 | `post_comments` | 글의 댓글(1~500자) — `author_id`(set null)·`hidden_at`. SELECT = `can_read_post` ∧ 차단 아님 ∧ (숨김 아님 ∨ 내 것) |
 | `conversations` · `messages` · `conversation_reads` | **쪽지**(0127) — 대화 = 두 사람당 한 행(`user_low < user_high`, `kind`는 지금 `direct`뿐 — P5·P8이 갈래를 더한다) · 쪽지(1~1000자, 지우기 없음) · 읽은 자리. SELECT = `is_conversation_member`. `users.message_policy`(`all`/`none` — 「쪽지 받기」, 공개 컬럼) |
+| `push_subscriptions` | **웹 푸시 구독**(0129) — 알림을 켠 기기 하나 = 한 행(`endpoint` 유일 · `p256dh` · `auth`). **기기 이름·종류는 받지 않는다**(방침 1조). 정책 0개(RPC 전용). 알림 INSERT → 트리거 `notifications_push_dispatch` → `pg_net` → 앱 발송 라우트 — Vault `push_dispatch_url`·`push_dispatch_secret`이 없는 환경에서는 아무것도 하지 않는다 |
 | `reports` | **신고**(0128) — 대상 `post`/`post_comment`/`message` · 사유 다섯 · **스냅샷**(신고 시점의 글자 — 관리자는 이것만 본다) · 상태 `open`/`hidden`/`dismissed`. 정책 0개(관리자 RPC 전용 — RLS에 관리자 갈래를 두지 않는다) |
 
 **쓰기는 전부 RPC**(테이블에 쓰기 정책이 없다. 신규 RPC는 `revoke execute … from public, anon` + `set search_path = public`). **RPC별 자격·오류 코드는 `docs/db-rpc.md`** — DB를 건드리기 전에 그 갈래를 읽고, 고친 뒤 함께 고친다. 뼈대만:
@@ -149,6 +150,7 @@ Client Component (read)  → lib/supabase/client.ts — RLS로 보호된 read-on
 - **코트명**: `search_court_names` · 관리자 `merge_court_names`·`rename_court`·`remove_court_alias`(`is_admin()`). 저장 전 내부 `canonical_court_name`
 - **읽기**: `get_user_games`(통계·전적의 재료 — 예정 게임 제외) · `get_member_rankings` · `get_my_account`
 - **계정**: `delete_my_account`(익명화 + 로그인 계정 삭제) · 로그인 전 조회 `resolve_login_email`·`find_login_id`(**service_role 전용** — `lib/auth/server-lookup.ts`만 부른다)
+- **웹 푸시**: `save_push_subscription`·`delete_push_subscription`·`clear_my_push_subscriptions` / service_role 전용 `get_push_jobs`·`prune_push_subscriptions` · 푸시 대상 11종은 DB `is_push_type` ↔ 앱 `PUSH_TYPES`(거울)
 - **알림**: 넣는 문은 `send_notifications` 하나 · **예약**(pg_cron `match_jobs` */30 → `run_match_jobs()`): 전날 20시 리마인드 · 시작 지난 매칭의 신청 삭제 · 자동 확정·자동 잠금(끝나고 스코어가 24시간 안 바뀌면)
 
 ## 도메인 어휘
@@ -206,7 +208,7 @@ Client Component (read)  → lib/supabase/client.ts — RLS로 보호된 read-on
 - ⚠ **스크롤 그릇(`overflow-y-auto`)에는 `relative`를 함께** — 문서(페이지 전체)는 스크롤되지 않고 `<main>`만 스크롤한다. 그릇이 `static`이면 안의 `sr-only`(= `position: absolute`)가 `<body>`를 기준으로 잡혀 문서 높이를 늘리고, 페이지 전체가 스크롤되어 헤더가 화면 밖으로 밀린다. 확인은 `documentElement.scrollHeight === innerHeight`(`docs/e2e/rebuild-scenarios.md` H15)
 - ⚠ **서버 오류 뒤에도 남아야 하는 칸은 controlled로** — React 19는 form action이 끝나면 uncontrolled 칸을 리셋한다(로그인 실패에 아이디가 지워졌다, 12-01). 비밀번호 칸은 `PasswordField`(보기 토글), 폼의 오류 한 줄은 `FormError`
 - ⚠ **서버 액션의 `redirect()`를 라우트 핸들러 주소로 보내지 않는다** — 클라이언트 내비게이션이라 핸들러의 307을 따라가 화면은 바뀌는데 주소창에는 핸들러 주소가 남는다(새로 그리면 핸들러가 다시 돈다). 로그인·가입 뒤의 초대 링크 착지는 액션이 직접 참가시키고 매칭 주소로 보낸다(`lib/matches/invite-landing.ts`)
-- Supabase: 읽기는 Server Component, 쓰기는 Server Action → RPC. `service_role`은 `lib/supabase/admin.ts`로만 — 쓰는 곳은 둘: ① 방금 성공한 쓰기의 뒷정리(레이팅 캐시) ② 로그인 전 조회(`lib/auth/server-lookup.ts` — service_role 전용 RPC만 `.rpc()`로, `.from()` 금지). 정책식의 `auth.uid()`는 `(select auth.uid())`. pg_cron 잡은 `cron.unschedule` 선행. RLS/RPC 검증은 롤백 스모크(`set_config('request.jwt.claims', …)`)
+- Supabase: 읽기는 Server Component, 쓰기는 Server Action → RPC. `service_role`은 `lib/supabase/admin.ts`로만 — 쓰는 곳은 셋: ① 방금 성공한 쓰기의 뒷정리(레이팅 캐시) ② 로그인 전 조회(`lib/auth/server-lookup.ts` — service_role 전용 RPC만 `.rpc()`로, `.from()` 금지) ③ 웹 푸시 발송(`lib/notifications/push-send.ts` — 같은 규칙). 정책식의 `auth.uid()`는 `(select auth.uid())`. pg_cron 잡은 `cron.unschedule` 선행. RLS/RPC 검증은 롤백 스모크(`set_config('request.jwt.claims', …)`)
 
 ## 자주 쓰는 커맨드
 ```bash

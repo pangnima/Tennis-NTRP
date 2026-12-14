@@ -73,9 +73,9 @@
 설계: `notifications` INSERT → 문장 단위 트리거(구독이 있는 회원의 행만) → `pg_net` → Vercel `/api/push/dispatch`(비밀 헤더) → 문구는 `lib/notifications/labels.ts` 그대로 → `web-push`. 「대화마다 안 읽은 알림 1건」이라 **읽기 전까지 대화마다 한 번만** 울린다. 쪽지 본문은 싣지 않는다 · 앱 아이콘 숫자 뱃지는 두지 않는다.
 - [x] 단계 0 코드 — 미들웨어 matcher에서 `sw.js`·`manifest.webmanifest` 제외 · 방침 1·3·4·5조(푸시 수신 주소 · 브라우저 회사의 푸시 서버) · 시행일 12-21(12-20 개정과 묶음)
 - [ ] 단계 0 **오너**: 방침 문구 확인 → 릴리스(DB 변경 없음 — 하단 탭 · PWA 1 · QA 수정과 함께) → 운영 커뮤니티에 공지 글 · PWA 1 실기기(설치 · 설치된 앱에서 아이디/구글 로그인 — iOS는 사파리와 로그인이 따로다)
-- [ ] 단계 1 DB `0129_push_subscriptions` — `pg_net` · 구독 테이블(정책 0) · 저장/삭제/일괄 정리 RPC · service_role 전용 `get_push_jobs`·`prune_push_subscriptions` · 트리거(Vault `push_dispatch_url`·`push_dispatch_secret`이 없으면 아무것도 안 한다) · `delete_my_account`에 한 줄
-- [ ] 단계 2 서버 — `web-push` · `lib/notifications/push.ts`(`PUSH_TYPES` · `buildPushMessage`, vitest) · 발송 라우트 · `/me/notifications/open/[id]`(읽음 → 목적지)
-- [ ] 단계 3 화면 — `sw.js`의 `push`·`notificationclick` · 「이 기기 알림」 카드 · 알림 목록 한 줄 · 구독 동기화 · 로그아웃·비밀번호 재설정/변경 때 구독 정리. 켜기 UI는 `NEXT_PUBLIC_VAPID_PUBLIC_KEY`가 있을 때만(Production은 출시일에 키를 넣는다)
+- [x] 단계 1 DB `0129_push_subscriptions`(12-14 — **dev만**, prod는 단계 6에서. 롤백 스모크 통과: 같은 기기 옮기기 · 10개 넘으면 오래된 것 정리 · Vault 없으면 요청 0건 · 푸시 대상만 · 구독 없는 회원 제외 · 두 사람 알림이 요청 한 번 · 읽은 알림 제외 · 탈퇴 정리) — `pg_net` · 구독 테이블(정책 0) · 저장/삭제/일괄 정리 RPC · service_role 전용 `get_push_jobs`·`prune_push_subscriptions` · 트리거(Vault `push_dispatch_url`·`push_dispatch_secret`이 없으면 아무것도 안 한다) · `delete_my_account`에 한 줄
+- [x] 단계 2 서버(12-14 — 로컬 검증: 가짜 푸시 서버로 실제 암호화 발송 · 열쇠 없으면 401 · 푸시 대상·구독 있는 회원만 · 410 기기 정리 · 열기 주소 = 읽음 → 목적지, 비로그인은 로그인 뒤 목적지로 바로(로그인 액션이 처리 — 주소창에 핸들러 주소가 남지 않게)) — `web-push` · `lib/notifications/push.ts`(`PUSH_TYPES` · `buildPushMessage`, vitest) · 발송 라우트 · `/me/notifications/open/[id]`(읽음 → 목적지)
+- [x] 단계 3 화면(12-14 — 로컬 검증(시험 키 · 실제 FCM): 켜기 → 구독 저장 + 기기 쿠키 · 푸시 도착(제목·본문·묶음 키·열기 주소) · 끄기 · 로그아웃이면 구독 삭제 · 같은 기기의 다른 회원은 꺼짐 그대로 · 브라우저가 구독을 거두면 다음 열 때 DB도 정리 · 390px. 「켠 회원」은 httpOnly 쿠키 `push_device`가 기억한다) — `sw.js`의 `push`·`notificationclick` · 「이 기기 알림」 카드 · 알림 목록 한 줄 · 구독 동기화 · 로그아웃·비밀번호 재설정/변경 때 구독 정리. 켜기 UI는 `NEXT_PUBLIC_VAPID_PUBLIC_KEY`가 있을 때만(Production은 출시일에 키를 넣는다)
 - [ ] 단계 4 설정 — VAPID 키 두 쌍(dev · prod) · Vercel 환경변수 4개 · dev Vault(dev 브랜치 고정 주소 — 주소와 Deployment Protection은 오너 확인) · `docs/setup-and-release.md`
 - [ ] 단계 5 문서 · 가이드 FAQ · E2E 시나리오 P
 - [ ] 단계 6 운영 출시(시행일 이후) — prod 0129(DB 먼저) → Production 환경변수 → `main` → 오너가 prod Vault 두 칸 → 실기기(안드로이드 크롬 · iPhone 설치 앱)
