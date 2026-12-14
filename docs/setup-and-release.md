@@ -716,7 +716,7 @@ https://ntrp.me 에서:
 
 1. **키 한 쌍 만들기**(환경마다 다른 쌍) — 터미널에서 `npx web-push generate-vapid-keys` → `Public Key`·`Private Key` 두 줄. 열쇠 하나 더 — `openssl rand -hex 32`(발송 라우트 비밀값). ⚠ 공개 키를 나중에 바꾸면 그 환경의 구독이 모두 쓸모없어진다(회원이 다시 켜야 한다) — 한 번 정하면 그대로 둔다. 비밀 키·비밀값은 채팅·이슈에 붙이지 않는다.
 2. **Vercel 환경변수**(§7.1 표) — dev 값은 **Preview**에, prod 값은 **Production**에. 넣은 뒤 그 환경을 **Redeploy**(공개 키는 빌드 때 박힌다).
-3. **발송 주소 정하기** — DB가 부를 **고정 주소**여야 한다. prod = `https://ntrp.me/api/push/dispatch`. dev = `dev` 브랜치의 고정 프리뷰 주소(Vercel → Deployments의 `dev` 브랜치 별칭, `…-git-dev-….vercel.app`) + `/api/push/dispatch`. ⚠ 프리뷰에 **Deployment Protection**(Vercel 로그인 요구)이 켜져 있으면 DB의 요청이 로그인 화면에 막힌다 — Settings → Deployment Protection에서 확인한다(끄거나, 이 경로만 열 방법을 정한다 — 오너 결정).
+3. **발송 주소 정하기** — DB가 부를 **고정 주소**여야 한다. prod = `https://ntrp.me/api/push/dispatch`. dev = `dev` 브랜치의 고정 프리뷰 주소 + `/api/push/dispatch` — **`https://ntrp-git-dev-pangnima1s-projects.vercel.app/api/push/dispatch`**(12-14 dev Vault에 넣었다. 규칙 = `<프로젝트>-git-<브랜치>-<팀>.vercel.app`, 배포마다 바뀌는 `ntrp-<무작위>-…` 주소는 쓰지 않는다). 프리뷰의 Deployment Protection은 꺼져 있다(12-14 오너 확인). ⚠ 프리뷰에 **Deployment Protection**(Vercel 로그인 요구)이 켜져 있으면 DB의 요청이 로그인 화면에 막힌다 — Settings → Deployment Protection에서 확인한다(끄거나, 이 경로만 열 방법을 정한다 — 오너 결정).
 4. **그 환경 DB의 Vault에 두 칸** — Supabase 대시보드 → 그 프로젝트 → SQL Editor(prod는 사람이 직접 — Claude는 prod에 데이터를 쓰지 않는다):
    ```sql
    select vault.create_secret('<3의 주소>', 'push_dispatch_url');
