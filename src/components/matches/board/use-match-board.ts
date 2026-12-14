@@ -120,7 +120,8 @@ export function useMatchBoard(input: Input) {
         setSlot: (rowKey: string, index: number, key: string | null) => setRows((prev) => setSlot(prev, rowKey, index, key)),
         setScore: (rowKey: string, side: 't1' | 't2', value: string) => setRows((prev) => setScore(prev, rowKey, side, value)),
         swapTeam: (rowKey: string, team: 1 | 2) => setRows((prev) => swapTeam(prev, rowKey, team)),
-        addRow: () => setRows((prev) => [...prev, emptyRow(size)]),
+        /** 새 줄은 바로 윗줄의 대진을 이어받는다(직접 기록 폼과 같은 규칙, 12-14) — 대진표 없이 치는 날 게임마다 선수를 다시 고르지 않는다 */
+        addRow: () => setRows((prev) => [...prev, emptyRow(size, [...(prev[prev.length - 1]?.slots ?? Array(size).fill(null))])]),
         /** 새 줄 지우기 — 저장 전이라 묻지 않는다 */
         removeRow: (rowKey: string) => setRows((prev) => prev.filter((r) => r.key !== rowKey)),
         applyLineup: (games: LineupGame[]) => setRows((prev) => applyLineup(prev, games, size)),

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { DataList } from '@/components/common/data-list'
@@ -12,7 +12,7 @@ import { BoardEmptyState, BoardTools } from '@/components/matches/board/board-to
 import { useMatchBoard } from '@/components/matches/board/use-match-board'
 import { addMatchGuestAction } from '@/lib/actions/matches'
 import type { PoolPlayer } from '@/lib/games/board'
-import { countMine, isPlanned, isRowDirty } from '@/lib/games/board'
+import { countMine, isPlanned, isRowDirty, nextRowKey } from '@/lib/games/board'
 import { TYPO } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
 import type { Game, MatchType } from '@/types'
@@ -28,6 +28,8 @@ type Props = {
     readOnly?: boolean
     /** 보는 사람의 선수 키(회원 = userId, 초대 화면의 비회원 = `guest:이름`) — 내 게임 줄을 강조하고 「내 게임 N」을 센다 */
     meKey?: string
+    /** 열자마자 **다음에 적을 게임**(`nextRowKey`)으로 스크롤한다 — 「게임 기록하기」의 매칭 기록 화면. 매칭 상세는 넘기지 않는다 */
+    focusNext?: boolean
 }
 
 /**
@@ -39,9 +41,15 @@ type Props = {
  * 확정된 매칭·비참가자·초대 화면에는 **읽기 전용**으로 — 표는 팀을 한 덩어리로 묶고 스코어를 한가운데 둔 대칭형이다(`boardHead(…, true)`).
  * 내가 든 게임은 줄 배경과 이름으로 강조하고 제목 옆에 「내 게임 N」을 적는다.
  */
-export function MatchGameBoard({ matchId, matchType, durationMinutes, games, roster, readOnly = false, meKey }: Props) {
+export function MatchGameBoard({ matchId, matchType, durationMinutes, games, roster, readOnly = false, meKey, focusNext = false }: Props) {
     const router = useRouter()
     const board = useMatchBoard({ matchId, matchType, games, roster })
+    // 스크롤할 줄은 처음 한 번만 정한다 — 저장할 때마다 화면이 다음 줄로 움직이면 방금 적은 것을 확인할 수 없다
+    const sectionRef = useRef<HTMLElement>(null)
+    const [focusKey] = useState(() => (focusNext ? nextRowKey(board.rows, meKey) : null))
+    useEffect(() => {
+        if (focusKey) sectionRef.current?.querySelector(`[data-row-key="${CSS.escape(focusKey)}"]`)?.scrollIntoView({ block: 'center' })
+    }, [focusKey])
     // 자동 대진표 패널은 처음엔 닫혀 있다 — 열고 닫는 것은 [자동 대진표]와 패널의 [닫기]
     const [panel, setPanel] = useState(false)
     // 새 대진의 후보는 **명단에 있는 사람만** — 내보낸 회원·뺀 비회원은 이미 든 게임에만 남는다
@@ -58,7 +66,7 @@ export function MatchGameBoard({ matchId, matchType, durationMinutes, games, ros
     }
 
     return (
-        <section className="space-y-3">
+        <section ref={sectionRef} className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-baseline gap-3">
                     <h2 className={TYPO.h3}>게임 {board.rows.length}</h2>

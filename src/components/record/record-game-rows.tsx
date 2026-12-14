@@ -25,9 +25,9 @@ export function RecordGameRows({ s }: { s: GameFormState }) {
             <DataList>
                 {s.rows.map((row, i) => (
                     <BoardRow
-                        key={row.key} row={row} index={i} board={host} plannedTag={false} plain
+                        key={row.key} row={row} index={s.rowOffset + i} board={host} plannedTag={false} plain
                         actions={s.rows.length > 1 && (
-                            <ActionButton size="sm" variant="danger" aria-label={`${i + 1}게임 삭제`} onClick={() => s.removeRow(row.key)}>삭제</ActionButton>
+                            <ActionButton size="sm" variant="danger" aria-label={`${s.rowOffset + i + 1}게임 삭제`} onClick={() => s.removeRow(row.key)}>삭제</ActionButton>
                         )}
                     />
                 ))}

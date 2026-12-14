@@ -21,6 +21,15 @@ export type GameFormDefaults = {
     courtName: string
     /** 저장 후 돌아갈 곳 */
     returnTo: string
+    // 아래는 **이어 적기**의 값(`lib/games/live.ts` `continueDefaults`) — 오늘 적던 자리의 길이 · 코트 번호 · 참가자 · 직전 게임의 자리.
+    // 넘기지 않으면 빈 폼이다. 초기값으로만 읽는다(폼을 연 뒤에는 state가 정본)
+    duration?: number
+    courtNo?: string
+    members?: PoolPlayer[]
+    guests?: PoolPlayer[]
+    slots?: (string | null)[]
+    /** 이어 적는 중 — 지금까지 그 자리에 적은 게임 수(폼이 「경기 정보」·「누구와」를 접는다) */
+    continued?: { count: number }
 }
 
 /** 한 기록에 넣을 수 있는 회원 수(나 제외) */
@@ -48,16 +57,19 @@ export function useGameForm(d: GameFormDefaults) {
     const [matchType, setType] = useState<MatchType>(d.matchType)
     const [playedAt, setPlayedAt] = useState(d.playedAt)
     const [playedTime, setPlayedTime] = useState(d.playedTime)
-    const [duration, setDuration] = useState(String(DEFAULT_DURATION_MINUTES))
+    const [duration, setDuration] = useState(String(d.duration ?? DEFAULT_DURATION_MINUTES))
     const [surface, setSurface] = useState<CourtSurface | ''>(d.surface)
     const [courtName, setCourtName] = useState(d.courtName)
-    const [courtNo, setCourtNo] = useState('')
+    const [courtNo, setCourtNo] = useState(d.courtNo ?? '')
     const [notes, setNotes] = useState('')
-    const [members, setMembers] = useState<PoolPlayer[]>([])
-    const [guests, setGuests] = useState<PoolPlayer[]>([])
-    const [rows, setRows] = useState<BoardRow[]>(() => [emptyRow(seatCount(d.matchType))])
+    const [members, setMembers] = useState<PoolPlayer[]>(d.members ?? [])
+    const [guests, setGuests] = useState<PoolPlayer[]>(d.guests ?? [])
+    // 이어 적기는 첫 줄이 직전 게임의 대진을 이어받는다 — 같은 상대면 스코어만, 바뀌었으면 자리만 고친다
+    const [rows, setRows] = useState<BoardRow[]>(() => [emptyRow(seatCount(d.matchType), d.slots)])
 
     const size = seatCount(matchType)
+    /** 이어 적는 줄은 그 자리의 다음 번호로 센다(2게임을 적어 둔 자리면 「3게임」부터) — 경기 결과의 묶음에 붙는 순서와 같다 */
+    const rowOffset = d.continued?.count ?? 0
     const pool = useMemo((): PoolPlayer[] => [
         { key: d.viewerId, userId: d.viewerId, name: d.viewerName, isMember: true },
         ...members,
@@ -78,7 +90,7 @@ export function useGameForm(d: GameFormDefaults) {
         }))
         setRowErrors(reasons)
         const bad = rows.findIndex((r) => reasons[r.key])
-        if (bad >= 0) return setError(`${bad + 1}게임: ${reasons[rows[bad].key]}`)
+        if (bad >= 0) return setError(`${rowOffset + bad + 1}게임: ${reasons[rows[bad].key]}`)
 
         const input: RecordInput = {
             matchType, playedAt: playedAt || undefined, playedTime: playedTime || undefined, durationMinutes: Number(duration) || undefined,
@@ -100,7 +112,7 @@ export function useGameForm(d: GameFormDefaults) {
     }
 
     return {
-        isPending, error, rowErrors, submit, cancel: () => router.push(d.returnTo),
+        isPending, error, rowErrors, rowOffset, submit, cancel: () => router.push(d.returnTo),
         doubles: isDoubles(matchType), matchType, pool, rows, members, guests, canAdd: rows.length < MAX_RECORD_GAMES,
         playedAt, setPlayedAt, playedTime, setPlayedTime, duration, setDuration, surface, setSurface,
         courtName, setCourtName, courtNo, setCourtNo, notes, setNotes,

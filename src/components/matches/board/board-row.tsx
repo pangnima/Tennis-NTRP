@@ -92,7 +92,8 @@ export function BoardRow({ row, index, board, readOnly = false, actions = null, 
     const below = cn('pb-3 @4xl:px-5 @max-4xl:pt-2', !plain && 'px-4')
 
     return (
-        <div className={cn(plain && 'border-t border-border pt-3 first:border-t-0 first:pt-0')}>
+        // data-row-key — 기록 화면이 「다음에 적을 게임」으로 스크롤할 때 이 줄을 찾는다(`MatchGameBoard`의 `focusNext`)
+        <div data-row-key={row.key} className={cn(plain && 'border-t border-border pt-3 first:border-t-0 first:pt-0')}>
             <div className={cn('space-y-2 @4xl:hidden', !plain && 'rounded-lg border border-border bg-card p-4')}>
                 <div className="flex min-h-8 items-center justify-between gap-2">
                     <span className={cn(TYPO.body2Strong, 'tabular-nums')}>

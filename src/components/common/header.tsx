@@ -13,18 +13,20 @@ import { NotificationBell } from '@/components/notifications/notification-bell'
 import { chipClass, CHIP_ATTENTION } from '@/components/common/chip-class'
 import { logoutAction } from '@/lib/actions/auth'
 import { TYPO } from '@/lib/design/tokens'
-import { HOME_PATH, SETTINGS_PATH } from '@/lib/nav-items'
+import { HOME_PATH, NAV_LABEL, SETTINGS_PATH } from '@/lib/nav-items'
 import type { NotificationInbox } from '@/lib/queries/notifications'
+import { cn } from '@/lib/utils'
 
 type UserDisplay = { id: string; name: string; nickname: string; role: string; profileImage?: string | null }
 
 type HeaderProps = { userDisplay?: UserDisplay | null; userId?: string | null; inbox?: NotificationInbox | null; unreadMessages?: boolean }
 
 /**
- * 전역 헤더 — 모바일: 서랍 · 가운데 로고 · 쪽지 · 알림 종 / PC: 사이드바 토글 · 쪽지 · 알림 종 · 내 정보 · 로그아웃.
+ * 전역 헤더 — 모바일: 서랍 · 로고 · 쪽지 · 알림 종 · 아바타 / PC: 사이드바 토글 · 쪽지 · 알림 종 · 내 정보 · 로그아웃.
  * 쪽지 아이콘은 안 읽은 쪽지가 있으면 점을 단다(숫자가 아니다).
- * 모바일의 로그아웃은 서랍으로 갔다(종 옆에서 잘못 누르기 쉬웠다). 「내 정보」는 PC에서 여기 아바타가,
- * 모바일에서는 하단 탭이 맡는다(PC 사이드바에는 없다).
+ * 모바일의 로그아웃은 서랍으로 갔다(종 옆에서 잘못 누르기 쉬웠다). **「내 정보」는 PC·모바일 모두 여기 아바타가 맡는다**
+ * (12-14 — 하단 탭의 다섯째가 통계로 바뀌었다. 모바일은 아바타만, PC는 아바타 + 이름).
+ * 모바일의 로고는 서랍 옆 왼쪽이다 — 가운데 두면 344·360px에서 오른쪽 아이콘 셋과 겹친다.
  */
 export function Header({ userDisplay = null, userId = null, inbox = null, unreadMessages = false }: HeaderProps) {
     const { collapsed, toggle } = useSidebar()
@@ -43,11 +45,7 @@ export function Header({ userDisplay = null, userId = null, inbox = null, unread
             >
                 <PanelLeft className="size-5" />
             </ActionButton>
-            <Link
-                href={userId ? HOME_PATH : '/'}
-                aria-label="ntrp.me 홈"
-                className="md:hidden absolute left-1/2 -translate-x-1/2 top-[env(safe-area-inset-top)] bottom-0 flex items-center"
-            >
+            <Link href={userId ? HOME_PATH : '/'} aria-label="ntrp.me 홈" className="md:hidden flex min-h-11 items-center">
                 <BrandLogo size="sm" />
             </Link>
             <div className="flex-1" />
@@ -56,11 +54,16 @@ export function Header({ userDisplay = null, userId = null, inbox = null, unread
                     <>
                         <MessageIconLink unread={unreadMessages} />
                         {inbox && <NotificationBell inbox={inbox} />}
-                        <Link href={SETTINGS_PATH} className="hidden md:flex items-center gap-2 hover:opacity-80 transition-opacity">
+                        {/* 모바일은 아바타만(쪽지·종과 같은 36px 상자 + 누름 영역 44px), PC는 아바타 + 이름 + 관리자 칩 */}
+                        <Link
+                            href={SETTINGS_PATH}
+                            className="relative flex items-center gap-2 rounded-md p-1 transition-opacity hover:opacity-80 pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-[''] md:p-0"
+                        >
                             <UserAvatar size="sm" name={userDisplay.name} nickname={userDisplay.nickname} image={userDisplay.profileImage} userId={userId} />
-                            <span className={TYPO.body2Strong}>{userDisplay.name}</span>
+                            <span className="sr-only">{NAV_LABEL.settings}</span>
+                            <span className={cn(TYPO.body2Strong, 'hidden md:inline')}>{userDisplay.name}</span>
                             {userDisplay.role === 'admin' && (
-                                <span className={chipClass({ size: 'micro', className: CHIP_ATTENTION })}>
+                                <span className={chipClass({ size: 'micro', className: cn(CHIP_ATTENTION, 'hidden md:inline-flex') })}>
                                     <Shield className="size-2.5" />
                                     관리자
                                 </span>

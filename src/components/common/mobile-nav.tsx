@@ -23,7 +23,7 @@ const IDLE = 'text-muted-foreground hover:bg-muted hover:text-foreground'
 
 /**
  * 모바일 서랍 — PC 사이드바와 같은 구성: 맨 위 버튼 둘(게임 기록하기 · 매칭 만들기) + 1뎁스 목록 + 사용 가이드 · 테마 · 로그아웃.
- * 자주 쓰는 다섯은 하단 탭이 맡으므로 여기는 "전체 메뉴"다. 로그아웃은 헤더에서 여기로 옮겼다 —
+ * 자주 쓰는 다섯은 하단 탭이 맡으므로 여기는 "전체 메뉴"다(「내 정보」는 헤더의 아바타). 로그아웃은 헤더에서 여기로 옮겼다 —
  * 알림 종 옆에 늘 떠 있어 잘못 누르기 쉬웠다.
  */
 export function MobileNav({ userId = null }: MobileNavProps) {

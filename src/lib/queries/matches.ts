@@ -131,11 +131,28 @@ export async function fetchMatchGames(matchId: string, confirmed: boolean): Prom
  */
 export type MatchListItem = TennisMatch & { hostName: string; hostNickname: string; memberCount: number | null; joined: boolean; applied: boolean; hosted: boolean }
 
-/** 'YYYY-MM-DD' 하루 앞 */
-function dayBefore(iso: string): string {
+/** 'YYYY-MM-DD'에서 며칠 옮긴 날 */
+function shiftDay(iso: string, days: number): string {
     const d = new Date(`${iso}T00:00:00Z`)
-    d.setUTCDate(d.getUTCDate() - 1)
+    d.setUTCDate(d.getUTCDate() + days)
     return d.toISOString().slice(0, 10)
+}
+
+/** 'YYYY-MM-DD' 하루 앞 */
+const dayBefore = (iso: string) => shiftDay(iso, -1)
+
+/**
+ * 내가 참가한 **확정 전** 매칭 중 경기일이 어제~내일인 것 — 「게임 기록하기」가 지금 치는 매칭을 고르는 재료.
+ * 여기서는 날짜로 넉넉히만 좁힌다(자정을 넘기는 경기 · 곧 시작할 경기) — 범위 판정은 `pickLiveMatch`(lib/games/live.ts).
+ */
+export async function fetchMyMatchesAround(viewerId: string): Promise<TennisMatch[]> {
+    const supabase = await createClient()
+    const today = todayIsoKst()
+    const { data } = await supabase
+        .from('matches').select('*, match_members!inner(user_id)')
+        .eq('match_members.user_id', viewerId).is('confirmed_at', null)
+        .gte('played_at', dayBefore(today)).lte('played_at', shiftDay(today, 1))
+    return (data ?? []).map(mapMatchRow)
 }
 
 /**

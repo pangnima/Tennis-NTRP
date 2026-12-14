@@ -276,6 +276,32 @@ export function countMine(rows: BoardRow[], meKey: string | null | undefined): n
 }
 
 /**
+ * 다음에 적을 게임 — 스코어 없는 줄 중 **내가 든 첫 줄**, 없으면 스코어 없는 첫 줄. 다 적었으면 null.
+ * 「게임 기록하기」의 매칭 기록 화면이 이 줄로 스크롤한다(코트가 둘이면 첫 예정 게임이 남의 게임일 수 있다).
+ */
+export function nextRowKey(rows: BoardRow[], meKey: string | null | undefined): string | null {
+    const planned = rows.filter(isPlanned)
+    return (planned.find((r) => isMine(r, meKey)) ?? planned[0])?.key ?? null
+}
+
+type RosterMember = Pick<PoolPlayer, 'name' | 'ntrp' | 'personalNtrp' | 'statsHidden' | 'gender'> & { id: string; dominantHand?: 'right' | 'left'; deleted: boolean }
+type RosterGuest = Pick<PoolPlayer, 'name' | 'ntrp' | 'hand' | 'gender'>
+
+/**
+ * 매칭 명단 → 보드의 선수 풀(회원 + 명단의 비회원, 0108). 탈퇴한 회원은 새 대진에 넣지 않는다
+ * (이미 게임에 있으면 `fromGames`가 게임에서 읽어 둔다). 매칭 상세와 「게임 기록하기」의 매칭 기록 화면이 같이 쓴다.
+ */
+export function rosterPool(members: RosterMember[], guests: RosterGuest[]): PoolPlayer[] {
+    return [
+        ...members.filter((m) => !m.deleted).map((m): PoolPlayer => ({
+            key: m.id, userId: m.id, name: m.name, ntrp: m.ntrp, personalNtrp: m.personalNtrp, statsHidden: m.statsHidden,
+            hand: m.dominantHand, gender: m.gender, isMember: true,
+        })),
+        ...guests.map((g): PoolPlayer => ({ key: guestKey(g.name), name: g.name, ntrp: g.ntrp, hand: g.hand, gender: g.gender, isMember: false })),
+    ]
+}
+
+/**
  * 서버의 새 선수 풀(명단 + 저장된 게임의 선수)과 화면의 풀을 합친다(0108).
  * 기준은 서버다 — 명단에서 빠진 사람은 풀에서도 빠진다. 다만 **지금 줄이 쓰고 있는 사람**은 남긴다(고치던 자리가 비어 보이지 않게).
  */

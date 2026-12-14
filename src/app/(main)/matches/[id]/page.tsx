@@ -11,7 +11,7 @@ import { MatchHeadline } from '@/components/matches/match-headline'
 import { MatchMembersSection } from '@/components/matches/match-members-section'
 import { MatchPasswordGate } from '@/components/matches/match-password-gate'
 import { CARD_BASE, TYPO } from '@/lib/design/tokens'
-import { guestKey, type PoolPlayer } from '@/lib/games/board'
+import { rosterPool } from '@/lib/games/board'
 import { COMMENTS_PAGE, commentsClosed } from '@/lib/matches/comments'
 import { isMatchFull } from '@/lib/matches/fee'
 import { defaultSettlementAmount, summarizeSettlement, type SettlementPerson } from '@/lib/matches/settlement'
@@ -94,14 +94,8 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
         : null
     const confirmed = !!match.confirmedAt
     const locked = !match.isListed && !isMember
-    // 보드의 선수 풀 = 명단(회원 + 비회원). 탈퇴한 회원은 새 대진에 넣지 않는다(이미 게임에 있으면 보드가 게임에서 읽어 둔다)
-    const roster: PoolPlayer[] = [
-        ...members.filter((m) => !m.deleted).map((m): PoolPlayer => ({
-            key: m.id, userId: m.id, name: m.name, ntrp: m.ntrp, personalNtrp: m.personalNtrp, statsHidden: m.statsHidden,
-            hand: m.dominantHand, gender: m.gender, isMember: true,
-        })),
-        ...guests.map((g): PoolPlayer => ({ key: guestKey(g.name), name: g.name, ntrp: g.ntrp, hand: g.hand, gender: g.gender, isMember: false })),
-    ]
+    // 보드의 선수 풀 = 명단(회원 + 비회원, 탈퇴한 회원 제외)
+    const roster = rosterPool(members, guests)
     const closed = !!match.closedAt && !confirmed
     // 정원(0104) — 차면 신청·입장이 닫힌다. 비공개 매칭에 참가하기 전에는 인원을 셀 수 없다(입장할 때 DB가 판정)
     const headcount = locked ? null : members.length + guests.length

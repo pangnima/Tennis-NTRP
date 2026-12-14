@@ -55,7 +55,7 @@ export default async function ProfileSettingsPage() {
                 description="닉네임, 휴대폰 번호, 주력 라켓, 프로필 사진, 통계 공개 여부, 정산 계좌, 쪽지 받기를 수정하고 로그인 정보를 확인합니다."
             />
             <div className="mx-auto w-full max-w-2xl space-y-6">
-                {/* 관리자 화면은 메뉴에 없다 — 관리자에게만 여기 한 줄(PC는 헤더 아바타, 모바일은 하단 탭이 이 화면으로 온다) */}
+                {/* 관리자 화면은 메뉴에 없다 — 관리자에게만 여기 한 줄(PC·모바일 모두 헤더의 아바타가 이 화면으로 온다) */}
                 {data.role === 'admin' && (
                     <div className={cn(CARD_BASE, 'flex items-center justify-between gap-3 p-5 sm:p-6')}>
                         <div>
