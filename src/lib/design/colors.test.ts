@@ -290,11 +290,12 @@ describe('브라우저 크롬 색 미러 값 (viewport.themeColor는 CSS 변수 
     })
 
     it('테마를 바꾸면 --background를 다시 읽어 맞춘다', () => {
-        // 값은 토큰에서 읽는다 — 화면 코드에 hex를 두지 않는다
+        // 값은 토큰에서 읽는다 — 화면 코드에 hex를 두지 않는다.
+        // React 상태(resolvedTheme)가 아니라 `<html class>`의 변화를 지켜본다: 상태 effect가 클래스 교체보다 먼저 돌 수 있다
         const SYNC = readFileSync(path.join(SRC, 'components/theme/theme-color-sync.tsx'), 'utf-8')
         expect(SYNC).toContain('meta[name="theme-color"]')
         expect(SYNC).toContain("getPropertyValue('--background')")
-        expect(SYNC).toMatch(/resolvedTheme/)
+        expect(SYNC).toContain("attributeFilter: ['class']")
     })
 })
 
