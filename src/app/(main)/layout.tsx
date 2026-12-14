@@ -8,6 +8,8 @@ import { SidebarProvider } from '@/components/common/sidebar-context'
 import { needsProfileOnboarding, PROFILE_ONBOARDING_PATH } from '@/lib/profile/onboarding-gate'
 import { fetchHasUnreadMessages } from '@/lib/queries/messages'
 import { fetchNotificationInbox } from '@/lib/queries/notifications'
+import { readPushDevice } from '@/lib/notifications/push-device'
+import { PushSync } from '@/components/pwa/push-sync'
 import { createClient } from '@/lib/supabase/server'
 
 /**
@@ -23,9 +25,9 @@ import { createClient } from '@/lib/supabase/server'
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
-    const [inbox, unreadMessages] = user
-        ? await Promise.all([fetchNotificationInbox(user.id), fetchHasUnreadMessages()])
-        : [null, false]
+    const [inbox, unreadMessages, pushDevice] = user
+        ? await Promise.all([fetchNotificationInbox(user.id), fetchHasUnreadMessages(), readPushDevice(user.id)])
+        : [null, false, null]
 
     let userDisplay: { id: string; name: string; nickname: string; role: string; profileImage: string | null } | null = null
     if (user) {
@@ -63,6 +65,8 @@ export default async function MainLayout({ children }: { children: React.ReactNo
                 </div>
             </div>
             <Toaster />
+            {/* 이 기기에서 휴대폰 알림을 켠 회원만 — 구독이 아직 살아 있는지 앱을 열 때 한 번 맞춘다 */}
+            {pushDevice && process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <PushSync />}
         </SidebarProvider>
     )
 }

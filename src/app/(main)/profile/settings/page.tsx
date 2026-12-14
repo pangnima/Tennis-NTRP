@@ -5,6 +5,8 @@ import { ProfileSettingsForm } from '@/components/profile/profile-settings-form'
 import { AccountLoginCard } from '@/components/profile/account-login-card'
 import { BlockedMembersCard } from '@/components/profile/blocked-members-card'
 import { MessagePolicyCard } from '@/components/profile/message-policy-card'
+import { PushDeviceCard } from '@/components/profile/push-device-card'
+import { readPushDevice } from '@/lib/notifications/push-device'
 import { PayoutAccountCard } from '@/components/profile/payout-account-card'
 import { PasswordChangeForm } from '@/components/profile/password-change-form'
 import { SocialAccountNotice } from '@/components/profile/social-account-notice'
@@ -26,7 +28,7 @@ export default async function ProfileSettingsPage() {
     if (!user) redirect('/login')
 
     // 연락처·아이디는 컬럼 권한으로 가려져 있어(0110) 본인 것도 RPC로 읽는다
-    const [{ data: row }, { data: account }, { data: payout }, blockedMembers] = await Promise.all([
+    const [{ data: row }, { data: account }, { data: payout }, blockedMembers, pushDevice] = await Promise.all([
         supabase
             .from('users')
             .select('name, nickname, gender, dominant_hand, tennis_start_date, ntrp, racket_brand, racket_model, profile_image, stats_hidden, message_policy, role')
@@ -36,6 +38,7 @@ export default async function ProfileSettingsPage() {
         // 정산 계좌(0120) — 정책 0개 테이블이라 본인 것도 RPC로만 읽는다
         supabase.rpc('get_my_payout_account').maybeSingle(),
         fetchBlockedMembers(),
+        readPushDevice(user.id),
     ])
 
     if (!row) redirect('/login')
@@ -52,7 +55,7 @@ export default async function ProfileSettingsPage() {
             <PageHeader
                 className="mx-auto w-full max-w-2xl"
                 title="내 정보 수정"
-                description="닉네임, 휴대폰 번호, 주력 라켓, 프로필 사진, 통계 공개 여부, 정산 계좌, 쪽지 받기를 수정하고 로그인 정보를 확인합니다."
+                description="닉네임, 휴대폰 번호, 주력 라켓, 프로필 사진, 통계 공개 여부, 정산 계좌, 이 기기 알림, 쪽지 받기를 수정하고 로그인 정보를 확인합니다."
             />
             <div className="mx-auto w-full max-w-2xl space-y-6">
                 {/* 관리자 화면은 메뉴에 없다 — 관리자에게만 여기 한 줄(PC·모바일 모두 헤더의 아바타가 이 화면으로 온다) */}
@@ -70,6 +73,8 @@ export default async function ProfileSettingsPage() {
                 )}
                 <ProfileSettingsForm initialProfile={data} userId={user.id} />
                 <PayoutAccountCard initial={payout ? { bank: payout.bank, accountNumber: payout.account_number, holder: payout.holder } : null} />
+                {/* 휴대폰 알림(PWA 2단계) — 공개 키가 없는 배포(출시 전 Production)에는 카드가 없다 */}
+                {process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <PushDeviceCard initialOn={pushDevice !== null} />}
                 <MessagePolicyCard initialOpen={data.message_policy !== 'none'} />
                 <BlockedMembersCard members={blockedMembers} />
                 <AccountLoginCard

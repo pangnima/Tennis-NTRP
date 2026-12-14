@@ -5,6 +5,8 @@ import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { NotificationList } from '@/components/notifications/notification-list'
 import { MarkAllReadButton } from '@/components/notifications/mark-all-read-button'
+import { PushOffNotice } from '@/components/notifications/push-off-notice'
+import { readPushDevice } from '@/lib/notifications/push-device'
 
 export const metadata = { title: '알림' }
 
@@ -17,7 +19,7 @@ export default async function NotificationsPage() {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) redirect('/login?next=/me/notifications')
 
-    const notifications = await fetchNotificationList(user.id)
+    const [notifications, pushDevice] = await Promise.all([fetchNotificationList(user.id), readPushDevice(user.id)])
     const unreadCount = notifications.filter((n) => n.readAt === null).length
 
     return (
@@ -27,6 +29,7 @@ export default async function NotificationsPage() {
                 description={`최근 ${LIST_LIMIT}건까지 보입니다. 읽은 알림은 30일 뒤 정리됩니다`}
                 actions={<MarkAllReadButton unreadCount={unreadCount} />}
             />
+            <PushOffNotice deviceOn={pushDevice !== null} />
             <NotificationList notifications={notifications} />
         </PageContainer>
     )

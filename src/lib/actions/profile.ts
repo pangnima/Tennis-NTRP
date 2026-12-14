@@ -12,6 +12,7 @@ import { PASSWORD_MISMATCH_MESSAGE, validatePassword } from '@/lib/auth/password
 import { validateEmailChange } from '@/lib/auth/email-change'
 import { mapAuthError } from '@/lib/auth/auth-error-messages'
 import type { ActionResult } from '@/lib/actions/result'
+import { clearOtherPushDevices } from '@/lib/notifications/push-device'
 
 export type ProfileActionState = { error?: string; success?: boolean }
 
@@ -133,6 +134,8 @@ export async function updatePasswordAction(
 
     // 비밀번호를 바꿨으면 다른 기기의 세션은 끊는다(12-01) — 지금 이 세션(위에서 다시 로그인한 것)만 남는다
     await supabase.auth.signOut({ scope: 'others' })
+    // 끊은 기기의 휴대폰 알림 구독도 지운다 — 이 기기는 남긴다(0129)
+    await clearOtherPushDevices(supabase, user.id, true).catch(() => undefined)
 
     return { error: '', success: true }
 }

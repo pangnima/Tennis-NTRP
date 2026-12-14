@@ -11,6 +11,7 @@ import { PASSWORD_MISMATCH_MESSAGE, validatePassword } from '@/lib/auth/password
 import { recoveryState } from '@/lib/auth/recovery-guard'
 import { lookupFindId, lookupLoginEmail, sendRecoveryMail } from '@/lib/auth/server-lookup'
 import { createClient } from '@/lib/supabase/server'
+import { clearOtherPushDevices } from '@/lib/notifications/push-device'
 
 /** 아이디·비밀번호 찾기 — 로그인 전 계정 되찾기 액션 한 벌(11-30, `auth.ts`에서 분리). 조회는 `server-lookup`만 한다 */
 
@@ -89,6 +90,9 @@ export async function resetPasswordAction(_prev: { error: string } | null, formD
     const { error } = await supabase.auth.updateUser({ password: newPassword })
     if (error) return { error: mapAuthError(error.message) }
 
+    // 모든 기기의 휴대폰 알림 구독도 지운다(0129) — 세션이 있어야 RPC가 통하므로 로그아웃 앞에
+    const { data: { user } } = await supabase.auth.getUser()
+    if (user) await clearOtherPushDevices(supabase, user.id, false).catch(() => undefined)
     // 비밀번호를 잃어버린 사람의 다른 기기 세션도 함께 끊는다
     await supabase.auth.signOut({ scope: 'global' })
     revalidatePath('/', 'layout')

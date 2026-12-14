@@ -18,6 +18,8 @@ import { PASSWORD_MISMATCH_MESSAGE, validatePassword, WEAK_PASSWORD_NOTICE } fro
 import { classifyLoginInput, LOGIN_ID_TAKEN_MESSAGE, LOGIN_WITH_EMAIL_MESSAGE, normalizeLoginId, validateLoginId } from '@/lib/auth/login-id'
 import { lookupLoginEmail } from '@/lib/auth/server-lookup'
 import { resolveInviteLanding } from '@/lib/matches/invite-landing'
+import { resolveNotificationLanding } from '@/lib/notifications/open-landing'
+import { clearPushDevice, forgetThisPushDevice } from '@/lib/notifications/push-device'
 import { HOME_PATH, statsHref } from '@/lib/nav-items'
 
 export async function loginAction(
@@ -64,8 +66,11 @@ export async function loginAction(
     // 강제하지 않고 착지 화면에서 한 줄 안내한다 — next가 있으면 가려던 곳이 우선이다(초대 링크 복귀).
     // 약한 비밀번호 안내는 통계 화면이 그린다 — 그때만 그리로 보내고, 평소 착지는 홈이다
     const fallback = !data.user ? '/login' : data.weakPassword ? `${statsHref(data.user.id)}?notice=${WEAK_PASSWORD_NOTICE}` : HOME_PATH
-    // 가려던 곳이 초대 링크면 여기서 참가시키고 매칭 주소로 보낸다(주소창에 초대 주소가 남지 않게 — `resolveInviteLanding`)
-    const dest = isSafeNext(next) && data.user ? await resolveInviteLanding(supabase, next) : fallback
+    // 가려던 곳이 초대 링크면 여기서 참가시키고 매칭 주소로, 휴대폰 알림 열기면 읽음 처리하고 그 목적지로 보낸다
+    // (주소창에 라우트 핸들러 주소가 남지 않게 — `resolveInviteLanding`·`resolveNotificationLanding`)
+    const dest = isSafeNext(next) && data.user
+        ? (await resolveNotificationLanding(supabase, data.user.id, next)) ?? (await resolveInviteLanding(supabase, next))
+        : fallback
 
     revalidatePath('/', 'layout')
     redirect(dest)
@@ -195,6 +200,9 @@ export async function signupAction(
 
 export async function logoutAction() {
     const supabase = await createClient()
+    // 이 기기의 휴대폰 알림 구독도 지운다(방침 4조) — 세션이 있어야 RPC가 통하므로 로그아웃 앞에
+    const { data: { user } } = await supabase.auth.getUser()
+    if (user) await forgetThisPushDevice(supabase, user.id).catch(() => undefined)
     // 이 기기만 — `signOut()`의 기본값은 모든 기기(global)라, 휴대폰에서 로그아웃하면 PC까지 끊겼다(12-01)
     await supabase.auth.signOut({ scope: 'local' })
     revalidatePath('/', 'layout')
@@ -231,7 +239,8 @@ export async function deleteAccountAction(currentPassword?: string): Promise<{ e
     // DB 오류 원문(`protected_column` 등)은 화면에 내지 않는다
     if (error) return { error: '탈퇴를 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' }
 
-    // 서버의 세션은 이미 지워졌다 — 이 기기의 쿠키만 치운다
+    // 서버의 세션은 이미 지워졌다 — 이 기기의 쿠키만 치운다(구독은 RPC가 지웠다, 0129)
+    await clearPushDevice()
     await supabase.auth.signOut({ scope: 'local' })
     revalidatePath('/', 'layout')
     redirect(`/login?notice=${ACCOUNT_DELETED_NOTICE}`)
