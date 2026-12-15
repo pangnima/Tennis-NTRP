@@ -1,6 +1,7 @@
 import { Toaster } from '@/components/common/toaster'
 import { redirect } from 'next/navigation'
 
+import { ExitBackGuard } from '@/components/common/exit-back-guard'
 import { Header } from '@/components/common/header'
 import { MobileTabBar } from '@/components/common/mobile-tab-bar'
 import { Sidebar } from '@/components/common/sidebar'
@@ -28,6 +29,8 @@ import { createClient } from '@/lib/supabase/server'
  *
  * **지금 치는 매칭**을 여기서 한 번 읽는다(12-15) — 하단 탭 가운데 시트가 「현재 진행 중인 매칭 기록」을 띄울지 정하려면 셸이 알아야 하고,
  * 그 판정은 `/record`와 같은 함수 하나(`fetchMyLiveMatch` → `pickLiveMatch`)다. 헤더·탭에 쓰는 다른 조회와 나란히 한 번에 던진다.
+ *
+ * 뒤로가기 가드(`ExitBackGuard`, 12-15)도 여기 산다 — 로그인한 사람의 화면에서만, 탭의 뿌리에서만 뒤로가기를 붙잡는다.
  */
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
     const supabase = await createClient()
@@ -79,6 +82,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
                 </div>
             </div>
             <Toaster />
+            {user && <ExitBackGuard userId={user.id} />}
             {/* 이 기기에서 휴대폰 알림을 켠 회원만 — 구독이 아직 살아 있는지 앱을 열 때 한 번 맞춘다 */}
             {pushDevice && process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <PushSync />}
         </SidebarProvider>

@@ -2,12 +2,13 @@
 
 import Link from 'next/link'
 import { CalendarPlus, CirclePlay, PencilLine } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { TennisBallMark } from '@/components/common/tennis-ball-mark'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { TYPO } from '@/lib/design/tokens'
 import { MATCH_NEW_PATH, RECORD_NEW_PATH, RECORD_PATH } from '@/lib/nav-items'
+import { setRecordSheetOpen, subscribeRecordSheetClose } from '@/lib/pwa/record-sheet'
 import { cn } from '@/lib/utils'
 
 /** 시트 첫 줄에 띄울 지금 치는 매칭 — 서버(`(main)/layout.tsx`)가 한 줄로 만들어 넘긴다 */
@@ -23,10 +24,19 @@ export type LiveMatchSummary = { title: string; when: string }
  * 시트의 셋: ① **치는 중인 매칭이 있을 때만** 맨 위 — 그 매칭의 기록 화면(`/record`, `lib/games/live.ts`)
  * ② 「개인 기록 등록」 = 매칭 없이 친 경기(빈 폼 `RECORD_NEW_PATH`) ③ 「매칭 등록」(`MATCH_NEW_PATH`).
  * 고르면 시트를 닫고 그 주소로 간다 — 셸(`(main)/layout.tsx`)은 화면을 옮겨도 다시 그려지지 않아, 닫지 않으면 새 화면 위에 남는다.
+ *
+ * 열려 있는 동안은 `lib/pwa/record-sheet.ts`에 알린다 — 뒤로가기 가드(`ExitBackGuard`)가 그때는 종료 안내 대신
+ * 시트를 먼저 닫는다(12-15). 가드가 「닫아라」고 부르면 같은 길로 닫힌다.
  */
 export function RecordTabButton({ label, liveMatch }: { label: string; liveMatch: LiveMatchSummary | null }) {
     const [open, setOpen] = useState(false)
     const close = () => setOpen(false)
+
+    useEffect(() => {
+        setRecordSheetOpen(open)
+        return () => setRecordSheetOpen(false)
+    }, [open])
+    useEffect(() => subscribeRecordSheetClose(() => setOpen(false)), [])
     return (
         <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
