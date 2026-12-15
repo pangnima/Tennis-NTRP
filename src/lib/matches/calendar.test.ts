@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildCalendarDays, CALENDAR_WEEKDAYS, dayAriaSummary, dayMarks, formatCalendarDay, isRedDay, monthGrid, monthOf, shiftMonth } from './calendar'
+import { buildCalendarDays, CALENDAR_MATCH_STATE_LABEL, CALENDAR_WEEKDAYS, dayAriaSummary, dayMarks, formatCalendarDay, isRedDay, matchCalendarState, monthGrid, monthOf, shiftMonth } from './calendar'
 import { HOLIDAY_YEARS, holidayName } from './holidays'
 import type { Game, TennisMatch } from '@/types'
 
@@ -87,21 +87,59 @@ describe('shiftMonth · monthOf · formatCalendarDay', () => {
     })
 })
 
+describe('matchCalendarState — 진행 중 · 예정 · 지난', () => {
+    // 2026-12-11 15:00 KST
+    const now = new Date('2026-12-11T06:00:00Z')
+
+    it('확정 전이고 기록 가능 범위(시작 30분 전 ~ 종료 90분 뒤) 안이면 진행 중', () => {
+        expect(matchCalendarState(match('playing', '2026-12-11', '14:00'), now)).toBe('live')   // 16:00 종료 — 치는 중
+        expect(matchCalendarState(match('ended', '2026-12-11', '13:00'), now)).toBe('live')     // 15:00 종료 — 기록 가능 시간 이내
+        expect(matchCalendarState(match('soon', '2026-12-11', '15:20'), now)).toBe('live')     // 30분 전 — 곧 시작
+        expect(matchCalendarState(match('notime', '2026-12-11', undefined), now)).toBe('live')  // 시각 없음 — 그날 전체
+    })
+
+    it('기록 가능 시간 90분이 지나면 지난 매칭', () => {
+        expect(matchCalendarState(match('old', '2026-12-11', '11:00'), now)).toBe('past')       // 13:00 종료 + 90분 = 14:30
+        expect(matchCalendarState(match('yesterday', '2026-12-10', '20:00'), now)).toBe('past')
+    })
+
+    it('확정된 매칭은 지난 매칭 — 끝나지 않았어도 결과가 확정됐다', () => {
+        expect(matchCalendarState(match('done', '2026-12-11', '14:00', { confirmedAt: '2026-12-11T05:00:00Z' }), now)).toBe('past')
+    })
+
+    it('범위 밖(시작 30분 전보다 이르면)은 예정', () => {
+        expect(matchCalendarState(match('later', '2026-12-11', '18:00'), now)).toBe('upcoming')
+        expect(matchCalendarState(match('tomorrow', '2026-12-12', '10:00'), now)).toBe('upcoming')
+    })
+
+    it('자리의 말 — 줄의 글자와 칸의 읽어 주는 말이 같은 표', () => {
+        expect(CALENDAR_MATCH_STATE_LABEL).toEqual({ live: '진행 중인 매칭', upcoming: '매칭 예정', past: '지난 매칭' })
+    })
+})
+
 describe('buildCalendarDays', () => {
     // 2026-12-11 15:00 KST
     const now = new Date('2026-12-11T06:00:00Z')
 
-    it('매칭은 종료 시각으로 예정/지난을 가른다 — 진행 중은 예정', () => {
+    it('매칭은 진행 중/예정/지난 셋으로 가른다 — 끝났어도 기록 가능 시간이면 진행 중', () => {
         const days = buildCalendarDays([
-            match('ended', '2026-12-11', '10:00'),     // 12:00 종료 — 지남
+            match('ended', '2026-12-11', '10:00'),     // 12:00 종료 + 90분 — 지남
             match('playing', '2026-12-11', '14:00'),   // 16:00 종료 — 진행 중
+            match('justEnded', '2026-12-11', '13:00'), // 15:00 종료 — 진행 중(기록 가능 시간)
             match('later', '2026-12-14', '10:00'),
             match('old', '2026-12-05', undefined),     // 시각 없음 — 그날이 끝나면 지남
         ], [], 'me', now)
         expect(days['2026-12-11'].past.map((m) => m.id)).toEqual(['ended'])
-        expect(days['2026-12-11'].upcoming.map((m) => m.id)).toEqual(['playing'])
+        expect(days['2026-12-11'].live.map((m) => m.id)).toEqual(['justEnded', 'playing'])
+        expect(days['2026-12-11'].upcoming).toEqual([])
         expect(days['2026-12-14'].upcoming.map((m) => m.id)).toEqual(['later'])
         expect(days['2026-12-05'].past.map((m) => m.id)).toEqual(['old'])
+    })
+
+    it('홈 「현재 진행 중인 매칭」과 같은 판정 — 확정된 매칭은 진행 중이 아니다', () => {
+        const days = buildCalendarDays([match('confirmed', '2026-12-11', '14:00', { confirmedAt: '2026-12-11T05:30:00Z' })], [], 'me', now)
+        expect(days['2026-12-11'].live).toEqual([])
+        expect(days['2026-12-11'].past.map((m) => m.id)).toEqual(['confirmed'])
     })
 
     it('매칭 한 줄은 제목·시간·코트 — 제목이 없으면 종목으로 부른다', () => {
@@ -140,6 +178,12 @@ describe('dayMarks · dayAriaSummary — 점과 읽어 주는 말', () => {
         expect(dayMarks(days['2026-12-14'])).toEqual({ upcoming: true, played: true })
         expect(dayMarks(days['2026-12-10'])).toEqual({ upcoming: false, played: true })
         expect(dayMarks(undefined)).toEqual({ upcoming: false, played: false })
+    })
+
+    it('진행 중인 매칭은 노란 점(매칭 예정)이고 「친 날」은 아니다', () => {
+        const live = buildCalendarDays([match('playing', '2026-12-11', '14:00')], [], 'me', now)
+        expect(dayMarks(live['2026-12-11'])).toEqual({ upcoming: true, played: false })
+        expect(dayAriaSummary(live['2026-12-11'])).toBe('진행 중인 매칭 1건')
     })
 
     it('칸의 말 — 일정이 없으면 빈 글', () => {

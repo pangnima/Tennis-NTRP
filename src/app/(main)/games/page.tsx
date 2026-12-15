@@ -41,6 +41,8 @@ function hrefOf(filter: GameFilter, shown?: number): string {
  * 경기 결과 — 내가 뛴 게임 전부(매칭 안에서 기록한 것도, 매칭 없이 기록한 것도 한 목록). **한 게임 = 스코어 하나 = 한 줄**이고,
  * 같은 자리에서 친 게임은 **묶음**으로 모인다(매칭 = 같은 매칭, 직접 기록 = 같은 날짜·시각·코트·종목) — 묶음 머리가
  * 일시·경기장·종목·구분을 한 번만 말하고 그 아래 게임 줄, 맨 아래 「수정 기록」 아코디언.
+ * **머리를 누르면 묶음이 접히고 펴진다**(12-15 — 묶음마다 게임 줄이 이어져 목록이 길었다). 맨 위(가장 최근) 묶음만 펼친 채로 시작하고,
+ * 과거 묶음은 접힌 머리 한 줄이다 — 연 것은 화면 안 상태다(주소 그대로, 새로 고치면 다시 첫 묶음만 펴진다).
  * 거르기: **구분은 밑줄 탭**(화면을 가르는 축 — 그 경기가 내게 어떤 자리였나), 종목·승패는 탭 줄 오른쪽 세그먼트 토글.
  * **묶음 하나가 카드 한 장**이고 월은 카드 밖의 이름표다(그 달 전체의 내 전적). 처음엔 최근 묶음 10개만 그리고
  * 맨 아래 [이전 경기 더 보기]가 `?n=`을 10씩 늘린다 — 주소가 상태라 새로 고쳐도 같은 화면이다.
@@ -60,6 +62,8 @@ export default async function GamesPage({ searchParams }: Props) {
     const sessions = filterSessions(groupGamesIntoSessions(all, matches, hosted, headcounts), user.id, filter)
     const editsOf = groupEditsBySession(edits)
     const { groups, restGames } = takeSessions(groupSessionsByMonth(sessions, user.id), shown)
+    // 맨 위(가장 최근) 묶음만 펼쳐 둔다 — 과거 묶음이 쌓여 스크롤이 길어지는 것을 막는다(12-15). 나머지는 눌러서 편다
+    const newestKey = groups[0]?.sessions[0]?.key
     const record = <ActionButton href={RECORD_PATH} variant="solid" size="md">+ {NAV_LABEL.record}</ActionButton>
 
     return (
@@ -102,7 +106,7 @@ export default async function GamesPage({ searchParams }: Props) {
                                     <Fragment key={group.key}>
                                         <DataListGroupLabel count={formatTally(group.tally)}>{group.label}</DataListGroupLabel>
                                         {group.sessions.map((s) => (
-                                            <GameSessionBlock key={s.key} session={s} viewerId={user.id} edits={editsOf.get(s.key)} />
+                                            <GameSessionBlock key={s.key} session={s} viewerId={user.id} edits={editsOf.get(s.key)} defaultOpen={s.key === newestKey} />
                                         ))}
                                     </Fragment>
                                 ))}

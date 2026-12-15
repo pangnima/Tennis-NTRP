@@ -36,6 +36,7 @@ const SQUARE_ALLOWED = new Set([
     'components/common/nav-create-link.tsx',        // 접힌 사이드바의 [+ 게임 기록하기]
     'components/matches/board/board-team-slots.tsx', // 포·백 맞바꾸기 ⇄
     'components/matches/match-access-field.tsx',    // 입력칸 옆 비밀번호 보기
+    'components/games/game-session-fold.tsx',        // 묶음 머리의 펼침/접힘 화살표(12-15) — 아이콘이 곧 뜻인 자리이고, 머리 줄 전체가 토글이다
 ])
 /** `square` 속성·값 — `aspect-square` 같은 클래스는 앞 글자가 `-`라 걸리지 않는다 */
 const SQUARE_PROP = /(^|[\s{(,])square(?=[\s={}>)]|$)/m

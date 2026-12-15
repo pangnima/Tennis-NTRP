@@ -1,12 +1,14 @@
 /**
- * 홈의 「내 일정」 달력 재료(순수) — 날짜마다 그날의 내 매칭(예정 / 지난)과 친 게임의 전적.
+ * 홈의 「내 일정」 달력 재료(순수) — 날짜마다 그날의 내 매칭(진행 중 / 예정 / 지난)과 친 게임의 전적.
  *
- * 표시는 둘뿐이다(오너 결정 12-11 — 달력은 「그날 어떤 일정이 있는지」만 말한다): **매칭 예정**(아직 끝나지 않은 내 매칭)과
- * **친 날**(스코어가 있는 게임 · 지난 내 매칭). 개수·승패로 진하기를 바꾸지 않는다.
+ * 표시는 둘뿐이다(오너 결정 12-11 — 달력은 「그날 어떤 일정이 있는지」만 말한다): **매칭 예정**(아직 끝나지 않은 내 매칭 —
+ * 지금 치는 중인 것도 여기, 점은 노랑 하나)과 **친 날**(스코어가 있는 게임 · 지난 내 매칭). 개수·승패로 진하기를 바꾸지 않는다.
+ * **진행 중인지**는 달력이 따로 판정하지 않는다(12-15) — 홈 「현재 진행 중인 매칭」·`/record`와 같은 규칙(`pickLiveMatch`)을 읽는다.
  * 주는 **일요일에 시작**하고(일~토, 오너 요청 12-11) 일요일과 공휴일은 빨간날이다(`holidays.ts`의 표).
  * 날짜는 'YYYY-MM-DD' 달력 값이라 UTC로만 센다(`date-utils` — 로컬 `new Date('YYYY-MM-DD')`는 시간대에 따라 하루 밀린다).
  */
 import { formatUTC, isValidDate, parseUTC } from '@/lib/analytics/date-utils'
+import { isLiveNow } from '@/lib/games/live'
 import { gameOutcome, type Tally } from '@/lib/games/list'
 import { formatCourt } from '@/lib/matches/court'
 import { holidayName } from '@/lib/matches/holidays'
@@ -17,11 +19,21 @@ import type { Game, TennisMatch } from '@/types'
 /** 달력의 매칭 한 줄 — 클라이언트로 넘기는 값이라 화면에 필요한 것만 싣는다 */
 export type CalendarMatch = { id: string; title: string; hours: string; court: string }
 
-export type CalendarDay = { upcoming: CalendarMatch[]; past: CalendarMatch[]; tally: Tally | null }
+/** 매칭 한 줄의 자리 — 「진행 중」(지금 치는 중) / 「예정」 / 「지난」 */
+export type CalendarMatchState = 'live' | 'upcoming' | 'past'
+
+/** 그 자리의 말 — 줄의 글자와 칸의 읽어 주는 말이 같은 표를 읽는다 */
+export const CALENDAR_MATCH_STATE_LABEL: Record<CalendarMatchState, string> = {
+    live: '진행 중인 매칭',
+    upcoming: '매칭 예정',
+    past: '지난 매칭',
+}
+
+export type CalendarDay = { live: CalendarMatch[]; upcoming: CalendarMatch[]; past: CalendarMatch[]; tally: Tally | null }
 
 export type CalendarMonth = { year: number; month: number }
 
-type MatchInput = Pick<TennisMatch, 'id' | 'title' | 'matchType' | 'playedAt' | 'playedTime' | 'durationMinutes' | 'courtName' | 'courtNo'>
+type MatchInput = Pick<TennisMatch, 'id' | 'title' | 'matchType' | 'playedAt' | 'playedTime' | 'durationMinutes' | 'courtName' | 'courtNo' | 'confirmedAt'>
 
 /** 달력의 요일 줄 — 일~토(통계의 `WEEKDAY_LABELS`는 월~일이라 따로 둔다) */
 export const CALENDAR_WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const
@@ -63,11 +75,23 @@ export function formatCalendarDay(dateStr: string): string {
 }
 
 function emptyDay(): CalendarDay {
-    return { upcoming: [], past: [], tally: null }
+    return { live: [], upcoming: [], past: [], tally: null }
 }
 
 /**
- * 날짜 → 그날의 일정. 매칭의 예정/지난은 **종료 시각**으로 가른다(`splitMatchesByEnd`와 같은 기준 — 진행 중인 경기는 예정 쪽).
+ * 매칭 한 줄의 자리 — **홈 「현재 진행 중인 매칭」·`/record`와 같은 규칙 하나**(`pickLiveMatch` → `isLiveNow`)를 읽는다.
+ * 확정됐거나(호스트의 최종 확정) 기록 가능 시간(종료 + 90분)이 지났으면 「지난 매칭」, 확정 전이고 그 범위 안(시작 30분 전 ~ 종료 90분 뒤)이면
+ * 「진행 중인 매칭」, 아직 범위 밖이면 「매칭 예정」이다. 달력이 종료 시각만으로 갈랐을 때는 위 카드가 「진행 중」이라 부르는 매칭을
+ * 달력이 「지난 매칭」이라 불렀다(12-15 오너 지적) — 두 화면이 한 술어를 읽게 한다.
+ */
+export function matchCalendarState(m: MatchInput, now: Date = new Date()): CalendarMatchState {
+    if (m.confirmedAt) return 'past'
+    if (isLiveNow(m, now)) return 'live'
+    return matchEndAt(m).getTime() <= now.getTime() ? 'past' : 'upcoming'
+}
+
+/**
+ * 날짜 → 그날의 일정. 매칭은 `matchCalendarState`로 가른다 — 진행 중인 경기도 그날의 「진행 중인 매칭」이다.
  * 게임은 **스코어가 있는 것만** 센다(대진만 짠 예정 게임은 「친 날」이 아니다). 자정을 넘기는 경기도 시작한 날에 둔다.
  */
 export function buildCalendarDays(matches: MatchInput[], games: Game[], viewerId: string, now: Date = new Date()): Record<string, CalendarDay> {
@@ -83,8 +107,7 @@ export function buildCalendarDays(matches: MatchInput[], games: Game[], viewerId
             hours: formatMatchHours(m.playedTime, m.durationMinutes),
             court: formatCourt(m.courtName, m.courtNo),
         }
-        const ended = matchEndAt(m).getTime() <= now.getTime()
-        dayOf(m.playedAt)[ended ? 'past' : 'upcoming'].push(line)
+        dayOf(m.playedAt)[matchCalendarState(m, now)].push(line)
     }
 
     for (const g of games) {
@@ -101,17 +124,21 @@ export function buildCalendarDays(matches: MatchInput[], games: Game[], viewerId
     return days
 }
 
-/** 그날의 표시 — 화면의 점과 읽어 주는 말이 같은 술어를 읽는다 */
+/**
+ * 그날의 표시 — 화면의 점과 읽어 주는 말이 같은 술어를 읽는다. 점은 여전히 둘이다:
+ * **매칭 예정**(노랑 — 진행 중인 매칭도 아직 끝나지 않았으니 여기)과 **친 날**(무채색 — 지난 매칭·스코어 있는 게임).
+ */
 export function dayMarks(day: CalendarDay | undefined): { upcoming: boolean; played: boolean } {
-    return { upcoming: !!day && day.upcoming.length > 0, played: !!day && (day.past.length > 0 || day.tally !== null) }
+    return { upcoming: !!day && day.live.length + day.upcoming.length > 0, played: !!day && (day.past.length > 0 || day.tally !== null) }
 }
 
-/** 칸을 읽어 주는 말 — 「매칭 예정 1건, 3게임」. 일정이 없으면 빈 문자열 */
+/** 칸을 읽어 주는 말 — 「진행 중인 매칭 1건, 매칭 예정 1건, 3게임」. 일정이 없으면 빈 문자열 */
 export function dayAriaSummary(day: CalendarDay | undefined): string {
     if (!day) return ''
     return [
-        day.upcoming.length > 0 ? `매칭 예정 ${day.upcoming.length}건` : null,
-        day.past.length > 0 ? `지난 매칭 ${day.past.length}건` : null,
+        day.live.length > 0 ? `${CALENDAR_MATCH_STATE_LABEL.live} ${day.live.length}건` : null,
+        day.upcoming.length > 0 ? `${CALENDAR_MATCH_STATE_LABEL.upcoming} ${day.upcoming.length}건` : null,
+        day.past.length > 0 ? `${CALENDAR_MATCH_STATE_LABEL.past} ${day.past.length}건` : null,
         day.tally ? `${day.tally.games}게임` : null,
     ].filter(Boolean).join(', ')
 }
