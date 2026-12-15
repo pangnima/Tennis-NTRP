@@ -1,7 +1,6 @@
 'use client'
 
 import { Switch } from '@/components/ui/switch'
-import { InstallAppButton, useCanInstall } from '@/components/pwa/install-app-button'
 import { usePushDevice } from '@/components/pwa/use-push-device'
 import { CARD_BASE, TYPO } from '@/lib/design/tokens'
 import { PUSH_BLOCKED_TEXT } from '@/lib/notifications/push'
@@ -13,11 +12,10 @@ const PENDING_TEXT = { on: '켜는 중...', off: '끄는 중...' } as const
  * 내 정보의 「이 기기 알림」(PWA 2단계) — 쪽지·댓글·참가 신청처럼 **내가 볼 일**이 생기면 이 기기로 알린다(11종, `PUSH_TYPES`).
  * 기기마다 따로 켠다. 켜는 순간 브라우저가 권한을 묻는다(누른 버튼에서만 묻는다). 켜고 끄는 일은 `usePushDevice` 하나 —
  * 홈 안내 카드도 같은 코드로 켠다. 스위치는 누르는 즉시 바뀌고, 끝날 때까지 옆에 「켜는 중...」이 붙는다.
- * 설치할 수 있는 기기(안드로이드·PC 크롬)면 아래에 [앱 설치] 한 줄 — 설치하지 않아도 알림은 받는다(아이폰만 설치가 필요하다).
+ * 설치는 이 카드의 일이 아니다 — 바로 아래 「앱 설치」 카드(`InstallAppCard`)가 맡는다(알림과 설치를 한 덩어리로 읽지 않게, 12-15).
  */
 export function PushDeviceCard({ initialOn }: { initialOn: boolean }) {
     const { support, on, pending, error, change } = usePushDevice(initialOn)
-    const canInstall = useCanInstall()
 
     const blocked = support && support !== 'ready' ? PUSH_BLOCKED_TEXT[support] : null
     return (
@@ -39,12 +37,6 @@ export function PushDeviceCard({ initialOn }: { initialOn: boolean }) {
             </p>
             {blocked && <p className={cn(TYPO.body2, 'break-keep')}>{blocked}</p>}
             {error && <p role="alert" className={cn(TYPO.body2, 'text-destructive')}>{error}</p>}
-            {canInstall && (
-                <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
-                    <p className={cn(TYPO.caption, 'break-keep')}>앱으로 설치하면 홈 화면에서 바로 열립니다. 설치하지 않아도 알림은 받습니다.</p>
-                    <InstallAppButton />
-                </div>
-            )}
         </div>
     )
 }

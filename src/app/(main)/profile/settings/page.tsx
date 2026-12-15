@@ -6,6 +6,7 @@ import { AccountLoginCard } from '@/components/profile/account-login-card'
 import { BlockedMembersCard } from '@/components/profile/blocked-members-card'
 import { MessagePolicyCard } from '@/components/profile/message-policy-card'
 import { PushDeviceCard } from '@/components/profile/push-device-card'
+import { InstallAppCard } from '@/components/profile/install-app-card'
 import { readPushDevice } from '@/lib/notifications/push-device'
 import { PayoutAccountCard } from '@/components/profile/payout-account-card'
 import { PasswordChangeForm } from '@/components/profile/password-change-form'
@@ -55,7 +56,7 @@ export default async function ProfileSettingsPage() {
             <PageHeader
                 className="mx-auto w-full max-w-2xl"
                 title="내 정보 수정"
-                description="닉네임, 휴대폰 번호, 주력 라켓, 프로필 사진, 통계 공개 여부, 정산 계좌, 이 기기 알림, 쪽지 받기를 수정하고 로그인 정보를 확인합니다."
+                description="닉네임, 휴대폰 번호, 주력 라켓, 프로필 사진, 통계 공개 여부, 정산 계좌, 이 기기 알림, 앱 설치, 쪽지 받기를 수정하고 로그인 정보를 확인합니다."
             />
             <div className="mx-auto w-full max-w-2xl space-y-6">
                 {/* 관리자 화면은 메뉴에 없다 — 관리자에게만 여기 한 줄(PC·모바일 모두 헤더의 아바타가 이 화면으로 온다) */}
@@ -75,6 +76,8 @@ export default async function ProfileSettingsPage() {
                 <PayoutAccountCard initial={payout ? { bank: payout.bank, accountNumber: payout.account_number, holder: payout.holder } : null} />
                 {/* 휴대폰 알림(PWA 2단계) — 공개 키가 없는 배포(출시 전 Production)에는 카드가 없다 */}
                 {process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <PushDeviceCard initialOn={pushDevice !== null} />}
+                {/* 앱 설치(12-15) — 설치할 수 있는 기기·아이폰 사파리에만 카드가 선다(판정은 클라이언트) */}
+                <InstallAppCard />
                 <MessagePolicyCard initialOpen={data.message_policy !== 'none'} />
                 <BlockedMembersCard members={blockedMembers} />
                 <AccountLoginCard

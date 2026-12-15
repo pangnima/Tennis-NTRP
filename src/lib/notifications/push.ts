@@ -1,5 +1,7 @@
 import type { Notification, NotificationType } from '@/types'
 
+import { IOS_INSTALL_STEPS } from '@/lib/pwa/install'
+
 import { notificationLabel, notificationTitleLine } from './labels'
 
 /**
@@ -126,8 +128,11 @@ export function pushSupport(env: PushEnvironment): PushSupport {
     return 'ready'
 }
 
-/** 아이폰에서 설치하는 순서 — 설치한 앱은 사파리와 로그인이 따로라 다시 로그인해야 한다(내 정보 카드·홈 카드·알림 목록 한 줄이 함께 쓴다) */
-export const IOS_INSTALL_STEPS = '사파리의 공유 버튼 → 「홈 화면에 추가」를 누른 뒤, 홈 화면의 ntrp.me 아이콘으로 열어 다시 로그인하고 알림을 켜 주세요.'
+/**
+ * 아이폰에서 설치하는 순서 한 줄 — 설치한 앱은 사파리와 로그인이 따로라 다시 로그인해야 한다.
+ * 문구의 정본은 설치 쪽(`lib/pwa/install.ts`의 `IOS_INSTALL_STEPS`·`IOS_INSTALL_GUIDE`)이다 — 화면이 갈리지 않게 여기서 다시 내보낸다.
+ */
+export { IOS_INSTALL_STEPS }
 
 /** 켤 수 없는 기기의 한 줄 — 스위치 대신 이유와 할 일을 말한다 */
 export const PUSH_BLOCKED_TEXT: Record<Exclude<PushSupport, 'ready'>, string> = {
@@ -137,20 +142,33 @@ export const PUSH_BLOCKED_TEXT: Record<Exclude<PushSupport, 'ready'>, string> = 
 }
 
 /**
- * 홈 안내 카드(12-15 오너 결정)를 어떻게 그릴까. **휴대폰(손가락 기기)에서, 이 기기 알림이 꺼져 있을 때만** 보인다 —
- * PC는 내 정보 카드만 쓴다. 닫으면 그 기기에서는 다시 보이지 않는다. 켤 수 없는 기기(지원 안 함 · 막음)에는 그리지 않는다.
- * - `enable` [알림 켜기] — 그 자리에서 바로 켠다
+ * 홈 안내 카드(12-15 오너 결정)를 어떻게 그릴까. **이 기기 알림이 꺼져 있을 때만** 보인다 —
+ * 닫으면 그 기기에서는 다시 보이지 않는다. 켤 수 없는 기기(지원 안 함 · 막음)에는 그리지 않는다.
+ * - `standalone` **홈 화면에 추가한 앱으로 열었을 때** — 눈에 띄는 [알림 켜기] 배너. 손가락 기기가 아니어도(설치한 PC 앱)
+ *   그 자리에서 켜게 한다. 앱 설치를 마치고 처음 여는 순간이 알림을 켤 가장 좋은 자리다.
+ * - `enable` 브라우저로 연 휴대폰(손가락 기기) — 같은 카드, 설치할 수 있으면 [앱 설치]도 함께. PC 브라우저는 내 정보 카드만 쓴다
  * - `ios_install` 아이폰 사파리 탭 — 설치 순서를 안내한다(설치한 앱에서 켠다)
  * 공개 키가 없는 배포(출시 전 운영)에는 화면이 카드를 넣지 않는다.
  */
-export type HomePushCardMode = 'hidden' | 'enable' | 'ios_install'
+export type HomePushCardMode = 'hidden' | 'enable' | 'ios_install' | 'standalone'
 
-export function homePushCardMode(input: { support: PushSupport | null; enabledHere: boolean; dismissed: boolean; touch: boolean }): HomePushCardMode {
-    const { support, enabledHere, dismissed, touch } = input
-    if (support === null || dismissed || !touch) return 'hidden'
+export type HomePushCardInput = {
+    support: PushSupport | null
+    enabledHere: boolean
+    dismissed: boolean
+    /** 손가락으로 누르는 기기인가 */
+    touch: boolean
+    /** 홈 화면에 추가한 앱으로 열려 있는가 */
+    standalone: boolean
+}
+
+export function homePushCardMode(input: HomePushCardInput): HomePushCardMode {
+    const { support, enabledHere, dismissed, touch, standalone } = input
+    if (support === null || dismissed) return 'hidden'
     if (support === 'ios_install') return 'ios_install'
-    if (support === 'ready' && !enabledHere) return 'enable'
-    return 'hidden'
+    if (support !== 'ready' || enabledHere) return 'hidden'
+    if (standalone) return 'standalone'
+    return touch ? 'enable' : 'hidden'
 }
 
 /**

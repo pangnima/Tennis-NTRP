@@ -126,23 +126,31 @@ describe('pushSupport', () => {
 })
 
 describe('homePushCardMode', () => {
-    const base = { support: 'ready' as const, enabledHere: false, dismissed: false, touch: true }
-    it('휴대폰에서 꺼져 있으면 [알림 켜기]', () => {
+    const base = { support: 'ready' as const, enabledHere: false, dismissed: false, touch: true, standalone: false }
+    it('휴대폰 브라우저에서 꺼져 있으면 [알림 켜기]', () => {
         expect(homePushCardMode(base)).toBe('enable')
+    })
+    it('홈 화면에 추가한 앱으로 열었으면 눈에 띄는 배너 — 손가락 기기가 아니어도(설치한 PC 앱)', () => {
+        expect(homePushCardMode({ ...base, standalone: true })).toBe('standalone')
+        expect(homePushCardMode({ ...base, standalone: true, touch: false })).toBe('standalone')
     })
     it('아이폰 사파리 탭은 설치 안내', () => {
         expect(homePushCardMode({ ...base, support: 'ios_install' })).toBe('ios_install')
+        expect(homePushCardMode({ ...base, support: 'ios_install', standalone: true })).toBe('ios_install')
     })
-    it('이미 켰거나 · 닫았거나 · PC(마우스)거나 · 아직 모르면 숨긴다', () => {
+    it('이미 켰거나 · 닫았거나 · PC 브라우저(마우스)거나 · 아직 모르면 숨긴다', () => {
         expect(homePushCardMode({ ...base, enabledHere: true })).toBe('hidden')
+        expect(homePushCardMode({ ...base, enabledHere: true, standalone: true })).toBe('hidden')
         expect(homePushCardMode({ ...base, dismissed: true })).toBe('hidden')
+        expect(homePushCardMode({ ...base, dismissed: true, standalone: true })).toBe('hidden')
         expect(homePushCardMode({ ...base, support: 'ios_install', dismissed: true })).toBe('hidden')
         expect(homePushCardMode({ ...base, touch: false })).toBe('hidden')
         expect(homePushCardMode({ ...base, support: null })).toBe('hidden')
     })
-    it('켤 수 없는 기기(지원 안 함 · 막음)에는 그리지 않는다', () => {
+    it('켤 수 없는 기기(지원 안 함 · 막음)에는 그리지 않는다 — 앱 배너도 마찬가지', () => {
         expect(homePushCardMode({ ...base, support: 'unsupported' })).toBe('hidden')
         expect(homePushCardMode({ ...base, support: 'denied' })).toBe('hidden')
+        expect(homePushCardMode({ ...base, support: 'denied', standalone: true })).toBe('hidden')
     })
 })
 
