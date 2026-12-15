@@ -1,10 +1,9 @@
 'use client'
 
-import { Download, Share } from 'lucide-react'
-import { useState } from 'react'
+import { Download } from 'lucide-react'
 
 import { ActionButton } from '@/components/common/action-button'
-import { InstallGuideSheet } from '@/components/pwa/install-guide-sheet'
+import { InstallGuideButton } from '@/components/pwa/install-guide-sheet'
 import { useInstallMode } from '@/components/pwa/use-device-mode'
 import { promptInstall } from '@/lib/pwa/install-prompt'
 
@@ -17,7 +16,6 @@ import { promptInstall } from '@/lib/pwa/install-prompt'
  */
 export function InstallAppButton({ className }: { className?: string }) {
     const mode = useInstallMode()
-    const [guideOpen, setGuideOpen] = useState(false)
 
     if (mode === 'prompt') {
         return (
@@ -27,16 +25,6 @@ export function InstallAppButton({ className }: { className?: string }) {
             </ActionButton>
         )
     }
-    if (mode === 'ios_guide') {
-        return (
-            <>
-                <ActionButton size="sm" className={className} onClick={() => setGuideOpen(true)}>
-                    <Share aria-hidden className="size-3.5" />
-                    설치 방법 보기
-                </ActionButton>
-                <InstallGuideSheet open={guideOpen} onOpenChange={setGuideOpen} />
-            </>
-        )
-    }
+    if (mode === 'ios_guide') return <InstallGuideButton className={className} />
     return null
 }

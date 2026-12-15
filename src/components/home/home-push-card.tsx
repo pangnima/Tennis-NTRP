@@ -5,6 +5,7 @@ import { useSyncExternalStore } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
 import { InstallAppButton } from '@/components/pwa/install-app-button'
+import { InstallGuideButton } from '@/components/pwa/install-guide-sheet'
 import { useIsTouch, useStandalone } from '@/components/pwa/use-device-mode'
 import { usePushDevice } from '@/components/pwa/use-push-device'
 import { CARD_BASE, TYPO } from '@/lib/design/tokens'
@@ -75,7 +76,7 @@ export function HomePushCard({ deviceOn }: { deviceOn: boolean }) {
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2 pl-8">
                 {ios ? (
-                    <InstallAppButton />
+                    <InstallGuideButton />
                 ) : support === 'ready' && (
                     <ActionButton size="sm" variant="solid" disabled={pending !== null} aria-busy={pending !== null} onClick={() => change(true)}>
                         {pending ? '켜는 중...' : '알림 켜기'}

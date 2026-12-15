@@ -1,11 +1,31 @@
 'use client'
 
+import { Share } from 'lucide-react'
+import { useState } from 'react'
+
 import { ActionButton } from '@/components/common/action-button'
 import { actionButtonClass } from '@/components/common/action-button-class'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { TYPO } from '@/lib/design/tokens'
 import { IOS_INSTALL_GUIDE } from '@/lib/pwa/install'
 import { cn } from '@/lib/utils'
+
+/**
+ * 「설치 방법 보기」 버튼 — 이 버튼 하나가 시트를 연다. 아이폰 사파리(설치가 알림의 조건)와
+ * 아이폰의 다른 브라우저(사파리로 열어야 한다)가 함께 쓴다 — 설치 카드가 서지 않는 기기에서도 안내는 닿는다.
+ */
+export function InstallGuideButton({ className }: { className?: string }) {
+    const [open, setOpen] = useState(false)
+    return (
+        <>
+            <ActionButton size="sm" className={className} onClick={() => setOpen(true)}>
+                <Share aria-hidden className="size-3.5" />
+                설치 방법 보기
+            </ActionButton>
+            <InstallGuideSheet open={open} onOpenChange={setOpen} />
+        </>
+    )
+}
 
 /**
  * 아이폰 설치 안내 시트(12-15) — 사파리에는 설치를 여는 버튼이 없어서 「공유(□↑) → 홈 화면에 추가」를 글로 보여 준다.
