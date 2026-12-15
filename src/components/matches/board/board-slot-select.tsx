@@ -2,6 +2,7 @@
 
 import { fieldClass } from '@/components/common/field-class'
 import type { PoolPlayer } from '@/lib/games/board'
+import { splitMemberLabel } from '@/lib/profile/mask-name'
 import { GENDER_SHORT_LABEL } from '@/lib/profile/signup-fields'
 import { cn } from '@/lib/utils'
 
@@ -11,7 +12,7 @@ type Props = {
     label: string
     onChange: (key: string | null) => void
     disabled?: boolean
-    /** 좁은 칸(카드 모드의 좌우 배치) — 이름만 보인다. 성별 꼬리(「· 남」)를 붙이면 90px 칸에서 이름이 잘린다 */
+    /** 좁은 칸(카드 모드의 좌우 배치) — 회원은 **닉네임만** + 성별(「백핸드장인 · 남」). 「(김*수)」까지 붙이면 90px 칸에서 이름이 다 잘린다(오너 12-16) */
     compact?: boolean
 }
 
@@ -19,10 +20,13 @@ type Props = {
  * 선수 자리 하나 — 네이티브 select라 모바일에서는 기기의 선택 창이 뜬다. 같은 게임의 다른 자리에 있던 사람을 고르면
  * 두 자리가 맞바꿔진다(`setSlot`). 이름 옆에 성별(남/여)을 붙여 혼복 배치를 손으로 고칠 때 보이게 한다. 글자는 16px — 폼 요소는 어디서나 16px다(globals.css, iOS 확대 방지).
  */
-const labelOf = (p: PoolPlayer) => (p.gender ? `${p.name} · ${GENDER_SHORT_LABEL[p.gender]}` : p.name)
+const withGender = (name: string, p: PoolPlayer) => (p.gender ? `${name} · ${GENDER_SHORT_LABEL[p.gender]}` : name)
+const labelOf = (p: PoolPlayer) => withGender(p.name, p)
+/** 좁은 칸의 글자 — 회원은 라벨의 앞(닉네임)만, 비회원은 적은 이름 그대로(괄호가 있어도 이름이다) */
+const compactOf = (p: PoolPlayer) => withGender(p.isMember ? splitMemberLabel(p.name).head : p.name, p)
 
 export function BoardSlotSelect({ value, pool, label, onChange, disabled, compact = false }: Props) {
-    const text = (p: PoolPlayer) => (compact ? p.name : labelOf(p))
+    const text = (p: PoolPlayer) => (compact ? compactOf(p) : labelOf(p))
     const members = pool.filter((p) => p.isMember)
     const guests = pool.filter((p) => !p.isMember)
     return (
