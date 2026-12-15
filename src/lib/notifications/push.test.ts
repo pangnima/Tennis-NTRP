@@ -8,6 +8,7 @@ import { NOTIFICATION_TYPES, type NotificationPayload } from '@/types'
 import { notificationLabel } from './labels'
 import {
     PUSH_JOB_LIMIT, PUSH_TYPES, buildPushMessage, isGoneStatus, isPushType, notificationOpenPath, parsePushDispatchBody, parsePushTargets, pushSupport, encodePushDevice, decodePushDevice,
+    homePushCardMode,
 } from './push'
 
 const ID = '11111111-1111-4111-8111-111111111111'
@@ -121,6 +122,27 @@ describe('pushSupport', () => {
     })
     it('필요한 것이 하나라도 없으면 unsupported', () => {
         for (const k of ['serviceWorker', 'pushManager', 'notification'] as const) expect(pushSupport({ ...base, [k]: false }), k).toBe('unsupported')
+    })
+})
+
+describe('homePushCardMode', () => {
+    const base = { support: 'ready' as const, enabledHere: false, dismissed: false, touch: true }
+    it('휴대폰에서 꺼져 있으면 [알림 켜기]', () => {
+        expect(homePushCardMode(base)).toBe('enable')
+    })
+    it('아이폰 사파리 탭은 설치 안내', () => {
+        expect(homePushCardMode({ ...base, support: 'ios_install' })).toBe('ios_install')
+    })
+    it('이미 켰거나 · 닫았거나 · PC(마우스)거나 · 아직 모르면 숨긴다', () => {
+        expect(homePushCardMode({ ...base, enabledHere: true })).toBe('hidden')
+        expect(homePushCardMode({ ...base, dismissed: true })).toBe('hidden')
+        expect(homePushCardMode({ ...base, support: 'ios_install', dismissed: true })).toBe('hidden')
+        expect(homePushCardMode({ ...base, touch: false })).toBe('hidden')
+        expect(homePushCardMode({ ...base, support: null })).toBe('hidden')
+    })
+    it('켤 수 없는 기기(지원 안 함 · 막음)에는 그리지 않는다', () => {
+        expect(homePushCardMode({ ...base, support: 'unsupported' })).toBe('hidden')
+        expect(homePushCardMode({ ...base, support: 'denied' })).toBe('hidden')
     })
 })
 

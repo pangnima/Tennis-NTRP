@@ -9,6 +9,7 @@ import { GameSessionBlock } from '@/components/games/game-session'
 import { HomeCalendar } from '@/components/home/home-calendar'
 import { HomeEntryCard } from '@/components/home/home-entry-card'
 import { HomeExample } from '@/components/home/home-example'
+import { HomePushCard } from '@/components/home/home-push-card'
 import { HomeStat } from '@/components/home/home-stat'
 import { NtrpLastChange } from '@/components/home/ntrp-last-change'
 import { POST_HEAD, PostRow } from '@/components/community/post-row'
@@ -26,6 +27,7 @@ import { fetchRecentPosts } from '@/lib/queries/community'
 import { fetchUserGames } from '@/lib/queries/games'
 import { fetchMatchesByIds, fetchMatchHeadcounts, fetchMatchList } from '@/lib/queries/matches'
 import { fetchUserById } from '@/lib/queries/users'
+import { readPushDevice } from '@/lib/notifications/push-device'
 import { replayPersonalRatings } from '@/lib/rating/personal-rating'
 import { createClient } from '@/lib/supabase/server'
 import { cn } from '@/lib/utils'
@@ -38,6 +40,7 @@ export const metadata = { title: NAV_LABEL.home }
 
 /**
  * 홈 — 들어오면 **할 수 있는 일**이 먼저 보인다: 게임 기록하기 · 매칭 만들기(같은 무게의 진입 카드 둘). 그 아래 숫자 셋, 「내 일정」 달력, 내 다가오는 매칭, 커뮤니티 최근 글(셋 — 모바일은 하단 탭에 커뮤니티가 없어 여기가 입구다), 최근 경기.
+ * 진입 카드 바로 아래 **휴대폰 알림 안내 카드**(12-15) — 휴대폰에서 이 기기 알림이 꺼져 있을 때만, 닫을 수 있다(`HomePushCard`).
  * 달력은 이미 받은 두 재료(내 매칭 · 내 게임)로 그린다 — 둘 다 0건이면 그리지 않는다(빈 달력을 먼저 보이지 않는다).
  * 자세한 통계는 「통계」의 일이다(기록이 없는 사람에게 빈 카드 열두 장을 먼저 보이지 않는다).
  * 기록이 0건이면 숫자 셋과 최근 경기 자리에 **예시 조각**(`HomeExample`)을, 10게임 전까지는 숫자 아래 다음 목표 한 줄을 그린다.
@@ -47,8 +50,9 @@ export default async function HomePage() {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) redirect('/login')
 
-    const [me, games, myMatches, recentPosts] = await Promise.all([
+    const [me, games, myMatches, recentPosts, pushDevice] = await Promise.all([
         fetchUserById(user.id), fetchUserGames(user.id), fetchMatchList(user.id, 'mine'), fetchRecentPosts(user.id, 3),
+        readPushDevice(user.id),
     ])
     // 최근 경기 = 최근 묶음 셋(같은 자리에서 친 게임은 한 덩어리) — 경기 결과와 같은 컴포넌트
     const recent = games.slice(0, 12)
@@ -75,6 +79,9 @@ export default async function HomePage() {
                 <HomeEntryCard href={RECORD_PATH} icon={PlusCircle} tone="record" title={NAV_LABEL.record} description="이미 친 경기의 스코어를 적습니다" />
                 <HomeEntryCard href={MATCH_NEW_PATH} icon={CalendarPlus} tone="match" title={NAV_LABEL.newMatch} description="일정을 잡고 함께 칠 사람을 모읍니다" />
             </div>
+
+            {/* 휴대폰 알림(PWA 2단계) — 공개 키가 없는 배포(출시 전 운영)에는 카드가 없다 */}
+            {process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <HomePushCard deviceOn={pushDevice !== null} />}
 
             {summary.games > 0 && (
                 <div className="space-y-2">

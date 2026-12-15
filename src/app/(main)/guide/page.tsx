@@ -3,18 +3,22 @@ import { PageHeader } from '@/components/common/page-header'
 import { GuideFaq } from '@/components/guide/guide-faq'
 import { GuideFlowSection } from '@/components/guide/guide-flow-section'
 import { GuideToc } from '@/components/guide/guide-toc'
-import { GUIDE_FLOWS, GUIDE_OVERVIEW, guideFaq } from '@/lib/guide/content'
+import { GUIDE_OVERVIEW, guideFaq, guideFlows } from '@/lib/guide/content'
 
 export const metadata = { title: '사용 가이드' }
 
+/** 휴대폰 알림(웹 푸시)을 켤 수 있는 배포인가 — 공개 키는 빌드 때 박힌다. 없으면(출시 전 운영) 그 절과 질문을 가린다 */
+const PUSH = Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY)
+
 const FAQ = { id: 'faq', title: '자주 묻는 질문' }
-const SECTIONS = [GUIDE_OVERVIEW, ...GUIDE_FLOWS]
+const SECTIONS = [GUIDE_OVERVIEW, ...guideFlows({ push: PUSH })]
 const TOC = [...SECTIONS.map(({ id, title }) => ({ id, title })), FAQ]
 
 /**
  * 사용 가이드 — (main) 안이지만 보호 라우트가 아니라 비로그인도 열린다(랜딩·푸터가 링크).
  * 문구는 전부 `lib/guide/content.ts`에서 온다. 순서는 하려는 일의 순서다(12-10): 한눈에 → 매칭으로 치기 → 초대받았을 때 →
- * 이미 친 경기 기록하기 → 기록 수정과 확정 → NTRP 조정 방식 → 경기 결과·통계·랭킹 → 자주 묻는 질문. 넓은 화면은 왼쪽에 목차가 따라온다.
+ * 이미 친 경기 기록하기 → 기록 수정과 확정 → NTRP 조정 방식 → 경기 결과·통계·랭킹 → 커뮤니티와 쪽지 → 알림과 앱 설치(12-15) →
+ * 자주 묻는 질문. 넓은 화면은 왼쪽에 목차가 따라온다.
  */
 export default function GuidePage() {
     return (
@@ -26,7 +30,7 @@ export default function GuidePage() {
                 </div>
                 <div className="min-w-0 space-y-6">
                     {SECTIONS.map((flow) => <GuideFlowSection key={flow.id} flow={flow} />)}
-                    <GuideFaq id={FAQ.id} title={FAQ.title} items={guideFaq()} />
+                    <GuideFaq id={FAQ.id} title={FAQ.title} items={guideFaq({ push: PUSH })} />
                 </div>
             </div>
         </PageContainer>

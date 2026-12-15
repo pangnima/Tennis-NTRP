@@ -2,7 +2,8 @@
  * 안내 문구의 단일 출처 — 사용 가이드 페이지와 랜딩(「이렇게 씁니다」 타일 — 제목만 랜딩이 따로 단다)이 같은 데이터를 읽는다.
  * 메뉴 이름은 문자열로 다시 적지 않고 `NAV_LABEL`을 보간한다(메뉴를 바꾸면 안내가 따라온다).
  *
- * 12-10 다시 씀 — 메뉴 순서가 아니라 **하려는 일의 순서**(소개 → 매칭 → 초대 → 직접 기록 → 수정·확정 → NTRP → 통계 → 커뮤니티·쪽지, 12-13).
+ * 12-10 다시 씀 — 메뉴 순서가 아니라 **하려는 일의 순서**(소개 → 매칭 → 초대 → 직접 기록 → 수정·확정 → NTRP → 통계 → 커뮤니티·쪽지, 12-13 → 알림과 앱 설치, 12-15).
+ * 휴대폰 알림(웹 푸시)을 말하는 절과 FAQ는 **켤 수 있는 배포에서만** 보인다(`guideFlows`·`guideFaq`의 `push` — 공개 키가 없는 출시 전 운영은 가린다).
  * 12-11 문장 다듬기 — 단계 제목은 명사형(「공개 매칭 참가」), 본문은 완결된 존댓말 문장.
  * 화면에서 누를 버튼 이름은 `[참가 신청]`처럼 대괄호로 적고 가이드 화면이 **굵은 글자**로 그린다(`splitGuideText`).
  * 대괄호 뒤에는 조사가 자연스럽게 붙게 쓴다 — 「[참가 신청] 버튼을 누르고」 「[모집 마감]으로」. 「승인하면」처럼 동사로 읽히는 말은 괄호로 감싸지 않는다.
@@ -12,7 +13,7 @@ import { RANKING_MIN_GAMES } from '@/lib/games/milestones'
 import { ntrpExampleSentence } from '@/lib/guide/ntrp-example'
 import { PROVISIONAL_THRESHOLD } from '@/lib/rating/constants'
 import { DEMOTION_BUFFER_POINTS } from '@/lib/rating/tier'
-import { COMMUNITY_PATH, MATCH_NEW_PATH, MESSAGES_PATH, NAV_LABEL, RECORD_PATH, STATS_PATH } from '@/lib/nav-items'
+import { COMMUNITY_PATH, MATCH_NEW_PATH, MESSAGES_PATH, NAV_LABEL, RECORD_PATH, SETTINGS_PATH, STATS_PATH } from '@/lib/nav-items'
 
 export type GuideStep = { title: string; body: string }
 export type GuideLink = { href: string; label: string }
@@ -27,6 +28,9 @@ export type GuideFlow = {
     preview?: 'match' | 'record' | 'tier'
 }
 export type GuideFaq = { q: string; a: string }
+
+/** 「알림과 앱 설치」 절의 id — 목차 앵커(`/guide#notifications`)이자 홈 카드·알림 목록 한 줄의 「자세히 보기」가 가리키는 곳 */
+export const PUSH_GUIDE_ID = 'notifications'
 
 /** 서비스 소개 네 단계 — 가이드 첫 절과 랜딩의 흐름 타일이 함께 쓴다 */
 export const GUIDE_OVERVIEW: GuideFlow = {
@@ -141,10 +145,29 @@ export const GUIDE_FLOWS: GuideFlow[] = [
             { title: '차단과 신고', body: `불편한 회원은 글 목록이나 글·댓글에서 이름을 누르면 나오는 [차단하기]로 막습니다(그 회원의 통계 화면의 [차단] 버튼도 같습니다). 서로의 글과 댓글이 보이지 않고 쪽지를 주고받을 수 없으며, 상대에게는 알리지 않습니다. 문제가 있는 글·댓글·쪽지는 [신고] 버튼으로 알려 주시면 운영자가 확인합니다.` },
         ],
     },
+    {
+        id: PUSH_GUIDE_ID,
+        title: '알림과 앱 설치',
+        summary: '나와 관련된 일은 화면 위의 종에 모이고, 내가 볼 일은 휴대폰으로도 알려 드립니다.',
+        links: [{ href: SETTINGS_PATH, label: NAV_LABEL.settings }],
+        steps: [
+            { title: '알림 목록', body: '매칭 참가와 신청 결과, 새 댓글과 새 쪽지, 정산, 경기 기록처럼 나와 관련된 일이 생기면 화면 위의 종에 알림이 쌓입니다. 무언가를 재촉하는 알림은 보내지 않습니다.' },
+            { title: '휴대폰 알림', body: '새 쪽지, 내 글과 매칭의 새 댓글, 참가 신청과 승인·거절, 매칭에 추가되거나 내보내진 일, 내일 매칭, 정산, 매칭 삭제처럼 내가 볼 일은 휴대폰으로도 알려 드립니다. 경기 기록·수정과 참가·나감·확정은 알림 목록에만 남습니다.' },
+            { title: '알림 켜기', body: `휴대폰에서 홈의 [알림 켜기] 버튼이나 「${NAV_LABEL.settings}」의 [이 기기 알림]을 누르고, 브라우저가 묻는 알림을 허용합니다. 기기마다 따로 켜고, 로그아웃하면 그 기기의 알림은 꺼집니다.` },
+            { title: '안드로이드 · PC', body: '크롬·엣지·삼성 인터넷에서는 앱을 설치하지 않아도 알림을 받습니다. 홈 화면에서 바로 열고 싶으면 [앱 설치] 버튼이나 크롬 메뉴(⋮)의 「앱 설치」를 누릅니다.' },
+            { title: '아이폰 · 아이패드', body: '홈 화면에 추가한 앱에서만 알림을 받습니다(iOS 16.4 이상). 사파리의 공유 버튼 → 「홈 화면에 추가」를 누른 뒤, 홈 화면의 ntrp.me 아이콘으로 열어 다시 로그인하고 알림을 켭니다. 설치한 앱은 사파리와 로그인이 따로입니다.' },
+            { title: '울리는 횟수와 끄기', body: `같은 사람의 쪽지나 같은 글의 댓글은 읽기 전까지 한 번만 울리고, 쪽지 내용은 알림에 싣지 않습니다. 끌 때는 「${NAV_LABEL.settings}」의 [이 기기 알림]을 다시 누릅니다.` },
+        ],
+    },
 ]
 
-/** 자주 묻는 질문 — 화면이 바뀌면 함께 고친다 */
-export function guideFaq(): GuideFaq[] {
+/** 가이드에 그릴 절 — 휴대폰 알림을 켤 수 없는 배포(`push` = false)에서는 「알림과 앱 설치」를 뺀다 */
+export function guideFlows({ push }: { push: boolean }): GuideFlow[] {
+    return push ? GUIDE_FLOWS : GUIDE_FLOWS.filter((f) => f.id !== PUSH_GUIDE_ID)
+}
+
+/** 자주 묻는 질문 — 화면이 바뀌면 함께 고친다. 휴대폰 알림의 질문은 켤 수 있는 배포(`push`)에서만 */
+export function guideFaq({ push }: { push: boolean }): GuideFaq[] {
     return [
         {
             q: '아이디나 비밀번호를 잊었어요',
@@ -164,10 +187,17 @@ export function guideFaq(): GuideFaq[] {
         { q: '차단하면 매칭에서도 안 만나나요?', a: `차단은 ${NAV_LABEL.community}와 쪽지에만 적용됩니다. 같은 매칭에 참가하거나 매칭 댓글을 주고받는 것은 그대로입니다. 차단은 「${NAV_LABEL.settings}」의 「차단한 회원」에서 언제든 풀 수 있습니다.` },
         { q: '쪽지를 지울 수 있나요?', a: '보낸 쪽지와 받은 쪽지는 지울 수 없습니다. 불쾌한 쪽지는 그 쪽지의 [신고] 버튼으로 알려 주시고, 더 받고 싶지 않으면 상대를 차단해 주세요.' },
         { q: '알림은 언제 오나요?', a: '매칭에 추가되거나 신청이 승인되는 등 일이 생겼을 때, 그리고 경기 전날 저녁에 알림이 옵니다. 무언가를 재촉하는 알림은 보내지 않습니다.' },
-        { q: '휴대폰으로 알림을 받고 싶어요', a: `「${NAV_LABEL.settings}」의 [이 기기 알림]을 켜면 새 쪽지 · 내 글과 매칭의 새 댓글 · 참가 신청과 그 결과 · 정산 · 내일 매칭처럼 내가 볼 일이 생겼을 때 휴대폰으로 알려 줍니다. 경기 기록·수정은 알림 목록에만 남습니다. 기기마다 따로 켜고, 로그아웃하면 그 기기의 알림은 꺼집니다. 아이폰은 사파리의 공유 버튼으로 「홈 화면에 추가」한 앱에서만 켤 수 있습니다.` },
-        { q: '휴대폰 알림이 계속 울리지 않나요?', a: '같은 사람의 쪽지나 같은 글의 댓글은 읽기 전까지 한 번만 울립니다. 알림을 눌러 열면 읽음이 되고, 그다음 소식부터 다시 울립니다. 쪽지 내용은 알림에 싣지 않습니다.' },
+        ...(push ? PUSH_FAQ : []),
     ]
 }
+
+/** 휴대폰 알림(웹 푸시)의 질문 — 켤 수 있는 배포에서만 보인다 */
+const PUSH_FAQ: GuideFaq[] = [
+    { q: '휴대폰으로 알림을 받고 싶어요', a: `휴대폰에서 홈의 [알림 켜기] 버튼이나 「${NAV_LABEL.settings}」의 [이 기기 알림]을 켜면 새 쪽지 · 내 글과 매칭의 새 댓글 · 참가 신청과 그 결과 · 정산 · 내일 매칭처럼 내가 볼 일이 생겼을 때 휴대폰으로 알려 줍니다. 경기 기록·수정은 알림 목록에만 남습니다. 기기마다 따로 켜고, 로그아웃하면 그 기기의 알림은 꺼집니다.` },
+    { q: '앱을 꼭 설치해야 알림을 받나요?', a: '아이폰·아이패드만 그렇습니다. 사파리의 공유 버튼 → 「홈 화면에 추가」로 설치한 앱에서 다시 로그인한 뒤 켜야 합니다. 안드로이드와 PC는 크롬·엣지·삼성 인터넷에서 설치하지 않고 바로 켤 수 있고, [앱 설치]는 홈 화면에서 바로 열고 싶을 때만 누르면 됩니다.' },
+    { q: '알림이 브라우저에서 막혀 있다고 나와요', a: '전에 이 사이트의 알림을 「차단」한 기록이 남아 있으면 화면에서 다시 물을 수 없습니다. 크롬은 주소창 왼쪽의 아이콘 → 「권한」에서 알림을 허용하고, 설치한 앱은 휴대폰 설정의 앱 목록에서 ntrp.me의 알림을 켠 뒤 다시 켜 주세요.' },
+    { q: '휴대폰 알림이 계속 울리지 않나요?', a: '같은 사람의 쪽지나 같은 글의 댓글은 읽기 전까지 한 번만 울립니다. 알림을 눌러 열면 읽음이 되고, 그다음 소식부터 다시 울립니다. 쪽지 내용은 알림에 싣지 않습니다.' },
+]
 
 /** 가이드 문장을 글자와 버튼 이름(`[...]`)으로 나눈다 — 화면이 버튼 이름을 굵은 글자로 그린다 */
 export function splitGuideText(text: string): { text: string; ui: boolean }[] {

@@ -126,6 +126,33 @@ export function pushSupport(env: PushEnvironment): PushSupport {
     return 'ready'
 }
 
+/** 아이폰에서 설치하는 순서 — 설치한 앱은 사파리와 로그인이 따로라 다시 로그인해야 한다(내 정보 카드·홈 카드·알림 목록 한 줄이 함께 쓴다) */
+export const IOS_INSTALL_STEPS = '사파리의 공유 버튼 → 「홈 화면에 추가」를 누른 뒤, 홈 화면의 ntrp.me 아이콘으로 열어 다시 로그인하고 알림을 켜 주세요.'
+
+/** 켤 수 없는 기기의 한 줄 — 스위치 대신 이유와 할 일을 말한다 */
+export const PUSH_BLOCKED_TEXT: Record<Exclude<PushSupport, 'ready'>, string> = {
+    unsupported: '이 브라우저는 휴대폰 알림을 받지 못합니다. 크롬·엣지·삼성 인터넷에서, 아이폰은 홈 화면에 추가한 앱에서 켤 수 있습니다.',
+    ios_install: `아이폰·아이패드는 홈 화면에 추가한 앱에서만 알림을 받습니다. ${IOS_INSTALL_STEPS}`,
+    denied: '이 사이트의 알림이 브라우저에서 막혀 있습니다. 브라우저(또는 휴대폰) 설정에서 ntrp.me의 알림을 허용한 뒤 다시 켜 주세요.',
+}
+
+/**
+ * 홈 안내 카드(12-15 오너 결정)를 어떻게 그릴까. **휴대폰(손가락 기기)에서, 이 기기 알림이 꺼져 있을 때만** 보인다 —
+ * PC는 내 정보 카드만 쓴다. 닫으면 그 기기에서는 다시 보이지 않는다. 켤 수 없는 기기(지원 안 함 · 막음)에는 그리지 않는다.
+ * - `enable` [알림 켜기] — 그 자리에서 바로 켠다
+ * - `ios_install` 아이폰 사파리 탭 — 설치 순서를 안내한다(설치한 앱에서 켠다)
+ * 공개 키가 없는 배포(출시 전 운영)에는 화면이 카드를 넣지 않는다.
+ */
+export type HomePushCardMode = 'hidden' | 'enable' | 'ios_install'
+
+export function homePushCardMode(input: { support: PushSupport | null; enabledHere: boolean; dismissed: boolean; touch: boolean }): HomePushCardMode {
+    const { support, enabledHere, dismissed, touch } = input
+    if (support === null || dismissed || !touch) return 'hidden'
+    if (support === 'ios_install') return 'ios_install'
+    if (support === 'ready' && !enabledHere) return 'enable'
+    return 'hidden'
+}
+
 /**
  * 「이 기기에서 켰다」는 표시 — 쿠키 하나(httpOnly). 값 = `회원 id|endpoint`.
  * 브라우저의 구독은 로그아웃해도 남으므로, **켠 회원**을 쿠키로 기억해 다른 회원이 같은 기기로 로그인해도

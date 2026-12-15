@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { GUIDE_FLOWS, GUIDE_OVERVIEW, guideFaq, splitGuideText } from './content'
+import { GUIDE_FLOWS, GUIDE_OVERVIEW, PUSH_GUIDE_ID, guideFaq, guideFlows, splitGuideText } from './content'
 
 const ALL_TEXT = [
     ...[GUIDE_OVERVIEW, ...GUIDE_FLOWS].flatMap((f) => [f.title, f.summary, ...f.steps.flatMap((s) => [s.title, s.body])]),
-    ...guideFaq().flatMap((f) => [f.q, f.a]),
+    ...guideFaq({ push: true }).flatMap((f) => [f.q, f.a]),
 ]
 
 /** 바로가기가 가리킬 수 있는 화면 — 로그인 뒤의 실제 주소 */
-const KNOWN_PATHS = new Set(['/matches', '/matches/new', '/record', '/games', '/profile', '/ranking', '/community', '/messages'])
+const KNOWN_PATHS = new Set(['/matches', '/matches/new', '/record', '/games', '/profile', '/profile/settings', '/ranking', '/community', '/messages'])
 
 describe('사용 가이드 문구', () => {
     it('절 id가 겹치지 않는다(목차 앵커)', () => {
@@ -31,6 +31,14 @@ describe('사용 가이드 문구', () => {
         expect(joined).not.toMatch(/7일 뒤에 잠|\[확정 취소\]/)
         expect(joined).not.toMatch(/\[⇄\]|\[⇅\]/) // 자리 바꾸기 화살표는 PC 표(⇄)와 모바일 카드(⇅)가 다르다
         expect(joined).not.toMatch(/수락|강퇴|\d경기/) // 금지어 · 세는 단위는 「게임」
+    })
+
+    it('휴대폰 알림을 켤 수 없는 배포(출시 전 운영)에서는 그 절과 질문을 가린다', () => {
+        expect(guideFlows({ push: true }).map((f) => f.id)).toContain(PUSH_GUIDE_ID)
+        expect(guideFlows({ push: false }).map((f) => f.id)).not.toContain(PUSH_GUIDE_ID)
+        const hidden = guideFaq({ push: false }).flatMap((f) => [f.q, f.a]).join('\n')
+        expect(hidden).not.toMatch(/휴대폰 알림|이 기기 알림|앱 설치|홈 화면에 추가/)
+        expect(guideFaq({ push: true }).length).toBeGreaterThan(guideFaq({ push: false }).length)
     })
 })
 
