@@ -2,9 +2,12 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { CalendarPlus, PlusCircle } from 'lucide-react'
 
+import { ActionButton } from '@/components/common/action-button'
+import { chipClass } from '@/components/common/chip-class'
 import { DataList } from '@/components/common/data-list'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
+import { RecentPostLinks } from '@/components/community/recent-post-links'
 import { GameSessionBlock } from '@/components/games/game-session'
 import { HomeCalendar } from '@/components/home/home-calendar'
 import { HomeEntryCard } from '@/components/home/home-entry-card'
@@ -12,8 +15,9 @@ import { HomeExample } from '@/components/home/home-example'
 import { HomePushCard } from '@/components/home/home-push-card'
 import { HomeStat } from '@/components/home/home-stat'
 import { NtrpLastChange } from '@/components/home/ntrp-last-change'
-import { POST_HEAD, PostRow } from '@/components/community/post-row'
 import { MATCH_HEAD, MatchCard } from '@/components/matches/match-card'
+import { getMatchTypeBadgeClass, MATCH_TYPE_LABELS } from '@/lib/design/match-type-style'
+import { SURFACE_LABELS } from '@/lib/design/surface'
 import { CARD_BASE, CARD_HOVER, TEXT_LINK, TYPO } from '@/lib/design/tokens'
 import { todayIsoKst } from '@/lib/format'
 import { groupGamesIntoSessions } from '@/lib/games/list'
@@ -21,7 +25,11 @@ import { milestoneText, nextMilestone } from '@/lib/games/milestones'
 import { toPersonalMatches } from '@/lib/games/perspective'
 import { summarizeGames } from '@/lib/games/summary'
 import { buildCalendarDays } from '@/lib/matches/calendar'
-import { splitMatchesByEnd } from '@/lib/matches/when'
+import { formatCourt } from '@/lib/matches/court'
+import { formatHeadcount } from '@/lib/matches/fee'
+import { splitHomeMatches } from '@/lib/matches/home'
+import { displayMatchTitle } from '@/lib/matches/title'
+import { formatMatchWhen } from '@/lib/matches/when'
 import { COMMUNITY_PATH, MATCH_NEW_PATH, NAV_LABEL, RECORD_PATH, statsHref } from '@/lib/nav-items'
 import { fetchRecentPosts } from '@/lib/queries/community'
 import { fetchUserGames } from '@/lib/queries/games'
@@ -40,6 +48,8 @@ export const metadata = { title: NAV_LABEL.home }
 
 /**
  * 홈 — 들어오면 **할 수 있는 일**이 먼저 보인다: 게임 기록하기 · 매칭 만들기(같은 무게의 진입 카드 둘). 그 아래 숫자 셋, 「내 일정」 달력, 내 다가오는 매칭, 커뮤니티 최근 글(셋 — 모바일은 하단 탭 넷째가 커뮤니티지만, 홈에서도 바로 들어간다), 최근 경기.
+ * **지금 치는 매칭이 있으면 진입 카드 바로 아래에 「현재 진행 중인 매칭」 카드 하나**(12-15 오너 요청 — 그 전에는 「다가오는 내 매칭」에 섞여 있었다).
+ * 판정은 `/record`·기록 시트와 같은 함수(`splitHomeMatches` → `pickLiveMatch`)라 화면마다 다른 매칭을 가리키지 않고, 예정 목록에서는 빠져 두 번 보이지 않는다.
  * 진입 카드 바로 아래 **휴대폰 알림 안내 카드**(12-15) — 휴대폰에서 이 기기 알림이 꺼져 있을 때만, 닫을 수 있다(`HomePushCard`).
  * 달력은 이미 받은 두 재료(내 매칭 · 내 게임)로 그린다 — 둘 다 0건이면 그리지 않는다(빈 달력을 먼저 보이지 않는다).
  * 자세한 통계는 「통계」의 일이다(기록이 없는 사람에게 빈 카드 열두 장을 먼저 보이지 않는다).
@@ -61,7 +71,8 @@ export default async function HomePage() {
     const hosted = new Set([...recentMatches.values()].filter((m) => m.hostId === user.id).map((m) => m.id))
     const sessions = groupGamesIntoSessions(recent, recentMatches, hosted, headcounts).slice(0, 3)
     const summary = summarizeGames(games, user.id)
-    const upcoming = splitMatchesByEnd(myMatches.filter((m) => !m.confirmedAt)).upcoming.slice(0, 3)
+    const { live, upcoming: upcomingMatches } = splitHomeMatches(myMatches)
+    const upcoming = upcomingMatches.slice(0, 3)
     // NTRP(경기로 움직이는 값)는 통계 화면과 같은 식으로 그 자리에서 계산한다 — 캐시(users.personal_ntrp)를 읽으면 두 화면의 숫자가 갈릴 수 있다
     const snapshot = replayPersonalRatings(toPersonalMatches(games, user.id), me?.ntrp ?? null, () => undefined)
     const rating = snapshot.matchesPlayed > 0 ? snapshot.rating : me?.ntrp
@@ -79,6 +90,29 @@ export default async function HomePage() {
                 <HomeEntryCard href={RECORD_PATH} icon={PlusCircle} tone="record" title={NAV_LABEL.record} description="이미 친 경기의 스코어를 적습니다" />
                 <HomeEntryCard href={MATCH_NEW_PATH} icon={CalendarPlus} tone="match" title={NAV_LABEL.newMatch} description="일정을 잡고 함께 칠 사람을 모읍니다" />
             </div>
+
+            {/* 지금 치는 매칭 — 있는 동안만, 진입 카드 바로 아래에 한 카드로 강조한다(없으면 섹션도 없다) */}
+            {live && (
+                <section className="space-y-3">
+                    <h2 className={TYPO.h3}>현재 진행 중인 매칭</h2>
+                    <div className={cn(CARD_BASE, 'space-y-3 border-spot/60 bg-spot-solid/10 p-4')}>
+                        <div className="min-w-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <span className={cn(chipClass(), getMatchTypeBadgeClass(live.matchType))}>{MATCH_TYPE_LABELS[live.matchType]}</span>
+                                <span className={cn(TYPO.body2, 'tabular-nums')}>{formatMatchWhen(live)}</span>
+                            </div>
+                            <p className={cn(TYPO.bodyStrong, 'break-keep wrap-anywhere')}>{displayMatchTitle(live)}</p>
+                            <p className={cn(TYPO.body2Muted, 'truncate')}>
+                                {[[formatCourt(live.courtName, live.courtNo), live.surface && SURFACE_LABELS[live.surface]].filter(Boolean).join(' · ') || '장소 미정', formatHeadcount(live.memberCount, live.capacity)].join(' · ')}
+                            </p>
+                        </div>
+                        <div className="flex gap-2">
+                            <ActionButton href={RECORD_PATH} size="lg" variant="solid" className="min-w-0 flex-1">{NAV_LABEL.record}</ActionButton>
+                            <ActionButton href={`/matches/${live.id}`} size="lg" variant="outline">매칭룸</ActionButton>
+                        </div>
+                    </div>
+                </section>
+            )}
 
             {/* 휴대폰 알림(PWA 2단계) — 공개 키가 없는 배포(출시 전 운영)에는 카드가 없다 */}
             {process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <HomePushCard deviceOn={pushDevice !== null} />}
@@ -120,9 +154,7 @@ export default async function HomePage() {
                         <h2 className={TYPO.h3}>{NAV_LABEL.community} 최근 글</h2>
                         <Link href={COMMUNITY_PATH} className={cn(TYPO.body2, TEXT_LINK, LINK_HIT)}>{NAV_LABEL.community} 전체</Link>
                     </div>
-                    <DataList head={POST_HEAD}>
-                        {recentPosts.map((p) => <PostRow key={p.id} post={p} />)}
-                    </DataList>
+                    <RecentPostLinks posts={recentPosts} />
                 </section>
             )}
 

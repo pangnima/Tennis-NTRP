@@ -28,6 +28,8 @@ export function PostCategoryChip({ category }: { category: PostListItem['categor
  * 글쓴이는 「닉네임(김*수)」 — 서버가 가린 이름이다. 남의 이름은 누르면 메뉴(쪽지 보내기 · 차단하기)가 뜬다.
  * 줄 전체가 글로 가는 누름 영역이되 링크는 제목 하나다(링크 안에 버튼을 넣을 수 없다) — 제목 링크의 `::after`가 줄을 덮고,
  * 이름 버튼만 그 위에 선다(`z-10`). 내 이름·탈퇴한 회원은 글자만이라 눌러도 글로 간다.
+ * **모바일 카드에서는 「작성자 · 날짜」를 오른쪽 아래에 붙인다**(12-15) — 왼쪽 아래에 서면 제목·글을 누르려다 이름 버튼에 닿아
+ * 이름 메뉴가 열렸다. 글자는 그대로 두고 줄만 `justify-end`로 민다(표 모드 `@4xl:contents`는 그대로 4열).
  */
 export function PostRow({ post }: { post: PostListItem }) {
     return (
@@ -44,7 +46,7 @@ export function PostRow({ post }: { post: PostListItem }) {
                 {post.matchId && <span className={cn(chipClass({ size: 'micro' }), CHIP_NEUTRAL)}>매칭</span>}
                 {post.hidden && <span className={cn(chipClass({ size: 'micro' }), CHIP_NEUTRAL)}>숨김</span>}
             </div>
-            <div className="flex min-w-0 items-center gap-x-1.5 @4xl:contents">
+            <div className="flex min-w-0 items-center gap-x-1.5 @max-4xl:justify-end @4xl:contents">
                 <MemberName
                     member={post.author} mine={false} plain={post.mine} className={cn(TYPO.body2, 'z-10 justify-self-start')}
                     messageHref={post.author?.messageOpen ? messageHref(post.author.id, { postId: post.id }) : null}
