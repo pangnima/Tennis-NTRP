@@ -22,6 +22,7 @@ const RAW_BUTTON_ALLOWED = new Set([
     'components/profile/profile-avatar-field.tsx',             // 사진 선택 영역
     'components/home/home-calendar.tsx',                       // 달력의 날짜 칸(누르면 그날의 일정 — 표의 칸이지 버튼 모양이 아니다)
     'components/common/password-field.tsx',                    // 입력칸 안의 비밀번호 보기 아이콘(로그인·가입·재설정·변경 공용)
+    'components/common/record-tab.tsx',                        // 하단 탭 가운데 칸 — 버튼 모양이 아니라 탭 줄 위로 솟은 테니스공(SheetTrigger의 render)
 ])
 
 /**

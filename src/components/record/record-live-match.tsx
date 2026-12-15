@@ -18,7 +18,7 @@ import type { TennisMatch } from '@/types'
  * 「게임 기록하기」의 **매칭 기록 화면** — 지금 치는 매칭(`pickLiveMatch`)이 있을 때 `/record`가 폼 대신 그린다(12-14).
  * 코트에서 게임이 끝날 때마다 여는 화면이라 **머리 한 줄 + 게임 보드만** 둔다: 참가자 표 · 정산 · 댓글은 [매칭룸 보기]로 가고,
  * 읽는 것도 명단 · 비회원 · 게임 셋뿐이다. 보드는 매칭 상세와 같은 컴포넌트(줄마다 [저장])이고, 열자마자 다음에 적을 내 게임으로 스크롤한다.
- * 이 매칭과 상관없는 경기는 맨 아래 「매칭 없이 기록하기」(빈 폼 — 하단 탭의 `+`와 같은 곳).
+ * 이 매칭과 상관없는 경기는 맨 아래 「매칭 없이 기록하기」(빈 폼 — 하단 탭 기록 시트의 「개인 기록 등록」과 같은 곳).
  */
 export async function RecordLiveMatch({ match, viewerId }: { match: TennisMatch; viewerId: string }) {
     const [members, guests, games] = await Promise.all([

@@ -1,27 +1,33 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildSideItems, buildTabItems, isNavItemActive, NAV_LABEL, RECORD_NEW_PATH, RECORD_PATH } from './nav-items'
+import { buildSideItems, buildTabItems, isNavItemActive, NAV_LABEL, RECORD_PATH } from './nav-items'
 
 const tabs = buildTabItems('u1')
 const active = (pathname: string) => tabs.filter((t) => isNavItemActive(t, pathname)).map((t) => t.label)
 const sideLabels = buildSideItems('u1').map((i) => i.label)
 
 describe('메뉴 활성 판정 — 한 경로에 탭은 하나만 켜진다', () => {
-    it('하단 탭은 다섯 — 가운데가 새 기록(+), 넷째가 기록, 다섯째가 통계(12-14)', () => {
-        expect(tabs.map((t) => t.label)).toEqual([NAV_LABEL.home, NAV_LABEL.matches, NAV_LABEL.newRecord, NAV_LABEL.record, NAV_LABEL.stats])
+    it('하단 탭은 다섯 — 홈 · 매칭리스트 · 기록(가운데 시트) · 커뮤니티 · 통계(12-15)', () => {
+        expect(tabs.map((t) => t.label)).toEqual([NAV_LABEL.home, NAV_LABEL.matches, NAV_LABEL.record, NAV_LABEL.community, NAV_LABEL.stats])
     })
 
-    it('기록의 두 탭은 주소가 다르다 — 넷째는 치는 중인 자리로, 가운데는 언제나 빈 폼으로', () => {
-        expect(tabs.find((t) => t.label === NAV_LABEL.record)?.href).toBe(RECORD_PATH)
-        expect(tabs.find((t) => t.label === NAV_LABEL.newRecord)?.href).toBe(RECORD_NEW_PATH)
+    it('가운데 칸은 페이지가 아니라 시트를 연다 — 어느 화면에서도 켜지지 않는다', () => {
+        const middle = tabs[2]
+        expect(middle.opensSheet).toBe(true)
+        expect(middle.href).toBe(RECORD_PATH)
+        expect(isNavItemActive(middle, '/record')).toBe(false)
+        expect(isNavItemActive(middle, '/home')).toBe(false)
+        expect(tabs.filter((t) => t.opensSheet)).toHaveLength(1)
     })
 
     it('각 화면', () => {
         expect(active('/home')).toEqual([NAV_LABEL.home])
         expect(active('/matches')).toEqual([NAV_LABEL.matches])
         expect(active('/matches/abc')).toEqual([NAV_LABEL.matches])
-        // 주소의 `?mode=new`는 pathname에 없다 — 빈 폼에서도 「기록」 하나만 켜지고 가운데 +는 켜지지 않는다
-        expect(active('/record')).toEqual([NAV_LABEL.record])
+        expect(active('/community')).toEqual([NAV_LABEL.community])
+        expect(active('/community/new')).toEqual([NAV_LABEL.community])
+        // 기록 화면은 이제 탭이 아니라 가운데 시트의 몫이다 — 어느 탭도 켜지지 않는다
+        expect(active('/record')).toEqual([])
         expect(active('/profile/u1')).toEqual([NAV_LABEL.stats])
         expect(active('/profile/someone-else')).toEqual([NAV_LABEL.stats])
     })
@@ -41,14 +47,18 @@ describe('사이드바 — 1뎁스', () => {
         expect(sideLabels).toEqual([NAV_LABEL.home, NAV_LABEL.matches, NAV_LABEL.games, NAV_LABEL.stats, NAV_LABEL.ranking, NAV_LABEL.community])
     })
 
-    it('기록(CTA가 맡는다)과 내 정보(헤더의 아바타가 맡는다)는 사이드바에도 하단 탭에도 없다', () => {
+    it('기록(CTA가 맡는다)과 내 정보(헤더의 아바타가 맡는다)는 사이드바에 없다', () => {
         expect(sideLabels).not.toContain(NAV_LABEL.record)
         expect(sideLabels).not.toContain(NAV_LABEL.settings)
         expect(tabs.map((t) => t.label)).not.toContain(NAV_LABEL.settings)
     })
 
     it('하단 탭은 긴 라벨 대신 짧은 이름을 쓴다', () => {
-        expect(tabs.find((t) => t.label === NAV_LABEL.matches)?.tabLabel).toBe('매칭')
+        expect(tabs.find((t) => t.label === NAV_LABEL.matches)?.tabLabel).toBe('매칭리스트')
         expect(tabs.find((t) => t.label === NAV_LABEL.record)?.tabLabel).toBe('기록')
+    })
+
+    it('탭 이름은 다섯 칸에 한 줄로 들어간다 — 360px(한 칸 72px)에서 다섯 자까지', () => {
+        for (const t of tabs) expect((t.tabLabel ?? t.label).length).toBeLessThanOrEqual(5)
     })
 })

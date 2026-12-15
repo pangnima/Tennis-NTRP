@@ -1,14 +1,17 @@
-import { BarChart3, BookOpen, CalendarDays, ClipboardList, Home, MessagesSquare, PencilLine, Plus, Trophy } from 'lucide-react'
+import { BarChart3, BookOpen, CalendarDays, ClipboardList, Home, MessagesSquare, Trophy } from 'lucide-react'
+
+import { TennisBallMark } from '@/components/common/tennis-ball-mark'
 
 /**
  * 메뉴의 단일 출처(Week 72 재구축).
  *
- * 모바일은 하단 탭 다섯(홈 · 매칭 · 새 기록(가운데 — 글자 없는 솟은 원 +) · 기록 · 통계, 12-14), PC 사이드바는 **1뎁스 목록**이다:
- * 홈 · 매칭 리스트 · 경기 결과 · 통계 · 랭킹 · 커뮤니티(+ 구분선 아래 사용 가이드). 묶음 제목은 두지 않는다 —
- * 항목이 다섯이라 갈래를 나누면 오히려 읽을 것이 는다(이름이 갈래를 말하게 한다: 「매칭 리스트」「경기 결과」).
+ * 모바일은 하단 탭 다섯(**홈 · 매칭리스트 · 기록(가운데 — 테니스공을 얹은 솟은 원) · 커뮤니티 · 통계**, 12-15),
+ * PC 사이드바는 **1뎁스 목록**이다: 홈 · 매칭 리스트 · 경기 결과 · 통계 · 랭킹 · 커뮤니티(+ 구분선 아래 사용 가이드).
+ * 묶음 제목은 두지 않는다 — 항목이 다섯이라 갈래를 나누면 오히려 읽을 것이 는다(이름이 갈래를 말하게 한다: 「매칭 리스트」「경기 결과」).
  *
- * **기록의 두 탭**(12-14 오너 결정): 넷째 「기록」 = 「게임 기록하기」(`/record` — 치는 중이면 그 매칭·그 자리로 바로, `lib/games/live.ts`),
- * 가운데 `+` = 「새 기록」(`RECORD_NEW_PATH` — 언제나 빈 폼). 치는 중이 아니면 둘은 같은 빈 폼을 연다.
+ * **가운데 칸은 페이지가 아니라 시트를 연다**(12-15 오너 결정): 테니스공을 누르면 아래에서 시트가 올라와
+ * 「지금 치는 매칭 이어 기록하기」(치는 중일 때만) · 「개인 기록 등록」 · 「매칭 등록」 셋 중 하나를 고른다
+ * (`components/common/record-tab.tsx`). 그 전에는 가운데 `+`가 곧장 빈 폼(`RECORD_NEW_PATH`)으로 갔고 넷째가 「기록」이었다.
  *
  * 「내 정보」는 메뉴 목록에 없다 — 헤더의 아바타가 맡는다(PC·모바일 모두, 12-14 — 그 전에는 모바일 하단 탭이 맡았다).
  * 숫자 뱃지는 없다 — 기다릴 차례가 사라졌고, "일어난 일"은 헤더의 종이 맡는다.
@@ -19,7 +22,7 @@ export const NAV_LABEL = {
     home: '홈',
     matches: '매칭 리스트',
     record: '게임 기록하기',
-    /** 메뉴 목록의 항목은 아니다 — 하단 탭 가운데 `+`의 이름(글자 없이 `aria-label`로만)과 빈 폼으로 가는 링크의 말 */
+    /** 메뉴 목록의 항목은 아니다 — 빈 폼(`RECORD_NEW_PATH`)으로 가는 링크의 말(「이어 적는 자리」 아래 · 기록 시트의 「개인 기록 등록」 옆) */
     newRecord: '새 기록',
     /** 메뉴 목록의 항목은 아니다 — 사이드바·서랍 맨 위의 둘째 버튼과 홈 진입 카드의 이름 */
     newMatch: '매칭 만들기',
@@ -48,13 +51,15 @@ export const MESSAGES_PATH = '/messages'
 export type NavItem = {
     href: string
     label: string
-    /** 하단 탭은 칸이 좁다 — 긴 라벨 대신 쓸 짧은 이름 */
+    /** 하단 탭은 칸이 좁다 — 긴 라벨 대신 쓸 짧은 이름(360px에서 한 칸 72px: 다섯 자까지 한 줄) */
     tabLabel?: string
     icon: React.ElementType
-    /** 이 접두사로 시작하면 활성(없으면 href 완전 일치) */
+    /** 이 접두사로 시작하면 활성(없으면 href 완전 일치). 빈 배열 = 어느 화면에서도 켜지지 않는다 */
     prefixes?: string[]
     /** 접두사에 걸려도 활성에서 빼는 경로 — /profile/settings는 통계가 아니다 */
     exclude?: string[]
+    /** 이 칸은 페이지로 가지 않고 **시트를 연다** — 하단 탭 가운데 하나(`MobileTabBar`) */
+    opensSheet?: boolean
 }
 
 export function statsHref(userId: string): string {
@@ -62,10 +67,12 @@ export function statsHref(userId: string): string {
 }
 
 const home: NavItem = { href: HOME_PATH, label: NAV_LABEL.home, icon: Home, prefixes: [HOME_PATH] }
-const matches: NavItem = { href: '/matches', label: NAV_LABEL.matches, tabLabel: '매칭', icon: CalendarDays, prefixes: ['/matches'] }
-const record: NavItem = { href: RECORD_PATH, label: NAV_LABEL.record, tabLabel: '기록', icon: PencilLine, prefixes: [RECORD_PATH] }
-/** 가운데 `+` — 접두사가 없어 어느 화면에서도 켜지지 않는다(빈 폼 화면에서는 「기록」 탭이 켜진다) */
-const newRecord: NavItem = { href: RECORD_NEW_PATH, label: NAV_LABEL.newRecord, icon: Plus }
+const matches: NavItem = { href: '/matches', label: NAV_LABEL.matches, tabLabel: '매칭리스트', icon: CalendarDays, prefixes: ['/matches'] }
+/**
+ * 가운데 칸 — **시트를 여는 버튼**이라 접두사가 비어 있다(어느 화면에서도 켜지지 않는다).
+ * 아이콘은 이 칸만의 테니스공(`TennisBallMark`) — 노란 원 자체가 공이라 `+`를 얹지 않는다.
+ */
+const recordAction: NavItem = { href: RECORD_PATH, label: NAV_LABEL.record, tabLabel: '기록', icon: TennisBallMark, opensSheet: true, prefixes: [] }
 const games: NavItem = { href: '/games', label: NAV_LABEL.games, icon: ClipboardList, prefixes: ['/games'] }
 const ranking: NavItem = { href: '/ranking', label: NAV_LABEL.ranking, icon: Trophy, prefixes: ['/ranking'] }
 const community: NavItem = { href: COMMUNITY_PATH, label: NAV_LABEL.community, icon: MessagesSquare, prefixes: [COMMUNITY_PATH] }
@@ -74,9 +81,9 @@ const stats = (userId: string): NavItem =>
 
 export const guideNavItem: NavItem = { href: '/guide', label: NAV_LABEL.guide, icon: BookOpen, prefixes: ['/guide'] }
 
-/** 모바일 하단 탭 — 정확히 다섯, 가운데가 새 기록(+) · 넷째가 기록 */
+/** 모바일 하단 탭 — 정확히 다섯: 홈 · 매칭리스트 · **기록(가운데 시트)** · 커뮤니티 · 통계(12-15) */
 export function buildTabItems(userId: string): NavItem[] {
-    return [home, matches, newRecord, record, stats(userId)]
+    return [home, matches, recordAction, community, stats(userId)]
 }
 
 /** PC 사이드바·모바일 서랍 — 1뎁스. 기록은 맨 위 CTA가, 내 정보는 헤더의 아바타가 맡아 여기 없다 */

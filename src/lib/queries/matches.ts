@@ -3,6 +3,7 @@ import 'server-only'
 import { todayIsoKst } from '@/lib/format'
 import { maskName } from '@/lib/profile/mask-name'
 import { mapGameRow, mapMatchRow } from '@/lib/games/map'
+import { pickLiveMatch } from '@/lib/games/live'
 import type { OpponentCandidate } from '@/lib/queries/users'
 import { toDominantHand } from '@/lib/queries/users'
 import { createClient } from '@/lib/supabase/server'
@@ -153,6 +154,14 @@ export async function fetchMyMatchesAround(viewerId: string): Promise<TennisMatc
         .eq('match_members.user_id', viewerId).is('confirmed_at', null)
         .gte('played_at', dayBefore(today)).lte('played_at', shiftDay(today, 1))
     return (data ?? []).map(mapMatchRow)
+}
+
+/**
+ * **지금 치는 매칭**(없으면 null) — 판정은 `pickLiveMatch` 하나(`lib/games/live.ts`). `fetchMyMatchesAround`가 날짜로 넓게 받고
+ * 시각으로 좁힌다. 쓰는 곳 둘: `/record`(그 매칭의 보드를 그린다)와 셀(`(main)/layout.tsx` — 하단 탭 가운데 시트의 「이어 기록하기」).
+ */
+export async function fetchMyLiveMatch(viewerId: string): Promise<TennisMatch | null> {
+    return pickLiveMatch(await fetchMyMatchesAround(viewerId))
 }
 
 /**

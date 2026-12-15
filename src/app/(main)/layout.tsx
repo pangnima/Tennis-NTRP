@@ -5,7 +5,11 @@ import { Header } from '@/components/common/header'
 import { MobileTabBar } from '@/components/common/mobile-tab-bar'
 import { Sidebar } from '@/components/common/sidebar'
 import { SidebarProvider } from '@/components/common/sidebar-context'
+import { formatCourt } from '@/lib/matches/court'
+import { displayMatchTitle } from '@/lib/matches/title'
+import { formatMatchWhen } from '@/lib/matches/when'
 import { needsProfileOnboarding, PROFILE_ONBOARDING_PATH } from '@/lib/profile/onboarding-gate'
+import { fetchMyLiveMatch } from '@/lib/queries/matches'
 import { fetchHasUnreadMessages } from '@/lib/queries/messages'
 import { fetchNotificationInbox } from '@/lib/queries/notifications'
 import { readPushDevice } from '@/lib/notifications/push-device'
@@ -21,13 +25,16 @@ import { createClient } from '@/lib/supabase/server'
  *
  * /guide는 보호 라우트가 아니라 비로그인도 이 레이아웃으로 들어온다 — 그때는 메뉴가 비고 탭이 없다.
  * /terms·/privacy는 여기 없다(`(legal)` 그룹, 12-01) — 게이트에 걸린 소셜 가입자도 동의 전에 읽을 수 있어야 한다.
+ *
+ * **지금 치는 매칭**을 여기서 한 번 읽는다(12-15) — 하단 탭 가운데 시트가 「이어 기록하기」를 띄울지 정하려면 셸이 알아야 하고,
+ * 그 판정은 `/record`와 같은 함수 하나(`fetchMyLiveMatch` → `pickLiveMatch`)다. 헤더·탭에 쓰는 다른 조회와 나란히 한 번에 던진다.
  */
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
-    const [inbox, unreadMessages, pushDevice] = user
-        ? await Promise.all([fetchNotificationInbox(user.id), fetchHasUnreadMessages(), readPushDevice(user.id)])
-        : [null, false, null]
+    const [inbox, unreadMessages, pushDevice, liveMatch] = user
+        ? await Promise.all([fetchNotificationInbox(user.id), fetchHasUnreadMessages(), readPushDevice(user.id), fetchMyLiveMatch(user.id)])
+        : [null, false, null, null]
 
     let userDisplay: { id: string; name: string; nickname: string; role: string; profileImage: string | null } | null = null
     if (user) {
@@ -61,7 +68,14 @@ export default async function MainLayout({ children }: { children: React.ReactNo
                     <main id="main-content" tabIndex={-1} className={user ? 'relative flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] p-4 pb-7 outline-none md:p-6' : 'relative flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] p-4 outline-none md:p-6'}>
                         {children}
                     </main>
-                    {user && <MobileTabBar userId={user.id} />}
+                    {user && (
+                        <MobileTabBar
+                            userId={user.id}
+                            liveMatch={liveMatch
+                                ? { title: displayMatchTitle(liveMatch), when: [formatMatchWhen(liveMatch), formatCourt(liveMatch.courtName, liveMatch.courtNo)].filter(Boolean).join(' · ') }
+                                : null}
+                        />
+                    )}
                 </div>
             </div>
             <Toaster />

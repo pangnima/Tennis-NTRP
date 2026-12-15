@@ -6,10 +6,10 @@ import { PageHeader } from '@/components/common/page-header'
 import { GameForm } from '@/components/record/game-form'
 import { RecordLiveMatch } from '@/components/record/record-live-match'
 import { recentCourtNames, recordDefaults } from '@/lib/games/defaults'
-import { continueDefaults, parseRecordMode, pickLiveMatch, pickLiveSession } from '@/lib/games/live'
+import { continueDefaults, parseRecordMode, pickLiveSession } from '@/lib/games/live'
 import { NAV_LABEL } from '@/lib/nav-items'
 import { fetchUserGames } from '@/lib/queries/games'
-import { fetchMyMatchesAround } from '@/lib/queries/matches'
+import { fetchMyLiveMatch } from '@/lib/queries/matches'
 import { fetchUserById } from '@/lib/queries/users'
 import { createClient } from '@/lib/supabase/server'
 
@@ -21,7 +21,7 @@ type Props = { searchParams: Promise<{ match?: string; mode?: string }> }
  * 게임 기록하기 — **지금 기록할 곳**을 골라 그린다(12-14, 규칙은 `lib/games/live.ts`):
  *   ① 지금 치는 매칭(내가 참가 · 확정 전 · 시작 30분 전 ~ 종료 1시간 30분 뒤)이 있으면 그 매칭의 **기록 화면**(보드만 — `RecordLiveMatch`)
  *   ② 없고 오늘 적던 직접 기록 자리가 범위 안이면 그 자리에 **이어 적는 폼**(경기 정보 · 참가자 · 직전 대진이 채워지고 접힌다)
- *   ③ 둘 다 없으면 빈 폼. `?mode=new`는 ①②를 건너뛴다 — 하단 탭 가운데 `+`와 두 화면의 「새 기록」 링크가 그 주소다.
+ *   ③ 둘 다 없으면 빈 폼. `?mode=new`는 ①②를 건너뛴다 — 하단 탭 가운데 시트의 「개인 기록 등록」과 두 화면의 「새 기록」 링크가 그 주소다.
  * 폼은 매칭 없이 친 경기를 한 장에 남긴다(경기 정보 → 누구와 → 게임, 0105). 회원·비회원을 가리지 않고, 저장하면 곧 반영된다.
  * 매칭 안의 게임을 폼으로 받지는 않는다 — 보드가 대진과 스코어를 함께 받는다(옛 `?match=` 주소는 매칭 화면으로 보낸다).
  */
@@ -35,7 +35,7 @@ export default async function RecordPage({ searchParams }: Props) {
 
     const auto = parseRecordMode(mode) === 'auto'
     const now = new Date()
-    const liveMatch = auto ? pickLiveMatch(await fetchMyMatchesAround(user.id), now) : null
+    const liveMatch = auto ? await fetchMyLiveMatch(user.id) : null
     if (liveMatch) return <RecordLiveMatch match={liveMatch} viewerId={user.id} />
 
     const [me, games] = await Promise.all([fetchUserById(user.id), fetchUserGames(user.id)])
