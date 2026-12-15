@@ -9,6 +9,7 @@ import { useEffect, useRef } from 'react'
  * 다시 내리는 때는 `lastId`가 바뀔 때뿐이다 — 쪽지를 보내면 화면이 새로 그려지며 마지막 쪽지가 바뀐다.
  * **[이전 쪽지 더 보기]는 `lastId`를 바꾸지 않는다**(앞쪽에 붙는다) — 보던 자리를 지킨다.
  * 입력 칸 뒤에 서서 그 아래까지 함께 내린다(붙어 있는 입력 칸이 마지막 쪽지를 덮지 않게).
+ * 자리를 차지하지 않는다(`absolute`) — 흐름 끝에 반 칸짜리 틈이 남지 않게.
  */
 export function ThreadScrollToEnd({ lastId }: { lastId: string | null }) {
     const anchor = useRef<HTMLDivElement>(null)
@@ -16,5 +17,5 @@ export function ThreadScrollToEnd({ lastId }: { lastId: string | null }) {
         const scroller = anchor.current?.closest('main') ?? document.scrollingElement
         if (scroller) scroller.scrollTop = scroller.scrollHeight
     }, [lastId])
-    return <div ref={anchor} aria-hidden className="h-0" />
+    return <div ref={anchor} aria-hidden className="absolute" />
 }

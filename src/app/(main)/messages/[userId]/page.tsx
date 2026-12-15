@@ -100,9 +100,9 @@ export default async function MessageThreadPage({ params, searchParams }: Props)
 
                 {/*
                   * 입력 칸 — 모바일은 하단 탭 바로 위에 붙어 있다(대화가 길어도 답장 자리가 늘 손 닿는 곳에).
-                  * `mt-auto` = 짧은 대화에서도 화면 아래. `pb-7` = 하단 탭 가운데 솟은 +원(12px)과 겹치지 않게.
+                  * `mt-auto` = 짧은 대화에서도 화면 아래. `pb-4` = 하단 탭 가운데 솟은 +원(12px)과 겹치지 않게.
                   */}
-                <div className="max-md:sticky max-md:bottom-0 max-md:mt-auto max-md:-mx-4 max-md:border-t max-md:border-border-subtle max-md:bg-background max-md:px-4 max-md:pt-3 max-md:pb-7">
+                <div className="max-md:sticky max-md:bottom-0 max-md:mt-auto max-md:-mx-4 max-md:border-t max-md:border-border-subtle max-md:bg-background max-md:px-4 max-md:pt-3 max-md:pb-4">
                     {closed
                         ? <p className={cn(CARD_BASE, TYPO.body2Muted, 'p-4 break-keep')}>{closed}</p>
                         : <MessageForm key={draft} toUserId={peer.id} draft={draft} />}
