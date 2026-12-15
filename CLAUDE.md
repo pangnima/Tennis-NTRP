@@ -65,7 +65,7 @@ src/
 │   ├── home/                    **HomeCalendar**(「내 일정」 달력 — 날짜 칸 + 고른 날의 줄 `HomeCalendarDayList`)·HomeEntryCard(홈의 진입 카드 — 버튼이 아니라 설명 붙은 카드 링크, 색은 아이콘 원만)·HomeStat(숫자 한 칸)·HomeExample(0게임의 예시 조각)·**HomePushCard**(휴대폰 알림 안내 — 판정은 `homePushCardMode`, [알림 켜기]가 그 자리에서 켠다)
 │   ├── landing/                 랜딩 벤토 — BentoTile(면 셋: 회색·노랑·카드)·LoginTile·기능 타일 — 사진은 `lib/photos.ts`의 표 하나(랜딩·인증 화면 공용)를 `common/PhotoBackdrop`(사진 + 스크림)이 깐다
 │   ├── auth/                    **AuthShell**(인증 화면 다섯의 틀 — 넓으면 왼쪽 사진 타일 + 오른쪽 폼, 좁으면 사진 띠 + 폼)·폼과 칸들
-│   └── notifications/(+ PushOffNotice — 알림 목록 위 「휴대폰 알림이 꺼져 있습니다」) onboarding/ pwa/(서비스 워커 등록 — 운영 빌드에서만 · **PushSync** — 앱을 열 때 이 기기 구독 맞추기 · **usePushDevice** — 켜기·끄기 훅(내 정보 카드·홈 카드 공용, 누르는 즉시 바뀐다) · InstallAppButton — [앱 설치], 설치할 수 있는 기기에서만) theme/ legal/
+│   └── notifications/(+ PushOffNotice — 알림 목록 위 「휴대폰 알림이 꺼져 있습니다」) onboarding/ pwa/(서비스 워커 등록 — 운영 빌드에서만 · **PushSync** — 앱을 열 때 이 기기 구독 맞추기 · **usePushDevice** — 켜기·끄기 훅(내 정보 카드·홈 카드 공용, 누르는 즉시 바뀐다) · **use-device-mode**(standalone·손가락·설치 갈래 훅) · **InstallAppButton** — [앱 설치](설치 창) · [설치 방법 보기](아이폰은 `InstallGuideSheet`) · **InstallGuideSheet** — 「공유(□↑) → 홈 화면에 추가」 순서 시트(누른 뒤에만)) theme/ legal/
 ├── lib/
 │   ├── games/                   게임 규칙(순수, vitest) — perspective(관점 변환)·input(직접 기록 입력·검증)·permissions·summary·**list(묶음·필터·구분·월 묶기)**·**history(수정 기록 문구)**·**lineup(자동 대진표)**·**board(보드 편집·저장 차이)**·**live(「치는 중」 — 지금 기록할 곳 고르기)**·errors·map·defaults / recompute(레이팅 캐시, server-only)
 │   ├── matches/                 when.ts — 시간 표기·종료 시각·상태(DB `match_end_at`의 거울) · **calendar.ts**(홈 달력의 재료 — 달의 날짜 표(일~토) · 날짜마다 내 매칭·전적) · **holidays.ts**(공휴일 표 — **해마다 다음 해를 덧붙인다**, 지금 2026·2027) · court.ts(코트명 찾기 규칙) · court-clusters.ts(관리자 화면의 「합칠 만한 묶음」 제안) · **invite.ts**(초대 링크로 읽는 매칭 — `toInviteView`) · invite-landing.ts(로그인·가입 직후의 초대 링크 착지, server-only)
@@ -79,7 +79,7 @@ src/
 │   ├── community/ messages/     커뮤니티·쪽지의 순수 규칙(vitest) — categories.ts(말머리 · 탭 · 누가 고르나)·post.ts(글 입력 검증 · 길이)·report.ts(신고 사유 · 상태) / message.ts(쪽지 검증 · `messageHref` · 초안 문구) + server-only 도우미(form.ts · context.ts)
 │   ├── notifications/           labels.ts = 알림 17종 문구·링크 단일 출처 · visuals.ts = 알림의 그림(타입마다 아이콘 + 톤) · **push.ts**(웹 푸시 순수 규칙 — 대상 11종 `PUSH_TYPES` · 푸시 한 벌 `buildPushMessage` · 기기 지원 판정 · 기기 쿠키) · push-browser.ts(브라우저 — 구독 만들기) · push-device.ts·push-send.ts·open-landing.ts(server-only — 기기 쿠키 · 발송 · 알림 열기)
 │   ├── supabase/                env · client · server · middleware · **admin(service_role, server-only)**
-│   └── photos.ts(사진 표 — 자리 이름 → 사진·alt, 스크림 실측 주석) · nav-items.ts(메뉴 단일 출처) · stats.ts(승률 winRateOf·승패 한 벌 WinLoss) · auth/ profile/ format/ legal/ image/ og/(공유 이미지 — 다크 토큰 미러·사진 로더) · brand/(로고 도형 상수 — 화면과 OG가 함께 읽는다) · pwa/(install-prompt.ts — 크롬의 `beforeinstallprompt`를 붙잡아 [앱 설치]가 쓴다)
+│   └── photos.ts(사진 표 — 자리 이름 → 사진·alt, 스크림 실측 주석) · nav-items.ts(메뉴 단일 출처) · stats.ts(승률 winRateOf·승패 한 벌 WinLoss) · auth/ profile/ format/ legal/ image/ og/(공유 이미지 — 다크 토큰 미러·사진 로더) · brand/(로고 도형 상수 — 화면과 OG가 함께 읽는다) · pwa/(install-prompt.ts — 크롬의 `beforeinstallprompt`를 붙잡아 [앱 설치]가 쓴다 · **install.ts** — 설치 갈래 판정 `installMode`·아이폰 판별·아이폰 안내 순서(정본) · display.ts — standalone·손가락 판정)
 ├── middleware.ts                세션 갱신 + 보호 라우트(POST는 통과)
 └── types/                       index.ts(도메인 타입) · supabase.generated.ts(DB 타입 **생성물** — 손대지 않는다) · supabase.ts(생성물 + RPC nullable 덮어쓰기 표 — 앱은 이것만 import)
 scripts/                         db-history.ts · backfill-personal-ntrp.ts · e2e-cleanup.sql · **reset-dev.ts**(dev 전용 — 전부 비우고 테스트 계정 53개를 다시 만든다, dev가 아니면 멈춘다) · **seed-dev.sql**(dev 시드 — 견본 매칭 + 90일 치 기록, RPC로 넣는다)
@@ -94,13 +94,13 @@ supabase/                        migrations/(00NN_slug) · history/(재현 정�
 | `/` | 랜딩(정적, 다크 — 로그인 상태면 `/home`). 로그인 타일이 있다. [로그아웃]의 착지 |
 | `/login` `/signup` `/find-id` `/forgot-password` `/reset-password` | 인증 화면 다섯 — `AuthShell` 한 틀, 언제나 다크 |
 | `/auth/confirm` · `/auth/callback` · `/onboarding/profile` | 계정 메일 링크 / 소셜 로그인 착지 / 소셜 가입자 프로필 완성 |
-| `/home` | 로그인 후 착지 — 진입 카드 둘 · 휴대폰 알림 안내 카드(휴대폰에서 이 기기 알림이 꺼져 있을 때만 — [알림 켜기]·[앱 설치]·[닫기]) · 숫자 셋(게임·승률·NTRP) · 「내 일정」 달력(일~토 · 빨간날 · 점 둘: 매칭 예정 · 친 날) · 다가오는 내 매칭 · 커뮤니티 최근 글(3건) · 최근 경기(0게임이면 예시 패널) |
+| `/home` | 로그인 후 착지 — 진입 카드 둘 · 휴대폰 알림 안내 카드(이 기기 알림이 꺼져 있을 때만 — 홈 화면 앱이면 노란 [알림 켜기] 배너 + [나중에], 브라우저 휴대폰이면 [알림 켜기]·[앱 설치]·[닫기], 아이폰 사파리는 [설치 방법 보기]) · 숫자 셋(게임·승률·NTRP) · 「내 일정」 달력(일~토 · 빨간날 · 점 둘: 매칭 예정 · 친 날) · 다가오는 내 매칭 · 커뮤니티 최근 글(3건) · 최근 경기(0게임이면 예시 패널) |
 | `/matches` · `/matches/new` · `/matches/[id]` · `/matches/[id]/edit` | 매칭 리스트(탭 전체/내 매칭) · 만들기 · 상세(참가자 표 + 게임 보드 + 댓글, 정산은 참가자 표 안) · 수정(호스트·확정 전) |
 | `/matches/join/[token]` · `/invite/[token]` | 초대 링크 착지(route handler) · 초대받은 매칭(**비로그인도 열린다**) |
 | `/record` | 게임 기록하기 — **지금 기록할 곳을 고른다**: ① 치는 중인 매칭 → 게임 보드만 있는 기록 화면 ② 오늘 적던 직접 기록 자리 → 이어 적는 폼 ③ 빈 폼(매칭 없이 친 경기, 한 장: 경기 정보 → 누구와 → 게임). `?mode=new` = 언제나 빈 폼 |
 | `/games` · `/games/[id]/edit` | 경기 결과(묶음 목록 + 수정 기록) · 직접 기록의 스코어 수정(매칭 게임은 매칭 화면으로 보낸다) |
 | `/ranking` | 랭킹(전체/단식/복식, 5게임 이상 — 티어 + 점수로 말한다) |
-| `/profile/[userId]` · `/profile` · `/profile/settings` | 통계(본인/타인 — 남의 것이면 [쪽지]·[차단]) · 내 통계로 보내기 · 내 정보(프로필 · 정산 계좌 · 쪽지 받기 · 차단한 회원 · 로그인 정보) |
+| `/profile/[userId]` · `/profile` · `/profile/settings` | 통계(본인/타인 — 남의 것이면 [쪽지]·[차단]) · 내 통계로 보내기 · 내 정보(프로필 · 정산 계좌 · 이 기기 알림 · **앱 설치** · 쪽지 받기 · 차단한 회원 · 로그인 정보) |
 | `/me/notifications` · `/guide` · `/terms` `/privacy` | 알림 목록 · 사용 가이드(비로그인도) · 약관·방침((main) 밖) |
 | `/community` · `/community/new` · `/community/[id]` · `/community/[id]/edit` | 커뮤니티(회원만 — 말머리 탭 전체/자유/대타/모집/건의/공지 · 제목 검색) · 글쓰기 · 글(본문 + 댓글, 비밀글이면 비밀번호 관문) · 수정(글쓴이) |
 | `/messages` · `/messages/[userId]` | 쪽지함(상대 목록) · 한 사람과 주고받은 쪽지 + 입력 칸(`?post=`·`?match=`면 초안) |
