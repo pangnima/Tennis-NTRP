@@ -158,7 +158,7 @@ export async function fetchMyMatchesAround(viewerId: string): Promise<TennisMatc
 
 /**
  * **지금 치는 매칭**(없으면 null) — 판정은 `pickLiveMatch` 하나(`lib/games/live.ts`). `fetchMyMatchesAround`가 날짜로 넓게 받고
- * 시각으로 좁힌다. 쓰는 곳 둘: `/record`(그 매칭의 보드를 그린다)와 셀(`(main)/layout.tsx` — 하단 탭 가운데 시트의 「이어 기록하기」).
+ * 시각으로 좁힌다. 쓰는 곳 둘: `/record`(그 매칭의 보드를 그린다)와 셀(`(main)/layout.tsx` — 하단 탭 가운데 시트의 「현재 진행 중인 매칭 기록」).
  */
 export async function fetchMyLiveMatch(viewerId: string): Promise<TennisMatch | null> {
     return pickLiveMatch(await fetchMyMatchesAround(viewerId))

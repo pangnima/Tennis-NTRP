@@ -62,7 +62,7 @@ export function RecordTabButton({ label, liveMatch }: { label: string; liveMatch
                         <SheetItem
                             href={RECORD_PATH}
                             icon={CirclePlay}
-                            title="지금 치는 매칭 이어 기록하기"
+                            title="현재 진행 중인 매칭 기록"
                             description={[liveMatch.title, liveMatch.when].filter(Boolean).join(' · ')}
                             emphasis
                             onNavigate={close}

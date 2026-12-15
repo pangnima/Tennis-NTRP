@@ -26,7 +26,7 @@ import { createClient } from '@/lib/supabase/server'
  * /guide는 보호 라우트가 아니라 비로그인도 이 레이아웃으로 들어온다 — 그때는 메뉴가 비고 탭이 없다.
  * /terms·/privacy는 여기 없다(`(legal)` 그룹, 12-01) — 게이트에 걸린 소셜 가입자도 동의 전에 읽을 수 있어야 한다.
  *
- * **지금 치는 매칭**을 여기서 한 번 읽는다(12-15) — 하단 탭 가운데 시트가 「이어 기록하기」를 띄울지 정하려면 셸이 알아야 하고,
+ * **지금 치는 매칭**을 여기서 한 번 읽는다(12-15) — 하단 탭 가운데 시트가 「현재 진행 중인 매칭 기록」을 띄울지 정하려면 셸이 알아야 하고,
  * 그 판정은 `/record`와 같은 함수 하나(`fetchMyLiveMatch` → `pickLiveMatch`)다. 헤더·탭에 쓰는 다른 조회와 나란히 한 번에 던진다.
  */
 export default async function MainLayout({ children }: { children: React.ReactNode }) {

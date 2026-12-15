@@ -5,6 +5,7 @@ import { LogOut, PanelLeft, Shield } from 'lucide-react'
 
 import { ActionButton } from '@/components/common/action-button'
 import { BrandLogo } from '@/components/common/brand-logo'
+import { LogoutButton } from '@/components/common/logout-button'
 import { MobileNav } from '@/components/common/mobile-nav'
 import { useSidebar } from '@/components/common/sidebar-context'
 import { UserAvatar } from '@/components/common/user-avatar'
@@ -70,10 +71,7 @@ export function Header({ userDisplay = null, userId = null, inbox = null, unread
                             )}
                         </Link>
                         <form action={logoutAction} className="hidden md:block">
-                            <ActionButton type="submit" variant="ghost" size="sm">
-                                <LogOut className="size-3.5" />
-                                로그아웃
-                            </ActionButton>
+                            <LogoutButton variant="ghost" icon={<LogOut className="size-3.5" />} />
                         </form>
                     </>
                 ) : (

@@ -15,6 +15,7 @@ import { hasPasswordIdentity, PASSWORD_PROVIDER, socialProviderLabel } from '@/l
 import { logoutAction } from '@/lib/actions/auth'
 import { DeleteAccountButton } from '@/components/profile/delete-account-button'
 import { ActionButton } from '@/components/common/action-button'
+import { LogoutButton } from '@/components/common/logout-button'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { CARD_BASE, TYPO } from '@/lib/design/tokens'
@@ -94,7 +95,7 @@ export default async function ProfileSettingsPage() {
                         <h2 className={TYPO.h4}>로그아웃</h2>
                         <p className={cn(TYPO.caption, 'mt-1 break-keep')}>이 기기에서 로그아웃합니다.</p>
                     </div>
-                    <ActionButton type="submit" size="sm">로그아웃</ActionButton>
+                    <LogoutButton />
                 </form>
                 {/* 탈퇴의 비밀번호 확인은 identity에 `email`이 **있을 때만** — 모르면 묻지 않는다(소셜 계정이 탈퇴하지 못하면 안 된다) */}
                 <DeleteAccountButton hasPassword={(user.identities ?? []).some((i) => i.provider === PASSWORD_PROVIDER)} />

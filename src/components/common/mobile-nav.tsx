@@ -5,9 +5,9 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LogOut, Menu, X } from 'lucide-react'
 
-import { ActionButton } from '@/components/common/action-button'
 import { PRESS_HEIGHT } from '@/components/common/action-button-class'
 import { BrandLogo } from '@/components/common/brand-logo'
+import { LogoutButton } from '@/components/common/logout-button'
 import { NavCreateLink } from '@/components/common/nav-create-link'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
@@ -65,10 +65,7 @@ export function MobileNav({ userId = null }: MobileNavProps) {
                     <ThemeToggle size="lg" />
                     {userId && (
                         <form action={logoutAction}>
-                            <ActionButton type="submit" variant="ghost" size="lg" className="w-full justify-start gap-3 px-3">
-                                <LogOut className="size-4" />
-                                로그아웃
-                            </ActionButton>
+                            <LogoutButton variant="ghost" size="lg" className="w-full justify-start gap-3 px-3" icon={<LogOut className="size-4" />} />
                         </form>
                     )}
                 </div>
