@@ -101,10 +101,10 @@ export default async function MessageThreadPage({ params, searchParams }: Props)
                 {/*
                   * 입력 칸 — 모바일은 하단 탭 바로 위에 붙어 있다(대화가 길어도 답장 자리가 늘 손 닿는 곳에).
                   * `mt-auto` = 짧은 대화에서도 화면 아래.
-                  * `pb-7` + `-mb-7` = 붙은 자리가 셸의 아래 여백(pb-7)만큼 위라 그 틈으로 쪽지가 비친다 —
-                  * 그만큼을 입력 칸의 바탕으로 덮어(붙은 자리와 끝에 닿았을 때의 자리가 같아진다). 하단 탭 가운데 솟은 +원도 그 틈에 선다.
+                  * `-bottom-7` + `pb-7` = 셸 아래 여백(pb-7)까지 내려와 하단 탭에 닿는다 — 그 틈으로 쪽지가 비치지 않고,
+                  * 하단 탭 가운데 솟은 +원(12px)은 입력 칸의 아래 여백 안에 선다. `-mb-7` = 끝까지 내렸을 때의 자리도 같게.
                   */}
-                <div className="max-md:sticky max-md:bottom-0 max-md:mt-auto max-md:-mx-4 max-md:border-t max-md:border-border-subtle max-md:bg-background max-md:px-4 max-md:pt-3 max-md:pb-7 max-md:-mb-7">
+                <div className="max-md:sticky max-md:-bottom-7 max-md:mt-auto max-md:-mx-4 max-md:border-t max-md:border-border-subtle max-md:bg-background max-md:px-4 max-md:pt-3 max-md:pb-7 max-md:-mb-7">
                     {closed
                         ? <p className={cn(CARD_BASE, TYPO.body2Muted, 'p-4 break-keep')}>{closed}</p>
                         : <MessageForm key={draft} toUserId={peer.id} draft={draft} />}
