@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { recordGameAction } from '@/lib/actions/games'
-import { emptyRow, isPlanned, rowUpsert, setScore, setSlot, swapTeam, validateRow, type BoardRow, type PoolPlayer } from '@/lib/games/board'
+import { FIRST_ROW_KEY, emptyRow, isPlanned, rowUpsert, setScore, setSlot, swapTeam, validateRow, type BoardRow, type PoolPlayer } from '@/lib/games/board'
 import { isDoubles, MAX_RECORD_GAMES, seatCount, validateRecordInput, type RecordInput } from '@/lib/games/input'
 import { DEFAULT_DURATION_MINUTES } from '@/lib/matches/when'
 import { derivePublicNtrp } from '@/lib/personal-matches/ntrp'
@@ -65,7 +65,7 @@ export function useGameForm(d: GameFormDefaults) {
     const [members, setMembers] = useState<PoolPlayer[]>(d.members ?? [])
     const [guests, setGuests] = useState<PoolPlayer[]>(d.guests ?? [])
     // 이어 적기는 첫 줄이 직전 게임의 대진을 이어받는다 — 같은 상대면 스코어만, 바뀌었으면 자리만 고친다
-    const [rows, setRows] = useState<BoardRow[]>(() => [emptyRow(seatCount(d.matchType), d.slots)])
+    const [rows, setRows] = useState<BoardRow[]>(() => [emptyRow(seatCount(d.matchType), d.slots, FIRST_ROW_KEY)])
 
     const size = seatCount(matchType)
     /** 이어 적는 줄은 그 자리의 다음 번호로 센다(2게임을 적어 둔 자리면 「3게임」부터) — 경기 결과의 묶음에 붙는 순서와 같다 */

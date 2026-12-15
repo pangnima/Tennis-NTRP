@@ -2,6 +2,7 @@ import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { GuideFaq } from '@/components/guide/guide-faq'
 import { GuideFlowSection } from '@/components/guide/guide-flow-section'
+import { GuideHashScroll } from '@/components/guide/guide-hash-scroll'
 import { GuideToc } from '@/components/guide/guide-toc'
 import { GUIDE_OVERVIEW, guideFaq, guideFlows } from '@/lib/guide/content'
 
@@ -18,11 +19,12 @@ const TOC = [...SECTIONS.map(({ id, title }) => ({ id, title })), FAQ]
  * 사용 가이드 — (main) 안이지만 보호 라우트가 아니라 비로그인도 열린다(랜딩·푸터가 링크).
  * 문구는 전부 `lib/guide/content.ts`에서 온다. 순서는 하려는 일의 순서다(12-10): 한눈에 → 매칭으로 치기 → 초대받았을 때 →
  * 이미 친 경기 기록하기 → 기록 수정과 확정 → NTRP 조정 방식 → 경기 결과·통계·랭킹 → 커뮤니티와 쪽지 → 알림과 앱 설치(12-15) →
- * 자주 묻는 질문. 넓은 화면은 왼쪽에 목차가 따라온다.
+ * 자주 묻는 질문. 넓은 화면은 왼쪽에 목차가 따라온다. `#절`로 열면 그 절로 스크롤한다(`GuideHashScroll` — 스트리밍 때문에 브라우저가 못 한다).
  */
 export default function GuidePage() {
     return (
         <PageContainer>
+            <GuideHashScroll />
             <PageHeader title="사용 가이드" description="하려는 일의 순서대로 적었습니다. 화면에서 누를 버튼 이름은 굵은 글자로 표시했습니다." />
             <div className="space-y-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-10 lg:space-y-0">
                 <div className="lg:sticky lg:top-0 lg:self-start">

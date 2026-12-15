@@ -54,7 +54,7 @@ export default async function HomePage() {
     if (!user) redirect('/login')
 
     const [me, games, myMatches, recentPosts, pushDevice] = await Promise.all([
-        fetchUserById(user.id), fetchUserGames(user.id), fetchMatchList(user.id, 'mine'), fetchRecentPosts(user.id, 3),
+        fetchUserById(user.id), fetchUserGames(user.id, user.id), fetchMatchList(user.id, 'mine'), fetchRecentPosts(user.id, 3),
         readPushDevice(user.id),
     ])
     // 최근 경기 = 최근 묶음 셋(같은 자리에서 친 게임은 한 덩어리) — 경기 결과와 같은 컴포넌트
@@ -119,8 +119,6 @@ export default async function HomePage() {
                 )}
             </section>
 
-            {summary.games === 0 && <HomeExample today={today} />}
-
             {recentPosts.length > 0 && (
                 <section className="space-y-3">
                     <div className="flex items-baseline justify-between">
@@ -130,6 +128,9 @@ export default async function HomePage() {
                     <RecentPostLinks posts={recentPosts} />
                 </section>
             )}
+
+            {/* 0게임의 예시 조각은 최근 경기 자리에(커뮤니티 최근 글 아래 — 12-15) */}
+            {summary.games === 0 && <HomeExample today={today} />}
 
             {games.length > 0 && (
                 <section className="space-y-3">

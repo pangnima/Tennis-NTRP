@@ -84,7 +84,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
             <Toaster />
             {user && <ExitBackGuard userId={user.id} />}
             {/* 이 기기에서 휴대폰 알림을 켠 회원만 — 구독이 아직 살아 있는지 앱을 열 때 한 번 맞춘다 */}
-            {pushDevice && process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <PushSync />}
+            {user && pushDevice && process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <PushSync userId={user.id} />}
         </SidebarProvider>
     )
 }

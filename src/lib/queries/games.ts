@@ -3,7 +3,10 @@ import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { parseSnapshot, type GameEdit } from '@/lib/games/history'
+import { gameMemberIds, labelGamePlayers } from '@/lib/games/labels'
 import { mapGameRow, mapGamesJson } from '@/lib/games/map'
+import { maskName } from '@/lib/profile/mask-name'
+import { fetchMemberLabels } from '@/lib/queries/member-labels'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/types/supabase'
 import type { Game, MatchType } from '@/types'
@@ -11,12 +14,14 @@ import type { Game, MatchType } from '@/types'
 /**
  * 한 회원이 뛴 게임 전부(최신순) — 통계·전적 목록·홈의 재료. 본인은 언제나, 타인은 통계 비공개·탈퇴면 빈 배열
  * (`get_user_games`가 가른다). 관점은 호출부가 `toPersonalMatches`로 만든다.
+ * 회원 선수의 이름은 `viewerId`가 보는 라벨로 바꿔 준다(12-15 밤 — 남은 「닉네임(김*수)」, 비회원 그대로).
  */
-export async function fetchUserGames(userId: string): Promise<Game[]> {
+export async function fetchUserGames(userId: string, viewerId: string): Promise<Game[]> {
     const supabase = await createClient()
     const { data, error } = await supabase.rpc('get_user_games', { p_user_id: userId })
     if (error) return []
-    return mapGamesJson(data)
+    const games = mapGamesJson(data)
+    return labelGamePlayers(games, await fetchMemberLabels(supabase, gameMemberIds(games), viewerId))
 }
 
 /**
@@ -32,7 +37,7 @@ export async function fetchGamesByPlayer(supabase: SupabaseClient<Database>, use
 }
 
 /** 게임 한 건(수정 화면) — RLS가 볼 수 있는 사람(참가자·매칭 멤버)으로 좁힌다. */
-export async function fetchGameById(gameId: string): Promise<Game | null> {
+export async function fetchGameById(gameId: string, viewerId: string): Promise<Game | null> {
     const supabase = await createClient()
     const { data } = await supabase
         .from('games')
@@ -40,7 +45,8 @@ export async function fetchGameById(gameId: string): Promise<Game | null> {
         .eq('id', gameId)
         .maybeSingle()
     if (!data) return null
-    return mapGameRow(data, data.players, { matchConfirmed: data.match?.confirmed_at != null })
+    const game = mapGameRow(data, data.players, { matchConfirmed: data.match?.confirmed_at != null })
+    return labelGamePlayers([game], await fetchMemberLabels(supabase, gameMemberIds([game]), viewerId))[0]
 }
 
 /**
@@ -54,17 +60,21 @@ export async function fetchGameEdits(viewerId: string, matchIds: string[]): Prom
         ? base.or(`member_ids.cs.{${viewerId}},match_id.in.(${matchIds.join(',')})`)
         : base.contains('member_ids', [viewerId]))
     const rows = data ?? []
-    const actorIds = [...new Set(rows.flatMap((r) => (r.actor_id ? [r.actor_id] : [])))]
-    const { data: actors } = actorIds.length > 0 ? await supabase.from('users').select('id, name').in('id', actorIds) : { data: [] }
-    const nameOf = new Map((actors ?? []).map((u) => [u.id, u.name]))
+    // 고친 사람 · 스냅샷의 회원 선수 이름은 라벨로(12-15 밤) — 스냅샷 실명이 브라우저로 가지 않는다
+    const snapshots = rows.flatMap((r) => [parseSnapshot(r.before), ...(r.after == null ? [] : [parseSnapshot(r.after)])])
+    const ids = [...rows.flatMap((r) => (r.actor_id ? [r.actor_id] : [])), ...snapshots.flatMap((s) => s.players.flatMap((p) => (p.userId ? [p.userId] : [])))]
+    const nameOf = await fetchMemberLabels(supabase, ids, viewerId)
+    const label = (s: ReturnType<typeof parseSnapshot>) => ({
+        ...s, players: s.players.map((p) => (p.userId ? { ...p, name: nameOf.get(p.userId) ?? maskName(p.name) } : p)),
+    })
     return rows.map((r) => ({
         id: r.id,
         gameId: r.game_id,
         matchId: r.match_id ?? undefined,
         actorName: r.actor_id ? nameOf.get(r.actor_id) : undefined,
         action: r.action === 'delete' ? 'delete' : 'edit',
-        before: parseSnapshot(r.before),
-        after: r.after == null ? undefined : parseSnapshot(r.after),
+        before: label(parseSnapshot(r.before)),
+        after: r.after == null ? undefined : label(parseSnapshot(r.after)),
         matchType: r.match_type as MatchType,
         playedAt: r.played_at,
         playedTime: r.played_time?.slice(0, 5) ?? undefined,

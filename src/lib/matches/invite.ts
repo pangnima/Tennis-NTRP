@@ -8,6 +8,8 @@
 import type { PoolPlayer } from '@/lib/games/board'
 import { mapMatchRow, mapSets } from '@/lib/games/map'
 import { formatDeadline, matchAutoConfirmAt } from '@/lib/matches/when'
+import { maskName } from '@/lib/profile/mask-name'
+import { RESERVED_WITHDRAWN_NAME } from '@/lib/profile/nickname'
 import type { Game, GamePlayer, TennisMatch } from '@/types'
 import type { Database } from '@/types/supabase'
 
@@ -73,6 +75,12 @@ const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
 const gender = (v: unknown): 'male' | 'female' | undefined => (v === 'male' || v === 'female' ? v : undefined)
 const kind = (v: unknown): InviteKind => (v === 'host' || v === 'guest' ? v : 'member')
 
+/**
+ * 초대 화면의 회원 이름 — **「김*수」만**(12-15 밤). 비로그인도 여는 화면이고 RPC가 닉네임을 주지 않으며, 개인정보처리방침이
+ * 초대 화면에서는 닉네임이 보이지 않는다고 적는다(이름 표기 규칙의 유일한 예외). 탈퇴한 회원은 「탈퇴한 회원」 그대로, 비회원은 적은 이름 그대로.
+ */
+const memberName = (name: string): string => (name === RESERVED_WITHDRAWN_NAME ? name : maskName(name))
+
 /** @param pickedName 다른 기기에서 고른 내 이름(쿠키) — 명단의 비회원일 때만 인정한다 */
 export function toInviteView(raw: unknown, pickedName?: string): InviteView | null {
     const root = obj(raw)
@@ -83,7 +91,9 @@ export function toInviteView(raw: unknown, pickedName?: string): InviteView | nu
 
     const roster = list(root.roster).map((e): InviteRosterEntry => {
         const r = obj(e)
-        return { key: String(r.key), name: String(r.name ?? ''), gender: gender(r.gender), kind: kind(r.kind), deleted: r.deleted === true }
+        const k = kind(r.kind)
+        const name = String(r.name ?? '')
+        return { key: String(r.key), name: k === 'guest' ? name : memberName(name), gender: gender(r.gender), kind: k, deleted: r.deleted === true }
     })
     const pool = roster.map((r): PoolPlayer => ({
         key: r.key, userId: r.kind === 'guest' ? undefined : r.key, name: r.name, gender: r.gender, isMember: r.kind !== 'guest',
@@ -96,7 +106,7 @@ export function toInviteView(raw: unknown, pickedName?: string): InviteView | nu
                 team: s.team === 2 ? 2 : 1,
                 slot: s.slot === 2 ? 2 : 1,
                 userId: s.member === true ? String(s.key) : undefined,
-                name: String(s.name ?? ''),
+                name: s.member === true ? memberName(String(s.name ?? '')) : String(s.name ?? ''),
                 gender: gender(s.gender),
             }
         })
@@ -110,7 +120,7 @@ export function toInviteView(raw: unknown, pickedName?: string): InviteView | nu
     const owned = guestOf(typeof root.meKey === 'string' ? root.meKey : undefined)
     const picked = owned ? undefined : guestOf(pickedName ? `guest:${pickedName.trim()}` : undefined)
     const me = owned ? { key: owned.key, name: owned.name, owner: true } : picked ? { key: picked.key, name: picked.name, owner: false } : undefined
-    return { match, hostName: typeof root.hostName === 'string' ? root.hostName : '', roster, me, games, pool }
+    return { match, hostName: typeof root.hostName === 'string' ? memberName(root.hostName) : '', roster, me, games, pool }
 }
 
 /**

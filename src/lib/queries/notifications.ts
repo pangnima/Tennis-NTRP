@@ -3,6 +3,8 @@ import 'server-only'
 import { cache } from 'react'
 import type { Notification, NotificationPayload, NotificationType } from '@/types'
 import type { Database } from '@/types/supabase'
+import { withActorLabel } from '@/lib/notifications/actor-label'
+import { fetchMemberLabels } from '@/lib/queries/member-labels'
 import { createClient } from '@/lib/supabase/server'
 
 type Row = Database['public']['Tables']['notifications']['Row']
@@ -39,9 +41,15 @@ export const fetchNotificationInbox = cache(async (userId: string): Promise<Noti
     ])
     return {
         unreadCount: countRes.count ?? 0,
-        recent: (recentRes.data ?? []).map(mapNotificationRow),
+        recent: await labelNotifications(supabase, (recentRes.data ?? []).map(mapNotificationRow), userId),
     }
 })
+
+/** 행위자 이름을 라벨로(12-15 밤 — `withActorLabel`). 종·목록은 클라이언트로 가므로 실명을 싣지 않는다 */
+async function labelNotifications(supabase: Awaited<ReturnType<typeof createClient>>, list: Notification[], viewerId: string): Promise<Notification[]> {
+    const labels = await fetchMemberLabels(supabase, list.map((n) => n.actorUserId), viewerId)
+    return list.map((n) => ({ ...n, payload: withActorLabel(n.payload, n.actorUserId, labels) }))
+}
 
 /**
  * 내 계정에 휴대폰 알림을 켠 기기가 하나라도 있나(0135 `has_push_subscription`) — 매칭룸의 경고문이 읽는다.
@@ -62,5 +70,5 @@ export const fetchNotificationList = cache(async (userId: string): Promise<Notif
         .eq('user_id', userId)
         .order('created_at', { ascending: false })
         .limit(LIST_LIMIT)
-    return (data ?? []).map(mapNotificationRow)
+    return labelNotifications(supabase, (data ?? []).map(mapNotificationRow), userId)
 })

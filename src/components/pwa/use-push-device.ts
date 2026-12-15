@@ -5,7 +5,8 @@ import { useEffect, useState, useTransition } from 'react'
 import { disablePushAction, enablePushAction } from '@/lib/actions/push'
 import { notify } from '@/lib/feedback/notify'
 import type { PushSupport } from '@/lib/notifications/push'
-import { PUSH_SYNCED_KEY, currentSubscription, detectPushSupport, subscribePush, toPushTarget } from '@/lib/notifications/push-browser'
+import { markPushJustEnabled } from '@/components/pwa/push-synced'
+import { currentSubscription, detectPushSupport, subscribePush, toPushTarget } from '@/lib/notifications/push-browser'
 
 const UNREACHABLE = '연결이 끊겨 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
 
@@ -56,7 +57,7 @@ export function usePushDevice(initialOn: boolean): PushDevice {
         const target = sub ? toPushTarget(sub) : null
         if (!target) return '이 기기에서 알림을 켜지 못했습니다. 잠시 후 다시 시도해 주세요.'
         // 켜기가 곧 동기화다 — 다시 그려진 레이아웃이 붙일 `PushSync`가 같은 요청을 또 보내지 않게 액션보다 먼저 남긴다
-        sessionStorage.setItem(PUSH_SYNCED_KEY, '1')
+        markPushJustEnabled()
         const result = await enablePushAction(target)
         if (result.error) return result.error
         notify.success('이 기기로 알림을 받습니다')

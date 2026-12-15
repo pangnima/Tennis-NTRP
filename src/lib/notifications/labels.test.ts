@@ -42,9 +42,9 @@ describe('NOTIFICATION_LABEL', () => {
     it('비회원이 명단에 오른 것도 「새 참가자」다(0108) — 타입을 늘리지 않고 payload로 가른다', () => {
         const body = (payload: NotificationPayload) => notificationLabel({ type: 'match_joined', payload }).body
         expect(body({ actorName: '여자02' })).toBe('여자02님이 매칭에 참가했습니다.')
-        expect(body({ actorName: '여자02', guestName: '김손님' })).toBe('여자02님이 비회원 김손님님을 참가자로 추가했습니다.')
-        expect(body({ guestName: '김손님', viaLink: true })).toBe('비회원 김손님님이 초대 링크로 참가했습니다.')
-        expect(notificationLabel({ type: 'match_left', payload: { guestName: '김손님' } }).body).toBe('비회원 김손님님이 참가를 취소했습니다.')
+        expect(body({ actorName: '여자02', guestName: '김손님' })).toBe('여자02님이 비회원 「김손님」님을 참가자로 추가했습니다.')
+        expect(body({ guestName: '김손님', viaLink: true })).toBe('비회원 「김손님」님이 초대 링크로 참가했습니다.')
+        expect(notificationLabel({ type: 'match_left', payload: { guestName: '김손님' } }).body).toBe('비회원 「김손님」님이 참가를 취소했습니다.')
     })
 
     it('비회원 자리를 이어받은 회원(0132 승계) — 호스트가 **어느 자리**인지 본다', () => {

@@ -276,6 +276,44 @@ describe.each([
     })
 })
 
+// ── 쓰는 색 역할은 globals.css에 있다 ──────────────────────────────────
+// Tailwind v4는 없는 색 이름(`text-sucess`·`bg-spot-soild`)을 조용히 무시한다 — 빌드도 lint도 통과하고 화면에서만 색이 빠진다.
+// 그래서 컴포넌트가 쓰는 `text-/bg-/border-/ring-/fill-/stroke-/divide-/outline-/from-/via-/to-` + 이름의 `--color-<이름>`이 있는지 본다.
+// 색이 아닌 같은 꼴의 유틸리티(글자 크기·정렬·테두리 두께·그라디언트 방향…)는 아래 NON_COLOR가 거른다 — 새로 쓰는 비색 유틸리티가
+// 걸리면 여기에 더한다(색 이름이면 globals.css에 토큰을 만든다).
+const COLOR_NAMES = new Set([...CSS.matchAll(/--color-([a-z0-9-]+)\s*:/g)].map((m) => m[1]))
+const TEXT_SIZES = [...CSS.matchAll(/--text-([a-z0-9]+)\s*:/g)].map((m) => m[1])
+const COLOR_UTILITY = /(?<![\w-])(text|bg|border|ring|fill|stroke|divide|outline|from|via|to)-([a-z][a-z0-9-]*)(?:\/\d+)?(?![\w-])/g
+const NON_COLOR = [
+    /^(transparent|current|inherit|white|black)$/, // Tailwind 기본 색 키워드 — 토큰이 아니어도 된다
+    new RegExp(`^text-(${TEXT_SIZES.join('|')}|xs|sm|base|lg|\\d?xl|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)$`),
+    /^border-([trblxyse](-\d+)?|\d+|solid|dashed|dotted|double|hidden|none)$/,
+    /^(divide-[xy](-\d+)?|ring-\d+|ring-inset|outline-(none|hidden|offset-\d+|\d+)|fill-none|fill-mode-\w+|stroke-none|stroke-\d+)$/, // fill-mode-* = tw-animate
+    /^bg-(linear|radial|conic)(-to-[trbl]{1,2})?$/,
+    /^bg-(none|cover|contain|center|top|bottom|left|right|fixed|local|scroll|repeat|no-repeat|clip-\w+|origin-\w+)$/,
+]
+/** 클래스가 아니라 글자로 쓰인 같은 꼴 — `createImageBitmap`의 옵션 값 */
+const NOT_CLASS = new Set(['from-image'])
+
+describe('쓰는 색 역할은 globals.css에 있다', () => {
+    it('컴포넌트가 쓰는 색 클래스의 --color-<이름>이 모두 정의돼 있다(없으면 Tailwind가 조용히 무시한다)', () => {
+        expect(COLOR_NAMES.size).toBeGreaterThan(40) // @theme 블록을 실제로 읽었는가
+        expect(TEXT_SIZES).toContain('body2')
+        const missing = SOURCES.flatMap((f) =>
+            f.text.split('\n').flatMap((line, i) => (isCommentLine(line) ? [] : [...line.matchAll(COLOR_UTILITY)]
+                .filter(([cls, , name]) => !COLOR_NAMES.has(name) && !NOT_CLASS.has(cls) && !NON_COLOR.some((re) => re.test(cls) || re.test(name)))
+                .map(([cls]) => `${f.rel}:${i + 1}: ${cls}`))),
+        )
+        expect(missing).toEqual([])
+    })
+
+    it('검사식이 없는 색 이름을 잡는다', () => {
+        const probe = 'text-sucess bg-spot-soild text-win text-body2 border-t bg-linear-to-b'
+        const caught = [...probe.matchAll(COLOR_UTILITY)].filter(([cls, , name]) => !COLOR_NAMES.has(name) && !NON_COLOR.some((re) => re.test(cls) || re.test(name)))
+        expect(caught.map(([cls]) => cls)).toEqual(['text-sucess', 'bg-spot-soild'])
+    })
+})
+
 describe('브라우저 크롬 색 미러 값 (viewport.themeColor는 CSS 변수 미지원)', () => {
     const LAYOUT = readFileSync(path.join(SRC, 'app/layout.tsx'), 'utf-8')
     const declared = [...LAYOUT.matchAll(/themeColor:\s*'(#[0-9a-f]{6})'/g)]

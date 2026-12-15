@@ -2,6 +2,7 @@ import { chipClass, CHIP_NEUTRAL } from '@/components/common/chip-class'
 import Link from 'next/link'
 
 import { DeletedBadge } from '@/components/common/deleted-badge'
+import { MemberLabelText } from '@/components/common/member-label-text'
 import { TierIcon } from '@/components/common/tier-icon'
 import { UserAvatar } from '@/components/common/user-avatar'
 import { TYPO } from '@/lib/design/tokens'
@@ -21,21 +22,19 @@ export function GenderChip({ gender }: { gender?: 'male' | 'female' }) {
 }
 
 /**
- * 사진 · 이름(통계로 가는 링크) · 성별 · 닉네임 · 탈퇴 배지 — 참가자 표와 참가 신청 목록의 첫 칸.
+ * 사진 · 이름(통계로 가는 링크) · 성별 · 탈퇴 배지 — 참가자 표와 참가 신청 목록의 첫 칸.
+ * 이름은 서버가 만든 「닉네임(김*수)」(12-15 밤 — `toPerson`) — 자리가 모자라면 닉네임이 먼저 줄어든다.
  * 카드에서는 16px 굵게, 표에서는 다른 칸과 같은 14px.
  */
 export function PersonCell({ person }: { person: Person }) {
-    const nickname = person.nickname && person.nickname !== person.name ? person.nickname : null
     return (
         <span className="flex min-w-0 flex-1 items-center gap-2.5">
             <UserAvatar name={person.name} nickname={person.nickname} image={person.profileImage} userId={person.id} />
             <span className={cn(TYPO.bodyStrong, 'flex min-w-0 items-center gap-1.5 @4xl:text-body2 @4xl:font-medium')}>
-                {/* 자리가 모자라면 닉네임이 먼저 줄어든다 — 이름은 60%까지 지킨다(카드 머리에 행동 버튼이 서는 자리) */}
-                <span className="max-w-[60%] shrink-0 truncate">
-                    {person.deleted ? person.name : <Link href={`/profile/${person.id}`} className="hover:underline">{person.name}</Link>}
-                </span>
+                {person.deleted
+                    ? <span className="min-w-0 truncate">{person.name}</span>
+                    : <Link href={`/profile/${person.id}`} className="flex min-w-0 hover:underline"><MemberLabelText label={person.name} /></Link>}
                 <GenderChip gender={person.gender} />
-                {nickname && <span className="min-w-0 truncate text-body2 font-normal">{nickname}</span>}
             </span>
             {person.deleted && <DeletedBadge />}
         </span>

@@ -32,12 +32,13 @@ describe('초대 링크로 읽는 매칭(0108)', () => {
     it('DB 결과를 매칭·명단·읽기 전용 보드의 모양으로 바꾼다', () => {
         const view = toInviteView(PAYLOAD)
         expect(view?.match).toMatchObject({ id: 'm1', title: '혼복 모임', playedTime: '10:00', capacity: 4, courtFee: 40000, hostId: '' })
-        expect(view?.hostName).toBe('남자08')
+        // 회원 이름은 「김*수」만(12-15 밤 — 비로그인도 여는 화면, 닉네임도 주지 않는다). 비회원은 적은 이름 그대로
+        expect(view?.hostName).toBe('남**8')
         expect(view?.roster.map((r) => r.kind)).toEqual(['host', 'member', 'guest'])
         // 회원은 초대용 key를 userId 자리에 싣는다(진짜 회원 id가 아니다) — 비회원은 이름이 키
         expect(view?.pool).toEqual([
-            { key: 'aaa111', userId: 'aaa111', name: '남자08', gender: 'male', isMember: true },
-            { key: 'bbb222', userId: 'bbb222', name: '여자02', gender: 'female', isMember: true },
+            { key: 'aaa111', userId: 'aaa111', name: '남**8', gender: 'male', isMember: true },
+            { key: 'bbb222', userId: 'bbb222', name: '여**2', gender: 'female', isMember: true },
             { key: guestKey('김손님'), userId: undefined, name: '김손님', gender: 'male', isMember: false },
         ])
     })
@@ -47,7 +48,8 @@ describe('초대 링크로 읽는 매칭(0108)', () => {
         const { rows, pool } = fromGames(view.games, view.pool, view.match.matchType)
         expect(rows[0].slots).toEqual(['aaa111', guestKey('김손님'), 'bbb222', guestKey('나간손님')])
         expect(rows[0].score).toEqual({ t1: '6', t2: '4' })
-        expect(pool.map((p) => p.name)).toEqual(['남자08', '여자02', '김손님', '나간손님'])
+        expect(pool.map((p) => p.name)).toEqual(['남**8', '여**2', '김손님', '나간손님'])
+        expect(JSON.stringify(view)).not.toMatch(/남자08|여자02/)
     })
 
     it('이 기기가 기억하는 비회원(0109) — 등록한 기기는 owner, 이름만 고른 기기는 보기 전용', () => {

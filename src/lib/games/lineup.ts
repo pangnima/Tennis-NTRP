@@ -2,6 +2,7 @@ import { derivePublicNtrp } from '@/lib/personal-matches/ntrp'
 import type { MatchType } from '@/types'
 
 import { commitLineup, courtNeed, createLineupState, genderPenalty, selectPlayers, type LineupPlayer } from './lineup-core'
+import { createSideState, isMixedFour, mixedFourGames, orientTeams } from './lineup-sides'
 
 /**
  * 매칭 자동 대진표 (순수). 대진은 격자가 아니라 **순서 있는 게임 목록**이고, 코트가 N면이면 연속된 N게임이
@@ -9,6 +10,7 @@ import { commitLineup, courtNeed, createLineupState, genderPenalty, selectPlayer
  *
  * 약속 셋 — 출전 편차 ≤ 1(덜 뛴 사람을 다음 게임에 강제로 넣는 "출전 계층"), 파트너·상대 반복 회피,
  * 팀 전력 균형. 같은 시드 = 같은 대진이라 [다시 뽑기]는 시드만 바꾼다.
+ * 복식의 포/백은 `lineup-sides.ts`가 정한다(같은 짝 다시 = 반대 자리 · 혼복 4명 = 같은 짝 두 게임 — 12-15).
  * 옛 매칭 룸 자동 대진표(Week 40)의 알고리즘과 테스트를 옮겨 왔다.
  */
 
@@ -172,8 +174,13 @@ export function buildLineup(players: LineupPlayer[], opts: BuildLineupOptions): 
     const asked = opts.courts ?? 1
     const courts = effectiveCourtCount(players.length, opts.matchType, asked)
     if (courts < asked) warnings.push(`참가자 ${players.length}명으로는 한 번에 ${courts}면만 돌릴 수 있습니다.`)
+    if (isMixedFour(players, opts.matchType)) {
+        const fixed = mixedFourGames(players, total)
+        return { games: fixed, ...summarizeLineup(fixed, players), warnings }
+    }
 
     const state = createLineupState()
+    const sides = createSideState()
     const rng = mulberry32(opts.seed)
     const roundUsed = new Set<string>()
     const games: LineupGame[] = []
@@ -189,7 +196,7 @@ export function buildLineup(players: LineupPlayer[], opts: BuildLineupOptions): 
             warnings.push(`${i + 1}번째 게임부터는 참가자 구성으로 대진을 만들 수 없어 멈췄습니다.`)
             break
         }
-        games.push(commitLineup(picked, opts.matchType, state))
+        games.push(orientTeams(commitLineup(picked, opts.matchType, state), opts.matchType, sides))
         for (const p of picked) roundUsed.add(p.key)
     }
     // 강제로 넣은 결과 편차가 실제로 1을 넘었을 때만 알린다(넘지 않았다면 사람이 볼 이상은 없다)

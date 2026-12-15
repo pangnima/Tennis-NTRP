@@ -3,6 +3,7 @@
 import { ArrowLeftRight, ArrowUpDown } from 'lucide-react'
 
 import { ActionButton } from '@/components/common/action-button'
+import { DeletedBadge } from '@/components/common/deleted-badge'
 import { BoardSlotSelect } from '@/components/matches/board/board-slot-select'
 import { TYPO } from '@/lib/design/tokens'
 import type { BoardRow, PoolPlayer } from '@/lib/games/board'
@@ -33,13 +34,22 @@ export function seatNameClass(me: boolean, winner: boolean): string {
     return me ? 'text-body2 font-semibold text-self' : winner ? 'text-body2 font-semibold text-foreground' : TYPO.body2
 }
 
+/** 보기 모드의 이름 글자 — 탈퇴한 회원은 가린 스냅샷 + 탈퇴 배지(경기 결과의 `GameRow`와 같다) */
+function SeatName({ player, className }: { player?: PoolPlayer; className: string }) {
+    if (!player?.deleted) return <span className={cn(className, 'min-w-0 truncate')}>{player?.name ?? '-'}</span>
+    return (
+        <span className={cn(className, 'flex min-w-0 items-center gap-1')}>
+            <span className="min-w-0 truncate">{player.name}</span>
+            <DeletedBadge />
+        </span>
+    )
+}
+
 /** 자리 하나 — 편집이면 선수 선택칸, 보기면 이름. 표 모드와 카드 모드가 같은 조각을 다르게 놓는다 */
 export function BoardSeat({ row, pool, index, label, onSlot, readOnly = false, winner = false, compact = false, meKey, end = false }: SeatProps) {
     if (readOnly) {
         return (
-            <span className={cn(seatNameClass(meKey != null && row.slots[index] === meKey, winner), 'min-w-0 truncate', end && 'text-right')}>
-                {pool.find((p) => p.key === row.slots[index])?.name ?? '-'}
-            </span>
+            <SeatName player={pool.find((p) => p.key === row.slots[index])} className={cn(seatNameClass(meKey != null && row.slots[index] === meKey, winner), end && 'justify-end text-right')} />
         )
     }
     return <BoardSlotSelect value={row.slots[index]} pool={pool} label={label} onChange={(k) => onSlot(index, k)} compact={compact} />
@@ -100,9 +110,9 @@ export function BoardTeamSlots({ row, pool, team, label, onSlot, onSwap, readOnl
 }
 
 /**
- * **읽기 전용 보드**(확정된 매칭·비참가자·초대 화면)의 팀 하나 — 이름을 「·」로 이은 한 덩어리(앞 = 포, 뒤 = 백).
- * 편집용 열(자리마다 칸 하나 + ⇄ + 버튼 칸)을 보기만 하는 표에 쓰면 이름이 넓게 흩어지고 스코어가 가운데에서 밀린다(11-27 피드백).
- * 팀 1은 스코어 쪽(오른쪽)으로 붙인다(`end`) — 스코어를 가운데 두고 두 팀이 마주 본다.
+ * **읽기 전용 보드의 단식** 팀 하나 — 이름 한 덩어리. 팀 1은 스코어 쪽(오른쪽)으로 붙인다(`end`) — 스코어를 가운데 두고 마주 본다.
+ * 복식은 여기를 쓰지 않는다 — 한 덩어리(「남자08 · 여자01」)로는 누가 포·백인지 말하지 못해(12-15 피드백) 읽기 전용 표도
+ * 고치는 보드와 같은 자리 칸(`BoardTeamSlots` + 열 제목 「포핸드 │ 백핸드」)을 쓴다.
  */
 export function BoardTeamNames({ row, pool, team, winner = false, meKey, end = false }: Pick<Props, 'row' | 'pool' | 'team' | 'winner' | 'meKey'> & { end?: boolean }) {
     const half = row.slots.length / 2
@@ -112,9 +122,7 @@ export function BoardTeamNames({ row, pool, team, winner = false, meKey, end = f
             {keys.map((key, i) => (
                 <span key={i} className="flex min-w-0 items-center gap-1.5">
                     {i > 0 && <span aria-hidden className="text-body2 text-muted-foreground">·</span>}
-                    <span className={cn(seatNameClass(meKey != null && key === meKey, winner), 'min-w-0 truncate')}>
-                        {pool.find((p) => p.key === key)?.name ?? '-'}
-                    </span>
+                    <SeatName player={pool.find((p) => p.key === key)} className={seatNameClass(meKey != null && key === meKey, winner)} />
                 </span>
             ))}
         </span>

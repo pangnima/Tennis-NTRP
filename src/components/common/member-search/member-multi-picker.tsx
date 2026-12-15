@@ -30,7 +30,7 @@ export function MemberMultiPicker({ selfUserId, picks, onChange, max, disabledId
 
     function toggle(c: OpponentCandidate) {
         if (picked.has(c.id)) onChange(picks.filter((p) => p.userId !== c.id))
-        else if (!full) onChange([...picks, { userId: c.id, name: c.name, meta: c.nickname }])
+        else if (!full) onChange([...picks, { userId: c.id, name: c.name }])
     }
 
     return (

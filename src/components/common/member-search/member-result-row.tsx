@@ -32,7 +32,7 @@ type Props = {
  */
 export function MemberResultRow({ candidate, selected, selectable = true, label, actionLabel, onToggle }: Props) {
     const ntrp = derivePublicNtrp(candidate)
-    const meta = [candidate.nickname, formatDominantHand(candidate.dominantHand)].filter(Boolean).join(' · ')
+    const meta = formatDominantHand(candidate.dominantHand)   // 닉네임은 이름(「닉네임(김*수)」)에 이미 있다
 
     return (
         <li>

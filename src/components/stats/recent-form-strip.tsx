@@ -9,10 +9,10 @@ type Props = {
     currentStreak?: Streak
 }
 
-// 연승/연패 라벨 메타 (무는 라벨 미표기)
-const STREAK_META: Record<'W' | 'L', { emoji: string; label: string; cls: string }> = {
-    W: { emoji: '🔥', label: '연승', cls: 'text-win' },
-    L: { emoji: '🧊', label: '연패', cls: 'text-loss' },
+// 연승/연패 라벨 메타 (무는 라벨 미표기) — 글자 + 결과색만, 이모지는 쓰지 않는다(design-system §6.4 · `no-emoji.test.ts`)
+const STREAK_META: Record<'W' | 'L', { label: string; cls: string }> = {
+    W: { label: '연승', cls: 'text-win' },
+    L: { label: '연패', cls: 'text-loss' },
 }
 
 // 헤더용 최근 폼(승/패/무 칸) + 현재 연승/연패 라벨.
@@ -29,7 +29,7 @@ export function RecentFormStrip({ last10, currentStreak }: Props) {
             <OutcomeStrip outcomes={last10} />
             {streakMeta && currentStreak && (
                 <span className={`text-caption font-medium ${streakMeta.cls}`}>
-                    {streakMeta.emoji} 현재 {currentStreak.length}{streakMeta.label}
+                    현재 {currentStreak.length}{streakMeta.label}
                 </span>
             )}
         </div>

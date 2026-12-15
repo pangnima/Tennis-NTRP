@@ -17,6 +17,8 @@ import { fetchUserById } from '@/lib/queries/users'
 import { cachedRung } from '@/lib/rating/tier'
 import { winRateOf } from '@/lib/stats'
 import { createClient } from '@/lib/supabase/server'
+import { memberLabel } from '@/lib/profile/mask-name'
+import { MemberLabelText } from '@/components/common/member-label-text'
 import { cn } from '@/lib/utils'
 
 export const metadata = { title: NAV_LABEL.ranking }
@@ -50,7 +52,7 @@ function RankTier({ rating, step, className }: { rating: number | null; step: nu
 
 /** 순위에 없는 나에게 건네는 한 줄. 게임을 채웠는데 없으면(100위 밖) 말하지 않는다 */
 async function myRankingNote(userId: string, kind: 'all' | 'singles' | 'doubles'): Promise<string | null> {
-    const [me, games] = await Promise.all([fetchUserById(userId), fetchUserGames(userId)])
+    const [me, games] = await Promise.all([fetchUserById(userId), fetchUserGames(userId, userId)])
     if (me?.statsHidden) return '통계를 비공개로 두어 순위에 오르지 않습니다'
     const mine = games.filter((g) => kind === 'all' || (kind === 'singles') === (g.matchType === 'singles'))
     return rankingGapText(summarizeGames(mine, userId).games)
@@ -102,7 +104,11 @@ export default async function RankingPage({ searchParams }: Props) {
                                 <span className="min-w-0 flex-1 @4xl:contents">
                                     {/* 카드에서는 이름 줄 오른쪽에 티어 · 점수 — 옆 칸에 두면 그 폭만큼 전적 줄이 두 줄로 접힌다 */}
                                     <span className="flex items-center justify-between gap-2 @4xl:contents">
-                                        <span className={cn(STRONG, 'block min-w-0 truncate', mine && 'font-semibold')}>{r.name}{mine && ' (나)'}</span>
+                                        <span className={cn(STRONG, 'flex min-w-0', mine && 'font-semibold')}>
+                                            {/* 「닉네임(김*수)」(12-15 밤) — 나는 실명 */}
+                                            <MemberLabelText label={memberLabel({ name: r.name, nickname: r.nickname }, { self: mine })} />
+                                            {mine && <span className="shrink-0">&nbsp;(나)</span>}
+                                        </span>
                                         <RankTier rating={r.rating} step={r.step} className="@4xl:hidden" />
                                     </span>
                                     <span className={cn(TYPO.body2, 'block tabular-nums @4xl:hidden')}>{formatTally(tally)} · 승률 {rate}%</span>

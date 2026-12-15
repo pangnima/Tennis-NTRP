@@ -14,6 +14,7 @@ import { WEAK_PASSWORD_NOTICE } from '@/lib/auth/password-policy'
 import { TYPO } from '@/lib/design/tokens'
 import { milestoneText, nextMilestone } from '@/lib/games/milestones'
 import { NAV_LABEL, statsHref } from '@/lib/nav-items'
+import { memberLabel } from '@/lib/profile/mask-name'
 import { fetchAnalyticsBundle } from '@/lib/queries/analytics'
 import { fetchIsBlockedByMe } from '@/lib/queries/blocks'
 import { fetchUserById } from '@/lib/queries/users'
@@ -59,8 +60,10 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
 
     const { userId } = await params
     const { notice } = await searchParams
-    const target = await fetchUserById(userId)
-    if (!target) notFound()
+    const found = await fetchUserById(userId)
+    if (!found) notFound()
+    // 화면의 이름(12-15 밤) — 남은 「닉네임(김*수)」, 나는 「닉네임(홍길동)」. 실명은 머리·통계 카드로 가지 않는다
+    const target = { ...found, name: memberLabel({ name: found.name, nickname: found.nickname, deleted: !!found.deletedAt }, { self: found.id === authUser.id }) }
 
     const isSelf = authUser.id === userId
     // 남의 프로필의 [쪽지]·[차단] — 내가 한 차단만 안다(상대가 나를 차단했는지는 보내 봐야 안다)
@@ -94,7 +97,7 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
         )
     }
 
-    const bundle = await fetchAnalyticsBundle(userId)
+    const bundle = await fetchAnalyticsBundle(userId, authUser.id)
     const form = aggregateRecentForm(bundle)
     const snapshot = replayPersonalRatings(bundle.personalMatches, target.ntrp ?? null, (id) => bundle.userMap.get(id)?.ntrp)
     const personalRating = snapshot.matchesPlayed > 0

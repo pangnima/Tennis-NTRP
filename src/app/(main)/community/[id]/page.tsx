@@ -56,7 +56,7 @@ export default async function PostPage({ params, searchParams }: Props) {
     const canMessage = author != null && author.messageOpen && !post.mine
     const shown = Math.max(COMMENTS_PAGE, Math.min(Number(c) || COMMENTS_PAGE, 1000))
     const [{ comments, total }, match] = await Promise.all([
-        locked ? Promise.resolve({ comments: [], total: 0 }) : fetchPostComments(post.id, shown),
+        locked ? Promise.resolve({ comments: [], total: 0 }) : fetchPostComments(post.id, shown, user.id),
         !locked && post.matchId ? fetchMatchListItem(user.id, post.matchId) : Promise.resolve(null),
     ])
 

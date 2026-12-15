@@ -23,7 +23,7 @@ const INPUT = fieldClass({ size: 'md', className: 'w-11 px-0 text-center font-se
 
 /**
  * 스코어 칸 — `[팀1] : [팀2]`. 둘 다 비우면 「예정」 게임이다.
- * **보기 모드도 같은 뼈대**(w-11 숫자 칸 : w-11 숫자 칸)라 콜론은 언제나 칸 한가운데(칸 제목 「스코어」도 가운데),
+ * **보기 모드도 같은 뼈대**(w-11 숫자 칸 : w-11 숫자 칸, 좁은 자리는 둘 다 w-10)라 콜론은 언제나 칸 한가운데(칸 제목 「스코어」도 가운데),
  * 숫자는 입력 칸이 있던 자리 그대로다 — 모드를 바꿔도, 자릿수가 달라도(`10 : 8`) 움직이지 않는다.
  */
 export function BoardScoreInput({ score, label, onChange, readOnly = false, compact = false, onEnter }: Props) {
@@ -39,11 +39,11 @@ export function BoardScoreInput({ score, label, onChange, readOnly = false, comp
     }
     return (
         <div className={cn('flex items-center justify-center', compact ? 'gap-1' : 'gap-1.5')}>
-            {readOnly ? <BoardScoreValue pair={score} side="t1" /> : (
+            {readOnly ? <BoardScoreValue pair={score} side="t1" compact={compact} /> : (
                 <input inputMode="numeric" aria-label={`${label} 팀1 스코어`} value={score.t1} onChange={(e) => onChange('t1', e.target.value)} onKeyDown={onKeyDown} className={input} />
             )}
             <span aria-hidden className="text-muted-foreground">:</span>
-            {readOnly ? <BoardScoreValue pair={score} side="t2" /> : (
+            {readOnly ? <BoardScoreValue pair={score} side="t2" compact={compact} /> : (
                 <input inputMode="numeric" aria-label={`${label} 팀2 스코어`} value={score.t2} onChange={(e) => onChange('t2', e.target.value)} onKeyDown={onKeyDown} className={input} />
             )}
         </div>

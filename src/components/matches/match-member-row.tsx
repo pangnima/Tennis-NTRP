@@ -52,6 +52,17 @@ export const MEMBER_META = cn('flex flex-wrap items-center gap-x-3 gap-y-1 @4xl:
  * 자리를 갈라 두면 같은 오른쪽 끝에 서지 않는다.
  */
 export const MEMBER_SETTLE_CELL = 'flex items-center gap-2 @max-4xl:col-span-2 @max-4xl:row-start-3 @max-4xl:justify-self-start @4xl:col-start-5'
+/**
+ * 버튼 없는 「정산」 칸(칩 하나 — 받는 사람이 아닌 참가자가 보는 표) — 카드에서는 **둘째 줄 끝**에 붙인다(12-15 E2E: 제 줄을 두면
+ * 카드가 132px로 커졌다). 버튼이 없어 첫 줄의 행동과 겹칠 일이 없다. 표에서는 `MEMBER_META`가 contents라 다섯째 열이다.
+ */
+const MEMBER_SETTLE_INLINE = 'flex items-center gap-2 @4xl:col-start-5'
+
+/** 「정산」 칸 — 받는 사람의 표(버튼이 선다)는 제 줄, 그 밖에는 둘째 줄 끝 */
+function SettleCell({ table, inline, children }: { table: MemberTable; inline: boolean; children?: ReactNode }) {
+    if (table === 'base' || (table === 'settle') !== inline) return null
+    return <div className={inline ? MEMBER_SETTLE_INLINE : MEMBER_SETTLE_CELL}>{children}</div>
+}
 
 /** 줄 끝의 행동 — 내 줄은 [나가기](호스트 제외), 호스트가 보는 남의 줄은 [내보내기] */
 export type MemberRowAction = 'leave' | 'remove' | null
@@ -74,8 +85,8 @@ type Props = {
 /**
  * 매칭 참가자 한 명 — `DataList` 안에서 그린다. 함께 칠 사람을 고를 때 보는 값(성별·실력·주력손).
  *   · 표 모드: 한 줄(참가자 │ 구분 │ NTRP·티어 │ 주력손 │ (정산) │ 행동)
- *   · 카드 모드: 1줄 = 사진·이름·성별·닉네임 + 오른쪽 [나가기]/[내보내기] · 2줄 = 구분 · NTRP·티어 · 주력손
- *     · 3줄 = 「정산」 칸(칩 + 받는 사람의 버튼 — 첫 줄의 행동과 자리를 갈라 오탭을 막는다, 12-15)
+ *   · 카드 모드: 1줄 = 사진·이름(「닉네임(김*수)」)·성별 + 오른쪽 [나가기]/[내보내기] · 2줄 = 구분 · NTRP·티어 · 주력손(· 정산 칩)
+ *     · 3줄 = 받는 사람의 「정산」 칸(칩 + 버튼 — 첫 줄의 행동과 자리를 갈라 오탭을 막는다, 12-15)
  *     (행동이 따로 한 줄을 차지하면 카드가 괜히 커진다 — `CARD_HEAD_ACTION`)
  */
 export function MatchMemberRow({ member, isMe, action, matchId, table, settle, locked, wideAction }: Props) {
@@ -87,8 +98,9 @@ export function MatchMemberRow({ member, isMe, action, matchId, table, settle, l
                 <span className="justify-self-start"><span className={rolePillClass(role)}>{ROLE_LABEL[role]}</span></span>
                 <NtrpTierCell person={member} />
                 <span className={cn(TYPO.body2, 'tabular-nums')}>{formatDominantHand(member.dominantHand) ?? '-'}</span>
+                <SettleCell table={table} inline>{settle}</SettleCell>
             </div>
-            {table !== 'base' && <div className={MEMBER_SETTLE_CELL}>{settle}</div>}
+            <SettleCell table={table} inline={false}>{settle}</SettleCell>
             {action && (
                 <div className={cn('@4xl:justify-self-end', CARD_HEAD_ACTION)}>
                     {action === 'leave'
@@ -104,6 +116,7 @@ export function MatchMemberRow({ member, isMe, action, matchId, table, settle, l
  * 명단의 **비회원** 한 명(0108) — 회원 줄과 같은 열. 계정이 없어 사진·통계 링크·티어가 없고,
  * 닉네임 자리에 **어떻게 들어왔는지**(「여자01 추가」/「초대 링크」)가 선다. [빼기]는 호스트와 넣은 사람만.
  * 호스트에게는 [빼기] 앞에 **[링크 복사]**(그 사람만의 초대 링크 — `linkPath`가 올 때만, `MatchGuestLinkButton`).
+ * 좁은 카드에서는 버튼이 하나여도 **맨 아래 제 줄**에 선다 — 머리 오른쪽에 두면 「닉네임(김*수) 추가」가 잘린다(12-16 E2E).
  */
 type GuestProps = {
     guest: MatchGuest; canRemove: boolean; table: MemberTable; settle?: ReactNode; locked?: boolean
@@ -126,10 +139,12 @@ export function MatchGuestRow({ guest, canRemove, table, settle, locked, linkPat
                 <span className="justify-self-start"><span className={rolePillClass('nonmember')}>{ROLE_LABEL.nonmember}</span></span>
                 <span className={cn(TYPO.body2, 'tabular-nums')}>{formatNtrp(guest.ntrp)}</span>
                 <span className={cn(TYPO.body2, 'tabular-nums')}>{formatDominantHand(guest.hand) ?? '-'}</span>
+                <SettleCell table={table} inline>{settle}</SettleCell>
             </div>
-            {table !== 'base' && <div className={MEMBER_SETTLE_CELL}>{settle}</div>}
+            <SettleCell table={table} inline={false}>{settle}</SettleCell>
             {(canRemove || linkPath) && (
-                <div className={cn('flex items-center gap-1.5 @4xl:justify-self-end', CARD_HEAD_ACTION)}>
+                // 버튼이 둘(호스트의 [링크 복사]·[빼기])이면 카드에서는 맨 아래 제 줄로 — 첫 줄에 두면 390px에서 이름이 두세 글자로 잘렸다(12-15 E2E)
+                <div className={cn('flex items-center gap-1.5 @4xl:justify-self-end', '@max-4xl:col-span-2 @max-4xl:justify-self-start')}>
                     {linkPath && <MatchGuestLinkButton name={guest.name} path={linkPath} />}
                     {canRemove && <MatchGuestRemoveButton guestId={guest.id} name={guest.name} disabled={locked} />}
                 </div>

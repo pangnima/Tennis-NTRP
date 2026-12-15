@@ -34,11 +34,11 @@ export const NOTIFICATION_LABEL: Record<NotificationType, (p: NotificationPayloa
             : !p.guestName
                 ? `${who(p)}님이 매칭에 참가했습니다.`
                 : p.viaLink || !p.actorName
-                    ? `비회원 ${p.guestName}님이 초대 링크로 참가했습니다.`
-                    : `${p.actorName}님이 비회원 ${p.guestName}님을 참가자로 추가했습니다.`,
+                    ? `비회원 「${p.guestName}」님이 초대 링크로 참가했습니다.`
+                    : `${p.actorName}님이 비회원 「${p.guestName}」님을 참가자로 추가했습니다.`,
     }),
     // 초대 링크로 등록한 비회원의 본인 취소(0109)도 같은 사건
-    match_left: (p) => ({ title: '참가자 나감', body: p.guestName ? `비회원 ${p.guestName}님이 참가를 취소했습니다.` : `${who(p)}님이 매칭에서 나갔습니다.` }),
+    match_left: (p) => ({ title: '참가자 나감', body: p.guestName ? `비회원 「${p.guestName}」님이 참가를 취소했습니다.` : `${who(p)}님이 매칭에서 나갔습니다.` }),
     match_confirmed: (p) => ({
         title: '매칭 확정',
         body: p.auto

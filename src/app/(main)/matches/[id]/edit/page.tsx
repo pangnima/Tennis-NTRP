@@ -30,7 +30,7 @@ export default async function EditMatchPage({ params }: Props) {
     if (!match) redirect('/matches')
     if (match.hostId !== user.id || match.confirmedAt) redirect(`/matches/${id}`)
 
-    const [games, myGames] = await Promise.all([fetchMatchGames(id, false), fetchUserGames(user.id)])
+    const [games, myGames] = await Promise.all([fetchMatchGames(id, false, user.id), fetchUserGames(user.id, user.id)])
     const initial: MatchFormValues = {
         title: match.title ?? '', matchType: match.matchType, playedAt: match.playedAt, playedTime: match.playedTime ?? '',
         duration: String(match.durationMinutes), surface: match.surface ?? '', courtName: match.courtName ?? '', courtNo: match.courtNo ?? '',

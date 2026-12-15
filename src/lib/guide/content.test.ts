@@ -35,6 +35,9 @@ describe('사용 가이드 문구', () => {
         // 0134 — 빠진 사람이 든 예정 게임은 지워진다(스코어 있는 게임만 남는다). 0135 — 경기가 끝나면 확정 시각을 알림으로
         expect(joined).toContain('예정 게임(스코어 없음)은 함께 지워지니')
         expect(joined).toContain('경기가 끝나면 알림으로도 알려 드립니다')
+        // 12-15 — 자동 대진표의 포/백(같은 짝 다시 = 반대 · 혼복 4명 = 같은 짝 두 게임, 여자 포 먼저)
+        expect(joined).toContain('같은 짝을 다시 만나면 포·백을 바꿔 줍니다')
+        expect(joined).toContain('같은 짝으로 두 게임(여자 포 → 남자 포)')
         expect(joined).not.toMatch(/\[⇄\]|\[⇅\]/) // 자리 바꾸기 화살표는 PC 표(⇄)와 모바일 카드(⇅)가 다르다
         expect(joined).not.toMatch(/수락|강퇴|\d경기/) // 금지어 · 세는 단위는 「게임」
     })

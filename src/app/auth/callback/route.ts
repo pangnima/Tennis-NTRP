@@ -11,7 +11,7 @@ import { isSocialOnPasswordAccount } from '@/lib/auth/account-providers'
 import { DELETED_ERROR_PARAM, ID_ACCOUNT_ERROR_PARAM, OAUTH_ERROR_PARAM } from '@/lib/auth/auth-error-messages'
 import { redirectTo } from '@/lib/auth/route-redirect'
 import { HOME_PATH } from '@/lib/nav-items'
-import { PROFILE_ONBOARDING_PATH } from '@/lib/profile/onboarding-gate'
+import { needsProfileOnboarding, PROFILE_ONBOARDING_PATH } from '@/lib/profile/onboarding-gate'
 
 /** provider 동의 화면에서 사용자가 취소했을 때 돌아오는 값 — 실패가 아니라 본인의 선택이다 */
 const CANCELLED = 'access_denied'
@@ -64,8 +64,9 @@ export async function GET(request: NextRequest) {
     }
 
     // 테니스 정보가 비어 있으면 완성 화면으로. 게이트는 (main) 레이아웃에도 있지만,
-    // 여기서 한 번 더 보내면 첫 진입에 화면이 한 번 덜 깜빡인다.
-    const dest = profile?.ntrp == null
+    // 여기서 한 번 더 보내면 첫 진입에 화면이 한 번 덜 깜빡인다. 판정은 게이트와 같은 술어 하나(`needsProfileOnboarding`) —
+    // 프로필 행을 못 읽었으면(null) 완성 화면으로 보내지 않는다: 그 화면도 같은 술어라 곧장 `next`·홈으로 되돌려 보냈다(한 번 덜 튄다)
+    const dest = needsProfileOnboarding(profile)
         ? `${PROFILE_ONBOARDING_PATH}${next ? `?next=${encodeURIComponent(next)}` : ''}`
         : (next ?? HOME_PATH)
 

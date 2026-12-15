@@ -24,6 +24,10 @@ import { cn } from '@/lib/utils'
 
 export const metadata = { title: NAV_LABEL.settings }
 
+/** 휴대폰 알림(웹 푸시)을 켤 수 있는 배포인가 — 공개 키는 빌드 때 박힌다(가이드 화면과 같은 판정). 없으면 설명에서도 알림·앱 설치를 말하지 않는다 */
+const PUSH = Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY)
+const DESCRIPTION = `닉네임, 휴대폰 번호, 주력 라켓, 프로필 사진, 통계 공개 여부, 정산 계좌, ${PUSH ? '이 기기 알림, 앱 설치, ' : ''}쪽지 받기를 수정하고 로그인 정보를 확인합니다.`
+
 export default async function ProfileSettingsPage() {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
@@ -57,7 +61,7 @@ export default async function ProfileSettingsPage() {
             <PageHeader
                 className="mx-auto w-full max-w-2xl"
                 title="내 정보 수정"
-                description="닉네임, 휴대폰 번호, 주력 라켓, 프로필 사진, 통계 공개 여부, 정산 계좌, 이 기기 알림, 앱 설치, 쪽지 받기를 수정하고 로그인 정보를 확인합니다."
+                description={DESCRIPTION}
             />
             <div className="mx-auto w-full max-w-2xl space-y-6">
                 {/* 관리자 화면은 메뉴에 없다 — 관리자에게만 여기 한 줄(PC·모바일 모두 헤더의 아바타가 이 화면으로 온다) */}

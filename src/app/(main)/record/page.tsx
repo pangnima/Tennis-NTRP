@@ -38,7 +38,7 @@ export default async function RecordPage({ searchParams }: Props) {
     const liveMatch = auto ? await fetchMyLiveMatch(user.id) : null
     if (liveMatch) return <RecordLiveMatch match={liveMatch} viewerId={user.id} />
 
-    const [me, games] = await Promise.all([fetchUserById(user.id), fetchUserGames(user.id)])
+    const [me, games] = await Promise.all([fetchUserById(user.id), fetchUserGames(user.id, user.id)])
     const session = auto ? pickLiveSession(games, now) : null
     const continued = session ? continueDefaults(session, user.id) : null
     const base = { viewerId: user.id, viewerName: me?.name ?? '나', returnTo: '/games' }

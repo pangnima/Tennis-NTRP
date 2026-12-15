@@ -70,8 +70,8 @@ export function MemberProfileHeader({ user, summary, recentForm, personalRating,
                             <UserAvatar size="lg" name={user.name} nickname={user.nickname} image={user.profileImage} userId={user.id} />
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <h1 className="text-h1 font-bold">{user.name}</h1>
-                                    <span className="text-body2 text-foreground">({user.nickname})</span>
+                                    {/* 이름은 서버가 만든 「닉네임(김*수)」(나는 실명) — 닉네임을 따로 다시 적지 않는다 */}
+                                    <h1 className="text-h1 font-bold break-keep wrap-anywhere">{user.name}</h1>
                                     {user.deletedAt && <DeletedBadge />}
                                 </div>
                                 {/* 탈퇴자는 성별·주력손이 익명화되어 null이다 — 기본값('남 · 오른손')을 거짓으로 그리지 않는다(F-pre-8) */}

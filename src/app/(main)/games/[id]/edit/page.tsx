@@ -22,11 +22,11 @@ export default async function EditGamePage({ params }: Props) {
     if (!user) redirect('/login')
 
     const { id } = await params
-    const game = await fetchGameById(id)
+    const game = await fetchGameById(id, user.id)
     if (!game) notFound()
     if (game.matchId) redirect(`/matches/${game.matchId}`)
 
-    const myGames = await fetchUserGames(user.id)
+    const myGames = await fetchUserGames(user.id, user.id)
     if (!canEditGame(game, user.id)) redirect('/games')
 
     return (

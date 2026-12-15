@@ -17,7 +17,7 @@ type Props = {
 
 export function RivalRow({ rival, userMap, today }: Props) {
     const user = rival.opponentUserId ? userMap.get(rival.opponentUserId) : undefined
-    const name = user?.nickname ?? user?.name ?? rival.opponentName ?? '?'
+    const name = user?.name ?? rival.opponentName ?? '?'   // user.name = 서버가 만든 「닉네임(김*수)」
     const initial = name.slice(0, 1)
     // 통계 비공개 회원은 티어를 그리지 않는다 — 티어가 곧 개인 NTRP의 구간이라 그리면 샌다(참가자 표 `NtrpTierCell`과 같은 규칙)
     const rung = user && !user.statsHidden ? cachedRung(effectiveNtrp(user), user.personalStep) : null

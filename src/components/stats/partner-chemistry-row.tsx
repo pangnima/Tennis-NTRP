@@ -24,7 +24,7 @@ const TREND_GLYPH: Record<PartnerChemistry['trend'], { mark: string; cls: string
 export function PartnerChemistryRow({ partner, userMap }: Props) {
     const isExternal = partner.partnerId.startsWith('name:')
     const user = isExternal ? undefined : userMap.get(partner.partnerId)
-    const name = user?.nickname ?? user?.name ?? partner.partnerName ?? partner.partnerId.replace(/^name:/, '')
+    const name = user?.name ?? partner.partnerName ?? partner.partnerId.replace(/^name:/, '')
     const showStreak = partner.streakType === 'W' && partner.currentStreak >= 2
     const trend = TREND_GLYPH[partner.trend]
 

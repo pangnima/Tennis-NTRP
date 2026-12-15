@@ -22,21 +22,30 @@ import { cn } from '@/lib/utils'
 const DOUBLES_COLS = '@4xl:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,8rem)_1.75rem_minmax(0,8rem)_7rem_minmax(0,8rem)_1.75rem_minmax(0,8rem)_minmax(0,1fr)_7rem]'
 const SINGLES_COLS = '@4xl:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,10rem)_7rem_minmax(0,10rem)_minmax(0,1fr)_7rem]'
 /**
- * **읽기 전용 보드**(확정된 매칭·비참가자·초대 화면)의 열 — `게임 │ 팀 1(오른쪽 정렬) │ 스코어 │ 팀 2 │ (게임 칸과 같은 폭의 빈 칸)`.
- * 양끝이 같은 폭이라 스코어가 표의 한가운데에 서고 두 팀이 마주 본다. 고치는 보드는 보기 줄과 편집 줄이 한 표에 섞여
- * 열이 같아야 하므로 위의 편집용 열을 그대로 쓴다.
+ * **읽기 전용 보드**(확정된 매칭·비참가자·초대 화면)의 열 — 양끝(게임 칸 · 빈 칸)이 같은 폭이라 스코어가 표의 한가운데에 선다.
+ *   · 복식: 고치는 보드와 **같은 자리 칸**(포핸드 │ 빈 ⇄ │ 백핸드) — 열 제목이 누가 포·백인지 말한다(12-15 피드백: 「팀 1」
+ *     한 덩어리로는 두 이름 중 누가 포인지 알 수 없었다). 끝의 행동 칸만 게임 칸과 같은 3.5rem
+ *   · 단식: `게임 │ 팀 1(오른쪽 정렬) │ 스코어 │ 팀 2 │` — 자리가 하나라 팀을 한 덩어리로
  */
+const VIEW_DOUBLES_COLS = '@4xl:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,8rem)_1.75rem_minmax(0,8rem)_7rem_minmax(0,8rem)_1.75rem_minmax(0,8rem)_minmax(0,1fr)_3.5rem]'
 const VIEW_COLS = '@4xl:grid-cols-[3.5rem_minmax(0,1fr)_7rem_minmax(0,1fr)_3.5rem]'
 /** 스코어 칸 제목은 가운데 — 콜론이 칸 한가운데에 서므로 */
 const SCORE_HEAD = { label: '스코어', className: 'text-center' }
 
+/** 줄의 열 — 표 머리(`boardHead`)와 줄(`BoardRow`)이 같은 표를 읽는다 */
+function rowCols(doubles: boolean, readOnly: boolean): string {
+    if (readOnly) return doubles ? VIEW_DOUBLES_COLS : VIEW_COLS
+    return doubles ? DOUBLES_COLS : SINGLES_COLS
+}
+
 export function boardHead(doubles: boolean, readOnly = false) {
-    if (readOnly) return { cols: VIEW_COLS, labels: ['게임', { label: '팀 1', className: 'text-right' }, SCORE_HEAD, '팀 2', ''] }
+    const cols = rowCols(doubles, readOnly)
+    if (readOnly && !doubles) return { cols, labels: ['게임', { label: '팀 1', className: 'text-right' }, SCORE_HEAD, '팀 2', ''] }
     // 열 제목도 이름과 같은 정렬 — 포핸드 오른쪽 · 백핸드 왼쪽(같은 팀이 붙는다). 양끝의 여백 칸은 빈 제목
     const right = (label: string) => ({ label, className: 'text-right' })
     return doubles
-        ? { cols: DOUBLES_COLS, labels: ['게임', '', right('포핸드'), '', '백핸드', SCORE_HEAD, right('포핸드'), '', '백핸드', '', ''] }
-        : { cols: SINGLES_COLS, labels: ['게임', '', right('선수'), SCORE_HEAD, '선수', '', ''] }
+        ? { cols, labels: ['게임', '', right('포핸드'), '', '백핸드', SCORE_HEAD, right('포핸드'), '', '백핸드', '', ''] }
+        : { cols, labels: ['게임', '', right('선수'), SCORE_HEAD, '선수', '', ''] }
 }
 
 /** 줄이 읽는 보드의 부분 — 매칭 보드(`useMatchBoard`)와 직접 기록 폼(`useGameForm`)이 같은 줄을 쓴다 */
@@ -63,7 +72,7 @@ type Props = {
  * 보드의 한 줄 = 한 게임. 같은 상태를 두 모양(표·카드)으로, 두 모드(편집·보기)로 그린다 — **팀은 어느 모양에서나 좌우**다.
  *   · 표(넓은 자리): `게임 │ 포핸드 │ ⇄ │ 백핸드 │ 6 : 4 │ 포핸드 │ ⇄ │ 백핸드 │ 행동`
  *   · 카드(좁은 자리 — 모바일·직접 기록 폼): `팀 1 │ 6 : 4 │ 팀 2`(`BoardRowCard`)
- *   · 읽기 전용 보드의 표: `게임 │ 남자08 · 여자01 │ 6 : 4 │ 김아무개 · 손님 │` — 팀을 한 덩어리로, 스코어를 한가운데에(`VIEW_COLS`)
+ *   · 읽기 전용 보드의 표: 복식은 같은 자리 칸(행동 칸 없이 — `VIEW_DOUBLES_COLS`), 단식은 `게임 │ 남자08 │ 6 : 4 │ 남자09 │`(`VIEW_COLS`) — 스코어가 한가운데
  *   · 모드는 셋(`rowMode`): 보기 / **점수**(저장된 예정 게임 — 선수는 글자, 점수 칸만 열림) / 편집. 자리와 점수가 따로 열린다
  *   · 보기 = 스코어가 저장된 게임(읽기 전용 보드는 전부) — 이긴 팀 이름은 굵게, 이긴 숫자는 승 색. 편집 = 새 줄·예정 게임·[수정] 중
  */
@@ -104,9 +113,9 @@ export function BoardRow({ row, index, board, readOnly = false, actions = null, 
                 </div>
                 <BoardRowCard row={row} pool={board.pool} label={label} view={seatsFixed} winner={winner} score={score(true)} onSlot={onSlot} onSwap={onSwap} meKey={meKey} />
             </div>
-            <div className={cn('hidden', ROW_GRID, ROW_PAD, ROW_BOX, readOnly ? VIEW_COLS : doubles ? DOUBLES_COLS : SINGLES_COLS)}>
+            <div className={cn('hidden', ROW_GRID, ROW_PAD, ROW_BOX, rowCols(doubles, readOnly))}>
                 <span className={cn(TYPO.body2Strong, 'tabular-nums')}>{label}</span>
-                {readOnly ? <>{names(1)}{score(false)}{names(2)}</> : <><span />{team(1)}{score(false)}{team(2)}<span /></>}
+                {readOnly && !doubles ? <>{names(1)}{score(false)}{names(2)}</> : <><span />{team(1)}{score(false)}{team(2)}<span /></>}
                 {actions && <div className="justify-self-end">{actions}</div>}
             </div>
             {view && row.memo && (

@@ -204,3 +204,79 @@ describe('summarizeLineup — 손으로 고친 뒤 다시 세기', () => {
         expect(resting).toEqual([['b']])
     })
 })
+
+// 포/백(12-15 피드백 · 오너 결정) — 팀 배열의 순서가 곧 자리다: [포(듀스), 백(애드)]
+const seats = (g: LineupGame) => `${g.team1.map((x) => x.key).join('-')}/${g.team2.map((x) => x.key).join('-')}`
+const pairOf = (team: LineupPlayer[]) => team.map((x) => x.key).sort().join('|')
+
+/** 같은 짝이 다시 만나면 지난번과 반대 자리인지 — 어긋난 게임 번호를 돌려준다 */
+function sideRepeats(games: LineupGame[]): string[] {
+    const lastFore = new Map<string, string>()
+    const broken: string[] = []
+    games.forEach((g, i) => {
+        for (const team of [g.team1, g.team2]) {
+            const last = lastFore.get(pairOf(team))
+            if (last && last === team[0].key) broken.push(`${i + 1}게임 ${pairOf(team)}`)
+            lastFore.set(pairOf(team), team[0].key)
+        }
+    })
+    return broken
+}
+
+describe('buildLineup — 남복 4명: 모든 짝을 한 번씩, 남는 게임은 실력 균형', () => {
+    const FOUR = [p('a', 'male', 4.0), p('b', 'male', 3.5), p('c', 'male', 2.5), p('d', 'male', 2.0)]
+    for (const seed of [1, 2, 3]) {
+        it(`시드 ${seed} — 앞 3게임의 짝 6개가 모두 다르고, 4게임은 팀 NTRP 차가 가장 작은 조합(ad/bc), 다시 만난 짝은 포/백 반대`, () => {
+            const { games } = buildLineup(FOUR, { matchType: 'men_doubles', games: 4, seed })
+            const firstThree = games.slice(0, 3).flatMap((g) => [pairOf(g.team1), pairOf(g.team2)])
+            expect(new Set(firstThree).size).toBe(6)
+            expect([pairOf(games[3].team1), pairOf(games[3].team2)].sort()).toEqual(['a|d', 'b|c'])
+            expect(sideRepeats(games)).toEqual([])
+        })
+    }
+})
+
+describe('buildLineup — 혼복 4명(남 2·여 2): 같은 짝으로 두 게임(여자 포 → 남자 포) 뒤 짝 바꾸기', () => {
+    // 조합 둘: m1·w1 vs m2·w2 (7.0 vs 5.0) / m1·w2 vs m2·w1 (6.0 vs 6.0) — 뒤의 것이 실력 균형이라 먼저
+    const MIX = [p('m1', 'male', 4.0), p('m2', 'male', 3.0), p('w1', 'female', 3.0), p('w2', 'female', 2.0)]
+    const build = (games: number, seed = 1) => buildLineup(MIX, { matchType: 'mixed_doubles', games, seed })
+
+    it('4게임 = A(여 포) · A(남 포) · B(여 포) · B(남 포), A = 팀 NTRP 차가 작은 조합', () => {
+        expect(build(4).games.map(seats)).toEqual(['w2-m1/w1-m2', 'm1-w2/m2-w1', 'w1-m1/w2-m2', 'm1-w1/m2-w2'])
+    })
+    it('3게임이면 앞의 셋, 6게임이면 다섯째부터 A(여 포)로 다시', () => {
+        expect(build(3).games.map(seats)).toEqual(['w2-m1/w1-m2', 'm1-w2/m2-w1', 'w1-m1/w2-m2'])
+        expect(build(6).games.map(seats).slice(4)).toEqual(['w2-m1/w1-m2', 'm1-w2/m2-w1'])
+    })
+    it('시드와 무관하다 — 조합이 둘뿐이고 순서가 정해져 있다', () => {
+        expect(build(4, 7).games.map(seats)).toEqual(build(4, 1).games.map(seats))
+    })
+    it('모두가 매 게임 뛰고 경고가 없다', () => {
+        const result = build(4)
+        expect(result.playCounts).toEqual({ m1: 4, m2: 4, w1: 4, w2: 4 })
+        expect(result.warnings).toEqual([])
+    })
+})
+
+describe('buildLineup — 그 밖의 복식의 포/백', () => {
+    it('혼복 6명(남 3·여 3): 처음 만난 짝은 여자 포, 다시 만난 짝은 지난번과 반대', () => {
+        const SIX_MIX = [p('m1', 'male', 4.0), p('m2', 'male', 3.5), p('m3', 'male', 3.0), p('w1', 'female', 3.5), p('w2', 'female', 3.0), p('w3', 'female', 2.5)]
+        for (const seed of [1, 2, 3, 4, 5]) {
+            const { games } = buildLineup(SIX_MIX, { matchType: 'mixed_doubles', games: 9, seed })
+            const met = new Set<string>()
+            for (const g of games) {
+                for (const team of [g.team1, g.team2]) {
+                    const mixed = team.some((x) => x.gender === 'male') && team.some((x) => x.gender === 'female')
+                    if (mixed && !met.has(pairOf(team))) expect(team[0].gender, `시드 ${seed} ${pairOf(team)}`).toBe('female')
+                    met.add(pairOf(team))
+                }
+            }
+            expect(sideRepeats(games), `시드 ${seed}`).toEqual([])
+        }
+    })
+    it('남복 6명 12게임 — 다시 만난 짝은 언제나 지난번과 반대 자리', () => {
+        for (const seed of [1, 2, 3, 4, 5]) {
+            expect(sideRepeats(buildLineup(SIX, { matchType: 'men_doubles', games: 12, seed }).games), `시드 ${seed}`).toEqual([])
+        }
+    })
+})

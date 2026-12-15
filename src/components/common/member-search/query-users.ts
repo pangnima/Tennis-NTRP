@@ -1,4 +1,5 @@
 import type { createClient } from '@/lib/supabase/client'
+import { memberLabel } from '@/lib/profile/mask-name'
 import type { OpponentCandidate } from '@/lib/queries/users'
 import {
     USER_SEARCH_LIMIT, buildUserSearchPattern, rankUserSearchResults, splitOverflow,
@@ -47,5 +48,7 @@ export async function queryUsers(supabase: BrowserClient, rawQuery: string, self
         dominantHand: u.dominant_hand === 'right' || u.dominant_hand === 'left' ? u.dominant_hand : undefined,
     }))
     const { items, hasMore } = splitOverflow(rows, USER_SEARCH_LIMIT)
-    return { results: rankUserSearchResults(items, rawQuery), hasMore, error: null }
+    // 순서는 실명·닉네임으로 정하고(「김」을 치면 김씨가 먼저), 화면에는 「닉네임(김*수)」만 싣는다(12-15 밤 — 화면만. 조회는 브라우저라 응답에는 남는다)
+    const results = rankUserSearchResults(items, rawQuery).map((c) => ({ ...c, name: memberLabel({ name: c.name, nickname: c.nickname }) }))
+    return { results, hasMore, error: null }
 }

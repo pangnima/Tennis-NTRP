@@ -21,6 +21,8 @@ export type PoolPlayer = {
     hand?: 'right' | 'left'
     gender?: 'male' | 'female'
     isMember: boolean
+    /** 탈퇴한 회원 — 게임에 남은 좌석(이름은 가린 스냅샷). 보기 모드에서 이름 옆에 탈퇴 배지 */
+    deleted?: boolean
 }
 
 export type ScorePair = { t1: string; t2: string }
@@ -70,7 +72,7 @@ export function fromGames(games: Game[], members: PoolPlayer[], matchType: Match
             const key = p.userId ?? guestKey(p.name)
             if (!seen.has(key)) {
                 seen.add(key)
-                pool.push({ key, userId: p.userId, name: p.name, ntrp: p.ntrp, hand: p.hand, gender: p.gender, isMember: !!p.userId })
+                pool.push({ key, userId: p.userId, name: p.name, ntrp: p.ntrp, hand: p.hand, gender: p.gender, isMember: !!p.userId, ...(p.deleted ? { deleted: true } : {}) })
             }
             const index = (p.team - 1) * (size / 2) + (p.slot - 1)
             if (index < size) slots[index] = key
@@ -85,11 +87,19 @@ export function fromGames(games: Game[], members: PoolPlayer[], matchType: Match
     return { pool, rows }
 }
 
+/** 첫 그림의 새 줄 key — 서버와 브라우저가 같은 글자를 그려야 한다(hydration, 12-15 `/record`) */
+export const FIRST_ROW_KEY = 'new-first'
+
 let seq = 0
-/** 새 줄 — 자리도 스코어도 비어 있다 */
-export function emptyRow(size: number, slots: (string | null)[] = Array(size).fill(null)): BoardRow {
+/**
+ * 새 줄 — 자리도 스코어도 비어 있다.
+ * key는 순번(`new-1`…) — 사용자가 더한 줄(브라우저에서만 생긴다)용이다. **서버도 그리는 첫 줄은 `FIRST_ROW_KEY`를 넘긴다**
+ * (예전 `Date.now()` key는 서버·브라우저가 달라 hydration이 어긋났다). 순번은 `new-first`와 겹치지 않는다.
+ */
+export function emptyRow(size: number, slots: (string | null)[] = Array(size).fill(null), key?: string): BoardRow {
+    if (key) return { key, slots, score: { ...EMPTY_PAIR } }
     seq += 1
-    return { key: `new-${Date.now().toString(36)}-${seq}`, slots, score: { ...EMPTY_PAIR } }
+    return { key: `new-${seq}`, slots, score: { ...EMPTY_PAIR } }
 }
 
 /** 자리를 바꾼다 — 같은 게임의 다른 자리에 있던 사람을 고르면 두 자리를 맞바꾼다 */
@@ -228,16 +238,26 @@ export type SavedRef = { id: string; version: string }
 /**
  * 저장 성공을 반영한다 — 저장한 줄(`keys`, upsert 순서)은 서버가 돌려준 id·version을 받고 기준도 그 값이 된다,
  * 지운 게임은 기준에서 빠진다. **저장하지 않은 다른 줄은 손대지 않는다**(게임별 저장).
+ *
+ * **새 줄이 게임이 되면 저장 안 된 새 줄들 위로 옮긴다**(마지막 저장된 줄 바로 다음 — 12-15 E2E M2d): 새 줄 셋 가운데 셋째만 저장하면
+ * 화면은 「3게임」인데 새로 그리면 게임은 `created_at` 순이라 「1게임」이 되어 번호가 달라졌다. 새로 그린 순서와 같게 미리 맞춘다.
  */
 export function applySaved(state: BoardState, keys: string[], saved: SavedRef[], deletes: string[] = []): BoardState {
     const refs = new Map(keys.flatMap((k, i) => (saved[i] ? [[k, saved[i]] as const] : [])))
     const savedIds = new Set([...refs.values()].map((s) => s.id))
-    const rows = state.rows.flatMap((r): BoardRow[] => {
+    const born: BoardRow[] = []
+    const rest: BoardRow[] = []
+    for (const r of state.rows) {
         const ref = refs.get(r.key)
-        if (ref) return [{ ...r, id: ref.id, version: ref.version }]
+        if (ref) (r.id ? rest : born).push({ ...r, id: ref.id, version: ref.version })
         // 새로 그린 목록이 먼저 도착해 같은 게임이 끝에 붙어 있으면 뺀다(저장한 줄이 그 게임이다)
-        return r.id && savedIds.has(r.id) ? [] : [r]
+        else if (!(r.id && savedIds.has(r.id))) rest.push(r)
+    }
+    let after = 0
+    rest.forEach((r, i) => {
+        if (r.id) after = i + 1
     })
+    const rows = [...rest.slice(0, after), ...born, ...rest.slice(after)]
     const gone = new Set([...deletes, ...savedIds])
     const loaded = [...state.loaded.filter((r) => !r.id || !gone.has(r.id)), ...rows.filter((r) => refs.has(r.key))]
     return { loaded, rows }

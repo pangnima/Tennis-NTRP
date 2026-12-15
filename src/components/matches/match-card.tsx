@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Lock } from 'lucide-react'
 
 import { ROW_BOX, ROW_GRID, ROW_PAD } from '@/components/common/data-list'
+import { MemberLabelText } from '@/components/common/member-label-text'
 import { MatchStatusChips } from '@/components/matches/match-status-chips'
 import { PrivateMatchLink } from '@/components/matches/private-match-link'
 import { getMatchTypeBadgeClass, MATCH_TYPE_LABELS } from '@/lib/design/match-type-style'
@@ -12,7 +13,6 @@ import { formatDayWithWeekday } from '@/lib/format'
 import { formatCourt } from '@/lib/matches/court'
 import { formatHeadcount, formatPerPerson } from '@/lib/matches/fee'
 import { displayMatchTitle } from '@/lib/matches/title'
-import { hostLabel } from '@/lib/profile/mask-name'
 import { formatMatchHours } from '@/lib/matches/when'
 import type { MatchListItem } from '@/lib/queries/matches'
 import { cn } from '@/lib/utils'
@@ -23,7 +23,7 @@ import { cn } from '@/lib/utils'
  * 표가 막 시작되는 폭(컨테이너 896~1100px)에서는 고정 열이 제목을 70px까지 눌렀다 — 제목은 최소 9rem, 경기장이 6rem까지 양보한다(12-11).
  * 호스트는 「닉네임(김*수)」라 6.5rem~9.5rem — 좁으면 **닉네임만** 말줄임하고 가린 이름은 늘 다 보인다(최대값이 고정이라 행마다 같은 폭이다).
  */
-export const MATCH_COLS = '@4xl:grid-cols-[3.25rem_5.5rem_6.5rem_minmax(9rem,1fr)_minmax(6rem,10.5rem)_minmax(6.5rem,9.5rem)_5.5rem_4rem]'
+export const MATCH_COLS = '@4xl:grid-cols-[3.25rem_5.5rem_6.5rem_minmax(13rem,1fr)_minmax(6rem,8rem)_minmax(6.5rem,8rem)_5.5rem_4rem]'
 export const MATCH_HEAD = { cols: MATCH_COLS, labels: ['종목', '날짜', '시간', '제목', '경기장', '호스트', '1인당', '참가'] } as const
 
 /** 카드 모드 전용 장식 — 표 모드에는 걸리지 않는다(그릇인 DataList가 테두리와 구분선을 맡는다) */
@@ -66,13 +66,13 @@ export function MatchCard({ match, showJoined = true, preview = false }: Props) 
                 <span className={WHEN}>{formatDayWithWeekday(match.playedAt)}</span>
                 <span className={WHEN}>{formatMatchHours(match.playedTime, match.durationMinutes) || '시간 미정'}</span>
             </div>
-            {/* 표에서도 줄바꿈을 허용한다 — nowrap이면 칩은 줄지 않고 제목만 줄어 1280px에서 제목이 한 글자 폭(23px)으로 세로로 섰다(12-11).
-                짧은 제목은 칩과 한 줄, 긴 제목은 칸 폭을 다 쓰고 칩이 아랫줄로 */}
-            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                <span className={cn(TYPO.body2Strong, 'flex min-w-0 items-center gap-1.5')}>
+            {/* 표에서는 **한 줄**(12-15 — 행 높이 56px을 지킨다): 칩은 줄지 않고 제목이 말줄임. 제목 칸은 최소 4rem을 지켜
+                한 글자 폭으로 서지 않는다(12-11의 23px). 카드에서는 줄바꿈 — 긴 제목은 칸 폭을 다 쓰고 칩이 아랫줄로 */}
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 @4xl:flex-nowrap">
+                <span className={cn(TYPO.body2Strong, 'flex min-w-0 items-center gap-1.5 @4xl:min-w-16')}>
                     {!match.isListed && <><Lock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="sr-only">비공개</span></>}
                     {/* 방 제목은 40자 제한이라 말줄임 없이 다 보인다(길면 칸 안에서 줄바꿈 — 오너 결정 11-26). 공백 없는 제목도 칸 끝에서 꺾는다(RS-1) */}
-                    <span className="min-w-0 break-keep wrap-anywhere">{title}</span>
+                    <span className="min-w-0 break-keep wrap-anywhere @4xl:truncate">{title}</span>
                 </span>
                 <MatchStatusChips match={match} showJoined={showJoined} />
             </div>
@@ -81,9 +81,7 @@ export function MatchCard({ match, showJoined = true, preview = false }: Props) 
                 {/* 카드의 「호스트」는 열 제목 대신인 이름표(모든 줄) */}
                 <span className={cn(TYPO.body2, 'flex min-w-0')}>
                     <span className={cn(CARD_LABEL, 'shrink-0 whitespace-pre font-normal')}>호스트 </span>
-                    {match.hostNickname
-                        ? <><span className="min-w-0 truncate">{match.hostNickname}</span><span className="shrink-0">({match.hostName})</span></>
-                        : <span className="min-w-0 truncate">{match.hostName}</span>}
+                    <MemberLabelText label={match.hostName} />
                 </span>
                 <span className={cn(TYPO.body2, 'shrink-0 tabular-nums')}><span className={CARD_LABEL}>· 1인당 </span>{formatPerPerson(match)}</span>
                 <span className={cn(TYPO.body2, 'shrink-0 tabular-nums')}><span className={CARD_LABEL}>· 참가 </span>{formatHeadcount(match.memberCount, match.capacity)}</span>
@@ -94,6 +92,6 @@ export function MatchCard({ match, showJoined = true, preview = false }: Props) 
     if (preview) return <div className={className}>{body}</div>
     const passwordEntry = !match.isListed && !match.joined && !match.confirmedAt && !match.closedAt
     return passwordEntry
-        ? <PrivateMatchLink matchId={match.id} hostId={match.hostNickname ? match.hostId : undefined} hostName={hostLabel(match.hostNickname, match.hostName)} title={title} className={className}>{body}</PrivateMatchLink>
+        ? <PrivateMatchLink matchId={match.id} hostId={match.hostActive ? match.hostId : undefined} hostName={match.hostName} title={title} className={className}>{body}</PrivateMatchLink>
         : <Link href={`/matches/${match.id}`} className={className}>{body}</Link>
 }

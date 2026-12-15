@@ -22,7 +22,7 @@ import type { TennisMatch } from '@/types'
  */
 export async function RecordLiveMatch({ match, viewerId }: { match: TennisMatch; viewerId: string }) {
     const [members, guests, games] = await Promise.all([
-        fetchMatchMembers(match.id), fetchMatchGuests(match.id), fetchMatchGames(match.id, false),
+        fetchMatchMembers(match.id, viewerId), fetchMatchGuests(match.id, viewerId), fetchMatchGames(match.id, false, viewerId),
     ])
     return (
         <PageContainer>

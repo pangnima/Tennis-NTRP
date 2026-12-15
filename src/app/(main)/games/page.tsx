@@ -55,7 +55,7 @@ export default async function GamesPage({ searchParams }: Props) {
     const params = await searchParams
     const filter = parseGameFilter(params)
     const shown = parseShown(params.n)
-    const all = await fetchUserGames(user.id)
+    const all = await fetchUserGames(user.id, user.id)
     const matchIds = [...new Set(all.flatMap((g) => (g.matchId ? [g.matchId] : [])))]
     const [matches, edits, headcounts] = await Promise.all([fetchMatchesByIds(matchIds), fetchGameEdits(user.id, matchIds), fetchMatchHeadcounts(matchIds)])
     const hosted = new Set([...matches.values()].filter((m) => m.hostId === user.id).map((m) => m.id))

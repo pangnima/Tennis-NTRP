@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import { BrandLogo } from '@/components/common/brand-logo'
 import { PhotoBackdrop } from '@/components/common/photo-backdrop'
+import { PushSyncedReset } from '@/components/pwa/push-synced-reset'
 import { TYPO } from '@/lib/design/tokens'
 import type { PhotoSlot } from '@/lib/photos'
 import { cn } from '@/lib/utils'
@@ -28,11 +29,13 @@ const WIDTH = { sm: 'max-w-sm', md: 'max-w-md' } as const
  * 좁은 화면: 폼 위에 낮은 사진 띠 + 로고, 긴 폼이면 띠도 함께 올라간다.
  * 스크롤 그릇과 가운데 정렬 그릇을 나눈다(RS-3), 스크롤 그릇은 `relative`(sr-only가 문서를 늘리지 않게 — H15).
  * 사진은 먼저 받지 않는다(`preload` 없음 — 폼 화면의 주인은 폼이고, 넓은 화면과 좁은 화면이 다른 크기를 골라 미리 받은 것이 버려졌다).
+ * 열리면 이 탭의 알림 구독 맞춤 표시를 지운다(`PushSyncedReset` — 다음 로그인에서 다시 맞춘다).
  * 색은 레이아웃이 다크로 고정한다. 스크림 값은 `lib/photos.ts`의 실측을 따른다.
  */
 export function AuthShell({ photo, caption, position, width = 'sm', children }: Props) {
     return (
         <div className="relative h-full overflow-y-auto">
+            <PushSyncedReset />
             <div className="mx-auto grid min-h-full w-full lg:max-w-5xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16 lg:px-6">
                 <div className="sticky top-0 hidden h-dvh py-3 lg:block">
                     <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl p-8">

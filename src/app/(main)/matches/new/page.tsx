@@ -18,7 +18,7 @@ export default async function NewMatchPage() {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) redirect('/login')
 
-    const games = await fetchUserGames(user.id)
+    const games = await fetchUserGames(user.id, user.id)
     const d = recordDefaults(games)
     // 기본 일시는 다음 정각 — 직접 기록의 기본값(오늘 현재 시)을 쓰면 만들자마자 이미 시작한 매칭이 된다
     const start = nextMatchStart()

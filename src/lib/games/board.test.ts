@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Game } from '@/types'
 
 import {
-    applyLineup, applySaved, diffBoard, emptyRow, fromGames, guestKey, isPlanned, isRowDirty, rowMode, rowUpsert, rowWinner, setScore, setSlot, setWinner, swapTeam,
+    FIRST_ROW_KEY, applyLineup, applySaved, diffBoard, emptyRow, fromGames, guestKey, isPlanned, isRowDirty, rowMode, rowUpsert, rowWinner, setScore, setSlot, setWinner, swapTeam,
     syncBoard, validateBoard, validateRow, type PoolPlayer,
 } from './board'
 import type { LineupPlayer } from './lineup'
@@ -167,6 +167,27 @@ describe('게임별 저장 — 줄 하나만 저장해도 다른 줄의 입력�
         const next = applySaved({ loaded: [base.rows[0], arrived], rows: [base.rows[0], fresh, arrived] }, [fresh.key], [{ id: 'g3', version: 'v3' }], ['g2'])
         expect(next.rows.map((r) => r.key)).toEqual(['g1', fresh.key])
         expect(next.loaded.map((r) => r.id)).toEqual(['g1', 'g3'])
+    })
+
+    it('applySaved — 새 줄 하나만 저장하면 저장 안 된 새 줄들 위(마지막 저장된 줄 다음)로 옮긴다(새로 그린 순서와 같게)', () => {
+        const n1 = emptyRow(4, ['a', 'b', 'c', 'e'])
+        const n2 = emptyRow(4, ['a', 'c', 'b', 'e'])
+        const n3 = { ...emptyRow(4, ['a', 'd', 'b', 'e']), score: { t1: '6', t2: '2' } }
+        const next = applySaved({ loaded: base.rows, rows: [...base.rows, n1, n2, n3] }, [n3.key], [{ id: 'g9', version: 'v9' }])
+        expect(next.rows.map((r) => r.key)).toEqual(['g1', 'g2', n3.key, n1.key, n2.key])
+        // 둘을 한꺼번에 저장하면 둘의 순서는 그대로
+        const both = applySaved({ loaded: base.rows, rows: [...base.rows, n1, n2, n3] }, [n1.key, n3.key], [{ id: 'g8', version: 'v8' }, { id: 'g9', version: 'v9' }])
+        expect(both.rows.map((r) => r.key)).toEqual(['g1', 'g2', n1.key, n3.key, n2.key])
+        // 저장된 줄이 하나도 없으면 맨 위로
+        const first = applySaved({ loaded: [], rows: [n1, n2] }, [n2.key], [{ id: 'g1', version: 'v1' }])
+        expect(first.rows.map((r) => r.key)).toEqual([n2.key, n1.key])
+    })
+
+    it('emptyRow — 첫 그림의 줄은 고정 key(hydration), 더한 줄은 순번이라 서로 겹치지 않는다', () => {
+        expect(emptyRow(2, undefined, FIRST_ROW_KEY).key).toBe(FIRST_ROW_KEY)
+        const keys = [emptyRow(2).key, emptyRow(2).key, emptyRow(4).key]
+        expect(new Set([...keys, FIRST_ROW_KEY]).size).toBe(4)
+        expect(keys.every((k) => /^new-\d+$/.test(k))).toBe(true)
     })
 
     it('syncBoard — 깨끗한 줄은 서버 값, 고치던 줄은 그대로, 새 게임은 끝에, 내가 뺀 게임은 다시 넣지 않는다', () => {

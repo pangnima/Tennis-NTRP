@@ -45,7 +45,7 @@ export const GAME_ERROR_MESSAGES: ReadonlyArray<ErrorMapEntry> = [
     ['match_type_locked', '게임이 있는 매칭은 종목을 바꿀 수 없습니다.'],
     ['application_not_found', '이미 처리된 신청입니다.'],
     ['match_public', '공개 매칭에는 비밀번호가 없습니다.'],
-    ['rate_limited', '시도가 너무 많습니다. 10분 뒤에 다시 시도해 주세요.'],
+    ['rate_limited', '시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.'],
     // 매칭 명단의 비회원(0108)
     ['guest_name_taken', '같은 이름의 비회원이 이미 참가자에 있습니다.'],
     ['not_guest_owner', '호스트와 이 비회원을 넣은 사람만 뺄 수 있습니다.'],
@@ -93,6 +93,8 @@ export const GAME_ERROR_MESSAGES: ReadonlyArray<ErrorMapEntry> = [
     ['message_not_allowed', '이 회원에게는 쪽지를 보낼 수 없습니다.'],
     ['message_disabled_self', '「쪽지 받기」를 꺼 두어 쪽지를 보낼 수 없습니다. 내 정보에서 켜 주세요.'],
     ['message_awaiting_reply', '답장을 받기 전에는 세 통까지 보낼 수 있습니다.'],
+    // 하루 새 상대 10명(0136 — 10분 30통은 그대로 rate_limited)
+    ['message_daily_limit', '오늘은 새로운 상대에게 더 보낼 수 없습니다(하루 10명). 내일 다시 보내 주세요.'],
     ['report_target_not_found', '이미 지워졌거나 볼 수 없는 글입니다.'],
     ['cannot_report_self', '내가 쓴 글은 신고할 수 없습니다.'],
     ['invalid_report_reason', '신고 사유를 골라 주세요.'],

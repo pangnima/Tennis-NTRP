@@ -2,7 +2,7 @@ import 'server-only'
 
 import { parseCategory, type PostCategory } from '@/lib/community/categories'
 import { PINNED_NOTICES, titlePattern, type PostAuthor, type PostComment, type PostDetail, type PostListItem } from '@/lib/community/post'
-import { hostLabel, maskName } from '@/lib/profile/mask-name'
+import { memberLabel } from '@/lib/profile/mask-name'
 import { createClient } from '@/lib/supabase/server'
 
 const AUTHOR = 'id, name, nickname, profile_image, deleted_at, message_policy'
@@ -18,15 +18,15 @@ type PostRow = {
 
 /**
  * 쓴 사람 — 게시판은 함께 친 적 없는 사람도 보는 자리라 실명을 가려 「닉네임(김*수)」로 만든다(매칭 리스트의 호스트 표기와 같다).
- * 가리는 곳은 여기(서버) — 실명은 클라이언트로 넘어가지 않는다. 탈퇴한 회원은 익명화된 이름 그대로다.
+ * 가리는 곳은 여기(서버) — 실명은 클라이언트로 넘어가지 않는다. 탈퇴한 회원은 익명화된 이름 그대로다. 내 글·댓글은 실명(12-15 밤 — 나에게는 전체 이름).
  */
-export function toPostAuthor(row: AuthorRow): PostAuthor | null {
+export function toPostAuthor(row: AuthorRow, viewerId: string): PostAuthor | null {
     if (!row) return null
     const deleted = row.deleted_at != null
     const nickname = deleted ? '' : (row.nickname ?? '')
     return {
         id: row.id,
-        label: deleted ? row.name : hostLabel(nickname, maskName(row.name)),
+        label: memberLabel({ name: row.name, nickname, deleted }, { self: row.id === viewerId }),
         nickname,
         profileImage: row.profile_image ?? undefined,
         deleted,
@@ -43,7 +43,7 @@ function toPostItem(row: PostRow, viewerId: string): PostListItem {
         matchId: row.match_id,
         commentCount: row.comment_count,
         hidden: row.hidden_at != null,
-        author: toPostAuthor(row.author),
+        author: toPostAuthor(row.author, viewerId),
         mine: row.author?.id === viewerId,
         createdAt: row.created_at,
         updatedAt: row.updated_at,
@@ -97,7 +97,7 @@ export async function fetchPost(viewerId: string, postId: string): Promise<PostD
 }
 
 /** 댓글 — 최근 `limit`개를 오래된 순으로 + 전체 수. 글을 읽을 수 없으면 RLS가 0행을 준다 */
-export async function fetchPostComments(postId: string, limit: number): Promise<{ comments: PostComment[]; total: number }> {
+export async function fetchPostComments(postId: string, limit: number, viewerId: string): Promise<{ comments: PostComment[]; total: number }> {
     const supabase = await createClient()
     const { data, count } = await supabase
         .from('post_comments')
@@ -107,7 +107,7 @@ export async function fetchPostComments(postId: string, limit: number): Promise<
         .limit(limit)
     const comments = (data ?? []).map((row): PostComment => ({
         id: row.id, body: row.body, hidden: row.hidden_at != null,
-        author: toPostAuthor(row.author as AuthorRow), createdAt: row.created_at,
+        author: toPostAuthor(row.author as AuthorRow, viewerId), createdAt: row.created_at,
     }))
     return { comments: comments.reverse(), total: count ?? comments.length }
 }

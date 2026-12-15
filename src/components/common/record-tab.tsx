@@ -82,7 +82,7 @@ export function RecordTabButton({ label, liveMatch }: { label: string; liveMatch
                         href={RECORD_NEW_PATH}
                         icon={PencilLine}
                         title="개인 기록 등록"
-                        description="매칭 없이 친 경기를 스코어로 남깁니다"
+                        description="지난 경기를 매칭 없이 기록합니다"
                         onNavigate={close}
                     />
                     <SheetItem

@@ -22,6 +22,7 @@ import { GUEST_CLAIMED_NOTICE } from '@/lib/matches/invite'
 import { defaultSettlementAmount, summarizeSettlement, type SettlementPerson } from '@/lib/matches/settlement'
 import { autoConfirmNotice, isRecruitmentClosed, matchAutoConfirmAt } from '@/lib/matches/when'
 import { NAV_LABEL } from '@/lib/nav-items'
+import { memberLabel } from '@/lib/profile/mask-name'
 import { fetchMatchComments } from '@/lib/queries/comments'
 import {
     fetchHasApplied, fetchInviteToken, fetchMatchApplicants, fetchMatchById, fetchMatchGames, fetchMatchGuests, fetchMatchMembers,
@@ -64,20 +65,22 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
 
     const isHost = match.hostId === user.id
     const [members, guests, games, host, applicants, hasApplied] = await Promise.all([
-        fetchMatchMembers(id),
-        fetchMatchGuests(id),
-        fetchMatchGames(id, !!match.confirmedAt),
+        fetchMatchMembers(id, user.id),
+        fetchMatchGuests(id, user.id),
+        fetchMatchGames(id, !!match.confirmedAt, user.id),
         fetchUserById(match.hostId),
-        isHost ? fetchMatchApplicants(id) : [],
+        isHost ? fetchMatchApplicants(id, user.id) : [],
         fetchHasApplied(id, user.id),
     ])
     const isMember = members.some((m) => m.id === user.id)
+    // 호스트의 화면 이름(12-15 밤 — 「닉네임(김*수)」, 비참가자의 머리·비밀번호 관문에도 실명을 보내지 않는다)
+    const hostName = host ? memberLabel({ name: host.name, nickname: host.nickname, deleted: !!host.deletedAt }, { self: host.id === user.id }) : ''
     const inviteToken = isHost ? await fetchInviteToken(id) : null
     const shownComments = Math.min(Math.max(Number((await searchParams).c) || COMMENTS_PAGE, COMMENTS_PAGE), 3000)
     // 초대 링크에서 비회원 자리를 내 계정으로 승계하고 돌아왔다(0130) — 명단에서 이름이 바뀐 이유를 한 줄로 알린다
     const guestClaimed = (await searchParams).notice === GUEST_CLAIMED_NOTICE && isMember
     const [commentList, settlementData, myAccount] = await Promise.all([
-        isMember ? fetchMatchComments(id, shownComments) : null,
+        isMember ? fetchMatchComments(id, shownComments, user.id) : null,
         isMember ? fetchMatchSettlement(id) : null,
         isHost ? fetchMyPayoutHint() : null,
     ])
@@ -124,7 +127,7 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
                 </Notice>
             )}
             <MatchHeadline
-                match={match} hostName={host?.name ?? ''} headcount={headcount} hideNotes={locked}
+                match={match} hostName={hostName} headcount={headcount} hideNotes={locked}
                 actions={
                     <MatchHeaderActions
                         matchId={match.id} isHost={isHost} isMember={isMember} isListed={match.isListed} confirmed={confirmed}
@@ -142,7 +145,7 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
             )}
 
             {locked ? (
-                !confirmed && <MatchPasswordGate matchId={match.id} hostName={host?.name ?? '호스트'} hostId={host && !host.deletedAt ? match.hostId : undefined} closed={closed} />
+                !confirmed && <MatchPasswordGate matchId={match.id} hostName={hostName || '호스트'} hostId={host && !host.deletedAt ? match.hostId : undefined} closed={closed} />
             ) : (
                 <>
                     {isHost && !confirmed && <MatchApplicationList matchId={match.id} applicants={applicants} full={full} />}

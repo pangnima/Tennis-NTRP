@@ -1,11 +1,13 @@
 import 'server-only'
 
 import { todayIsoKst } from '@/lib/format'
-import { maskName } from '@/lib/profile/mask-name'
+import { memberLabel } from '@/lib/profile/mask-name'
+import { gameMemberIds, labelGamePlayers } from '@/lib/games/labels'
 import { mapGameRow, mapMatchRow } from '@/lib/games/map'
 import { pickLiveMatch } from '@/lib/games/live'
 import type { OpponentCandidate } from '@/lib/queries/users'
 import { toDominantHand } from '@/lib/queries/users'
+import { fetchMemberLabels } from '@/lib/queries/member-labels'
 import { createClient } from '@/lib/supabase/server'
 import type { Game, TennisMatch } from '@/types'
 
@@ -19,11 +21,15 @@ type PersonRow = {
     stats_hidden: boolean; dominant_hand: string | null; gender: string | null; deleted_at: string | null
 }
 
-/** 사람 한 명 — 참가자 표·신청 목록·대진 선수 풀이 같은 값을 읽는다. 성별은 이름 옆 '남'/'여'와 혼복 배치에 쓴다 */
-function toPerson(u: PersonRow): OpponentCandidate & { deleted: boolean } {
+/**
+ * 사람 한 명 — 참가자 표·신청 목록·대진 선수 풀·정산 명단이 같은 값을 읽는다. 성별은 이름 옆 '남'/'여'와 혼복 배치에 쓴다.
+ * `name`은 **화면의 이름**(12-15 밤 — 남은 「닉네임(김*수)」, 나는 「닉네임(홍길동)」, 탈퇴는 「탈퇴한 회원」). 실명은 브라우저로 가지 않는다.
+ * 게임에 넣을 때 DB는 회원 이름을 `users`에서 다시 읽으므로(`insert_game_players`) 이 값이 스냅샷이 되지 않는다.
+ */
+function toPerson(u: PersonRow, viewerId: string): OpponentCandidate & { deleted: boolean } {
     return {
         id: u.id,
-        name: u.name,
+        name: memberLabel({ name: u.name, nickname: u.nickname, deleted: u.deleted_at != null }, { self: u.id === viewerId }),
         nickname: u.nickname,
         profileImage: u.profile_image ?? undefined,
         ntrp: u.ntrp ?? undefined,
@@ -63,7 +69,7 @@ export async function fetchMatchHeadcounts(ids: string[]): Promise<Map<string, n
 }
 
 /** 참가자 명단(호스트 먼저, 그다음 들어온 순) */
-export async function fetchMatchMembers(matchId: string): Promise<MatchMember[]> {
+export async function fetchMatchMembers(matchId: string, viewerId: string): Promise<MatchMember[]> {
     const supabase = await createClient()
     const { data } = await supabase
         .from('match_members')
@@ -74,7 +80,7 @@ export async function fetchMatchMembers(matchId: string): Promise<MatchMember[]>
         .flatMap((row) => {
             const u = row.users
             if (!u) return []
-            const member: MatchMember = { ...toPerson(u as PersonRow), role: row.role === 'host' ? 'host' : 'player' }
+            const member: MatchMember = { ...toPerson(u as PersonRow, viewerId), role: row.role === 'host' ? 'host' : 'player' }
             return [member]
         })
         .sort((a, b) => Number(b.role === 'host') - Number(a.role === 'host'))
@@ -92,11 +98,11 @@ export type MatchGuest = {
 }
 
 /** 명단의 비회원(들어온 순). 비공개 매칭에 참가하기 전에는 RLS가 가린다 */
-export async function fetchMatchGuests(matchId: string): Promise<MatchGuest[]> {
+export async function fetchMatchGuests(matchId: string, viewerId: string): Promise<MatchGuest[]> {
     const supabase = await createClient()
     const { data } = await supabase
         .from('match_guests')
-        .select('id, name, ntrp, gender, hand, added_by, adder:users!match_guests_added_by_fkey(name)')
+        .select('id, name, ntrp, gender, hand, added_by, adder:users!match_guests_added_by_fkey(name, nickname, deleted_at)')
         .eq('match_id', matchId)
         .order('created_at')
     return (data ?? []).map((row) => ({
@@ -106,31 +112,34 @@ export async function fetchMatchGuests(matchId: string): Promise<MatchGuest[]> {
         gender: row.gender === 'male' || row.gender === 'female' ? row.gender : undefined,
         hand: row.hand === 'right' || row.hand === 'left' ? row.hand : undefined,
         addedBy: row.added_by ?? undefined,
-        addedByName: row.adder?.name ?? undefined,
+        // 「OO 추가」의 넣은 사람 — 회원이라 라벨로(비회원 이름은 그대로)
+        addedByName: row.adder
+            ? memberLabel({ name: row.adder.name, nickname: row.adder.nickname, deleted: row.adder.deleted_at != null }, { self: row.added_by === viewerId })
+            : undefined,
     }))
 }
 
 /** 매칭 안의 게임(기록 순) — 스코어 없는 「예정」 게임도 함께(보드가 그린다) */
-export async function fetchMatchGames(matchId: string, confirmed: boolean): Promise<Game[]> {
+export async function fetchMatchGames(matchId: string, confirmed: boolean, viewerId: string): Promise<Game[]> {
     const supabase = await createClient()
     const { data } = await supabase
         .from('games')
-        .select('*, players:game_players(*), editor:users!games_updated_by_fkey(name)')
+        .select('*, players:game_players(*)')
         .eq('match_id', matchId)
         .order('created_at')
-    return (data ?? []).map((row) =>
-        mapGameRow(row, row.players, { matchConfirmed: confirmed, updatedByName: row.editor?.name ?? undefined }),
-    )
+    const games = (data ?? []).map((row) => mapGameRow(row, row.players, { matchConfirmed: confirmed }))
+    // 선수·고친 사람의 이름은 라벨로(12-15 밤) — 스냅샷 실명이 보드로 가지 않는다
+    return labelGamePlayers(games, await fetchMemberLabels(supabase, gameMemberIds(games), viewerId))
 }
 
 /**
  * memberCount = **참가 인원(회원 + 명단의 비회원, 0108)** — 정원과 견주는 수다.
  * 비공개 매칭에 참가하지 않았으면 null — 명단이 가려져 셀 수 없다(0명으로 보이면 거짓이다).
  * hosted = 내가 만든 매칭(목록의 「호스트」 칩 — 「참가 중」 대신).
- * 호스트는 **「닉네임(김*수)」**(12-11 오너 결정 — 목록은 참가하지 않은 사람도 보므로 실명을 가린다): hostNickname + hostName(= **가린 이름**). 실명은 여기서 가려
- * 클라이언트(비밀번호 팝업)로도 넘어가지 않는다. 참가한 뒤의 참가자 표는 실명 그대로다.
+ * hostName = 호스트의 **화면 이름**(「닉네임(김*수)」 — 12-11 목록 → 12-15 밤 어디서나). 실명은 여기서 가려 클라이언트(비밀번호 팝업)로도 넘어가지 않는다.
+ * hostActive = 탈퇴하지 않은 호스트(쪽지로 묻기 링크를 둘지).
  */
-export type MatchListItem = TennisMatch & { hostName: string; hostNickname: string; memberCount: number | null; joined: boolean; applied: boolean; hosted: boolean }
+export type MatchListItem = TennisMatch & { hostName: string; hostActive: boolean; memberCount: number | null; joined: boolean; applied: boolean; hosted: boolean }
 
 /** 'YYYY-MM-DD'에서 며칠 옮긴 날 */
 function shiftDay(iso: string, days: number): string {
@@ -201,8 +210,8 @@ function toMatchListItem(row: MatchListRow, viewerId: string, joined: boolean, a
     return {
         ...mapMatchRow(row),
         // 탈퇴한 호스트는 익명화된 이름(「탈퇴한 회원」) 그대로 — 가릴 실명이 없다
-        hostName: !row.host ? '' : row.host.deleted_at ? row.host.name : maskName(row.host.name),
-        hostNickname: row.host && !row.host.deleted_at ? (row.host.nickname ?? '') : '',
+        hostName: !row.host ? '' : memberLabel({ name: row.host.name, nickname: row.host.nickname, deleted: row.host.deleted_at != null }, { self: row.host_id === viewerId }),
+        hostActive: !!row.host && !row.host.deleted_at,
         memberCount: row.is_listed || joined ? (row.members[0]?.count ?? 0) + (row.guests[0]?.count ?? 0) : null,
         joined,
         applied,
@@ -232,14 +241,14 @@ export async function fetchMyOpenHostedMatches(viewerId: string): Promise<Tennis
 }
 
 /** 호스트가 보는 참가 신청 목록(신청 순). 호스트가 아니면 RLS가 본인 신청만 준다 */
-export async function fetchMatchApplicants(matchId: string): Promise<MatchApplicant[]> {
+export async function fetchMatchApplicants(matchId: string, viewerId: string): Promise<MatchApplicant[]> {
     const supabase = await createClient()
     const { data } = await supabase
         .from('match_applications')
         .select(`created_at, users(${PERSON_COLUMNS})`)
         .eq('match_id', matchId)
         .order('created_at')
-    return (data ?? []).flatMap((row) => (row.users ? [{ ...toPerson(row.users as PersonRow), appliedAt: row.created_at }] : []))
+    return (data ?? []).flatMap((row) => (row.users ? [{ ...toPerson(row.users as PersonRow, viewerId), appliedAt: row.created_at }] : []))
 }
 
 /** 내가 이 매칭에 신청해 두었나 */
