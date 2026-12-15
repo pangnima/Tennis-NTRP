@@ -9,6 +9,7 @@ import { ReportButton } from '@/components/common/report-button'
 import { MessageBubble } from '@/components/messages/message-bubble'
 import { MessageForm } from '@/components/messages/message-form'
 import { ThreadReadMarker } from '@/components/messages/thread-read-marker'
+import { ThreadList } from '@/components/messages/thread-list'
 import { BlockButton } from '@/components/profile/block-button'
 import { CARD_BASE, TYPO } from '@/lib/design/tokens'
 import { fetchMessageDraft } from '@/lib/messages/context'
@@ -24,7 +25,7 @@ export const metadata = { title: NAV_LABEL.messages }
 
 type Props = { params: Promise<{ userId: string }>; searchParams: Promise<{ post?: string; match?: string; n?: string }> }
 
-const WIDTH = 'mx-auto w-full max-w-3xl space-y-4'
+const WIDTH = 'mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 max-md:min-h-0'
 
 /** 입력 칸 자리의 안내 — 보낼 수 없는 이유를 미리 말한다(차단당했는지는 말하지 않는다 — 보내 보면 같은 한마디로 거절된다) */
 function closedReason(peer: { deleted: boolean; messageOpen: boolean }, blocked: boolean, myOpen: boolean): string | null {
@@ -37,6 +38,10 @@ function closedReason(peer: { deleted: boolean; messageOpen: boolean }, blocked:
 /**
  * 한 상대와의 쪽지 — 머리(상대 — 아바타는 통계로, 이름은 메뉴 · [차단]) → 오래된 순 쪽지 → 맨 아래 입력. 실시간이 아니다(새로 그릴 때 읽는다).
  * 열면 읽음이 된다(`ThreadReadMarker`). `?post=`·`?match=`로 넘어오면 입력 칸에 초안이 채워진다.
+ *
+ * **모바일은 대화가 화면을 채우고 입력 칸이 하단 탭 바로 위에 붙는다**(12-15) — 긴 대화에서 답장하려고 끝까지 내리지 않는다.
+ * 대화 칸이 남는 높이를 다고(`ThreadList`가 그 안에서 스크롤), 입력 칸은 그 아래에 선다. 열면 맨 아래에서 시작한다
+ * (최신 쪽지가 보이는 자리). 넓은 화면은 예전처럼 한 줄기로 흘러 내려가고 입력 칸은 대화 끝에 있다.
  */
 export default async function MessageThreadPage({ params, searchParams }: Props) {
     const supabase = await createClient()
@@ -60,7 +65,7 @@ export default async function MessageThreadPage({ params, searchParams }: Props)
     const lastReceived = [...messages].reverse().find((m) => !m.mine)
 
     return (
-        <PageContainer>
+        <PageContainer className="max-md:flex max-md:h-full max-md:flex-col">
             <div className={WIDTH}>
                 <div>{back}</div>
                 <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
@@ -80,19 +85,25 @@ export default async function MessageThreadPage({ params, searchParams }: Props)
                         <ActionButton href={`/messages/${peer.id}?n=${shown + MESSAGES_PAGE}`} scroll={false} size="sm" variant="ghost">이전 쪽지 더 보기 · 남은 {total - messages.length}통</ActionButton>
                     </div>
                 )}
-                {messages.length === 0
-                    ? <p className={cn(TYPO.body2Muted, 'py-6 text-center break-keep')}>아직 주고받은 쪽지가 없습니다.</p>
-                    : (
-                        <ul className="space-y-3">
-                            {messages.map((m) => (
-                                <MessageBubble key={m.id} message={m} actions={!m.mine && <ReportButton kind="message" targetId={m.id} />} />
-                            ))}
-                        </ul>
-                    )}
+                {/* 모바일은 대화 칸이 남는 높이를 다 쓰고 그 안에서 스크롤한다 — 입력 칸이 늘 하단 탭 바로 위에 선다 */}
+                <ThreadList lastId={messages.at(-1)?.id ?? null}>
+                    {messages.length === 0
+                        ? <p className={cn(TYPO.body2Muted, 'py-6 text-center break-keep')}>아직 주고받은 쪽지가 없습니다.</p>
+                        : (
+                            <ul className="space-y-3">
+                                {messages.map((m) => (
+                                    <MessageBubble key={m.id} message={m} actions={!m.mine && <ReportButton kind="message" targetId={m.id} />} />
+                                ))}
+                            </ul>
+                        )}
+                </ThreadList>
 
-                {closed
-                    ? <p className={cn(CARD_BASE, TYPO.body2Muted, 'p-4 break-keep')}>{closed}</p>
-                    : <MessageForm key={draft} toUserId={peer.id} draft={draft} />}
+                {/* 입력 칸 — 모바일에서는 대화 칸 아래·하단 탭 바로 위에 붙어 있다(대화가 길어도 답장 자리가 늘 손 닿는 곳에) */}
+                <div className="max-md:-mx-4 max-md:border-t max-md:border-border-subtle max-md:bg-background max-md:px-4 max-md:pt-3">
+                    {closed
+                        ? <p className={cn(CARD_BASE, TYPO.body2Muted, 'p-4 break-keep')}>{closed}</p>
+                        : <MessageForm key={draft} toUserId={peer.id} draft={draft} />}
+                </div>
             </div>
             {lastReceived && <ThreadReadMarker peerId={peer.id} latest={lastReceived.createdAt} />}
         </PageContainer>

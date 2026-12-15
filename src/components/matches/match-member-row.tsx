@@ -29,8 +29,13 @@ export const memberHead = (table: MemberTable) => ({ cols: COLS[table], labels: 
 const CARD_ONLY = '@max-4xl:rounded-lg @max-4xl:border @max-4xl:border-border @max-4xl:bg-card @max-4xl:p-4'
 export const memberRowClass = (table: MemberTable) => cn(CARD_ONLY, CARD_GRID, ROW_GRID, ROW_PAD, ROW_BOX, COLS[table])
 export const MEMBER_META = cn('flex flex-wrap items-center gap-x-3 gap-y-1 @4xl:contents', CARD_WIDE)
-/** 「정산」 칸 — 표에서는 다섯째 열, 카드에서는 둘째 줄의 끝(자리가 모자라면 셋째 줄로 내려가 오른쪽에 선다) */
-export const MEMBER_SETTLE_CELL = 'flex items-center gap-2 @max-4xl:ml-auto'
+/**
+ * 「정산」 칸 — 표에서는 다섯째 열, **카드에서는 제 줄**(둘째 줄의 구분·NTRP·주력손 아래 왼쪽).
+ * 카드에서 줄의 행동([내보내기]·[나가기]·[빼기])은 첫 줄 오른쪽에 있다 — 손가락 기기의 44px 누름 영역이
+ * 세로로 4px 겹쳐 오탭이 났다(12-15: 카드 높이 106px에서 [내보내기] 592~624 · [취소] 626~670).
+ * 자리를 갈라 두면 같은 오른쪽 끝에 서지 않는다.
+ */
+export const MEMBER_SETTLE_CELL = 'flex items-center gap-2 @max-4xl:col-span-2 @max-4xl:row-start-3 @max-4xl:justify-self-start @4xl:col-start-5'
 
 /** 줄 끝의 행동 — 내 줄은 [나가기](호스트 제외), 호스트가 보는 남의 줄은 [내보내기] */
 export type MemberRowAction = 'leave' | 'remove' | null
@@ -52,6 +57,7 @@ type Props = {
  * 매칭 참가자 한 명 — `DataList` 안에서 그린다. 함께 칠 사람을 고를 때 보는 값(성별·실력·주력손).
  *   · 표 모드: 한 줄(참가자 │ 구분 │ NTRP·티어 │ 주력손 │ (정산) │ 행동)
  *   · 카드 모드: 1줄 = 사진·이름·성별·닉네임 + 오른쪽 [나가기]/[내보내기] · 2줄 = 구분 · NTRP·티어 · 주력손
+ *     · 3줄 = 「정산」 칸(칩 + 받는 사람의 버튼 — 첫 줄의 행동과 자리를 갈라 오탭을 막는다, 12-15)
  *     (행동이 따로 한 줄을 차지하면 카드가 괜히 커진다 — `CARD_HEAD_ACTION`)
  */
 export function MatchMemberRow({ member, isMe, action, matchId, table, settle, locked }: Props) {
@@ -63,8 +69,8 @@ export function MatchMemberRow({ member, isMe, action, matchId, table, settle, l
                 <span className="justify-self-start"><span className={rolePillClass(role)}>{ROLE_LABEL[role]}</span></span>
                 <NtrpTierCell person={member} />
                 <span className={cn(TYPO.body2, 'tabular-nums')}>{formatDominantHand(member.dominantHand) ?? '-'}</span>
-                {table !== 'base' && <div className={MEMBER_SETTLE_CELL}>{settle}</div>}
             </div>
+            {table !== 'base' && <div className={MEMBER_SETTLE_CELL}>{settle}</div>}
             {action && (
                 <div className={cn('@4xl:justify-self-end', CARD_HEAD_ACTION)}>
                     {action === 'leave'
@@ -96,8 +102,8 @@ export function MatchGuestRow({ guest, canRemove, table, settle, locked }: Guest
                 <span className="justify-self-start"><span className={rolePillClass('nonmember')}>{ROLE_LABEL.nonmember}</span></span>
                 <span className={cn(TYPO.body2, 'tabular-nums')}>{formatNtrp(guest.ntrp)}</span>
                 <span className={cn(TYPO.body2, 'tabular-nums')}>{formatDominantHand(guest.hand) ?? '-'}</span>
-                {table !== 'base' && <div className={MEMBER_SETTLE_CELL}>{settle}</div>}
             </div>
+            {table !== 'base' && <div className={MEMBER_SETTLE_CELL}>{settle}</div>}
             {canRemove && (
                 <div className={cn('@4xl:justify-self-end', CARD_HEAD_ACTION)}>
                     <MatchGuestRemoveButton guestId={guest.id} name={guest.name} disabled={locked} />
