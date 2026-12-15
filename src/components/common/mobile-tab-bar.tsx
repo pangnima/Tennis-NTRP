@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 
 import { PRESS_HEIGHT } from '@/components/common/action-button-class'
 import { RecordTabButton, type LiveMatchSummary } from '@/components/common/record-tab'
-import { buildTabItems, isNavItemActive } from '@/lib/nav-items'
+import { buildTabItems, isNavItemActive, isNavItemRoot, type NavItem } from '@/lib/nav-items'
 import { cn } from '@/lib/utils'
 
 /**
@@ -16,6 +16,10 @@ import { cn } from '@/lib/utils'
  *
  * `fixed`가 아니다 — 셸의 세로 틀((main)/layout.tsx) 마지막 칸이라 브라우저 툴바와 무관하게 늘 바닥에 붙는다.
  * 탭 높이 56px + 홈 인디케이터 여백. 원(48px)은 16px 솟는다 — 본문이 그만큼 아래 여백을 둔다.
+ *
+ * **탭은 히스토리를 쌓지 않는다**(`replace`, 12-15): 탭끼리 오가도 뒤로가기의 자리가 늘지 않고, 뒤로가기는
+ * 내가 보던 화면(매칭 상세 등)에서 탭 뿌리로 돌아온다. 이미 그 탭의 뿌리에 서 있을 때 다시 누르면
+ * 화면을 다시 그리지 않고 스크롤만 맨 위로 올린다(`scrollMainToTop` — 목록 끝에서 홈을 다시 눌러 처음으로).
  */
 export function MobileTabBar({ userId, liveMatch }: { userId: string; liveMatch: LiveMatchSummary | null }) {
     const pathname = usePathname()
@@ -34,7 +38,9 @@ export function MobileTabBar({ userId, liveMatch }: { userId: string; liveMatch:
                     <Link
                         key={item.href}
                         href={item.href}
+                        replace
                         aria-current={active ? 'page' : undefined}
+                        onClick={(event) => onTabClick(event, item, pathname)}
                         className={cn(
                             PRESS_HEIGHT.xl, 'flex min-w-0 flex-col items-center justify-center gap-1 text-micro font-medium transition-colors',
                             active ? 'text-foreground' : 'text-muted-foreground',
@@ -47,4 +53,27 @@ export function MobileTabBar({ userId, liveMatch }: { userId: string; liveMatch:
             })}
         </nav>
     )
+}
+
+/**
+ * 탭을 눌렀을 때의 갈림길. 스크롤을 올리는 것은 **이미 그 탭의 뿌리에 서 있을 때뿐**이고,
+ * 하위 화면(매칭 상세 등)에 있다가 누르면 `replace`가 그대로 탭 뿌리로 데려간다(12-15).
+ */
+function onTabClick(event: React.MouseEvent<HTMLAnchorElement>, item: NavItem, pathname: string) {
+    // 새 탭·새 창으로 열려는 누름(⌘·Ctrl·Shift·가운데 버튼)은 가로채지 않는다
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+    if (!isNavItemRoot(item, pathname)) return
+    event.preventDefault()
+    scrollMainToTop()
+}
+
+/**
+ * 셸이 스크롤하는 곳은 `<main>` 하나다(문서는 스크롤되지 않는다 — (main)/layout.tsx).
+ * 하단 탭은 그 형제라 `closest('main')`으로 닿지 않아 문서에서 찾고, 좁은 화면 밖(인쇄·특이 브라우저)이면 창으로 물러선다.
+ * 움직임을 줄여 달라고 한 사람에게는 부드러운 스크롤을 주지 않는다(`prefers-reduced-motion`).
+ */
+function scrollMainToTop() {
+    const scroller = document.querySelector('main') ?? document.scrollingElement ?? window
+    const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    scroller.scrollTo({ top: 0, behavior })
 }

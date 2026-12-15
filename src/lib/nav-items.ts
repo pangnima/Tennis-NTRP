@@ -96,3 +96,16 @@ export function isNavItemActive(item: NavItem, pathname: string): boolean {
     if (!item.prefixes) return pathname === item.href
     return item.prefixes.some((p) => pathname === p || pathname.startsWith(p.endsWith('/') ? p : `${p}/`) || pathname === p.replace(/\/$/, ''))
 }
+
+/**
+ * 탭의 **뿌리**에 서 있는가 — 하단 탭을 다시 눌렀을 때의 갈림길(12-15).
+ * 뿌리면 화면을 다시 그리지 않고 스크롤만 맨 위로 올리고, 하위 화면(매칭 상세·커뮤니티 글 등)이면 그 탭의 뿌리로 이동한다
+ * (`MobileTabBar` — 그 이동은 `replace`라 히스토리를 쌓지 않는다).
+ * 활성 판정(`isNavItemActive`)과 다르다: 통계 탭은 남의 통계(`/profile/<남의 id>`)에서도 켜지지만, 뿌리는 내 통계 하나다.
+ */
+export function isNavItemRoot(item: NavItem, pathname: string): boolean {
+    /** 가운데 시트 칸은 페이지가 아니다 — 어느 화면에서도 「그 탭의 뿌리」가 없다 */
+    if (item.opensSheet) return false
+    const trim = (path: string) => path.replace(/\/+$/, '') || '/'
+    return trim(pathname) === trim(item.href)
+}

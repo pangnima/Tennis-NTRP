@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildSideItems, buildTabItems, isNavItemActive, NAV_LABEL, RECORD_PATH } from './nav-items'
+import { buildSideItems, buildTabItems, isNavItemActive, isNavItemRoot, NAV_LABEL, RECORD_PATH } from './nav-items'
 
 const tabs = buildTabItems('u1')
 const active = (pathname: string) => tabs.filter((t) => isNavItemActive(t, pathname)).map((t) => t.label)
@@ -60,5 +60,36 @@ describe('사이드바 — 1뎁스', () => {
 
     it('탭 이름은 다섯 칸에 한 줄로 들어간다 — 360px(한 칸 72px)에서 다섯 자까지', () => {
         for (const t of tabs) expect((t.tabLabel ?? t.label).length).toBeLessThanOrEqual(5)
+    })
+})
+
+describe('탭의 뿌리 — 다시 눌렀을 때 스크롤만 올릴 자리(12-15)', () => {
+    const root = (pathname: string) => tabs.filter((t) => isNavItemRoot(t, pathname)).map((t) => t.label)
+
+    it('뿌리에서는 그 탭 하나만 참 — 나머지 탭은 하위 화면으로 간다', () => {
+        expect(root('/home')).toEqual([NAV_LABEL.home])
+        expect(root('/matches')).toEqual([NAV_LABEL.matches])
+        expect(root('/community')).toEqual([NAV_LABEL.community])
+        expect(root('/profile/u1')).toEqual([NAV_LABEL.stats])
+    })
+
+    it('하위 화면은 뿌리가 아니다 — 활성(켜진 탭)과 다르다', () => {
+        expect(root('/matches/abc')).toEqual([])
+        expect(root('/community/new')).toEqual([])
+        expect(active('/matches/abc')).toEqual([NAV_LABEL.matches])
+    })
+
+    it('남의 통계는 통계 탭의 뿌리가 아니다 — 누르면 내 통계로 옮겨 간다', () => {
+        expect(root('/profile/someone-else')).toEqual([])
+        expect(active('/profile/someone-else')).toEqual([NAV_LABEL.stats])
+    })
+
+    it('끝의 빗금 하나는 같은 자리로 본다', () => {
+        expect(root('/matches/')).toEqual([NAV_LABEL.matches])
+        expect(root('/home/')).toEqual([NAV_LABEL.home])
+    })
+
+    it('가운데 시트 칸은 뿌리가 없다 — 페이지로 가지 않는다', () => {
+        expect(root(RECORD_PATH)).toEqual([])
     })
 })
