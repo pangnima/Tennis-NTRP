@@ -29,6 +29,19 @@ export const inviteMeCookie = (token: string) => `invite_me_${cookieSuffix(token
 /** 30일 — 링크로 보기가 매칭 종료 7일 뒤 닫히므로 넉넉하다 */
 export const INVITE_COOKIE_MAX_AGE = 60 * 60 * 24 * 30
 
+/** 가입·로그인을 마치고 매칭으로 돌아왔을 때의 한 줄 — 승계가 끝났다는 표시(0130, 주소의 `?notice=`) */
+export const GUEST_CLAIMED_NOTICE = 'guest-claimed'
+
+/**
+ * 이 기기에서 등록한 비회원의 열쇠(쿠키 값)가 우리가 발급한 모양인가 — DB가 준 uuid만 인정한다.
+ * 승계(0130)는 이 값을 그대로 RPC에 넘기므로, 주소나 손으로 넣은 값이 섞이지 않게 여기서 한 번 본다.
+ */
+export const isGuestKey = (value?: string): value is string =>
+    !!value && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
+
+/** 가입·로그인 직전에 보이는 한 줄 — **어떤 비회원 기록**이 내 계정으로 오는지 이름으로 말한다(0130) */
+export const guestClaimCopy = (name: string): string => `「${name}」 이름으로 남긴 대진·스코어가 내 계정으로 이어집니다.`
+
 export type InviteView = {
     match: TennisMatch
     hostName: string

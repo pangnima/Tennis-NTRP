@@ -7,7 +7,7 @@ import { ConfirmButton } from '@/components/common/confirm-button'
 import { useActionRun } from '@/components/matches/use-action-run'
 import { leaveMatchAsGuestAction, pickInviteGuestAction } from '@/lib/actions/matches'
 import { CARD_BASE, TYPO } from '@/lib/design/tokens'
-import type { InviteMe } from '@/lib/matches/invite'
+import { guestClaimCopy, type InviteMe } from '@/lib/matches/invite'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -19,12 +19,15 @@ type Props = {
 
 /**
  * 초대 화면이 **알아본 비회원**(0109) — 참가 버튼 자리에 선다.
- *   · 등록한 기기(`owner`): 「OO님으로 참가 중입니다」 + [참가 취소]
- *   · 이름을 고른 기기: 「OO님으로 보고 있습니다」 + [내가 아니에요] — 취소는 못 한다(이름은 누구나 고를 수 있어 보는 것만 달라진다)
+ *   · 등록한 기기(`owner`): 「OO님으로 참가 중입니다」 + [참가 취소], 그리고 **가입·로그인하면 그 자리가 내 계정으로 승계된다**는 한 줄(0130)
+ *   · 이름을 고른 기기: 「OO님으로 보고 있습니다」 + [내가 아니에요] — 취소는 못 하고, 승계도 등록한 기기에서만 된다
+ *     (이름은 비밀이 아니라 아무나 고를 수 있어, 이름만으로 남의 기록을 가져가게 두지 않는다)
  */
 export function InviteMeCard({ token, me, confirmed }: Props) {
     const run = useActionRun()
-    const signup = `/signup?next=${encodeURIComponent(`/matches/join/${token}`)}`
+    const back = `/matches/join/${token}`
+    const signup = `/signup?next=${encodeURIComponent(back)}`
+    const login = `/login?next=${encodeURIComponent(back)}`
 
     return (
         <section aria-label="내 참가" className={cn(CARD_BASE, 'space-y-2 p-4')}>
@@ -45,9 +48,17 @@ export function InviteMeCard({ token, me, confirmed }: Props) {
                 )}
             </div>
             <p className={cn(TYPO.caption, 'break-keep')}>
-                {!me.owner && '참가 취소는 처음 등록한 기기에서 하거나 호스트에게 요청해 주세요. '}
-                회원으로 가입하면 앞으로의 경기가 내 전적과 통계로 쌓입니다.
-                {' '}<Link href={signup} className="underline underline-offset-2">가입하기</Link>
+                {me.owner ? (
+                    <>
+                        가입하거나 로그인하면 <span className="font-medium text-foreground">{guestClaimCopy(me.name)}</span> 정원이 찬 매칭이어도 이 자리가 그대로 내 계정이 됩니다.
+                        {' '}<Link href={signup} className="underline underline-offset-2">가입하기</Link>
+                        {' · '}<Link href={login} className="underline underline-offset-2">로그인</Link>
+                    </>
+                ) : (
+                    <>
+                        참가 취소는 처음 등록한 기기에서 하거나 호스트에게 요청해 주세요. 기록 승계도 그 기기에서 가입하거나 로그인할 때 이어집니다 — 이 기기에서는 명단의 이름만 골랐습니다.
+                    </>
+                )}
             </p>
         </section>
     )

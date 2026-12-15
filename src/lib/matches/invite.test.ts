@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { fromGames, guestKey } from '@/lib/games/board'
 
-import { inviteGuestCookie, inviteJoinBlocked, inviteMeCookie, toInviteView } from './invite'
+import { guestClaimCopy, inviteGuestCookie, inviteJoinBlocked, inviteMeCookie, isGuestKey, toInviteView } from './invite'
 
 const MATCH_ROW = {
     id: 'm1', title: '혼복 모임', match_type: 'mixed_doubles', played_at: '2026-11-30', played_time: '10:00:00', duration_minutes: 120,
@@ -77,5 +77,22 @@ describe('초대 링크로 읽는 매칭(0108)', () => {
         expect(inviteJoinBlocked({ ...view, roster: [...view.roster, { key: 'guest:x', name: 'x', kind: 'guest', deleted: false }] })).toBe(true)
         expect(inviteJoinBlocked({ ...view, match: { ...view.match, closedAt: '2026-11-27T01:00:00Z' } })).toBe(true)
         expect(inviteJoinBlocked({ ...view, match: { ...view.match, confirmedAt: '2026-11-27T01:00:00Z' } })).toBe(true)
+    })
+})
+
+describe('비회원 자리를 회원 계정으로 승계(0130)', () => {
+    it('승계 열쇠는 기기가 들고 온 비회원 id(uuid)뿐 — 다른 모양은 DB에 넘기지 않는다', () => {
+        expect(isGuestKey('9eb3d202-076e-4f0b-9989-315e216ff04b')).toBe(true)
+        expect(isGuestKey('9EB3D202-076E-4F0B-9989-315E216FF04B')).toBe(true)
+        expect(isGuestKey(undefined)).toBe(false)
+        expect(isGuestKey('')).toBe(false)
+        expect(isGuestKey('guest:김손님')).toBe(false)
+        expect(isGuestKey('9eb3d202-076e-4f0b-9989-315e216ff04')).toBe(false)
+        expect(isGuestKey(' 9eb3d202-076e-4f0b-9989-315e216ff04b')).toBe(false)
+    })
+
+    it('가입·로그인 직전에 **어떤 이름**의 기록이 오는지 말한다', () => {
+        expect(guestClaimCopy('게스트A')).toBe('「게스트A」 이름으로 남긴 대진·스코어가 내 계정으로 이어집니다.')
+        expect(guestClaimCopy('김손님')).toContain('김손님')
     })
 })

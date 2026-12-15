@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation'
+import { CircleCheck } from 'lucide-react'
 
 import { ActionButton } from '@/components/common/action-button'
 import { EmptyState } from '@/components/common/empty-state'
+import { Notice } from '@/components/common/notice'
 import { PageContainer } from '@/components/common/page-container'
 import { MatchCommentsSection } from '@/components/matches/comments/match-comments-section'
 import { MatchGameBoard } from '@/components/matches/board/match-game-board'
@@ -14,6 +16,7 @@ import { CARD_BASE, TYPO } from '@/lib/design/tokens'
 import { rosterPool } from '@/lib/games/board'
 import { COMMENTS_PAGE, commentsClosed } from '@/lib/matches/comments'
 import { isMatchFull } from '@/lib/matches/fee'
+import { GUEST_CLAIMED_NOTICE } from '@/lib/matches/invite'
 import { defaultSettlementAmount, summarizeSettlement, type SettlementPerson } from '@/lib/matches/settlement'
 import { isRecruitmentClosed } from '@/lib/matches/when'
 import { NAV_LABEL } from '@/lib/nav-items'
@@ -28,7 +31,7 @@ import { cn } from '@/lib/utils'
 
 export const metadata = { title: '매칭' }
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ c?: string }> }
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ c?: string; notice?: string }> }
 
 /**
  * 매칭 상세 — 위에서 아래로 한 줄기: 언제·어디서 → (호스트) 참가 신청 → 참가자 → 게임 보드(대진 + 스코어).
@@ -69,6 +72,8 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
     const isMember = members.some((m) => m.id === user.id)
     const inviteToken = isHost ? await fetchInviteToken(id) : null
     const shownComments = Math.min(Math.max(Number((await searchParams).c) || COMMENTS_PAGE, COMMENTS_PAGE), 3000)
+    // 초대 링크에서 비회원 자리를 내 계정으로 승계하고 돌아왔다(0130) — 명단에서 이름이 바뀐 이유를 한 줄로 알린다
+    const guestClaimed = (await searchParams).notice === GUEST_CLAIMED_NOTICE && isMember
     const [commentList, settlementData, myAccount] = await Promise.all([
         isMember ? fetchMatchComments(id, shownComments) : null,
         isMember ? fetchMatchSettlement(id) : null,
@@ -104,6 +109,11 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
 
     return (
         <PageContainer>
+            {guestClaimed && (
+                <Notice tone="win" icon={<CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-win" />} className="mb-4">
+                    초대 링크에서 참가했던 비회원 기록을 내 계정으로 가져왔습니다. 대진·스코어가 내 전적과 통계에 쌓입니다.
+                </Notice>
+            )}
             <MatchHeadline
                 match={match} hostName={host?.name ?? ''} headcount={headcount} hideNotes={locked}
                 actions={

@@ -1314,6 +1314,10 @@ export type Database = {
       can_see_match: { Args: { p_match_id: string }; Returns: boolean }
       cancel_application: { Args: { p_match_id: string }; Returns: undefined }
       canonical_court_name: { Args: { p_name: string }; Returns: string }
+      claim_match_guest: {
+        Args: { p_guest_id: string; p_token: string }
+        Returns: Json
+      }
       cleanup_notifications: {
         Args: Record<PropertyKey, never>
         Returns: number
