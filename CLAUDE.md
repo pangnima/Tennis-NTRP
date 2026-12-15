@@ -61,7 +61,7 @@ src/
 │   ├── stats/ profile/          통계 카드 한 벌·프로필 헤더·설정 폼·**PayoutAccountCard**(정산 계좌)·MessagePolicyCard(「쪽지 받기」)·BlockButton·BlockedMembersCard·ProfilePeerActions(남의 프로필의 [쪽지]·[차단])
 │   ├── admin/                   코트명 정리 — CourtMergeBox(이름 칩 + 공식 명칭 + 합치기)·CourtOfficialRow(이름 바꾸기·별칭 빼기) / 신고 관리 — ReportRow·report-actions·AdminHideButton
 │   ├── community/               PostRow(목록 줄 — `POST_COLS`)·PostForm(카드 한 장 — PostCategoryField 말머리 │ 제목 · PostAccessToggle 공개 범위 │ PostMatchField 매칭 붙이기 · 맨 아래 PostPasswordField)·PostHeadline·post-actions·PostPasswordGate(비밀글 관문)·PostMatchCard(붙인 매칭)·**comments/**(매칭 댓글과 같은 네 조각)
-│   ├── messages/                ThreadRow(쪽지함 줄)·MessageBubble·MessageForm·**ThreadList**(대화 칸 — 좁은 화면은 그 안에서 스크롤, 열면 맨 아래로)·ThreadReadMarker(열면 읽음)·MessageIconLink(헤더 아이콘 + 점)·AskByMessage(「쪽지로 묻기」)
+│   ├── messages/                ThreadRow(쪽지함 줄)·MessageBubble·MessageForm·ThreadScrollToEnd(열면 맨 아래로)·ThreadReadMarker(열면 읽음)·MessageIconLink(헤더 아이콘 + 점)·AskByMessage(「쪽지로 묻기」)
 │   ├── home/                    **HomeCalendar**(「내 일정」 달력 — 날짜 칸 + 고른 날의 줄 `HomeCalendarDayList`)·HomeEntryCard(홈의 진입 카드 — 버튼이 아니라 설명 붙은 카드 링크, 색은 아이콘 원만)·HomeStat(숫자 한 칸)·HomeExample(0게임의 예시 조각)·**HomePushCard**(휴대폰 알림 안내 — 판정은 `homePushCardMode`, [알림 켜기]가 그 자리에서 켠다)
 │   ├── landing/                 랜딩 벤토 — BentoTile(면 셋: 회색·노랑·카드)·LoginTile·기능 타일 — 사진은 `lib/photos.ts`의 표 하나(랜딩·인증 화면 공용)를 `common/PhotoBackdrop`(사진 + 스크림)이 깐다
 │   ├── auth/                    **AuthShell**(인증 화면 다섯의 틀 — 넓으면 왼쪽 사진 타일 + 오른쪽 폼, 좁으면 사진 띠 + 폼)·폼과 칸들
