@@ -12,13 +12,15 @@ import { MatchApplicationList } from '@/components/matches/match-application-lis
 import { MatchHeadline } from '@/components/matches/match-headline'
 import { MatchMembersSection } from '@/components/matches/match-members-section'
 import { MatchPasswordGate } from '@/components/matches/match-password-gate'
+import { MatchPushWarning } from '@/components/matches/match-push-warning'
 import { CARD_BASE, TYPO } from '@/lib/design/tokens'
 import { rosterPool } from '@/lib/games/board'
 import { COMMENTS_PAGE, commentsClosed } from '@/lib/matches/comments'
 import { isMatchFull } from '@/lib/matches/fee'
+import { guestLinkPath } from '@/lib/matches/guest-link'
 import { GUEST_CLAIMED_NOTICE } from '@/lib/matches/invite'
 import { defaultSettlementAmount, summarizeSettlement, type SettlementPerson } from '@/lib/matches/settlement'
-import { isRecruitmentClosed } from '@/lib/matches/when'
+import { autoConfirmNotice, isRecruitmentClosed, matchAutoConfirmAt } from '@/lib/matches/when'
 import { NAV_LABEL } from '@/lib/nav-items'
 import { fetchMatchComments } from '@/lib/queries/comments'
 import {
@@ -106,6 +108,13 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
     const headcount = locked ? null : members.length + guests.length
     const full = !confirmed && isMatchFull(match.capacity, headcount)
     const scoredCount = games.filter((g) => g.sets.length > 0).length
+    // 자동 확정 시각 = 경기 종료 + 24시간(0133) — 고쳐도 늦춰지지 않아 시각으로 말한다. 비회원 자리 승계도 그때 닫힌다
+    const now = new Date()
+    const autoConfirm = isMember && !confirmed ? autoConfirmNotice(match, scoredCount > 0, now) : null
+    // 비회원마다의 전용 초대 링크 — 호스트에게만(토큰이 호스트에게만 온다), 승계가 열려 있는 동안만
+    const guestLinks = inviteToken && !confirmed && matchAutoConfirmAt(match).getTime() > now.getTime()
+        ? Object.fromEntries(guests.map((g) => [g.id, guestLinkPath(inviteToken, g.name)]))
+        : undefined
 
     return (
         <PageContainer>
@@ -124,6 +133,8 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
                     />
                 }
             />
+            {/* 알림 받는 기기가 없는 참가 회원에게 — 놓친 알림의 불이익을 매칭룸에서 말한다(12-15) */}
+            {isMember && !confirmed && <MatchPushWarning />}
             {confirmed && (
                 <p className={cn(CARD_BASE, TYPO.body2Muted, 'p-4 break-keep')}>
                     최종 확정된 매칭입니다. 게임을 추가하거나 고칠 수 없고, 확정은 되돌릴 수 없습니다.
@@ -138,7 +149,7 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
                     <MatchMembersSection
                         matchId={match.id} matchType={match.matchType} viewerId={user.id} members={members} guests={guests}
                         isHost={isHost} isMember={isMember} confirmed={confirmed} isListed={match.isListed} inviteToken={inviteToken}
-                        closed={closed} applicantCount={applicants.length} capacity={match.capacity} settle={settle}
+                        closed={closed} applicantCount={applicants.length} capacity={match.capacity} settle={settle} guestLinks={guestLinks}
                     />
                     {/* 참가자는 고치는 보드, 확정된 매칭·비참가자는 같은 보드를 읽기 전용으로 — 확정해도 모양이 바뀌지 않는다 */}
                     {(isMember && !confirmed) || games.length > 0 ? (
@@ -147,12 +158,10 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
                                 matchId={match.id} matchType={match.matchType} durationMinutes={match.durationMinutes}
                                 games={games} roster={roster} readOnly={!isMember || confirmed} meKey={isMember ? user.id : undefined}
                             />
-                            {/* 자동 확정(0118) — 시각은 DB만 안다(수정 기록까지 본다). 화면은 규칙만 말한다 */}
-                            {isMember && !confirmed && scoredCount > 0 && (
-                                <p className={cn(TYPO.caption, 'break-keep')}>
-                                    경기가 끝나고 스코어가 24시간 동안 바뀌지 않으면 자동으로 확정됩니다. 확정되면 누구도 고칠 수 없습니다.
-                                </p>
-                            )}
+                            {/* 자동 확정(0133) — 기한 전에는 시각을 한 줄로, 지났으면 곧 잠긴다는 주의를 눈에 띄게 */}
+                            {autoConfirm && (autoConfirm.overdue
+                                ? <Notice variant="inline" tone="spot">{autoConfirm.text}</Notice>
+                                : <p className={cn(TYPO.caption, 'break-keep')}>{autoConfirm.text}</p>)}
                         </>
                     ) : (
                         <section className="space-y-3">

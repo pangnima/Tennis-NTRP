@@ -7,14 +7,16 @@ import { notificationLabel, notificationTitleLine } from './labels'
 /**
  * 웹 푸시(PWA 2단계, 0129)의 순수 규칙 — 무엇을 울리고, 무슨 글자로, 누르면 어디로 가는가.
  *
- * 울리는 것은 **내가 볼 일 11종**뿐이다(오너 결정 12-14). 경기 기록·수정·삭제, 참가·나감, 확정은 알림 목록에만 남는다 —
- * 함께 친 사람이 많으면 하루에 여러 번 울려 알림을 끄게 만든다.
- * DB `is_push_type`(0129)이 이 목록의 거울이다 — 고치면 둘 다 고친다(`push.test.ts`가 마이그레이션 글자와 대조한다).
+ * 울리는 것은 **내가 볼 일 13종**뿐이다(오너 결정 12-14 · 0135에 매칭 변경 · 경기 종료를 더했다). 경기 기록·수정·삭제, 참가·나감,
+ * 확정은 알림 목록에만 남는다 — 함께 친 사람이 많으면 하루에 여러 번 울려 알림을 끄게 만든다.
+ * DB `is_push_type`(마지막 정의 0135)이 이 목록의 거울이다 — 고치면 둘 다 고친다(`push.test.ts`가 마이그레이션 글자와 대조한다).
+ * 타입마다 언제·누구에게 가는지는 `docs/notifications.md`.
  */
 export const PUSH_TYPES = [
     'message_received', 'post_commented', 'match_commented',
     'match_applied', 'match_approved', 'match_declined', 'match_removed', 'match_added',
     'match_tomorrow', 'match_settlement', 'match_deleted',
+    'match_updated', 'match_ended',
 ] as const satisfies readonly NotificationType[]
 
 export type PushType = (typeof PUSH_TYPES)[number]

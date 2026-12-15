@@ -1,5 +1,5 @@
 import {
-    Bell, CalendarCheck, CalendarClock, CalendarX, ClipboardList, ClipboardPen, DoorOpen, Hand, MailPlus,
+    Bell, CalendarCheck, CalendarClock, CalendarSync, CalendarX, ClipboardList, ClipboardPen, DoorOpen, Hand, Hourglass, MailPlus,
     Mail, MessageCircle, MessageSquareText, Trash2, UserRoundCheck, UserRoundMinus, UserRoundPlus, UserRoundX,
 } from 'lucide-react'
 
@@ -16,6 +16,9 @@ const VISUAL: Record<Exclude<NotificationType, 'match_settlement'>, EventVisual>
     match_added: { icon: MailPlus, tone: 'attention' },
     match_applied: { icon: Hand, tone: 'attention' },
     match_tomorrow: { icon: CalendarClock, tone: 'attention' },
+    // 일정(0135) — 호스트가 일시·코트를 바꿨다 · 경기가 끝나 자동 확정까지 24시간이 남았다
+    match_updated: { icon: CalendarSync, tone: 'attention' },
+    match_ended: { icon: Hourglass, tone: 'attention' },
     match_approved: { icon: UserRoundCheck, tone: 'done' },
     match_declined: { icon: UserRoundX, tone: 'danger' },
     match_removed: { icon: DoorOpen, tone: 'danger' },

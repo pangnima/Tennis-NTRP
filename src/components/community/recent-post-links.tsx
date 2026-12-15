@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Lock } from 'lucide-react'
 
+import { CHIP_NEUTRAL, chipClass } from '@/components/common/chip-class'
 import { POST_CATEGORY_LABEL } from '@/lib/community/categories'
 import type { PostListItem } from '@/lib/community/post'
 import { LIST_CARD, TYPO } from '@/lib/design/tokens'
@@ -13,6 +14,7 @@ import { cn } from '@/lib/utils'
  * 모바일 홈이 카드 세 장(약 360px)만큼 길어지던 것을 세 줄(약 130px)로 줄이는 것이 이 자리의 목적이다.
  * 그래서 이 줄에는 **누를 것이 하나**(글 링크)뿐이다: 목록의 `PostRow`처럼 이름 메뉴를 얹지 않아, 링크 위에 다른 누름 대상이 겹치지 않는다.
  * 말머리·댓글 수는 줄마다 같은 x에 서도록 폭을 고정한다(칸이 어긋나면 목록으로 읽히지 않는다).
+ * 운영자가 숨긴 **내 글**은 목록(`PostRow`)과 같은 「숨김」 칩이 붙는다 — 숨긴 글은 쓴 사람에게만 보이므로, 왜 남에게 안 보이는지 여기서도 말한다.
  */
 export function RecentPostLinks({ posts }: { posts: PostListItem[] }) {
     return (
@@ -31,6 +33,7 @@ export function RecentPostLinks({ posts }: { posts: PostListItem[] }) {
                         </>
                     )}
                     <span className={cn(TYPO.body2, 'min-w-0 flex-1 truncate')}>{post.title}</span>
+                    {post.hidden && <span className={cn(chipClass({ size: 'micro' }), CHIP_NEUTRAL, 'shrink-0')}>숨김</span>}
                     {post.commentCount > 0 && (
                         <span className={cn(TYPO.caption, 'shrink-0 tabular-nums')}><span className="sr-only">댓글 </span>[{post.commentCount}]</span>
                     )}

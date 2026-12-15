@@ -43,6 +43,16 @@ export const fetchNotificationInbox = cache(async (userId: string): Promise<Noti
     }
 })
 
+/**
+ * 내 계정에 휴대폰 알림을 켠 기기가 하나라도 있나(0135 `has_push_subscription`) — 매칭룸의 경고문이 읽는다.
+ * 이 기기가 아니라 **계정**을 본다: 휴대폰에서 켜 두었으면 PC로 매칭룸을 열어도 경고하지 않는다. 조회가 실패하면 경고하지 않는다.
+ */
+export async function fetchHasPushDevice(): Promise<boolean> {
+    const supabase = await createClient()
+    const { data, error } = await supabase.rpc('has_push_subscription')
+    return error ? true : data === true
+}
+
 /** `/me/notifications` 전체 목록 — 최근 50건 */
 export const fetchNotificationList = cache(async (userId: string): Promise<Notification[]> => {
     const supabase = await createClient()

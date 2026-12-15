@@ -9,7 +9,8 @@ import { InviteJoinPanel } from '@/components/matches/invite/invite-join-panel'
 import { InviteRoster } from '@/components/matches/invite/invite-roster'
 import { MatchHeadline } from '@/components/matches/match-headline'
 import { TYPO } from '@/lib/design/tokens'
-import { inviteJoinBlocked } from '@/lib/matches/invite'
+import { guestLinkPath } from '@/lib/matches/guest-link'
+import { claimDeadlineText, inviteClaimOpen, inviteJoinBlocked } from '@/lib/matches/invite'
 import { displayMatchTitle } from '@/lib/matches/title'
 import { fetchInvitedMatch } from '@/lib/queries/invite'
 import { createClient } from '@/lib/supabase/server'
@@ -27,6 +28,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * 초대받은 매칭(0108) — **로그인 없이** 열린다(보호 라우트가 아니다, `/guide`처럼 비로그인 셸).
  * 초대 링크(`/matches/join/<token>`)를 연 비로그인 방문자가 여기로 온다: 매칭 요약 → [회원으로 참가]/[비회원으로 참가] →
  * 참가자(이름·성별·구분) → 대진·스코어(읽기 전용 보드). 비회원으로 등록한 사람이 대진을 확인하러 다시 여는 화면이기도 하다.
+ * 명단에 비회원이 있고 확정 전이면 참가 버튼보다 먼저 **「명단에서 내 이름을 골라 주세요」**가 선다(12-15 — 가입하면 그 기록이 계정으로 이어진다).
+ * 호스트가 건넨 **전용 링크**로 왔으면 그 이름이 이미 골라져 있다(착지 라우트가 쿠키를 심는다). 가져올 수 있는 기한은 자동 확정 시각
+ * (경기 종료 + 24시간, 0133)이라 날짜로 말한다 — 고른 이름은 [가입]·[로그인] 링크의 `next`에 꼬리표로도 실려 다른 브라우저에서도 따라간다.
  * 로그인한 회원이 열면 지금처럼 바로 참가시킨다. 매칭 종료 7일 뒤에는 닫힌다(DB).
  * 맨 위 낮은 사진 띠(12-10) — 메신저로 링크를 받은 사람이 처음 보는 화면이라 서비스의 첫인상을 맡긴다. 글자를 올리지 않는 장식이라
  * 라이트·다크 어느 쪽에서도 대비를 따로 재지 않는다. 라켓이 사진 오른쪽에 있어 좁은 화면에서도 그쪽을 남긴다.
@@ -58,6 +62,7 @@ export default async function InvitePage({ params }: Props) {
                 token={token} matchType={match.matchType} hostName={hostName}
                 takenKeys={roster.map((r) => r.key)} guestNames={roster.filter((r) => r.kind === 'guest').map((r) => r.name)}
                 blocked={inviteJoinBlocked(view)} confirmed={!!match.confirmedAt} me={me}
+                claimOpen={inviteClaimOpen(view)} claimDeadline={claimDeadlineText(match)} claimNext={me && guestLinkPath(token, me.name)}
             />
             <InviteRoster roster={roster} capacity={match.capacity} meKey={me?.key} />
             {games.length > 0 ? (

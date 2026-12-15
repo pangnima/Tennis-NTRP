@@ -22,10 +22,10 @@ const SNAPSHOT: NotificationPayload = {
 }
 
 describe('PUSH_TYPES', () => {
-    it('알림 타입 안에 있다 · 겹치지 않는다 · 11종', () => {
+    it('알림 타입 안에 있다 · 겹치지 않는다 · 13종(0135 — 매칭 변경 · 경기 종료)', () => {
         for (const t of PUSH_TYPES) expect(NOTIFICATION_TYPES).toContain(t)
         expect(new Set(PUSH_TYPES).size).toBe(PUSH_TYPES.length)
-        expect(PUSH_TYPES).toHaveLength(11)
+        expect(PUSH_TYPES).toHaveLength(13)
     })
 
     it('경기 기록·참가·나감·확정은 울리지 않는다(알림 목록에만)', () => {
@@ -35,8 +35,8 @@ describe('PUSH_TYPES', () => {
         expect(isPushType('message_received')).toBe(true)
     })
 
-    it('DB is_push_type(0129)과 같은 목록이다', () => {
-        const sql = readFileSync(path.resolve(__dirname, '../../../supabase/migrations/0129_push_subscriptions.sql'), 'utf-8')
+    it('DB is_push_type(마지막 정의 = 0135)과 같은 목록이다', () => {
+        const sql = readFileSync(path.resolve(__dirname, '../../../supabase/migrations/0135_match_notices.sql'), 'utf-8')
         const body = sql.match(/function public\.is_push_type[\s\S]*?select p_type in \(([\s\S]*?)\);/)
         expect(body, 'is_push_type 본문').not.toBeNull()
         const dbTypes = [...(body?.[1] ?? '').matchAll(/'([a-z_]+)'/g)].map((m) => m[1])

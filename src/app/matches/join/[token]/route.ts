@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
-import { claimInvitedGuest, forgetGuestClaim } from '@/lib/matches/claim'
-import { GUEST_CLAIMED_NOTICE } from '@/lib/matches/invite'
+import { claimInvitedGuest, forgetGuestClaim, guestNameFromLink } from '@/lib/matches/claim'
+import { GUEST_LINK_PARAM } from '@/lib/matches/guest-link'
+import { GUEST_CLAIMED_NOTICE, inviteCookieOptions, inviteMeCookie } from '@/lib/matches/invite'
 import { createClient } from '@/lib/supabase/server'
 
 /**
@@ -10,15 +11,23 @@ import { createClient } from '@/lib/supabase/server'
  * 로그인·가입을 마치면 이 주소로 돌아와(`next`) 바로 참가자가 된다. 미들웨어는 이 경로를 보호 라우트에서 뺀다.
  * **이 기기에서 비회원으로 등록했다면 그 자리를 내 계정으로 승계한다**(0130, `claim_match_guest`) — 정원이 찬 매칭에서도
  * 새 자리를 잡지 않고 그 자리가 그대로 회원 자리가 된다.
+ * **전용 링크(`?g=<꼬리표>`)** — 호스트가 비회원 한 사람에게 건넨 링크(12-15, `guest-link.ts`). 그 이름을 미리 골라 준다:
+ * 비로그인이면 초대 화면이 「OO님으로 보고 있습니다」에서 시작하고(이름을 누른 것과 같은 쿠키), 로그인한 회원이면 그 자리를 바로 승계한다.
+ * 꼬리표가 틀리거나 그 이름이 명단에 없으면 공용 링크와 같다.
  * 실패(잘못된 토큰·확정된 매칭·모집 마감 — 0101·정원)는 목록에서 한 줄로 알린다.
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
     const { token } = await params
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return NextResponse.redirect(new URL(`/invite/${encodeURIComponent(token)}`, request.url))
+    const linkName = await guestNameFromLink(supabase, token, request.nextUrl.searchParams.get(GUEST_LINK_PARAM))
+    if (!user) {
+        const response = NextResponse.redirect(new URL(`/invite/${encodeURIComponent(token)}`, request.url))
+        if (linkName) response.cookies.set(inviteMeCookie(token), linkName, inviteCookieOptions())
+        return response
+    }
 
-    const claim = await claimInvitedGuest(supabase, token)
+    const claim = await claimInvitedGuest(supabase, token, linkName)
     if (claim?.status === 'claimed') await forgetGuestClaim(token)
 
     const { data, error } = await supabase.rpc('join_match', { p_token: token })

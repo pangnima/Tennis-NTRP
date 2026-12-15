@@ -27,7 +27,7 @@ export async function RecordLiveMatch({ match, viewerId }: { match: TennisMatch;
     return (
         <PageContainer>
             <PageHeader
-                eyebrow="지금 치는 매칭"
+                eyebrow="현재 진행 중인 매칭"
                 title={displayMatchTitle(match)}
                 info={[formatMatchWhen(match), formatCourt(match.courtName, match.courtNo)].filter(Boolean).join(' · ')}
                 actions={<ActionButton href={`/matches/${match.id}`} size="md">매칭룸 보기</ActionButton>}

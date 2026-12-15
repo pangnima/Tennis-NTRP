@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-    endTimeOptions, formatDurationLabel, formatMatchHours, hasStarted, isRecruitmentClosed, MATCH_STATUS_LABEL, matchEndAt, matchStartAt, matchStatus, matchTitle, nextMatchStart,
-    splitMatchesByEnd,
+    autoConfirmNotice, endTimeOptions, formatDeadline, formatDurationLabel, formatMatchHours, hasStarted, isRecruitmentClosed, MATCH_STATUS_LABEL,
+    matchAutoConfirmAt, matchEndAt, matchStartAt, matchStatus, matchTitle, nextMatchStart, splitMatchesByEnd,
 } from './when'
 
 describe('매칭 시간 표기', () => {
@@ -105,5 +105,36 @@ describe('매칭 폼 — 종료 시각 · 기본 일시 · 시작 여부', () =>
         expect(hasStarted({ playedAt: '2026-11-26', playedTime: '14:00' }, now)).toBe(true)
         expect(hasStarted({ playedAt: '2026-11-26', playedTime: '16:00' }, now)).toBe(false)
         expect(hasStarted({ playedAt: '2026-11-26', playedTime: '' }, now)).toBe(false)
+    })
+})
+
+describe('자동 확정 시각 — 경기 종료 + 24시간(0133, DB match_auto_confirm_at의 거울)', () => {
+    const match = { playedAt: '2026-12-15', playedTime: '18:30', durationMinutes: 120 }
+
+    it('종료 + 24시간 — 시각을 모르면 그날 끝 + 24시간', () => {
+        expect(matchAutoConfirmAt(match).toISOString()).toBe('2026-12-16T11:30:00.000Z') // 12.16 20:30 KST
+        expect(matchAutoConfirmAt({ playedAt: '2026-12-15', playedTime: undefined, durationMinutes: 120 }).toISOString()).toBe('2026-12-16T15:00:00.000Z') // 12.17 00:00 KST
+        // 자정을 넘기는 경기 — 종료가 다음 날이면 기한도 그만큼 뒤다
+        expect(matchAutoConfirmAt({ playedAt: '2026-12-15', playedTime: '23:00', durationMinutes: 120 }).toISOString()).toBe('2026-12-16T16:00:00.000Z')
+    })
+
+    it('기한 표기는 KST · 요일까지', () => {
+        expect(formatDeadline(matchAutoConfirmAt(match))).toBe('12월 16일 (수) 20:30')
+        expect(formatDeadline(new Date('2026-12-31T15:05:00Z'))).toBe('1월 1일 (금) 00:05')
+    })
+
+    it('안내 — 기한 전에는 스코어가 있을 때만 시각을 말한다', () => {
+        const before = new Date('2026-12-16T11:29:00Z')
+        expect(autoConfirmNotice(match, false, before)).toBeNull()
+        const notice = autoConfirmNotice(match, true, before)
+        expect(notice?.overdue).toBe(false)
+        expect(notice?.text).toContain('12월 16일 (수) 20:30에 자동으로 확정됩니다')
+        expect(notice?.text).toContain('늦춰지지 않습니다')
+    })
+
+    it('안내 — 기한이 지났으면 스코어가 없어도 곧 잠긴다고 말한다', () => {
+        const after = new Date('2026-12-16T11:30:00Z')
+        expect(autoConfirmNotice(match, false, after)?.overdue).toBe(true)
+        expect(autoConfirmNotice(match, true, after)?.text).toContain('30분 안에 확정')
     })
 })

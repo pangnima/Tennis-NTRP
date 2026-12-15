@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { matchCalendarState } from './calendar'
 import { splitHomeMatches } from './home'
 
 /** KST 시각 → Date */
@@ -45,5 +46,21 @@ describe('splitHomeMatches — 홈의 진행 중 / 다가오는 매칭', () => {
         const { live, upcoming } = splitHomeMatches(list, kst('2026-12-15', '15:00'))
         expect(live?.id).toBe('soon')
         expect(upcoming).toEqual([])
+    })
+
+    it('연달아 잡힌 두 매칭 — 카드는 하나(가장 최근에 시작한 것), 앞 매칭은 달력의 그날 줄이 맡는다', () => {
+        const list = [match('first', '18:00'), match('second', '20:00')]
+        // 둘째 시작 전(19:40): 첫째가 카드, 둘째는 아직 예정 목록
+        const before = splitHomeMatches(list, kst('2026-12-15', '19:40'))
+        expect(before.live?.id).toBe('first')
+        expect(before.upcoming.map((m) => m.id)).toEqual(['second'])
+        // 둘째 시작 뒤(20:30): 카드가 둘째로 넘어간다. 첫째는 끝났으니 예정에 없다 — 기록 가능 시간(종료 + 90분)이라
+        // 달력은 둘 다 「진행 중인 매칭」으로 그리고, 첫째의 스코어는 그 줄로 매칭룸에 들어가 적는다
+        const now = kst('2026-12-15', '20:30')
+        const after = splitHomeMatches(list, now)
+        expect(after.live?.id).toBe('second')
+        expect(after.upcoming).toEqual([])
+        const row = (m: M) => ({ ...m, matchType: 'men_doubles' as const })
+        expect(list.map((m) => matchCalendarState(row(m), now))).toEqual(['live', 'live'])
     })
 })

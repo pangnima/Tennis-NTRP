@@ -46,6 +46,31 @@ describe('NOTIFICATION_LABEL', () => {
         expect(body({ guestName: '김손님', viaLink: true })).toBe('비회원 김손님님이 초대 링크로 참가했습니다.')
         expect(notificationLabel({ type: 'match_left', payload: { guestName: '김손님' } }).body).toBe('비회원 김손님님이 참가를 취소했습니다.')
     })
+
+    it('비회원 자리를 이어받은 회원(0132 승계) — 호스트가 **어느 자리**인지 본다', () => {
+        const label = notificationLabel({ type: 'match_joined', payload: { actorName: '남자01', claimedGuest: '게스트A' } })
+        expect(label.title).toBe('새 참가자')
+        expect(label.body).toBe('남자01님이 비회원 「게스트A」 자리를 이어받았습니다. 그 이름의 대진·스코어가 이 회원의 기록이 됩니다.')
+        // 승계가 아니면 지금까지의 한 줄 그대로
+        expect(notificationLabel({ type: 'match_joined', payload: { actorName: '남자01' } }).body).toBe('남자01님이 매칭에 참가했습니다.')
+    })
+
+    it('경기 종료(0135) — 스냅샷의 일시·길이로 자동 확정 시각(종료 + 24시간)을 말한다', () => {
+        // 12-05(토) 10:00 + 120분 = 12:00 종료 → 12-06(일) 12:00
+        const label = notificationLabel({ type: 'match_ended', payload: SNAPSHOT })
+        expect(label.title).toBe('경기 종료')
+        expect(label.body).toBe('12월 6일 (일) 12:00에 자동으로 최종 확정됩니다. 그 뒤에는 누구도 스코어를 고칠 수 없으니 지금 확인해 주세요.')
+        // 스냅샷이 없어도 문장이 선다
+        expect(notificationLabel({ type: 'match_ended', payload: {} }).body).toContain('경기가 끝나고 24시간 뒤 자동으로 최종 확정됩니다')
+    })
+
+    it('매칭 변경(0135) — 무엇이 바뀌었는지만 말한다(바뀐 값은 매칭 한 줄)', () => {
+        const body = (changed?: ('when' | 'court')[]) => notificationLabel({ type: 'match_updated', payload: { actorName: '남자02', changed } }).body
+        expect(body(['when'])).toBe('남자02님이 매칭의 일시를 바꿨습니다. 바뀐 내용을 확인해 주세요.')
+        expect(body(['court'])).toBe('남자02님이 매칭의 코트를 바꿨습니다. 바뀐 내용을 확인해 주세요.')
+        expect(body(['when', 'court'])).toBe('남자02님이 매칭의 일시와 코트를 바꿨습니다. 바뀐 내용을 확인해 주세요.')
+        expect(body()).toBe('남자02님이 매칭의 일정을 바꿨습니다. 바뀐 내용을 확인해 주세요.')
+    })
 })
 
 describe('링크와 매칭 한 줄', () => {

@@ -62,7 +62,9 @@ export default async function GamesPage({ searchParams }: Props) {
     const sessions = filterSessions(groupGamesIntoSessions(all, matches, hosted, headcounts), user.id, filter)
     const editsOf = groupEditsBySession(edits)
     const { groups, restGames } = takeSessions(groupSessionsByMonth(sessions, user.id), shown)
-    // 맨 위(가장 최근) 묶음만 펼쳐 둔다 — 과거 묶음이 쌓여 스크롤이 길어지는 것을 막는다(12-15). 나머지는 눌러서 편다
+    // 맨 위(가장 최근) 묶음만 펼쳐 둔다 — 과거 묶음이 쌓여 스크롤이 길어지는 것을 막는다(12-15). 나머지는 눌러서 편다.
+    // 접힘은 클라이언트 상태(`GameSessionFold`)라 거르기·삭제로 **맨 위가 바뀌어도 옛 상태가 남는다** — 그래서 맨 위 묶음은 key를
+    // 달리해 다시 세운다(새 맨 위는 펼쳐지고, 맨 위에서 내려간 묶음은 접힌다). 「더 보기」는 맨 위가 그대로라 펼친 것이 유지된다
     const newestKey = groups[0]?.sessions[0]?.key
     const record = <ActionButton href={RECORD_PATH} variant="solid" size="md">+ {NAV_LABEL.record}</ActionButton>
 
@@ -106,7 +108,7 @@ export default async function GamesPage({ searchParams }: Props) {
                                     <Fragment key={group.key}>
                                         <DataListGroupLabel count={formatTally(group.tally)}>{group.label}</DataListGroupLabel>
                                         {group.sessions.map((s) => (
-                                            <GameSessionBlock key={s.key} session={s} viewerId={user.id} edits={editsOf.get(s.key)} defaultOpen={s.key === newestKey} />
+                                            <GameSessionBlock key={s.key === newestKey ? `${s.key}:top` : s.key} session={s} viewerId={user.id} edits={editsOf.get(s.key)} defaultOpen={s.key === newestKey} />
                                         ))}
                                     </Fragment>
                                 ))}

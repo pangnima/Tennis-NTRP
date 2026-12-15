@@ -9,7 +9,7 @@ import { recomputePersonalNtrpFor } from '@/lib/games/recompute'
 import { validateMatchPassword } from '@/lib/matches/password'
 import { COURT_NO_MAX } from '@/lib/matches/court'
 import { CAPACITY_MAX, CAPACITY_MIN, COURT_FEE_MAX } from '@/lib/matches/fee'
-import { INVITE_COOKIE_MAX_AGE, inviteGuestCookie, inviteMeCookie } from '@/lib/matches/invite'
+import { inviteCookieOptions, inviteGuestCookie, inviteMeCookie } from '@/lib/matches/invite'
 import { validateMatchTitle } from '@/lib/matches/title'
 import { createClient } from '@/lib/supabase/server'
 import type { CourtSurface, MatchType } from '@/types'
@@ -109,7 +109,7 @@ export async function decideApplicationAction(matchId: string, userId: string, a
     return callRpc((s) => s.rpc('decide_application', { p_match_id: matchId, p_user_id: userId, p_approve: approve }), '처리하지 못했습니다.')
 }
 
-/** 호스트의 [내보내기] — 이미 기록된 게임은 남는다 */
+/** 호스트의 [내보내기] — 스코어가 들어간 게임은 남고, 그 사람이 든 예정 게임은 DB가 지운다(0134) */
 export async function removeMatchMemberAction(matchId: string, userId: string): Promise<ActionResult> {
     return callRpc((s) => s.rpc('remove_match_member', { p_match_id: matchId, p_user_id: userId }), '내보내지 못했습니다.')
 }
@@ -164,7 +164,7 @@ export async function addMatchGuestAction(matchId: string, guest: GuestInput): P
     )
 }
 
-/** 명단에서 비회원 빼기 — 호스트와 넣은 사람. 이미 기록된 게임은 남는다 */
+/** 명단에서 비회원 빼기 — 호스트와 넣은 사람. 스코어가 들어간 게임은 남고, 그 이름이 든 예정 게임은 DB가 지운다(0134) */
 export async function removeMatchGuestAction(guestId: string): Promise<ActionResult> {
     return callRpc((s) => s.rpc('remove_match_guest', { p_guest_id: guestId }), '빼지 못했습니다.')
 }
@@ -189,12 +189,10 @@ export async function joinMatchAsGuestAction(token: string, guest: GuestInput): 
 }
 
 async function setInviteCookie(name: string, value: string): Promise<void> {
-    (await cookies()).set(name, value, {
-        httpOnly: true, sameSite: 'lax', path: '/', maxAge: INVITE_COOKIE_MAX_AGE, secure: process.env.NODE_ENV === 'production',
-    })
+    (await cookies()).set(name, value, inviteCookieOptions())
 }
 
-/** 초대 링크로 스스로 등록한 비회원의 [참가 취소](0109) — **등록한 기기에서만**(쿠키의 비회원 id가 열쇠). 게임은 남는다 */
+/** 초대 링크로 스스로 등록한 비회원의 [참가 취소](0109) — **등록한 기기에서만**(쿠키의 비회원 id가 열쇠). 스코어 게임은 남고 예정 게임은 지워진다(0134) */
 export async function leaveMatchAsGuestAction(token: string): Promise<ActionResult> {
     const store = await cookies()
     const guestId = store.get(inviteGuestCookie(token))?.value

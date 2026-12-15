@@ -1,5 +1,11 @@
 export const CARD_BASE = 'rounded-lg border border-border bg-card'
 export const CARD_HOVER = 'hover:bg-muted/50 transition-colors'
+/**
+ * 강조 카드 — 「지금 이것부터」 한 장(홈의 현재 진행 중인 매칭 · 초대 화면의 내 이름 고르기). 한 화면에 하나만 선다.
+ * `CARD_BASE`와 같은 틀에 테두리·면만 주의색(spot)이다 — 자리마다 `cn(CARD_BASE, 'border-spot/… bg-spot…/…')`으로
+ * 농도를 손으로 적지 않고 이 상수를 읽는다(`CARD_BASE`와 함께 쓰지 않는다 — 테두리·면이 겹친다).
+ */
+export const CARD_EMPHASIS = 'rounded-lg border border-spot/60 bg-spot-solid/10'
 
 /**
  * 시맨틱 타이포 스케일 — 9레벨 + 배지 예외 (docs/design-system.md §3).

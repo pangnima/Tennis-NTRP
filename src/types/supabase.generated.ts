@@ -1387,6 +1387,10 @@ export type Database = {
         Args: { p_endpoint: string }
         Returns: undefined
       }
+      drop_departed_lineups: {
+        Args: { p_guest_name: string; p_match_id: string; p_user_id: string }
+        Returns: undefined
+      }
       find_login_id: {
         Args: { p_email: string; p_name: string; p_subject: string }
         Returns: Json
@@ -1484,6 +1488,10 @@ export type Database = {
       }
       get_user_games: { Args: { p_user_id: string }; Returns: Json }
       hangul_choseong: { Args: { p: string }; Returns: string }
+      has_push_subscription: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       has_unread_messages: {
         Args: Record<PropertyKey, never>
         Returns: boolean

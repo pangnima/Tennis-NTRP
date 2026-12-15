@@ -65,10 +65,12 @@ export type PersonalMatch = {
 }
 
 // ── 알림 (0094 테이블 · 0096 타입, Week 72) ─────────────────────────────────────
-// DB `notifications.type` CHECK와 1:1. 문구·링크는 lib/notifications/labels.ts가 단일 출처.
+// DB `notifications.type` CHECK와 1:1(19종). 문구·링크는 lib/notifications/labels.ts가 단일 출처, 언제·누구에게는 docs/notifications.md.
 export const NOTIFICATION_TYPES = [
     'match_added', 'match_joined', 'match_left', 'match_confirmed', 'match_deleted', 'match_tomorrow',
     'match_applied', 'match_approved', 'match_declined', 'match_removed', 'match_commented', 'match_settlement',
+    // 일정(0135) — 호스트가 일시·코트를 바꿨다 · 경기가 끝나 자동 확정 시각을 알린다
+    'match_updated', 'match_ended',
     'game_recorded', 'game_updated', 'game_deleted',
     // 커뮤니티 · 쪽지(0126·0127) — 매칭이 아니라 payload.postId · actorUserId가 갈 곳을 말한다
     'post_commented', 'message_received',
@@ -87,7 +89,7 @@ export type NotificationPayload = {
     courtName?: string
     hostName?: string
     actorName?: string
-    /** match_confirmed — 호스트가 아니라 자동으로 확정됐다(0118 — 경기 종료 뒤 스코어가 24시간 동안 바뀌지 않음, 그 전에는 종료 7일 뒤) */
+    /** match_confirmed — 호스트가 아니라 자동으로 확정됐다(0133 — 경기 종료 + 24시간, 스코어 있는 게임이 있을 때. 0118은 「스코어가 24시간 동안 바뀌지 않으면」이었다) */
     auto?: boolean
     /** match_declined — 신청이 취소된 이유(0101): 모집 마감 · 비공개 전환. 없으면 호스트의 거절 */
     reason?: 'closed' | 'private'
@@ -95,6 +97,10 @@ export type NotificationPayload = {
     guestName?: string
     /** match_joined + guestName — 비회원이 초대 링크로 스스로 등록했다 */
     viaLink?: boolean
+    /** match_joined — 회원이 명단의 **비회원 자리를 이어받았다**(0132 승계). 값은 그 비회원의 이름 — 자리 수는 그대로다 */
+    claimedGuest?: string
+    /** match_updated — 무엇이 바뀌었나(0135): 일시·길이 · 코트 이름·번호. 바뀐 뒤의 값은 위의 스냅샷이 말한다 */
+    changed?: ('when' | 'court')[]
     /** match_settlement — 정산 사건(0121): 호스트가 시작 · 내가 정산 완료로 표시됨 */
     event?: 'started' | 'paid'
     /** match_settlement — 1인당 금액(원) */

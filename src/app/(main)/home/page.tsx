@@ -2,8 +2,6 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { CalendarPlus, PlusCircle } from 'lucide-react'
 
-import { ActionButton } from '@/components/common/action-button'
-import { chipClass } from '@/components/common/chip-class'
 import { DataList } from '@/components/common/data-list'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
@@ -12,12 +10,11 @@ import { GameSessionBlock } from '@/components/games/game-session'
 import { HomeCalendar } from '@/components/home/home-calendar'
 import { HomeEntryCard } from '@/components/home/home-entry-card'
 import { HomeExample } from '@/components/home/home-example'
+import { HomeLiveMatchCard } from '@/components/home/home-live-match-card'
 import { HomePushCard } from '@/components/home/home-push-card'
 import { HomeStat } from '@/components/home/home-stat'
 import { NtrpLastChange } from '@/components/home/ntrp-last-change'
 import { MATCH_HEAD, MatchCard } from '@/components/matches/match-card'
-import { getMatchTypeBadgeClass, MATCH_TYPE_LABELS } from '@/lib/design/match-type-style'
-import { SURFACE_LABELS } from '@/lib/design/surface'
 import { CARD_BASE, CARD_HOVER, TEXT_LINK, TYPO } from '@/lib/design/tokens'
 import { todayIsoKst } from '@/lib/format'
 import { groupGamesIntoSessions } from '@/lib/games/list'
@@ -25,11 +22,7 @@ import { milestoneText, nextMilestone } from '@/lib/games/milestones'
 import { toPersonalMatches } from '@/lib/games/perspective'
 import { summarizeGames } from '@/lib/games/summary'
 import { buildCalendarDays } from '@/lib/matches/calendar'
-import { formatCourt } from '@/lib/matches/court'
-import { formatHeadcount } from '@/lib/matches/fee'
 import { splitHomeMatches } from '@/lib/matches/home'
-import { displayMatchTitle } from '@/lib/matches/title'
-import { formatMatchWhen } from '@/lib/matches/when'
 import { COMMUNITY_PATH, MATCH_NEW_PATH, NAV_LABEL, RECORD_PATH, statsHref } from '@/lib/nav-items'
 import { fetchRecentPosts } from '@/lib/queries/community'
 import { fetchUserGames } from '@/lib/queries/games'
@@ -92,27 +85,7 @@ export default async function HomePage() {
             </div>
 
             {/* 지금 치는 매칭 — 있는 동안만, 진입 카드 바로 아래에 한 카드로 강조한다(없으면 섹션도 없다) */}
-            {live && (
-                <section className="space-y-3">
-                    <h2 className={TYPO.h3}>현재 진행 중인 매칭</h2>
-                    <div className={cn(CARD_BASE, 'space-y-3 border-spot/60 bg-spot-solid/10 p-4')}>
-                        <div className="min-w-0 space-y-1">
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <span className={cn(chipClass(), getMatchTypeBadgeClass(live.matchType))}>{MATCH_TYPE_LABELS[live.matchType]}</span>
-                                <span className={cn(TYPO.body2, 'tabular-nums')}>{formatMatchWhen(live)}</span>
-                            </div>
-                            <p className={cn(TYPO.bodyStrong, 'break-keep wrap-anywhere')}>{displayMatchTitle(live)}</p>
-                            <p className={cn(TYPO.body2Muted, 'truncate')}>
-                                {[[formatCourt(live.courtName, live.courtNo), live.surface && SURFACE_LABELS[live.surface]].filter(Boolean).join(' · ') || '장소 미정', formatHeadcount(live.memberCount, live.capacity)].join(' · ')}
-                            </p>
-                        </div>
-                        <div className="flex gap-2">
-                            <ActionButton href={RECORD_PATH} size="lg" variant="solid" className="min-w-0 flex-1">{NAV_LABEL.record}</ActionButton>
-                            <ActionButton href={`/matches/${live.id}`} size="lg" variant="outline">매칭룸</ActionButton>
-                        </div>
-                    </div>
-                </section>
-            )}
+            {live && <HomeLiveMatchCard match={live} />}
 
             {/* 휴대폰 알림(PWA 2단계) — 공개 키가 없는 배포(출시 전 운영)에는 카드가 없다 */}
             {process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <HomePushCard deviceOn={pushDevice !== null} />}

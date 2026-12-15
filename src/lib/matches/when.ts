@@ -85,6 +85,37 @@ export function matchEndAt(m: WhenInput): Date {
 }
 
 /**
+ * 자동 확정 시각 = **경기 종료 + 24시간**(0133 — DB `match_auto_confirm_at`의 거울). 기한을 정하는 것은 매칭의 일시·길이뿐이라
+ * 스코어를 고쳐도, 비회원 자리를 승계해도 늦춰지지 않는다. 비회원 자리 승계도 이 시각에 닫힌다(`inviteClaimOpen`).
+ * 실제 확정은 예약 작업(30분 주기)이 스코어 있는 게임이 있는 매칭에 건다 — 화면은 이 시각으로 미리 말한다.
+ */
+export function matchAutoConfirmAt(m: WhenInput): Date {
+    return new Date(matchEndAt(m).getTime() + 24 * 60 * 60_000)
+}
+
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const
+
+/** '12월 16일 (수) 20:30'(KST) — 기한을 말하는 자리(자동 확정 안내 · 승계 기한). 서버·브라우저 어디서 불러도 같은 글자다 */
+export function formatDeadline(at: Date): string {
+    const kst = new Date(at.getTime() + 9 * 60 * 60_000)
+    const time = `${String(kst.getUTCHours()).padStart(2, '0')}:${String(kst.getUTCMinutes()).padStart(2, '0')}`
+    return `${kst.getUTCMonth() + 1}월 ${kst.getUTCDate()}일 (${WEEKDAYS[kst.getUTCDay()]}) ${time}`
+}
+
+/**
+ * 게임 보드 아래의 자동 확정 안내(확정 전 매칭의 참가자에게) — 기한 전에는 스코어가 있을 때만 시각을 말하고,
+ * 기한이 지났으면 스코어가 없어도 말한다(지금 적는 스코어가 곧 잠긴다 — 늦은 기록의 유예는 아직 없다).
+ */
+export function autoConfirmNotice(m: WhenInput, hasScore: boolean, now: Date = new Date()): { text: string; overdue: boolean } | null {
+    const at = matchAutoConfirmAt(m)
+    if (at.getTime() <= now.getTime()) {
+        return { overdue: true, text: '자동 확정 시각(경기 종료 24시간 뒤)이 지났습니다. 지금 저장하는 스코어는 30분 안에 확정되어 누구도 고칠 수 없습니다.' }
+    }
+    if (!hasScore) return null
+    return { overdue: false, text: `${formatDeadline(at)}에 자동으로 확정됩니다(경기 종료 24시간 뒤). 그사이 스코어를 고쳐도 늦춰지지 않습니다. 확정되면 누구도 고칠 수 없습니다.` }
+}
+
+/**
  * 참가 신청이 닫히는 시각 = 경기 시작(시각을 모르면 그날 끝). DB `match_start_at`의 거울 —
  * 이 시각이 지나면 [참가 신청] 대신 「신청 마감」을 보이고, 남은 신청은 예약 작업이 지운다.
  */

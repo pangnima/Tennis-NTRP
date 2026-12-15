@@ -7,6 +7,7 @@
  */
 import type { PoolPlayer } from '@/lib/games/board'
 import { mapMatchRow, mapSets } from '@/lib/games/map'
+import { formatDeadline, matchAutoConfirmAt } from '@/lib/matches/when'
 import type { Game, GamePlayer, TennisMatch } from '@/types'
 import type { Database } from '@/types/supabase'
 
@@ -28,6 +29,10 @@ export const inviteGuestCookie = (token: string) => `invite_guest_${cookieSuffix
 export const inviteMeCookie = (token: string) => `invite_me_${cookieSuffix(token)}`
 /** 30일 — 링크로 보기가 매칭 종료 7일 뒤 닫히므로 넉넉하다 */
 export const INVITE_COOKIE_MAX_AGE = 60 * 60 * 24 * 30
+/** 초대 쿠키 둘의 옵션 — 서버 액션(이름 고르기·비회원 등록)과 전용 링크의 착지 라우트가 같은 값을 쓴다 */
+export const inviteCookieOptions = () => ({
+    httpOnly: true, sameSite: 'lax' as const, path: '/', maxAge: INVITE_COOKIE_MAX_AGE, secure: process.env.NODE_ENV === 'production',
+})
 
 /** 가입·로그인을 마치고 매칭으로 돌아왔을 때의 한 줄 — 승계가 끝났다는 표시(0130, 주소의 `?notice=`) */
 export const GUEST_CLAIMED_NOTICE = 'guest-claimed'
@@ -35,12 +40,22 @@ export const GUEST_CLAIMED_NOTICE = 'guest-claimed'
 /**
  * 이 기기에서 등록한 비회원의 열쇠(쿠키 값)가 우리가 발급한 모양인가 — DB가 준 uuid만 인정한다.
  * 승계(0130)는 이 값을 그대로 RPC에 넘기므로, 주소나 손으로 넣은 값이 섞이지 않게 여기서 한 번 본다.
+ * 열쇠는 하나 더 있다(0131) — 이 기기에서 고른 이름(`invite_me` 쿠키). 그쪽은 DB가 명단의 이름과 맞춰 본다.
  */
 export const isGuestKey = (value?: string): value is string =>
     !!value && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
 
 /** 가입·로그인 직전에 보이는 한 줄 — **어떤 비회원 기록**이 내 계정으로 오는지 이름으로 말한다(0130) */
 export const guestClaimCopy = (name: string): string => `「${name}」 이름으로 남긴 대진·스코어가 내 계정으로 이어집니다.`
+/**
+ * 승계의 기한 — 가져오기를 권하는 자리마다 함께 적는다(0132·0133). 기한은 **자동 확정 시각(경기 종료 + 24시간)**이고
+ * 스코어를 고쳐도 늦춰지지 않아, 규칙이 아니라 시각으로 말한다. 호스트가 먼저 확정하면 그때 닫힌다.
+ */
+export const claimDeadlineText = (match: Pick<TennisMatch, 'playedAt' | 'playedTime' | 'durationMinutes'>): string =>
+    `${formatDeadline(matchAutoConfirmAt(match))}까지만 가져올 수 있습니다(경기 종료 24시간 뒤). 호스트가 먼저 최종 확정하면 그때 닫힙니다.`
+/** 가져올 수 없게 된 자리의 한 줄 — 확정됐거나(호스트·자동), 스코어가 없어 확정은 안 됐지만 기한이 지났다 */
+export const claimClosedText = (confirmed: boolean): string =>
+    confirmed ? '확정된 매칭이라 이 기록은 계정으로 가져올 수 없습니다.' : '경기가 끝나고 24시간이 지나 이 기록은 계정으로 가져올 수 없습니다.'
 
 export type InviteView = {
     match: TennisMatch
@@ -96,6 +111,15 @@ export function toInviteView(raw: unknown, pickedName?: string): InviteView | nu
     const picked = owned ? undefined : guestOf(pickedName ? `guest:${pickedName.trim()}` : undefined)
     const me = owned ? { key: owned.key, name: owned.name, owner: true } : picked ? { key: picked.key, name: picked.name, owner: false } : undefined
     return { match, hostName: typeof root.hostName === 'string' ? root.hostName : '', roster, me, games, pool }
+}
+
+/**
+ * 비회원 자리를 계정으로 가져올 수 있나 — **최종 확정 전 ∧ 자동 확정 시각(경기 종료 + 24시간) 전**(0132·0133, DB `claim_match_guest`의 거울).
+ * 시각을 따로 보는 까닭: 예약 작업은 30분마다 돌고, 스코어가 없는 매칭은 자동 확정되지 않는다 — 그래도 기한은 하나다.
+ * 모집 마감·정원과는 상관없다(자리 수가 그대로다 — 4/4에서도 된다). 닫힌 매칭의 초대 화면은 가져오기를 약속하지 않는다.
+ */
+export function inviteClaimOpen(view: Pick<InviteView, 'match'>, now: Date = new Date()): boolean {
+    return !view.match.confirmedAt && matchAutoConfirmAt(view.match).getTime() > now.getTime()
 }
 
 /** 링크로 새로 참가할 수 있나 — 확정·모집 마감·정원(DB `join_match_as_guest`·`join_match`의 거울). 경기 시작은 막지 않는다 */
