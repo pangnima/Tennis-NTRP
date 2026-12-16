@@ -1,11 +1,12 @@
 import Link from 'next/link'
 import { FindIdForm } from '@/components/auth/find-id-form'
 import { AuthShell } from '@/components/auth/auth-shell'
+import { UNDERLINE_LINK } from '@/lib/design/tokens'
 
 /** 탭 제목 — 루트 템플릿(`%s · ntrp.me`)이 뒤에 붙는다 */
 export const metadata = { title: '아이디 찾기' }
 
-const linkCls = 'text-foreground hover:text-primary underline underline-offset-2 transition-colors'
+const linkCls = `text-foreground transition-colors hover:text-primary ${UNDERLINE_LINK}`
 
 /**
  * 아이디 찾기(0086) — 이름 + 이메일이 맞으면 마스킹된 아이디를 보여준다. 메일을 보내지 않는다.

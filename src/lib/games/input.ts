@@ -6,6 +6,7 @@
  * 기록하는 사람이 뛴 게임이 하나 이상이면 같은 참가자끼리의 다른 게임도 함께 적는다.
  * 매칭 안의 게임은 게임 보드(`lib/games/board.ts`)가 따로 받는다.
  */
+import { withHonorific } from '@/lib/profile/nickname'
 import type { CourtSurface, GameSet, MatchType } from '@/types'
 
 export type GamePlayerInput = {
@@ -73,7 +74,7 @@ function validatePlayers(players: GamePlayerInput[], matchType: MatchType): stri
         const name = p.name?.trim() ?? ''
         if (!name) return '선수 자리를 모두 채워 주세요.'
         if (name.length > GUEST_NAME_MAX) return `이름은 ${GUEST_NAME_MAX}자 이내로 입력해주세요.`
-        if (p.ntrp == null || !(p.ntrp >= 1 && p.ntrp <= 7)) return `${name}님의 NTRP를 1.0~7.0 사이로 입력해주세요.`
+        if (p.ntrp == null || !(p.ntrp >= 1 && p.ntrp <= 7)) return `${withHonorific(name)}의 NTRP를 1.0~7.0 사이로 입력해주세요.`
     }
     const memberIds = players.flatMap((p) => (p.userId ? [p.userId] : []))
     if (new Set(memberIds).size !== memberIds.length) return '같은 회원을 두 번 넣을 수 없습니다.'

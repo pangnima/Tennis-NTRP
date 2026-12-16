@@ -7,6 +7,7 @@ import { ConfirmButton } from '@/components/common/confirm-button'
 import { fieldMessageClass } from '@/components/common/field-class'
 import { useActionRun } from '@/components/matches/use-action-run'
 import { setPaymentAction, type PayerRef } from '@/lib/actions/settlement'
+import { withHonorific } from '@/lib/profile/nickname'
 
 /**
  * 참가자 표 「정산」 칸의 버튼들 — **받는 사람에게만** 그린다. 줄의 다른 버튼([내보내기])과 같은 높이(sm).
@@ -20,7 +21,7 @@ export function MarkPaidButton({ matchId, payer, name }: { matchId: string; paye
     return (
         <span className="flex flex-col items-start gap-1">
             <ActionButton
-                size="sm" variant="outline" disabled={pending} aria-busy={pending} aria-label={`${name}님 정산 완료`}
+                size="sm" variant="outline" disabled={pending} aria-busy={pending} aria-label={`${withHonorific(name)} 정산 완료`}
                 onClick={() => startTransition(async () => setError(await run(() => setPaymentAction(matchId, payer, true))))}
             >
                 {pending ? '표시하는 중...' : '정산 완료'}
@@ -35,8 +36,8 @@ export function UnmarkPaidButton({ matchId, payer, name }: { matchId: string; pa
     const run = useActionRun()
     return (
         <ConfirmButton
-            size="sm" variant="outline" ariaLabel={`${name}님 정산 완료 취소`} confirmLabel="정산 완료 취소"
-            title={`${name}님의 정산 완료를 취소할까요?`} description="미정산으로 돌아가고, 댓글에 「정산 완료 취소」 한 줄이 남습니다."
+            size="sm" variant="outline" ariaLabel={`${withHonorific(name)} 정산 완료 취소`} confirmLabel="정산 완료 취소"
+            title={`${withHonorific(name)}의 정산 완료를 취소할까요?`} description="미정산으로 돌아가고, 댓글에 「정산 완료 취소」 한 줄이 남습니다."
             onConfirm={() => run(() => setPaymentAction(matchId, payer, false))}
         >
             취소

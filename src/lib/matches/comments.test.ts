@@ -27,6 +27,10 @@ describe('systemCommentText', () => {
         expect(systemCommentText('payment_paid', { name: '여자03' })).toBe('여자03님 정산 완료')
         expect(systemCommentText('payment_unpaid', { name: '여자03' })).toBe('여자03님 정산 완료 취소')
     })
+    it('비회원 이름이 이미 「님」으로 끝나면 한 번만 붙인다(`withHonorific`, 12-16)', () => {
+        expect(systemCommentText('payment_paid', { name: '김코치님' })).toBe('김코치님 정산 완료')
+        expect(systemCommentText('payment_unpaid', { name: '김코치님' })).toBe('김코치님 정산 완료 취소')
+    })
     it('모르는 사건과 이름 없는 사건은 빈 글이다', () => {
         expect(systemCommentText('something_new', {})).toBe('')
         expect(systemCommentText('payment_paid', {})).toBe('')

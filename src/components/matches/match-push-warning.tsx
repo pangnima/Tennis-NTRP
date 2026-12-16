@@ -2,11 +2,8 @@ import { BellOff } from 'lucide-react'
 import Link from 'next/link'
 
 import { Notice } from '@/components/common/notice'
-import { LINK_HIT } from '@/lib/design/tokens'
-import { cn } from '@/lib/utils'
+import { NOTICE_LINK } from '@/lib/design/tokens'
 import { fetchHasPushDevice } from '@/lib/queries/notifications'
-
-const LINK = cn('font-medium text-foreground underline underline-offset-2', LINK_HIT)
 
 /**
  * 매칭룸의 알림 경고(오너 결정 12-15) — **알림을 받는 기기가 하나도 없는** 참가 회원에게만(계정 기준, `has_push_subscription`).
@@ -20,7 +17,7 @@ export async function MatchPushWarning() {
     return (
         <Notice tone="spot" icon={<BellOff aria-hidden className="mt-0.5 size-4 shrink-0 text-spot" />}>
             알림을 받는 기기가 없습니다. 매칭 변경·내일 매칭·경기 종료(자동 확정) 소식을 놓칠 수 있고, 이로 인한 불이익(패널티)을 받을 수 있습니다.{' '}
-            <Link href="/profile/settings#push" className={LINK}>알림 켜기</Link>
+            <Link href="/profile/settings#push" className={NOTICE_LINK}>알림 켜기</Link>
         </Notice>
     )
 }

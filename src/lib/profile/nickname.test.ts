@@ -37,6 +37,11 @@ describe('validateNickname', () => {
     it('앞뒤 공백을 뺀 길이로 판정한다', () => {
         expect(validateNickname(`  ${'가'.repeat(NICKNAME_MAX_LEN)}  `)).toBeNull()
     })
+    it('제어 문자는 막고 이모지·영문은 둔다(정규식 → 코드포인트 검사, 12-16)', () => {
+        expect(validateNickname('홍길\u0000동')).toBe('닉네임에 사용할 수 없는 문자가 있습니다.')
+        expect(validateNickname('홍길\u007f동')).toBe('닉네임에 사용할 수 없는 문자가 있습니다.')
+        expect(validateNickname('Ace🎾')).toBeNull()
+    })
 })
 
 describe('withHonorific — 「님」은 한 번만', () => {

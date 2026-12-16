@@ -7,7 +7,10 @@ import { TYPO } from '@/lib/design/tokens'
 import type { BoardRow, PoolPlayer } from '@/lib/games/board'
 import { cn } from '@/lib/utils'
 
-/** 칸 사이 4px — 390px 화면의 복식에서 선택칸이 이름(「남자10」·세 글자 이름)을 다 보이려면 86px쯤이 필요하다 */
+/**
+ * 칸 사이 4px — 복식의 선택칸은 390px 화면에서 92px, 360px에서 77px다(12-16 실측 — 양끝 「포」「백」 이름표 16px × 2 + 칸 사이 4px × 2를
+ * 내준 값). 세 글자 닉네임 + 성별은 86px쯤이 필요해 360px에서는 조금 말줄임된다 — 다섯 칸 대칭 배치에서 360은 그 폭을 낼 수 없다.
+ */
 const GRID = 'grid items-center gap-x-1 gap-y-2'
 /** 복식은 「포」「백」 이름표가 **양쪽 끝**에 선다 — 두 팀의 줄을 함께 가리키는 글자가 한쪽에만 있으면 오른쪽 팀은 무엇을 가리키는지 찾아 왼쪽까지 눈을 돌려야 한다 */
 const DOUBLES = 'grid-cols-[1rem_minmax(0,1fr)_minmax(4rem,auto)_minmax(0,1fr)_1rem]'

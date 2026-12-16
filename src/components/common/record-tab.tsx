@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { CalendarPlus, CirclePlay, PencilLine } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-import { TennisBallMark } from '@/components/common/tennis-ball-mark'
+import { RecordTabBall } from '@/components/common/record-tab-ball'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { TYPO } from '@/lib/design/tokens'
 import { MATCH_NEW_PATH, RECORD_NEW_PATH, RECORD_PATH } from '@/lib/nav-items'
@@ -17,8 +17,7 @@ export type LiveMatchSummary = { title: string; when: string }
 /**
  * 하단 탭 **가운데 칸**(12-15 오너 결정) — 페이지로 가지 않고 아래에서 **기록 시트**를 올린다.
  *
- * 누르면 노란 원이 살짝 눌렸다 튀고(`active`), 시트가 열려 있는 동안 공이 조금 돌아가 있다 — 손맛의 표시다
- * (`prefers-reduced-motion`이면 움직이지 않는다). 원은 48px, 줄 위로 16px 솟는다. 글자(「기록」)는 양옆 탭과
+ * 누르면 노란 원이 살짝 눌렸다 튀고, 시트가 열려 있는 동안 공이 조금 돌아가 있다(`RecordTabBall`). 글자(「기록」)는 양옆 탭과
  * 같은 11px · 같은 자리에 서서 다섯 칸의 균형을 깨지 않는다(아이콘 자리 20px 안에 원을 얹고 위로만 넘긴다).
  *
  * 시트의 셋: ① **치는 중인 매칭이 있을 때만** 맨 위 — 그 매칭의 기록 화면(`/record`, `lib/games/live.ts`)
@@ -28,22 +27,9 @@ export type LiveMatchSummary = { title: string; when: string }
  * 열려 있는 동안은 `lib/pwa/record-sheet.ts`에 알린다 — 뒤로가기 가드(`ExitBackGuard`)가 그때는 종료 안내 대신
  * 시트를 먼저 닫는다(12-15). 가드가 「닫아라」고 부르면 같은 길로 닫힌다.
  *
- * **지금 치는 매칭이 있는 동안 공이 「지금 눌러서 기록하세요」 하고 부른다**(12-16 — 겉에서도 바로 알 수 있게):
- * ① 공 **오른쪽 위 라이브 점**(`live` 빨강 · 은은한 `animate-ping`, `prefers-reduced-motion`이면 멈춘다 ·
- * `aria-hidden` — 뜻은 공 안의 글자가 말한다) ② 공 **안쪽 가운데 「진행 중」** — 11px 굵은 글자를 테니스공 실밥
- * 사이에 앉히고 글자 뒤를 `bg-spot-solid/90` 알약으로 받쳐 실밥이 글자를 스치지 않게 한다(`whitespace-nowrap`)
- * ③ 공이 **2.8초에 한 번 통통 튄다**(`animate-ball-nudge` 3px · 착지에 살짝 납작해진다) + 같은 순간 **공 둘레로
- * 파동 한 줄이 번지며 사라진다**(`animate-ball-wave` 1.5배 · `border-live/40` — 라이트 테마에서 링이 돌아온 것처럼
- * 보이지 않게 진하기를 눌렀다). 12-16 오너: 이건 상태 표시가 아니라
- * **누르라고 손짓하는 모션**이라 한 주기의 앞 절반만 움직이고 나머지는 가만히 있는다(계속 흔들리면 장식으로 읽힌다).
- * 시트가 열려 있는 동안(`open`)은 **유도를 멈추고** 공이 -12도 돌아가 있는 것만 남긴다. 둘 다
- * `prefers-reduced-motion`이면 움직이지 않는다. 아래 글자는 **「기록」 그대로**(`{label}` — 12-16 오너: 「진행 중」을
- * 공 안으로 옮겨 다섯 칸의 글자 줄을 맞춘다), 공 바깥 강조 링은 **걷었다**(12-16 오너: 아래 글자와 붙어 어색했다).
- * 셋 다 `liveMatch`가 없으면 그리지 않는다.
- *
- * 튐은 **공 자신의 `transform`** 에 걸어도 손맛이 살아 있다 — Tailwind v4는 `-translate-y-4`·`-rotate-12`·
- * `active:scale-90`을 각각 `translate`·`rotate`·`scale` 개별 속성으로 내보내고, `transform`은 그 뒤에 합성되므로
- * 눌림·회전을 덮어쓰지 않는다.
+ * **지금 치는 매칭이 있는 동안 공이 「지금 눌러서 기록하세요」 하고 부른다**(12-16) — 라이브 점 · 공 안의 「진행 중」 · 통통 튐과 파동.
+ * 그림과 움직임의 규칙은 `RecordTabBall`이 맡는다. 아래 글자는 **「기록」 그대로**(`{label}` — 12-16 오너: 「진행 중」을 공 안으로
+ * 옮겨 다섯 칸의 글자 줄을 맞춘다), 버튼의 읽히는 이름은 「진행 중인 매칭 — 기록 메뉴」(보이는 「진행 중」·「기록」을 품는다).
  */
 export function RecordTabButton({ label, liveMatch }: { label: string; liveMatch: LiveMatchSummary | null }) {
     const [open, setOpen] = useState(false)
@@ -67,35 +53,7 @@ export function RecordTabButton({ label, liveMatch }: { label: string; liveMatch
                 }
             >
                 <span className="flex h-5 items-center justify-center">
-                    <span
-                        className={cn(
-                            'relative flex size-12 -translate-y-4 items-center justify-center rounded-full bg-spot-solid text-spot-foreground ring-4 ring-card',
-                            'transition-transform duration-300 ease-out group-active:scale-90 motion-reduce:transition-none',
-                            live && !open && 'animate-ball-nudge motion-reduce:animate-none',
-                            open && '-rotate-12',
-                        )}
-                    >
-                        <TennisBallMark className="size-12" />
-                        {live && !open && (
-                            <span
-                                aria-hidden
-                                className="absolute inset-0 animate-ball-wave rounded-full border-2 border-live/40 motion-reduce:hidden"
-                            />
-                        )}
-                        {live && (
-                            <span className="absolute inset-0 flex items-center justify-center">
-                                <span className="rounded-full bg-spot-solid/90 px-0.5 py-0.5 text-micro font-bold whitespace-nowrap text-spot-foreground">
-                                    진행 중
-                                </span>
-                            </span>
-                        )}
-                        {live && (
-                            <span aria-hidden className="absolute -top-0.5 -right-0.5 flex size-2.5">
-                                <span className="absolute inset-0 animate-ping rounded-full bg-live/50 motion-reduce:animate-none" />
-                                <span className="relative size-2.5 rounded-full bg-live ring-2 ring-card" />
-                            </span>
-                        )}
-                    </span>
+                    <RecordTabBall live={live} open={open} />
                 </span>
                 <span className="whitespace-nowrap">{label}</span>
             </SheetTrigger>

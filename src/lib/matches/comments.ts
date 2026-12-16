@@ -10,6 +10,7 @@ import { formatRelativeTime } from '@/lib/format'
 import { editStamp } from '@/lib/games/history'
 import { formatWon } from '@/lib/matches/fee'
 import { matchEndAt } from '@/lib/matches/when'
+import { withHonorific } from '@/lib/profile/nickname'
 import type { TennisMatch } from '@/types'
 
 export const COMMENT_MAX = 500
@@ -62,8 +63,8 @@ export function systemCommentText(event: string | undefined, p: SystemCommentPay
         case 'settlement_started': return amount ? `${who}님이 정산을 시작했습니다 · 1인당 ${amount}` : `${who}님이 정산을 시작했습니다`
         case 'settlement_amount_changed': return amount ? `1인당 금액이 ${amount}으로 바뀌었습니다` : '1인당 금액이 바뀌었습니다'
         case 'settlement_closed': return `${who}님이 정산을 마감했습니다`
-        case 'payment_paid': return p.name ? `${p.name}님 정산 완료` : ''
-        case 'payment_unpaid': return p.name ? `${p.name}님 정산 완료 취소` : ''
+        case 'payment_paid': return p.name ? `${withHonorific(p.name)} 정산 완료` : ''
+        case 'payment_unpaid': return p.name ? `${withHonorific(p.name)} 정산 완료 취소` : ''
         default: return ''
     }
 }

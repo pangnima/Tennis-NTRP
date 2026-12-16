@@ -1,21 +1,18 @@
 import type { ReactNode } from 'react'
 
 import { CARD_GRID, CARD_HEAD_ACTION, CARD_WIDE, ROW_BOX, ROW_GRID, ROW_PAD } from '@/components/common/data-list'
-import { UserAvatar } from '@/components/common/user-avatar'
 import { MatchLeaveButton, MatchRemoveButton } from '@/components/matches/match-actions'
-import { MatchGuestLinkButton, MatchGuestRemoveButton } from '@/components/matches/match-guest-actions'
-import { GenderChip, NtrpTierCell, PersonCell } from '@/components/matches/person-cells'
+import { NtrpTierCell, PersonCell } from '@/components/matches/person-cells'
 import { ROLE_LABEL, rolePillClass } from '@/lib/design/member-badges'
 import { TYPO } from '@/lib/design/tokens'
 import { formatDominantHand } from '@/lib/profile/signup-fields'
-import type { MatchGuest, MatchMember } from '@/lib/queries/matches'
+import type { MatchMember } from '@/lib/queries/matches'
 import { cn } from '@/lib/utils'
-import { formatNtrp } from '@/lib/rating/display'
 
 /**
  * 표 모드의 열 — 참가자(이름·성별) │ 구분 │ NTRP·티어 │ 주력손 │ (정산) │ 행동. 열 제목 줄과 줄이 같은 상수를 읽는다.
  * 모양은 셋: `base` = 정산 전·비참가자 / `settle` = 정산 중인 매칭의 참가자(칩 하나) / `payee` = 받는 사람(칩 + 버튼).
- * 행마다 독립 grid라 폭은 전부 고정값이다.
+ * 행마다 독립 grid라 폭은 전부 고정값이다. 비회원 줄(`MatchGuestRow` — `match-guest-row.tsx`)도 같은 열을 읽는다.
  */
 export type MemberTable = 'base' | 'settle' | 'payee'
 /**
@@ -60,8 +57,8 @@ export const MEMBER_SETTLE_CELL = 'flex items-center gap-2 @max-4xl:col-span-2 @
  */
 const MEMBER_SETTLE_INLINE = 'flex items-center gap-2 @4xl:col-start-5'
 
-/** 「정산」 칸 — 받는 사람의 표(버튼이 선다)는 제 줄, 그 밖에는 둘째 줄 끝 */
-function SettleCell({ table, inline, children }: { table: MemberTable; inline: boolean; children?: ReactNode }) {
+/** 「정산」 칸 — 받는 사람의 표(버튼이 선다)는 제 줄, 그 밖에는 둘째 줄 끝. 비회원 줄(`match-guest-row.tsx`)도 같은 칸을 쓴다 */
+export function SettleCell({ table, inline, children }: { table: MemberTable; inline: boolean; children?: ReactNode }) {
     if (table === 'base' || (table === 'settle') !== inline) return null
     return <div role="cell" className={inline ? MEMBER_SETTLE_INLINE : MEMBER_SETTLE_CELL}>{children}</div>
 }
@@ -108,47 +105,6 @@ export function MatchMemberRow({ member, isMe, action, matchId, table, settle, l
                     {action === 'leave'
                         ? <MatchLeaveButton matchId={matchId} disabled={locked} />
                         : <MatchRemoveButton matchId={matchId} userId={member.id} name={member.name} disabled={locked} />}
-                </div>
-            )}
-        </div>
-    )
-}
-
-/**
- * 명단의 **비회원** 한 명(0108) — 회원 줄과 같은 열. 계정이 없어 사진·통계 링크·티어가 없고,
- * 닉네임 자리에 **어떻게 들어왔는지**(「여자01 추가」/「초대 링크」)가 선다. [빼기]는 호스트와 넣은 사람만.
- * 호스트에게는 [빼기] 앞에 **[링크 복사]**(그 사람만의 초대 링크 — `linkPath`가 올 때만, `MatchGuestLinkButton`).
- * 좁은 카드에서는 버튼이 하나여도 **맨 아래 제 줄**에 선다 — 머리 오른쪽에 두면 「닉네임(김*수) 추가」가 잘린다(12-16 E2E).
- */
-type GuestProps = {
-    guest: MatchGuest; canRemove: boolean; table: MemberTable; settle?: ReactNode; locked?: boolean
-    /** 이 비회원의 전용 초대 링크(경로) — 호스트 · 승계가 열려 있을 때만 온다 */
-    linkPath?: string
-    wideAction?: boolean
-}
-export function MatchGuestRow({ guest, canRemove, table, settle, locked, linkPath, wideAction }: GuestProps) {
-    return (
-        <div role="row" className={memberRowClass(table, wideAction)}>
-            <span role="cell" className="flex min-w-0 flex-1 items-center gap-2.5">
-                <UserAvatar name={guest.name} />
-                <span className={cn(TYPO.bodyStrong, 'flex min-w-0 items-center gap-1.5 @4xl:text-body2 @4xl:font-medium')}>
-                    <span className="max-w-[60%] shrink-0 truncate">{guest.name}</span>
-                    <GenderChip gender={guest.gender} />
-                    <span className="min-w-0 truncate text-body2 font-normal">{guest.addedBy ? `${guest.addedByName ?? '참가자'} 추가` : '초대 링크'}</span>
-                </span>
-            </span>
-            <div role="presentation" className={MEMBER_META}>
-                <span role="cell" className="justify-self-start"><span className={rolePillClass('nonmember')}>{ROLE_LABEL.nonmember}</span></span>
-                <span role="cell" className={cn(TYPO.body2, 'tabular-nums')}>{formatNtrp(guest.ntrp)}</span>
-                <span role="cell" className={cn(TYPO.body2, 'tabular-nums')}>{formatDominantHand(guest.hand) ?? '-'}</span>
-                <SettleCell table={table} inline>{settle}</SettleCell>
-            </div>
-            <SettleCell table={table} inline={false}>{settle}</SettleCell>
-            {(canRemove || linkPath) && (
-                // 버튼이 둘(호스트의 [링크 복사]·[빼기])이면 카드에서는 맨 아래 제 줄로 — 첫 줄에 두면 390px에서 이름이 두세 글자로 잘렸다(12-15 E2E)
-                <div role="cell" className={cn('flex items-center gap-1.5 @4xl:justify-self-end', '@max-4xl:col-span-2 @max-4xl:justify-self-start')}>
-                    {linkPath && <MatchGuestLinkButton name={guest.name} path={linkPath} />}
-                    {canRemove && <MatchGuestRemoveButton guestId={guest.id} name={guest.name} disabled={locked} />}
                 </div>
             )}
         </div>

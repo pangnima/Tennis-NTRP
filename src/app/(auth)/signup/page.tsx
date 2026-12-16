@@ -5,6 +5,7 @@ import { SocialLoginButtons } from '@/components/auth/social-login-buttons'
 import { readRequestBrowser } from '@/lib/auth/request-browser'
 import { isSafeNext } from '@/lib/auth/safe-next'
 import { AuthShell } from '@/components/auth/auth-shell'
+import { UNDERLINE_LINK } from '@/lib/design/tokens'
 
 /** 탭 제목 — 루트 템플릿(`%s · ntrp.me`)이 뒤에 붙는다 */
 export const metadata = { title: '가입' }
@@ -26,7 +27,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
                 <h1 className="text-h2 font-bold text-foreground">계정 만들기</h1>
                 <p className="mt-1.5 text-body2 text-muted-foreground">
                     이미 계정이 있으신가요?{' '}
-                    <Link href={`/login${query}`} className="text-foreground hover:text-primary underline underline-offset-2 transition-colors">
+                    <Link href={`/login${query}`} className={`text-foreground transition-colors hover:text-primary ${UNDERLINE_LINK}`}>
                         로그인
                     </Link>
                 </p>

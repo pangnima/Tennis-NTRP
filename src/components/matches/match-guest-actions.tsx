@@ -10,6 +10,7 @@ import { useActionRun } from '@/components/matches/use-action-run'
 import { addMatchGuestAction, removeMatchGuestAction } from '@/lib/actions/matches'
 import { notify } from '@/lib/feedback/notify'
 import { guestKey, type PoolPlayer } from '@/lib/games/board'
+import { withHonorific } from '@/lib/profile/nickname'
 import type { MatchType } from '@/types'
 
 /**
@@ -43,7 +44,7 @@ export function MatchGuestRemoveButton({ guestId, name, disabled }: { guestId: s
     const run = useActionRun()
     return (
         <ConfirmButton
-            size="sm" variant="danger" tone="destructive" title={`${name}님을 참가자에서 뺄까요?`} confirmLabel="빼기" disabled={disabled}
+            size="sm" variant="danger" tone="destructive" title={`${withHonorific(name)}을 참가자에서 뺄까요?`} confirmLabel="빼기" disabled={disabled}
             description="명단과 정원에서 빠집니다. 이 사람이 든 예정 게임(스코어 없음)은 함께 지워지고, 스코어가 들어간 게임은 그대로 남습니다."
             onConfirm={() => run(() => removeMatchGuestAction(guestId))}
         >
@@ -62,7 +63,7 @@ export function MatchGuestRemoveButton({ guestId, name, disabled }: { guestId: s
 export function MatchGuestLinkButton({ name, path }: { name: string; path: string }) {
     async function copy() {
         await navigator.clipboard.writeText(`${window.location.origin}${path}`)
-        notify.success(`${name}님 전용 초대 링크를 복사했습니다`)
+        notify.success(`${withHonorific(name)} 전용 초대 링크를 복사했습니다`)
     }
-    return <ActionButton size="sm" aria-label={`${name}님 전용 초대 링크 복사`} onClick={copy}>링크 복사</ActionButton>
+    return <ActionButton size="sm" aria-label={`${withHonorific(name)} 전용 초대 링크 복사`} onClick={copy}>링크 복사</ActionButton>
 }

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { TextField } from '@/components/common/text-field'
 import { useAvailabilityCheck } from '@/components/auth/use-availability-check'
 import { EMAIL_TAKEN_MESSAGE, looksLikeEmail, normalizeEmail } from '@/lib/auth/email'
+import { UNDERLINE_LINK } from '@/lib/design/tokens'
 
 type Props = {
     /** 제출 버튼을 잠글 때 쓴다. 참조가 고정된 함수를 넘길 것(effect 의존성) */
@@ -37,9 +38,9 @@ export function EmailField({ onTakenChange }: Props) {
     const message = taken ? (
         <>
             {EMAIL_TAKEN_MESSAGE}{' '}
-            <Link href="/login" className="underline underline-offset-2">로그인</Link>
+            <Link href="/login" className={UNDERLINE_LINK}>로그인</Link>
             {' · '}
-            <Link href="/find-id" className="underline underline-offset-2">아이디 찾기</Link>
+            <Link href="/find-id" className={UNDERLINE_LINK}>아이디 찾기</Link>
         </>
     ) : checking ? '확인 중...' : (
         // 가입 때 이메일을 확인하지 않는다(12-11 오너 결정) — 오타 난 주소면 찾기 메일이 남에게 간다. 그래서 강조한다

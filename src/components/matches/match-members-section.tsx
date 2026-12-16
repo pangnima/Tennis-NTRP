@@ -1,6 +1,7 @@
 import { MatchGuestAddButton } from '@/components/matches/match-guest-actions'
 import { MatchHostTools } from '@/components/matches/match-host-tools'
-import { memberHead, MatchGuestRow, MatchMemberRow, type MemberRowAction, type MemberTable } from '@/components/matches/match-member-row'
+import { MatchGuestRow } from '@/components/matches/match-guest-row'
+import { memberHead, MatchMemberRow, type MemberRowAction, type MemberTable } from '@/components/matches/match-member-row'
 import { MatchRosterFold } from '@/components/matches/match-roster-fold'
 import { MatchMembersHeader, type MemberSettlement } from '@/components/matches/match-members-header'
 import { SettlementCell } from '@/components/matches/settlement/settlement-rows'

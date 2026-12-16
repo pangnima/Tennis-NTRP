@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Notice } from '@/components/common/notice'
 import { PASSWORD_POLICY_MESSAGE } from '@/lib/auth/password-policy'
+import { UNDERLINE_LINK } from '@/lib/design/tokens'
 
 /**
  * 비밀번호 규칙이 강화된 뒤에도 옛 비밀번호로 로그인한 회원에게 — 로그인은 막지 않는다(강제 변경 없음).
@@ -10,7 +11,7 @@ export function WeakPasswordNotice() {
     return (
         <Notice title="비밀번호 규칙이 강화되었습니다.">
             {PASSWORD_POLICY_MESSAGE} 지금 비밀번호는 그대로 쓸 수 있지만,{' '}
-            <Link href="/profile/settings" className="underline underline-offset-2">내 정보 수정</Link>에서
+            <Link href="/profile/settings" className={UNDERLINE_LINK}>내 정보 수정</Link>에서
             바꿔 두는 것이 안전합니다.
         </Notice>
     )

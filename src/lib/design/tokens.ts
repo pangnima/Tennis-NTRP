@@ -80,6 +80,13 @@ export const TEXT_LINK = 'text-primary hover:underline'
  * 인라인 문장 속 링크에도 붙일 수 있도록 `inline-flex`로 바꾸지 않는다 — 상자 크기는 그대로다.
  */
 export const LINK_HIT = "relative after:absolute after:-inset-x-1 after:-inset-y-2.5 after:content-['']"
+/**
+ * **밑줄 글자 링크**(12-16) — 문장 속 링크(「가입하기」·「개인정보처리방침」·「자세히 보기」). 색은 둘레 글자를 따르고 밑줄이 링크임을 말한다.
+ * 누름 영역은 `LINK_HIT`가 넓힌다. 같은 클래스를 자리마다 손으로 적던 것(11곳)을 하나로 모았다.
+ * 안내 줄(`Notice`) 속에서 굵게 세우는 링크는 `NOTICE_LINK`.
+ */
+export const UNDERLINE_LINK = `underline underline-offset-2 ${LINK_HIT}`
+export const NOTICE_LINK = `font-medium text-foreground ${UNDERLINE_LINK}`
 // 빈 상태도 데이터 카드(CARD_BASE)와 동일한 채워진 surface로 표시 — 라이트 모드 시인성.
 // break-keep: 한글이 글자 단위가 아닌 어절(띄어쓰기) 단위로 줄바꿈되도록.
 export const EMPTY_BLOCK =

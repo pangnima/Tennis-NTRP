@@ -6,12 +6,9 @@ import { ActionButton } from '@/components/common/action-button'
 import { ConfirmButton } from '@/components/common/confirm-button'
 import { useActionRun } from '@/components/matches/use-action-run'
 import { leaveMatchAsGuestAction, pickInviteGuestAction } from '@/lib/actions/matches'
-import { CARD_BASE, CARD_EMPHASIS, LINK_HIT, TYPO } from '@/lib/design/tokens'
+import { CARD_BASE, CARD_EMPHASIS, TYPO, UNDERLINE_LINK } from '@/lib/design/tokens'
 import { claimClosedText, guestClaimCopy, type InviteMe } from '@/lib/matches/invite'
 import { withHonorific } from '@/lib/profile/nickname'
-
-/** 인라인 「가입하기」 — 글자는 그대로 두고 누름 영역만 넓힌다(24×24 미만이던 자리, 12-16) */
-const LINK = cn('underline underline-offset-2', LINK_HIT)
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -73,7 +70,7 @@ export function InviteMeCard({ token, me, confirmed, claimOpen, claimDeadline, c
             ) : (
                 <p className={cn(TYPO.caption, 'break-keep')}>
                     {claimClosedText(confirmed)} 회원으로 가입하면 앞으로의 경기가 내 전적과 통계로 쌓입니다.
-                    {' '}<Link href="/signup" className={LINK}>가입하기</Link>
+                    {' '}<Link href="/signup" className={UNDERLINE_LINK}>가입하기</Link>
                 </p>
             )}
             {!me.owner && (
