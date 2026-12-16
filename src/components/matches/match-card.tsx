@@ -2,7 +2,7 @@ import { chipClass } from '@/components/common/chip-class'
 import Link from 'next/link'
 import { Lock } from 'lucide-react'
 
-import { ROW_BOX, ROW_GRID, ROW_PAD } from '@/components/common/data-list'
+import { ROW_BOX, ROW_COMPACT, ROW_GRID, ROW_PAD } from '@/components/common/data-list'
 import { MemberLabelText } from '@/components/common/member-label-text'
 import { MatchStatusChips } from '@/components/matches/match-status-chips'
 import { PrivateMatchLink } from '@/components/matches/private-match-link'
@@ -19,16 +19,17 @@ import { cn } from '@/lib/utils'
 
 /**
  * 표 모드의 열 — 열 제목 줄과 행이 같이 읽는다. 전부 고정 폭 또는 fr(행마다 독립 grid라 auto는 어긋난다).
- * **제목이 남는 폭을 전부** 갖고 말줄임 없이 다 보인다(40자 제한 — 길면 칸 안에서 줄바꿈). 경기장·호스트·1인당·참가는 좁은 고정 폭(넘치면 말줄임).
- * **경기장 열은 8~12rem**(12-16) — 예전 6~8rem에서는 1280px에서 「서남물재생센터 테니스장 3번 코트」가 「서남물재생센터 테니…」로 잘렸다.
- * 그만큼 제목의 최소 폭을 13rem → 11rem으로, 시간 열을 6.5rem → 6rem(「19:00~21:00」가 들어가는 폭)으로 줄여 자리를 냈다.
- * 좁은 표(896px)에서도 여덟 열의 최소 합이 900px을 넘지 않게 유지한다.
+ * **제목이 남는 폭을 전부** 갖는다. 표의 행은 한 줄이라(12-15 — 56px) 남는 폭보다 길면 말줄임된다. 경기장·호스트·1인당·참가는 좁은 고정 폭(넘치면 말줄임).
+ * **경기장 열은 최대 12rem**(12-16) — 예전 최대 8rem에서는 1280px에서 「서남물재생센터 테니스장 3번 코트」가 「서남물재생센터 테니…」로 잘렸다.
+ * **최소 합은 표가 시작되는 자리(896px) 안**이다: 열 최소 46.25rem(740px) + 칸 사이 7 × 16px + 좌우 여백 2 × 20px = 892px.
+ * 12-16 오전·오후의 최소값(제목 13·11rem, 경기장 8rem)은 합이 956·940px이라, 1024px 화면(자리 912px)에서 마지막 「참가」 칸이
+ * 상자 밖으로 밀려 잘렸다 — 좌우 여백을 빼고 센 탓이다. 이 계산은 `table-cols.test.ts`가 지킨다. 1280px에서는 최소값이 묶이지 않는다.
  */
-export const MATCH_COLS = '@4xl:grid-cols-[3.25rem_5.5rem_6rem_minmax(11rem,1fr)_minmax(8rem,12rem)_minmax(6rem,8rem)_5.5rem_4rem]'
+export const MATCH_COLS = '@4xl:grid-cols-[3.25rem_5.5rem_6rem_minmax(9rem,1fr)_minmax(7rem,12rem)_minmax(6rem,8rem)_5.5rem_4rem]'
 export const MATCH_HEAD = { cols: MATCH_COLS, labels: ['종목', '날짜', '시간', '제목', '경기장', '호스트', '1인당', '참가'] } as const
 
 /**
- * 모바일 2줄 목록(12-16, `DataList compact`) — 커뮤니티 글 목록과 같은 규격(위아래 10px · 좌우 12px · 줄 사이 구분선)이라
+ * 모바일 2줄 목록(12-16, `DataList compact`) — 커뮤니티 글 목록과 같은 규격(`ROW_COMPACT` — 위아래 10px · 좌우 12px · 줄 사이 구분선)이라
  * 한 화면에 서는 매칭이 두 배 가까이 는다(390px 실측 118 → 72px).
  *   1줄 = [종목] 날짜 시간 · 경기장(남는 폭, 말줄임) — 표면은 표에서만
  *   2줄 = 제목(말줄임) + 상태 칩 … 「2/4명 · 1인당 5,000원」
@@ -36,7 +37,6 @@ export const MATCH_HEAD = { cols: MATCH_COLS, labels: ['종목', '날짜', '시�
  * 남는 폭은 경기장(77px)과 제목(약 130px)이 나눠 갖는다).
  * **호스트는 좁은 화면에서 그리지 않는다** — 날짜·경기장·제목·상태·인원·금액이 고르는 데 먼저이고, 호스트는 표(896px 이상)와 상세가 말한다.
  */
-const ROW_COMPACT = '@max-4xl:gap-1 @max-4xl:px-3 @max-4xl:py-2.5'
 /** 모바일 한 줄 — 표 모드에서는 `@4xl:contents`로 사라져 칸들이 제 열 자리에 선다 */
 const LINE = '@max-4xl:flex @max-4xl:min-w-0 @max-4xl:items-center @max-4xl:gap-x-2'
 /** 표에서의 열 자리 — 모바일 2줄의 순서와 상관없이 표의 열을 지킨다(`@4xl:contents` 뒤에도 자리가 흔들리지 않게) */
@@ -89,7 +89,7 @@ export function MatchCard({ match, showJoined = true, preview = false }: Props) 
     const titleText = (
         <>
             {!match.isListed && <><Lock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="sr-only">비공개</span></>}
-            {/* 방 제목은 40자 제한이라 표에서는 말줄임 없이 다 보인다(길면 칸 안에서 줄바꿈 — 오너 결정 11-26). 공백 없는 제목도 칸 끝에서 꺾는다(RS-1) */}
+            {/* 제목은 한 줄 — 표(행 56px)도 모바일 2줄 목록도 자리가 모자라면 말줄임한다(12-15·12-16). 전체 제목은 상세의 머리가 말한다 */}
             <span className="min-w-0 truncate break-keep wrap-anywhere" title={title}>{title}</span>
         </>
     )
@@ -114,7 +114,7 @@ export function MatchCard({ match, showJoined = true, preview = false }: Props) 
                     <span className="hidden @4xl:inline">{place}</span>
                 </span>
             </div>
-            {/* 표에서는 **한 줄**(12-15 — 행 높이 56px을 지킨다): 칩은 줄지 않고 제목이 말줄임. 제목 칸은 최소 11rem을 지켜
+            {/* 표에서는 **한 줄**(12-15 — 행 높이 56px을 지킨다): 칩은 줄지 않고 제목이 말줄임. 제목 칸은 최소 9rem을 지켜
                 한 글자 폭으로 서지 않는다(12-11의 23px). */}
             <div role={preview ? undefined : 'presentation'} className={cn(LINE, '@4xl:contents')}>
                 <div role={preview ? undefined : 'cell'} className={cn('flex min-w-0 items-center gap-x-2 @max-4xl:flex-1', COL.title, ROW1)}>
@@ -125,9 +125,10 @@ export function MatchCard({ match, showJoined = true, preview = false }: Props) 
                 <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'hidden min-w-0 max-w-full items-center @4xl:flex', COL.host, ROW1)} title={match.hostName}>
                     <MemberLabelText label={match.hostName} />
                 </span>
-                {/* 좁은 화면의 2줄 오른쪽 — 「4/4명 · 1인당 5,000원」 한 덩어리(표에서는 7·8열) */}
-                <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'shrink-0 tabular-nums', COL.join, ROW1)} title="참가 / 정원">
-                    {formatHeadcount(match.memberCount, match.capacity)}
+                {/* 좁은 화면의 2줄 오른쪽 — 「4/4명 · 1인당 5,000원」 한 덩어리(표에서는 7·8열). 「참가」 이름표는 자리가 없어 읽기 전용으로만
+                    붙인다(툴팁에 뜻을 싣지 않는다 — 표에서는 열 제목이 말한다) */}
+                <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'shrink-0 tabular-nums', COL.join, ROW1)}>
+                    <span className="sr-only @4xl:hidden">참가 </span>{formatHeadcount(match.memberCount, match.capacity)}
                 </span>
                 <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'shrink-0 tabular-nums', COL.fee, ROW1)}>
                     <span className="hidden text-muted-foreground @max-4xl:mr-1 @max-4xl:inline">·</span>

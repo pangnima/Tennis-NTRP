@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Lock } from 'lucide-react'
 
 import { CHIP_ATTENTION, CHIP_NEUTRAL, chipClass } from '@/components/common/chip-class'
-import { ROW_BOX, ROW_GRID, ROW_PAD } from '@/components/common/data-list'
+import { ROW_BOX, ROW_COMPACT, ROW_GRID, ROW_PAD } from '@/components/common/data-list'
 import { MemberName } from '@/components/common/member-identity'
 import { POST_CATEGORY_LABEL } from '@/lib/community/categories'
 import type { PostListItem } from '@/lib/community/post'
@@ -14,12 +14,6 @@ import { cn } from '@/lib/utils'
 /** 표 모드의 열 — 말머리 │ 제목 │ 글쓴이 │ 날짜. 전부 고정 폭 또는 fr(행마다 독립 grid라 auto는 어긋난다) */
 export const POST_COLS = '@4xl:grid-cols-[5.5rem_minmax(0,1fr)_11rem_6.5rem]'
 export const POST_HEAD = { cols: POST_COLS, labels: ['말머리', '제목', '글쓴이', '날짜'] } as const
-
-/**
- * 좁은 자리(모바일)의 여백 — 위아래 10px · 좌우 12px. 카드 한 장을 세우던 때(p-4, 줄 간격 12px)보다 줄 높이가
- * 118 → 72px로 낮아져 한 화면에 서는 글이 3~4줄에서 6~7줄로 는다(390×844 실측, 12-16).
- */
-const ROW_COMPACT = '@max-4xl:px-3 @max-4xl:py-2.5'
 
 /**
  * 1줄 — **말머리 칩과 제목을 한 줄에** 세운다(12-16). 좁은 자리에서는 이 그릇이 `flex`라 칩·제목이 나란히 서고,
@@ -44,7 +38,7 @@ export function PostCategoryChip({ category, role }: { category: PostListItem['c
  */
 export function PostRow({ post }: { post: PostListItem }) {
     return (
-        <div role="row" className={cn('relative flex flex-col gap-1 transition-colors hover:bg-muted/50', ROW_GRID, ROW_PAD, ROW_BOX, ROW_COMPACT, POST_COLS)}>
+        <div role="row" className={cn('relative flex flex-col transition-colors hover:bg-muted/50', ROW_GRID, ROW_PAD, ROW_BOX, ROW_COMPACT, POST_COLS)}>
             <div role="presentation" className={LINE_TITLE}>
                 <PostCategoryChip category={post.category} role="cell" />
                 {/* 좁은 자리에서는 칩·댓글 수가 제목 아래로 떨어지지 않는다(`flex-nowrap`) — 제목이 두 줄이면 줄 높이만 는다 */}

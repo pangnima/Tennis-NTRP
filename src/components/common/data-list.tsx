@@ -36,12 +36,17 @@ type Props = {
 }
 
 /**
- * 표 모드의 밀도 — 좌우 20px · 칸 사이 16px · 행 높이 56px. 열 제목 줄·구분 줄·모든 행이 이 세 값을 읽는다.
+ * 표 모드의 밀도 — 좌우 20px · 칸 사이 16px · 행 높이 56px(좁은 자리의 `compact` 줄은 아래 `ROW_COMPACT`). 열 제목 줄·구분 줄·모든 행이 이 세 값을 읽는다.
  * 행마다 높이를 손으로 적지 않는다(48px 시절 "좁고 답답하다"는 피드백을 받았고, 고칠 곳이 네 군데였다).
  */
 export const ROW_PAD = '@4xl:px-5'
 export const ROW_GRID = '@4xl:grid @4xl:items-center @4xl:gap-x-4'
 export const ROW_BOX = '@4xl:min-h-14 @4xl:py-2'
+/**
+ * `DataList compact`의 **좁은 자리 한 줄** — 위아래 10px · 좌우 12px · 줄 안의 두 줄 사이 4px(12-16). 카드 한 장(p-4)보다 줄이 낮아
+ * 한 화면에 서는 줄이 두 배 가까이 는다(390px 실측 118 → 72px). 커뮤니티 글 목록·매칭 리스트가 함께 읽는다 — 행마다 손으로 적지 않는다.
+ */
+export const ROW_COMPACT = '@max-4xl:gap-1 @max-4xl:px-3 @max-4xl:py-2.5'
 
 /**
  * 카드 모드의 행동 자리 — **행동이 1~2개면 머리 줄 오른쪽**(사진 32px = sm 버튼 32px라 카드가 커지지 않는다),
