@@ -4,10 +4,18 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Pretendard — `app/fonts/pretendard-dynamic-subset.css`가 선언한 이름.
+   12-16 전에는 `next/font/local`이 이 변수를 채웠고, 지금은 dynamic subset(@font-face)이라 여기서 이름만 잇는다. */
+:root {
+  --font-pretendard: 'Pretendard Variable';
+}
+
 @theme inline {
-  /* [중요] 모든 텍스트 Pretendard. mono 역할도 Pretendard + tabular-nums로 대체 */
-  --font-sans: var(--font-pretendard), var(--font-geist-sans), sans-serif;
-  --font-mono: var(--font-pretendard), var(--font-geist-mono), monospace;
+  /* [중요] 모든 텍스트 Pretendard. mono 역할도 Pretendard + tabular-nums로 대체.
+     Geist(next/font/google) 둘은 걷었다(12-16) — Pretendard dynamic subset이 라틴 글자까지 들어 있어 쓰이지 않으면서
+     preload 두 줄(약 46KB)을 첫 화면에 걸고 있었다. 글꼴을 못 받으면 시스템 글꼴로 간다. */
+  --font-sans: var(--font-pretendard), sans-serif;
+  --font-mono: var(--font-pretendard), monospace;
   --font-heading: var(--font-sans);
 
   /* ── 유틸리티로 노출하는 색 = L2 역할 + L3 도메인 (docs/design-system.md §1) ──

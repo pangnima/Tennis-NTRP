@@ -1,29 +1,12 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
-import localFont from 'next/font/local'
 import './globals.css'
+// Pretendard dynamic subset(12-16) — 통짜 2,010KB를 unicode-range 92조각으로 나눈 공식 배포본.
+// 화면에 나온 글자에 걸린 조각만 받는다. `--font-pretendard`는 globals.css가 'Pretendard Variable'로 잇는다.
+import './fonts/pretendard-dynamic-subset.css'
 import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register'
 import { ThemeColorSync } from '@/components/theme/theme-color-sync'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { DEFAULT_SITE_URL } from '@/lib/site-url'
-
-const geistSans = Geist({
-    variable: '--font-geist-sans',
-    subsets: ['latin'],
-})
-
-const geistMono = Geist_Mono({
-    variable: '--font-geist-mono',
-    subsets: ['latin'],
-})
-
-// Pretendard 가변폰트 자체 호스팅 (Google Fonts 미제공 → next/font/local)
-const pretendard = localFont({
-    src: './fonts/PretendardVariable.woff2',
-    variable: '--font-pretendard',
-    display: 'swap',
-    weight: '45 920', // 가변 axis 범위
-})
 
 export const metadata: Metadata = {
     // 배포 도메인. NEXT_PUBLIC_SITE_URL 미설정/빈 값이면 기본 도메인으로 폴백.
@@ -34,6 +17,9 @@ export const metadata: Metadata = {
         template: '%s · ntrp.me',
     },
     description: '친 게임의 스코어를 적으면 상대와 결과에 맞춰 내 NTRP가 게임마다 조정되고, 승률·강약점·랭킹이 쌓이는 테니스 기록 서비스',
+    // 정본 주소 — 검색 결과가 프리뷰 주소(`*.vercel.app`)로 갈라지지 않게 배포 도메인 하나를 가리킨다.
+    // 공개 화면(`/`·`/guide`·`/terms`·`/privacy`)은 제 metadata가 이 값을 제 주소로 덮는다.
+    alternates: { canonical: '/' },
     // 홈 화면에서 앱처럼 열린다(PWA 1단계). 매니페스트는 app/manifest.ts가 만들고 Next가 자동으로 링크한다.
     applicationName: 'ntrp.me',
     appleWebApp: {
@@ -80,7 +66,7 @@ export default function RootLayout({
         <html
             lang="ko"
             suppressHydrationWarning
-            className={`${pretendard.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+            className="h-full antialiased"
         >
             <body className="min-h-full bg-background">
                 <ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange>
