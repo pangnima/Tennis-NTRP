@@ -27,10 +27,16 @@ export type LiveMatchSummary = { title: string; when: string }
  *
  * 열려 있는 동안은 `lib/pwa/record-sheet.ts`에 알린다 — 뒤로가기 가드(`ExitBackGuard`)가 그때는 종료 안내 대신
  * 시트를 먼저 닫는다(12-15). 가드가 「닫아라」고 부르면 같은 길로 닫힌다.
+ *
+ * **지금 치는 매칭이 있는 동안 셋이 함께 바뀐다**(12-16 — 겉에서도 바로 알 수 있게): ① 공 **오른쪽 위 라이브 점**(`live`
+ * 빨강 · 은은한 `animate-ping`, `prefers-reduced-motion`이면 멈춘다 · `aria-hidden` — 뜻은 아래 글자가 말한다)
+ * ② 글자 「기록」 → **「진행 중」**(없으면 `label` 그대로) ③ 공 바깥에 **강조 링**(`outline-live`, `ring-card` 4px 밖 2px —
+ * 노란 공과 부딪히지 않게 결과색 코랄이 아닌 라이브 빨강). 셋 다 `liveMatch`가 없으면 그리지 않는다.
  */
 export function RecordTabButton({ label, liveMatch }: { label: string; liveMatch: LiveMatchSummary | null }) {
     const [open, setOpen] = useState(false)
     const close = () => setOpen(false)
+    const live = liveMatch !== null
 
     useEffect(() => {
         setRecordSheetOpen(open)
@@ -43,6 +49,7 @@ export function RecordTabButton({ label, liveMatch }: { label: string; liveMatch
                 render={
                     <button
                         type="button"
+                        aria-label={live ? '진행 중인 매칭 — 기록 메뉴' : undefined}
                         className="group flex h-14 min-w-0 flex-col items-center justify-center gap-1 text-micro font-medium text-muted-foreground transition-colors"
                     />
                 }
@@ -50,15 +57,22 @@ export function RecordTabButton({ label, liveMatch }: { label: string; liveMatch
                 <span className="flex h-5 items-center justify-center">
                     <span
                         className={cn(
-                            'flex size-12 -translate-y-4 items-center justify-center rounded-full bg-spot-solid text-spot-foreground ring-4 ring-card',
+                            'relative flex size-12 -translate-y-4 items-center justify-center rounded-full bg-spot-solid text-spot-foreground ring-4 ring-card',
                             'transition-transform duration-300 ease-out group-active:scale-90 motion-reduce:transition-none',
+                            live && 'outline-2 outline-offset-4 outline-live',
                             open && '-rotate-12',
                         )}
                     >
                         <TennisBallMark className="size-12" />
+                        {live && (
+                            <span aria-hidden className="absolute -top-0.5 -right-0.5 flex size-2.5">
+                                <span className="absolute inset-0 animate-ping rounded-full bg-live/50 motion-reduce:animate-none" />
+                                <span className="relative size-2.5 rounded-full bg-live ring-2 ring-card" />
+                            </span>
+                        )}
                     </span>
                 </span>
-                {label}
+                <span className="whitespace-nowrap">{live ? '진행 중' : label}</span>
             </SheetTrigger>
             <SheetContent side="bottom" showCloseButton={false} className="gap-0 p-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
                 <SheetHeader className="gap-1 p-5 pb-3">
