@@ -9,7 +9,8 @@ import { cn } from '@/lib/utils'
 
 /** 칸 사이 4px — 390px 화면의 복식에서 선택칸이 이름(「남자10」·세 글자 이름)을 다 보이려면 86px쯤이 필요하다 */
 const GRID = 'grid items-center gap-x-1 gap-y-2'
-const DOUBLES = 'grid-cols-[1rem_minmax(0,1fr)_minmax(4rem,auto)_minmax(0,1fr)]'
+/** 복식은 「포」「백」 이름표가 **양쪽 끝**에 선다 — 두 팀의 줄을 함께 가리키는 글자가 한쪽에만 있으면 오른쪽 팀은 무엇을 가리키는지 찾아 왼쪽까지 눈을 돌려야 한다 */
+const DOUBLES = 'grid-cols-[1rem_minmax(0,1fr)_minmax(4rem,auto)_minmax(0,1fr)_1rem]'
 const SINGLES = 'grid-cols-[minmax(0,1fr)_minmax(4rem,auto)_minmax(0,1fr)]'
 const LABEL = cn(TYPO.label, 'text-center')
 
@@ -34,7 +35,7 @@ type Props = {
  * (「나·남자02 vs 남자03·남자04 6:4」)과 같은 방향으로 읽힌다. 예전에는 팀을 위아래로 쌓은 점수판형이라
  * "보통은 좌우로 팀을 가른다"는 피드백을 받았다(11-26).
  *   · 단식: `[선수] 6 : 4 [선수]` 한 줄
- *   · 복식: 팀 안에서 위 = 포핸드 · 아래 = 백핸드 — 맨 왼쪽 「포」「백」 이름표가 두 팀의 줄을 함께 가리키고,
+ *   · 복식: 팀 안에서 위 = 포핸드 · 아래 = 백핸드 — **양쪽 끝의 「포」「백」 이름표**가 두 팀의 줄을 함께 가리키고,
  *     스코어는 세로 가운데. 자리 바꾸기는 **두 선수 칸 사이의 [⇅]**(바꾸는 두 자리 사이에 있어야 무엇을 바꾸는지 읽힌다 —
  *     팀 이름 옆에 ⇄를 뒀더니 「팀 1 ↔ 팀 2」로 읽혔다, 11-27). 보기 모드에는 그 줄이 없다
  */
@@ -56,13 +57,15 @@ export function BoardRowCard({ row, pool, label, view, winner, score, onSlot, on
         <div className={cn(GRID, doubles ? DOUBLES : SINGLES, doubles && !view && 'gap-y-0.5')}>
             {doubles && <span />}
             {teamHead(1)}<span className={LABEL}>스코어</span>{teamHead(2)}
+            {doubles && <span />}
             {doubles ? (
                 <>
                     <span className={LABEL}>포</span>{seat(1, 0, '포핸드(듀스)')}
                     <div className={cn('self-center text-center', view ? 'row-span-2' : 'row-span-3')}>{score}</div>
-                    {seat(2, 0, '포핸드(듀스)')}
-                    {!view && <><span />{swap(1)}{swap(2)}</>}
+                    {seat(2, 0, '포핸드(듀스)')}<span className={LABEL}>포</span>
+                    {!view && <><span />{swap(1)}{swap(2)}<span /></>}
                     <span className={LABEL}>백</span>{seat(1, 1, '백핸드(애드)')}{seat(2, 1, '백핸드(애드)')}
+                    <span className={LABEL}>백</span>
                 </>
             ) : (
                 <>{seat(1, 0, '선수')}{score}{seat(2, 0, '선수')}</>
