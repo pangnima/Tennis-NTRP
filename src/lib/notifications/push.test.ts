@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs'
-import path from 'node:path'
-
 import { describe, expect, it } from 'vitest'
 
+import { lastDefinition } from '@/lib/design/testing/repo-files'
 import { NOTIFICATION_TYPES, type NotificationPayload, type NotificationType } from '@/types'
 
 import { notificationLabel } from './labels'
@@ -34,8 +32,9 @@ describe('PUSH_TYPES', () => {
         expect(isPushType('message_received')).toBe(true)
     })
 
-    it('DB is_push_type(마지막 정의 = 0137)과 같은 목록이다', () => {
-        const sql = readFileSync(path.resolve(__dirname, '../../../supabase/migrations/0137_push_conditions.sql'), 'utf-8')
+    it('DB is_push_type(마지막으로 정의한 마이그레이션)과 같은 목록이다', () => {
+        // 파일 이름을 적어 두지 않는다 — 다음 마이그레이션이 is_push_type을 고치면 저절로 그 파일을 본다(12-17)
+        const { sql } = lastDefinition('is_push_type')
         const body = sql.match(/function public\.is_push_type[\s\S]*?select p_type in \(([\s\S]*?)\);/)
         expect(body, 'is_push_type 본문').not.toBeNull()
         const dbTypes = [...(body?.[1] ?? '').matchAll(/'([a-z_]+)'/g)].map((m) => m[1])

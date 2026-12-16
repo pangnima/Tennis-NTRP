@@ -29,7 +29,7 @@ describe('validateNickname', () => {
         ['   ', '공백만'],
         ['가', '1자'],
         ['가'.repeat(NICKNAME_MAX_LEN + 1), '상한 초과'],
-        ['백핸드장인', '제어문자'],
+        ['백핸드\u0007장인', '제어문자'],
     ])('%s 거부 (%s)', (input) => {
         expect(validateNickname(input)).not.toBeNull()
     })
