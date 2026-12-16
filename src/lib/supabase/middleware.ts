@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import type { Database } from '@/types/supabase'
 import { HOME_PATH } from '@/lib/nav-items'
+import { isProtectedPath } from '@/lib/auth/protected-paths'
 import { isSafeNext } from '@/lib/auth/safe-next'
 import { supabaseEnv } from '@/lib/supabase/env'
 
@@ -48,24 +49,9 @@ export async function updateSession(request: NextRequest) {
     // 액션은 저마다 getUser() null 분기를 가지므로(데이터는 RLS가 지킨다) 세션 갱신만 하고 통과시킨다.
     if (request.method === 'POST') return supabaseResponse
 
-    // 보호 라우트: 비로그인 시 /login 리다이렉트.
-    // /onboarding은 (main) 밖이지만 로그인한 사람만 쓰는 화면이라 같은 가드를 받는다
-    // (그 레이아웃 안에 두면 게이트가 스스로를 리다이렉트해 루프가 된다 — lib/profile/onboarding-gate.ts)
-    // 초대 링크 착지(`/matches/join/<token>`)는 보호하지 않는다(0108) — 비로그인 방문자를 그 핸들러가 초대 화면(`/invite/<token>`)으로
-    // 보낸다. 여기서 로그인으로 튕기면 회원이 아닌 사람은 무슨 링크인지도 모른 채 로그인 화면만 본다.
-    const isInviteLanding = path.startsWith('/matches/join/')
-    const isMainRoute =
-        path.startsWith('/profile') ||
-        path.startsWith('/me') ||
-        path.startsWith('/home') ||
-        (path.startsWith('/matches') && !isInviteLanding) ||
-        path.startsWith('/games') ||
-        path.startsWith('/record') ||
-        path.startsWith('/ranking') ||
-        path.startsWith('/community') ||
-        path.startsWith('/messages') ||
-        path.startsWith('/admin') ||
-        path.startsWith('/onboarding')
+    // 보호 라우트: 비로그인 시 /login 리다이렉트. 목록은 `lib/auth/protected-paths.ts` 한 벌(robots.txt도 같은 표를 읽는다) —
+    // /onboarding은 (main) 밖이어도 같은 가드, 초대 링크 착지(`/matches/join/<token>`)는 보호하지 않는다(0108 — 그 이유도 그 파일에).
+    const isMainRoute = isProtectedPath(path)
     if (isMainRoute && !user) {
         // 원래 가려던 경로(+쿼리)를 next로 넘겨 로그인 후 복귀시킨다 (예: 초대 링크).
         const intended = path + request.nextUrl.search

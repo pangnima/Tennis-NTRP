@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+
 import { BrandTile } from '@/components/landing/brand-tile'
 import { CtaTile, GuideTile, StatementTile } from '@/components/landing/closing-tiles'
 import { FlowTile } from '@/components/landing/flow-tile'
@@ -8,6 +10,9 @@ import { LoginTile } from '@/components/landing/login-tile'
 import { PhotoTile } from '@/components/landing/photo-tile'
 import { MatchProofTile, RecordProofTile } from '@/components/landing/proof-tiles'
 import { RatingTile } from '@/components/landing/rating-tile'
+
+/** 공개 페이지 — 정본 주소를 스스로 갖는다(12-16 — root layout은 canonical을 두지 않는다, 가이드·약관·방침과 같은 규칙) */
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 /**
  * 랜딩 — 비로그인 방문자 전용(로그인 상태는 미들웨어가 홈으로 보낸다). **벤토 한 판**(12-10): 어두운 바탕 위에

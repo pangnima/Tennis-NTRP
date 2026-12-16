@@ -6,7 +6,7 @@ import { GuideHashScroll } from '@/components/guide/guide-hash-scroll'
 import { GuideToc } from '@/components/guide/guide-toc'
 import { GUIDE_OVERVIEW, guideFaq, guideFlows } from '@/lib/guide/content'
 
-/** 공개 페이지 — 정본 주소를 스스로 갖는다(root layout의 「/」 canonical을 물려받지 않게, 12-16) */
+/** 공개 페이지 — 정본 주소를 스스로 갖는다(12-16 — root layout은 canonical을 두지 않는다, 랜딩과 같은 규칙) */
 export const metadata = { title: '사용 가이드', alternates: { canonical: '/guide' } }
 
 /** 휴대폰 알림(웹 푸시)을 켤 수 있는 배포인가 — 공개 키는 빌드 때 박힌다. 없으면(출시 전 운영) 그 절과 질문을 가린다 */

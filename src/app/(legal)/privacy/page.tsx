@@ -4,7 +4,7 @@ import { ADMIN_CONTACT_EMAIL } from '@/lib/auth/admin-contact'
 import { TEXT_LINK, TYPO } from '@/lib/design/tokens'
 import { PRIVACY_SECTIONS } from '@/lib/legal/privacy'
 
-/** 공개 페이지 — 정본 주소를 스스로 갖는다(root layout의 「/」 canonical을 물려받지 않게, 12-16) */
+/** 공개 페이지 — 정본 주소를 스스로 갖는다(12-16 — root layout은 canonical을 두지 않는다, 랜딩과 같은 규칙) */
 export const metadata = { title: '개인정보처리방침', alternates: { canonical: '/privacy' } }
 
 /**

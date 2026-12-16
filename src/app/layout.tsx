@@ -17,9 +17,9 @@ export const metadata: Metadata = {
         template: '%s · ntrp.me',
     },
     description: '친 게임의 스코어를 적으면 상대와 결과에 맞춰 내 NTRP가 게임마다 조정되고, 승률·강약점·랭킹이 쌓이는 테니스 기록 서비스',
-    // 정본 주소 — 검색 결과가 프리뷰 주소(`*.vercel.app`)로 갈라지지 않게 배포 도메인 하나를 가리킨다.
-    // 공개 화면(`/`·`/guide`·`/terms`·`/privacy`)은 제 metadata가 이 값을 제 주소로 덮는다.
-    alternates: { canonical: '/' },
+    // 정본 주소(canonical)는 여기 두지 않는다(12-16) — 두면 로그인·가입·초대처럼 제 값이 없는 **모든 화면**이 「/」을 물려받아
+    // 「이 화면의 정본은 랜딩」이라고 말하게 된다. 검색에 서는 공개 화면 넷(`/`·`/guide`·`/terms`·`/privacy`)이 제 metadata에 제 주소를 적는다
+    // (`metadataBase`가 배포 도메인이라 프리뷰 주소 `*.vercel.app`으로 갈라지지 않는다).
     // 홈 화면에서 앱처럼 열린다(PWA 1단계). 매니페스트는 app/manifest.ts가 만들고 Next가 자동으로 링크한다.
     applicationName: 'ntrp.me',
     appleWebApp: {
