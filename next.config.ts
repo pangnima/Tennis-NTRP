@@ -14,6 +14,28 @@ const nextConfig: NextConfig = {
     outputFileTracingIncludes: {
         '/opengraph-image': ['./src/lib/og/Pretendard-SemiBold.otf', './src/assets/landing/og-*.jpg'],
     },
+    /**
+     * 보안 헤더 — 브라우저가 이 사이트를 다루는 기본 자세를 좁힌다(12-16).
+     *   · `X-Frame-Options: DENY` — 남의 사이트가 우리 화면을 프레임에 넣어 로그인한 사람을 눌러 보게 하는 길을 막는다
+     *     (우리 자신도 프레임하지 않는다 — 임베드하는 화면이 없다)
+     *   · `Referrer-Policy` — 다른 사이트로 나갈 때 주소(토큰이 붙은 초대 링크·`?next=`)를 통째로 넘기지 않는다
+     *   · `X-Content-Type-Options: nosniff` — 서버가 준 타입을 브라우저가 재해석하지 않게(업로드된 사진·`.woff2` 포함)
+     *   · `Permissions-Policy` — 쓰지 않는 기기 권한(카메라·마이크·위치·결제·USB)을 열지 않는다. 알림은 우리가 쓰므로 건드리지 않는다
+     * 초대 링크·OG 이미지·폰트·Supabase·Vercel 로그인은 모두 이 사이트 안에서(또는 서버에서) 동작해 영향이 없다.
+     */
+    async headers() {
+        return [
+            {
+                source: '/:path*',
+                headers: [
+                    { key: 'X-Frame-Options', value: 'DENY' },
+                    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+                    { key: 'X-Content-Type-Options', value: 'nosniff' },
+                    { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
+                ],
+            },
+        ]
+    },
     async redirects() {
         return [
             // 옛 라우트 — /dashboard·/clubs(Week 69에 UI 삭제, 태그 frozen-clubs-ui-2026-09-16)는 루트로.
