@@ -30,9 +30,10 @@ export const MATCH_HEAD = { cols: MATCH_COLS, labels: ['종목', '날짜', '시�
 /**
  * 모바일 2줄 목록(12-16, `DataList compact`) — 커뮤니티 글 목록과 같은 규격(위아래 10px · 좌우 12px · 줄 사이 구분선)이라
  * 한 화면에 서는 매칭이 두 배 가까이 는다(390px 실측 118 → 72px).
- *   1줄 = [종목] 날짜 시간 · 경기장(남는 폭, 말줄임) … 2/4명
- *   2줄 = 제목(말줄임) + 상태 칩 … 1인당 금액
- * 1줄의 인원은 이름표 없이 「2/4명」 — 이름표(「참가」)를 붙이면 경기장이 한 글자 폭으로 줄어 값이 사라졌다(390px 실측).
+ *   1줄 = [종목] 날짜 시간 · 경기장(남는 폭, 말줄임) — 표면은 표에서만
+ *   2줄 = 제목(말줄임) + 상태 칩 … 「2/4명 · 1인당 5,000원」
+ * 인원과 금액은 2줄 오른쪽에 모은다(390px 실측: 1줄에 인원을 두면 경기장이 34px — 「E2…」 — 로 줄어 값이 사라졌다.
+ * 남는 폭은 경기장(77px)과 제목(약 130px)이 나눠 갖는다).
  * **호스트는 좁은 화면에서 그리지 않는다** — 날짜·경기장·제목·상태·인원·금액이 고르는 데 먼저이고, 호스트는 표(896px 이상)와 상세가 말한다.
  */
 const ROW_COMPACT = '@max-4xl:gap-1 @max-4xl:px-3 @max-4xl:py-2.5'
@@ -112,9 +113,6 @@ export function MatchCard({ match, showJoined = true, preview = false }: Props) 
                     <span className="@4xl:hidden">{court || '장소 미정'}</span>
                     <span className="hidden @4xl:inline">{place}</span>
                 </span>
-                <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'shrink-0 tabular-nums', COL.join, ROW1)} title="참가 / 정원">
-                    {formatHeadcount(match.memberCount, match.capacity)}
-                </span>
             </div>
             {/* 표에서는 **한 줄**(12-15 — 행 높이 56px을 지킨다): 칩은 줄지 않고 제목이 말줄임. 제목 칸은 최소 11rem을 지켜
                 한 글자 폭으로 서지 않는다(12-11의 23px). */}
@@ -127,7 +125,12 @@ export function MatchCard({ match, showJoined = true, preview = false }: Props) 
                 <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'hidden min-w-0 max-w-full items-center @4xl:flex', COL.host, ROW1)} title={match.hostName}>
                     <MemberLabelText label={match.hostName} />
                 </span>
+                {/* 좁은 화면의 2줄 오른쪽 — 「4/4명 · 1인당 5,000원」 한 덩어리(표에서는 7·8열) */}
+                <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'shrink-0 tabular-nums', COL.join, ROW1)} title="참가 / 정원">
+                    {formatHeadcount(match.memberCount, match.capacity)}
+                </span>
                 <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'shrink-0 tabular-nums', COL.fee, ROW1)}>
+                    <span className="text-muted-foreground @max-4xl:pr-1">·</span>
                     <span className={CARD_LABEL}>1인당 </span>{formatPerPerson(match)}
                 </span>
             </div>
