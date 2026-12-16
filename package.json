@@ -8,6 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "docs:html": "node scripts/docs-to-html.mjs docs/setup-and-release.md docs/setup-and-release.html",
+    "prepare": "git config core.hooksPath .githooks || true",
     "db:backfill-personal-ntrp": "tsx scripts/backfill-personal-ntrp.ts",
     "db:reset-dev": "tsx scripts/reset-dev.ts"
   },

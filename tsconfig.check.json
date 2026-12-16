@@ -1,0 +1,7 @@
+{
+  "//": "npm run typecheck(= check · push 전 훅)가 읽는 설정 — .next/의 생성 타입은 보지 않는다. 옛 빌드가 남긴 .next/types가 지금은 없는 화면을 가리켜 깨끗한 소스도 실패했다(12-17). 라우트 타입 검증은 next build(Vercel)가 한다.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "incremental": false },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "**/*.mts"],
+  "exclude": ["node_modules", ".next"]
+}

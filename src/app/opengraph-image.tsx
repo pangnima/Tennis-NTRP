@@ -27,7 +27,7 @@ export default async function OpengraphImage() {
         (
             <div style={{ width: '100%', height: '100%', display: 'flex', gap: GAP, padding: PAD, background: OG.background, fontFamily: 'Pretendard' }}>
                 <div style={{ ...TILE, width: SIDE }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- Satori(next/og)는 next/image를 그리지 못한다 */}
+                    {/* Satori(next/og)는 next/image를 그리지 못해 <img>를 쓴다 */}
                     <img src={clay} alt="" width={SIDE} height={INNER_HEIGHT} style={{ objectFit: 'cover' }} />
                 </div>
 
@@ -44,7 +44,7 @@ export default async function OpengraphImage() {
                         <div style={{ display: 'flex', fontSize: 24, color: OG.spot }}>매칭 · 기록 · 통계</div>
                     </div>
                     <div style={{ ...TILE, height: PHOTO_HEIGHT }}>
-                        {/* eslint-disable-next-line @next/next/no-img-element -- 위와 같다 */}
+                        {/* 위와 같다 — <img> */}
                         <img src={grass} alt="" width={SIDE} height={PHOTO_HEIGHT} style={{ objectFit: 'cover' }} />
                     </div>
                 </div>
