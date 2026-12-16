@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HOUR_OPTIONS, formatDayWithWeekday, todayIsoKst } from './index'
+import { HOUR_OPTIONS, formatDayLongWithWeekday, formatDayWithWeekday, todayIsoKst } from './index'
 
 describe('HOUR_OPTIONS', () => {
     it('00시~23시 24개, 값은 HH:00', () => {
@@ -26,6 +26,22 @@ describe('formatDayWithWeekday', () => {
     it('형식 불일치는 그대로 반환한다', () => {
         expect(formatDayWithWeekday('')).toBe('')
         expect(formatDayWithWeekday('abc')).toBe('abc')
+    })
+})
+
+describe('formatDayLongWithWeekday', () => {
+    it('문장·제목의 날짜 — 「12월 16일 (수)」, 한 자리 월·일은 0을 채우지 않는다', () => {
+        expect(formatDayLongWithWeekday('2026-12-16')).toBe('12월 16일 (수)')
+        expect(formatDayLongWithWeekday('2026-01-04')).toBe('1월 4일 (일)')
+    })
+
+    it('요일은 목록의 날짜 칸(formatDayWithWeekday)과 같은 표에서 온다', () => {
+        expect(formatDayLongWithWeekday('2026-11-26')).toBe('11월 26일 (목)')
+        expect(formatDayWithWeekday('2026-11-26')).toBe('11.26 (목)')
+    })
+
+    it('형식 불일치는 그대로 반환한다', () => {
+        expect(formatDayLongWithWeekday('abc')).toBe('abc')
     })
 })
 

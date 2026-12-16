@@ -8,6 +8,7 @@
  * 날짜는 'YYYY-MM-DD' 달력 값이라 UTC로만 센다(`date-utils` — 로컬 `new Date('YYYY-MM-DD')`는 시간대에 따라 하루 밀린다).
  */
 import { formatUTC, isValidDate, parseUTC } from '@/lib/analytics/date-utils'
+import { formatDayLongWithWeekday, WEEKDAY_LABELS } from '@/lib/format'
 import { isLiveNow } from '@/lib/games/live'
 import { gameOutcome, type Tally } from '@/lib/games/list'
 import { formatCourt } from '@/lib/matches/court'
@@ -36,7 +37,7 @@ export type CalendarMonth = { year: number; month: number }
 type MatchInput = Pick<TennisMatch, 'id' | 'title' | 'matchType' | 'playedAt' | 'playedTime' | 'durationMinutes' | 'courtName' | 'courtNo' | 'confirmedAt'>
 
 /** 달력의 요일 줄 — 일~토(통계의 `WEEKDAY_LABELS`는 월~일이라 따로 둔다) */
-export const CALENDAR_WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const
+export const CALENDAR_WEEKDAYS = WEEKDAY_LABELS
 
 /** 빨간날 — 일요일이거나 공휴일(토요일은 아니다) */
 export function isRedDay(dateStr: string): boolean {
@@ -68,10 +69,9 @@ export function monthGrid({ year, month }: CalendarMonth): string[][] {
     )
 }
 
-/** '2026-12-14' → '12월 14일 (일)' — 고른 날의 제목 */
+/** '2026-12-14' → '12월 14일 (일)' — 고른 날의 제목. 목록의 날짜 칸(「12.14 (일)」)과 **같은 표의 긴 모양**이다(12-16, `lib/format`) */
 export function formatCalendarDay(dateStr: string): string {
-    const d = parseUTC(dateStr)
-    return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${CALENDAR_WEEKDAYS[d.getUTCDay()]})`
+    return formatDayLongWithWeekday(dateStr)
 }
 
 function emptyDay(): CalendarDay {

@@ -14,7 +14,7 @@ export function formatRelativeTime(isoString: string): string {
     return `${Math.floor(diffH / 24)}일 전`
 }
 
-/** "6월 5일" 형식 (월/일) */
+/** "6월 5일" 형식 (월/일) — 목록의 날짜 칸에는 쓰지 않는다(요일이 없다 — `formatDayWithWeekday`). 기간·요약 문장용 */
 export function formatShortDate(dateStr: string): string {
     return new Intl.DateTimeFormat('ko-KR', { month: 'short', day: 'numeric' }).format(new Date(dateStr))
 }
@@ -34,12 +34,32 @@ export const HOUR_OPTIONS: { value: string; label: string }[] = Array.from({ len
 }))
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const
+/** 요일 이름 — 날짜 표기 헬퍼가 모두 이 표 하나를 읽는다(달력·기한·목록이 서로 다른 철자를 쓰지 않게) */
+export const WEEKDAY_LABELS = WEEKDAYS
 
-/** 'YYYY-MM-DD' → '11.26 (목)' — 목록의 날짜 칸. 날짜 문자열은 KST 달력 값이라 시간대 변환 없이 요일만 구한다. */
-export function formatDayWithWeekday(dateStr: string): string {
+/** 'YYYY-MM-DD'의 요일 — 날짜 문자열은 KST 달력 값이라 시간대 변환 없이 요일만 구한다 */
+export function weekdayOf(dateStr: string): string | null {
     const [y, m, d] = dateStr.split('-').map(Number)
-    if (!y || !m || !d) return dateStr
+    if (!y || !m || !d) return null
     // UTC로 만들어 요일만 읽는다 — 로컬 시간대(서버 UTC·브라우저 KST)에 따라 하루가 밀리지 않게
-    const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]
+    return WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]
+}
+
+/** 'YYYY-MM-DD' → '11.26 (목)' — **목록·카드의 날짜 칸**. 날짜 문자열은 KST 달력 값이라 시간대 변환 없이 요일만 구한다. */
+export function formatDayWithWeekday(dateStr: string): string {
+    const weekday = weekdayOf(dateStr)
+    if (!weekday) return dateStr
+    const [, m, d] = dateStr.split('-').map(Number)
     return `${String(m).padStart(2, '0')}.${String(d).padStart(2, '0')} (${weekday})`
+}
+
+/**
+ * 'YYYY-MM-DD' → '12월 16일 (수)' — **문장·제목의 날짜**(달력이 고른 날의 제목, 기한을 말하는 줄).
+ * 목록의 좁은 칸은 `formatDayWithWeekday`(「12.16 (수)」)를 쓴다 — 같은 날을 두 모양으로 적지 않으려면 자리가 정한다(12-16).
+ */
+export function formatDayLongWithWeekday(dateStr: string): string {
+    const weekday = weekdayOf(dateStr)
+    if (!weekday) return dateStr
+    const [, m, d] = dateStr.split('-').map(Number)
+    return `${m}월 ${d}일 (${weekday})`
 }

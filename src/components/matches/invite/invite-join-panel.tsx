@@ -9,11 +9,14 @@ import { InviteClaimPrompt } from '@/components/matches/invite/invite-claim-prom
 import { InviteMeCard } from '@/components/matches/invite/invite-me-card'
 import { useActionRun } from '@/components/matches/use-action-run'
 import { joinMatchAsGuestAction, pickInviteGuestAction } from '@/lib/actions/matches'
-import { CARD_BASE, TYPO } from '@/lib/design/tokens'
+import { CARD_BASE, LINK_HIT, TYPO } from '@/lib/design/tokens'
 import type { PoolPlayer } from '@/lib/games/board'
 import type { InviteMe } from '@/lib/matches/invite'
 import { cn } from '@/lib/utils'
 import type { MatchType } from '@/types'
+
+/** 인라인 링크(「가입하기」·「개인정보처리방침」) — 글자는 그대로, 누름 영역만 24×24 이상으로(12-16) */
+const LINK = cn('underline underline-offset-2', LINK_HIT)
 
 type Props = {
     token: string
@@ -83,7 +86,7 @@ export function InviteJoinPanel({ token, matchType, hostName, takenKeys, guestNa
                         </div>
                         <p className={cn(TYPO.caption, 'break-keep')}>
                             회원은 로그인하거나 가입하면 바로 참가자가 되고, 경기가 내 전적과 통계로 쌓입니다.
-                            {' '}<Link href={`/signup?next=${encodeURIComponent(back)}`} className="underline underline-offset-2">가입하기</Link>
+                            {' '}<Link href={`/signup?next=${encodeURIComponent(back)}`} className={LINK}>가입하기</Link>
                         </p>
                         {open && (
                             <>
@@ -93,7 +96,7 @@ export function InviteJoinPanel({ token, matchType, hostName, takenKeys, guestNa
                                 />
                                 <p className={cn(TYPO.caption, 'break-keep')}>
                                     적은 정보는 이 매칭의 참가자에게 보이고 경기 기록에 남습니다. 이 기기는 참가한 사람을 기억합니다.
-                                    {' '}<Link href="/privacy" className="underline underline-offset-2">개인정보처리방침</Link>
+                                    {' '}<Link href="/privacy" className={LINK}>개인정보처리방침</Link>
                                 </p>
                             </>
                         )}

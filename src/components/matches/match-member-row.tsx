@@ -38,8 +38,10 @@ const COLS: Record<MemberTable, { one: string; two: string }> = {
 }
 const colsOf = (table: MemberTable, wideAction?: boolean) => COLS[table][wideAction ? 'two' : 'one']
 const LABELS = ['참가자', '구분', 'NTRP · 티어', '주력손']
+/** 마지막 열(행동)의 제목 — 열 수를 맞춘다(12-16). 비어 있던 머리라 `[나가기]`·`[내보내기]`·`[링크 복사]`가 어느 열인지 읽히지 않았다 */
+export const MEMBER_ACTION_HEAD = '관리'
 export const memberHead = (table: MemberTable, wideAction?: boolean) => ({
-    cols: colsOf(table, wideAction), labels: [...LABELS, ...(table === 'base' ? [''] : ['정산', ''])],
+    cols: colsOf(table, wideAction), labels: [...LABELS, ...(table === 'base' ? [MEMBER_ACTION_HEAD] : ['정산', MEMBER_ACTION_HEAD])],
 })
 
 const CARD_ONLY = '@max-4xl:rounded-lg @max-4xl:border @max-4xl:border-border @max-4xl:bg-card @max-4xl:p-4'
@@ -61,7 +63,7 @@ const MEMBER_SETTLE_INLINE = 'flex items-center gap-2 @4xl:col-start-5'
 /** 「정산」 칸 — 받는 사람의 표(버튼이 선다)는 제 줄, 그 밖에는 둘째 줄 끝 */
 function SettleCell({ table, inline, children }: { table: MemberTable; inline: boolean; children?: ReactNode }) {
     if (table === 'base' || (table === 'settle') !== inline) return null
-    return <div className={inline ? MEMBER_SETTLE_INLINE : MEMBER_SETTLE_CELL}>{children}</div>
+    return <div role="cell" className={inline ? MEMBER_SETTLE_INLINE : MEMBER_SETTLE_CELL}>{children}</div>
 }
 
 /** 줄 끝의 행동 — 내 줄은 [나가기](호스트 제외), 호스트가 보는 남의 줄은 [내보내기] */
@@ -92,17 +94,17 @@ type Props = {
 export function MatchMemberRow({ member, isMe, action, matchId, table, settle, locked, wideAction }: Props) {
     const role = member.role === 'host' ? 'host' : 'guest'
     return (
-        <div className={cn(memberRowClass(table, wideAction), isMe && 'bg-self/10')}>
-            <PersonCell person={member} />
-            <div className={MEMBER_META}>
-                <span className="justify-self-start"><span className={rolePillClass(role)}>{ROLE_LABEL[role]}</span></span>
-                <NtrpTierCell person={member} />
-                <span className={cn(TYPO.body2, 'tabular-nums')}>{formatDominantHand(member.dominantHand) ?? '-'}</span>
+        <div role="row" className={cn(memberRowClass(table, wideAction), isMe && 'bg-self/10')}>
+            <PersonCell person={member} role="cell" />
+            <div role="presentation" className={MEMBER_META}>
+                <span role="cell" className="justify-self-start"><span className={rolePillClass(role)}>{ROLE_LABEL[role]}</span></span>
+                <NtrpTierCell person={member} role="cell" />
+                <span role="cell" className={cn(TYPO.body2, 'tabular-nums')}>{formatDominantHand(member.dominantHand) ?? '-'}</span>
                 <SettleCell table={table} inline>{settle}</SettleCell>
             </div>
             <SettleCell table={table} inline={false}>{settle}</SettleCell>
             {action && (
-                <div className={cn('@4xl:justify-self-end', CARD_HEAD_ACTION)}>
+                <div role="cell" className={cn('@4xl:justify-self-end', CARD_HEAD_ACTION)}>
                     {action === 'leave'
                         ? <MatchLeaveButton matchId={matchId} disabled={locked} />
                         : <MatchRemoveButton matchId={matchId} userId={member.id} name={member.name} disabled={locked} />}
@@ -126,8 +128,8 @@ type GuestProps = {
 }
 export function MatchGuestRow({ guest, canRemove, table, settle, locked, linkPath, wideAction }: GuestProps) {
     return (
-        <div className={memberRowClass(table, wideAction)}>
-            <span className="flex min-w-0 flex-1 items-center gap-2.5">
+        <div role="row" className={memberRowClass(table, wideAction)}>
+            <span role="cell" className="flex min-w-0 flex-1 items-center gap-2.5">
                 <UserAvatar name={guest.name} />
                 <span className={cn(TYPO.bodyStrong, 'flex min-w-0 items-center gap-1.5 @4xl:text-body2 @4xl:font-medium')}>
                     <span className="max-w-[60%] shrink-0 truncate">{guest.name}</span>
@@ -135,16 +137,16 @@ export function MatchGuestRow({ guest, canRemove, table, settle, locked, linkPat
                     <span className="min-w-0 truncate text-body2 font-normal">{guest.addedBy ? `${guest.addedByName ?? '참가자'} 추가` : '초대 링크'}</span>
                 </span>
             </span>
-            <div className={MEMBER_META}>
-                <span className="justify-self-start"><span className={rolePillClass('nonmember')}>{ROLE_LABEL.nonmember}</span></span>
-                <span className={cn(TYPO.body2, 'tabular-nums')}>{formatNtrp(guest.ntrp)}</span>
-                <span className={cn(TYPO.body2, 'tabular-nums')}>{formatDominantHand(guest.hand) ?? '-'}</span>
+            <div role="presentation" className={MEMBER_META}>
+                <span role="cell" className="justify-self-start"><span className={rolePillClass('nonmember')}>{ROLE_LABEL.nonmember}</span></span>
+                <span role="cell" className={cn(TYPO.body2, 'tabular-nums')}>{formatNtrp(guest.ntrp)}</span>
+                <span role="cell" className={cn(TYPO.body2, 'tabular-nums')}>{formatDominantHand(guest.hand) ?? '-'}</span>
                 <SettleCell table={table} inline>{settle}</SettleCell>
             </div>
             <SettleCell table={table} inline={false}>{settle}</SettleCell>
             {(canRemove || linkPath) && (
                 // 버튼이 둘(호스트의 [링크 복사]·[빼기])이면 카드에서는 맨 아래 제 줄로 — 첫 줄에 두면 390px에서 이름이 두세 글자로 잘렸다(12-15 E2E)
-                <div className={cn('flex items-center gap-1.5 @4xl:justify-self-end', '@max-4xl:col-span-2 @max-4xl:justify-self-start')}>
+                <div role="cell" className={cn('flex items-center gap-1.5 @4xl:justify-self-end', '@max-4xl:col-span-2 @max-4xl:justify-self-start')}>
                     {linkPath && <MatchGuestLinkButton name={guest.name} path={linkPath} />}
                     {canRemove && <MatchGuestRemoveButton guestId={guest.id} name={guest.name} disabled={locked} />}
                 </div>

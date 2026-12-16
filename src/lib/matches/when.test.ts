@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-    autoConfirmNotice, endTimeOptions, formatDeadline, formatDurationLabel, formatMatchHours, hasStarted, isRecruitmentClosed, MATCH_STATUS_LABEL,
+    autoConfirmNotice, endTimeOptions, formatDeadline, formatDurationLabel, formatMatchHours, formatMatchWhen, hasStarted, isRecruitmentClosed, MATCH_STATUS_LABEL,
     matchAutoConfirmAt, matchEndAt, matchStartAt, matchStatus, matchTitle, nextMatchStart, splitMatchesByEnd,
 } from './when'
 
@@ -15,6 +15,11 @@ describe('매칭 시간 표기', () => {
     it('소요 시간 라벨', () => {
         expect(formatDurationLabel(120)).toBe('2시간')
         expect(formatDurationLabel(90)).toBe('1시간 30분')
+    })
+
+    it('일시는 목록의 날짜 칸과 같은 모양 — 「11.25 (수) 10:00~12:00」', () => {
+        expect(formatMatchWhen({ playedAt: '2026-11-25', playedTime: '10:00', durationMinutes: 120 })).toBe('11.25 (수) 10:00~12:00')
+        expect(formatMatchWhen({ playedAt: '2026-11-25', durationMinutes: 120 })).toBe('11.25 (수)')
     })
 
     it('제목 = 일시 · 코트 · 종목', () => {

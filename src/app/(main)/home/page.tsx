@@ -15,7 +15,7 @@ import { HomePushCard } from '@/components/home/home-push-card'
 import { HomeStat } from '@/components/home/home-stat'
 import { NtrpLastChange } from '@/components/home/ntrp-last-change'
 import { MATCH_HEAD, MatchCard } from '@/components/matches/match-card'
-import { CARD_BASE, CARD_HOVER, TEXT_LINK, TYPO } from '@/lib/design/tokens'
+import { CARD_BASE, CARD_HOVER, LINK_HIT, TEXT_LINK, TYPO } from '@/lib/design/tokens'
 import { todayIsoKst } from '@/lib/format'
 import { groupGamesIntoSessions } from '@/lib/games/list'
 import { milestoneText, nextMilestone } from '@/lib/games/milestones'
@@ -30,12 +30,10 @@ import { fetchMatchesByIds, fetchMatchHeadcounts, fetchMatchList } from '@/lib/q
 import { fetchUserById } from '@/lib/queries/users'
 import { readPushDevice } from '@/lib/notifications/push-device'
 import { replayPersonalRatings } from '@/lib/rating/personal-rating'
+import { withHonorific } from '@/lib/profile/nickname'
 import { createClient } from '@/lib/supabase/server'
 import { cn } from '@/lib/utils'
 import { formatNtrp } from '@/lib/rating/display'
-
-/** 섹션 제목 옆 글자 링크 — 글자는 그대로 두고 누름 영역만 위아래로 넓힌다(높이 23px → 약 44px) */
-const LINK_HIT = "relative after:absolute after:-inset-x-1 after:-inset-y-2.5 after:content-['']"
 
 export const metadata = { title: NAV_LABEL.home }
 
@@ -77,7 +75,7 @@ export default async function HomePage() {
 
     return (
         <PageContainer>
-            <PageHeader title={`${me?.name ?? ''}님, 오늘은 어떤 경기를 했나요?`} />
+            <PageHeader title={`${withHonorific(me?.name ?? '')}, 오늘은 어떤 경기를 했나요?`} />
 
             <div className="grid grid-cols-2 gap-3">
                 <HomeEntryCard href={RECORD_PATH} icon={PlusCircle} tone="record" title={NAV_LABEL.record} description="이미 친 경기의 스코어를 적습니다" />
@@ -113,7 +111,7 @@ export default async function HomePage() {
                         예정된 매칭이 없습니다. 열려 있는 매칭을 둘러보세요 →
                     </Link>
                 ) : (
-                    <DataList head={MATCH_HEAD}>
+                    <DataList head={MATCH_HEAD} compact table label="다가오는 내 매칭">
                         {upcoming.map((m) => <MatchCard key={m.id} match={m} showJoined={false} />)}
                     </DataList>
                 )}

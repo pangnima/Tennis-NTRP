@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { normalizeNickname, validateNickname, NICKNAME_MAX_LEN } from './nickname'
+import { normalizeNickname, validateNickname, withHonorific, NICKNAME_MAX_LEN } from './nickname'
 
 describe('normalizeNickname', () => {
     it.each([
@@ -36,5 +36,20 @@ describe('validateNickname', () => {
 
     it('앞뒤 공백을 뺀 길이로 판정한다', () => {
         expect(validateNickname(`  ${'가'.repeat(NICKNAME_MAX_LEN)}  `)).toBeNull()
+    })
+})
+
+describe('withHonorific — 「님」은 한 번만', () => {
+    it('보통 이름에는 붙인다', () => {
+        expect(withHonorific('홍길동')).toBe('홍길동님')
+        expect(withHonorific('게스트A')).toBe('게스트A님')
+    })
+    it('이미 「님」으로 끝나면 붙이지 않는다(비회원 이름은 자유 글자)', () => {
+        expect(withHonorific('김코치님')).toBe('김코치님')
+        expect(withHonorific('  코치님  ')).toBe('코치님')
+    })
+    it('빈 이름은 빈 글자', () => {
+        expect(withHonorific('')).toBe('')
+        expect(withHonorific('   ')).toBe('')
     })
 })

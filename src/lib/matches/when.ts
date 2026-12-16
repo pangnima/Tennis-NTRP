@@ -3,7 +3,7 @@
  * 시간은 시작 시각 + 소요 시간으로 둔다(자정을 넘겨도 종료 < 시작이 되지 않는다).
  */
 import { MATCH_TYPE_LABELS } from '@/lib/design/match-type-style'
-import { formatShortDate } from '@/lib/format'
+import { formatDayLongWithWeekday, formatDayWithWeekday } from '@/lib/format'
 import { isMatchFull } from '@/lib/matches/fee'
 import type { TennisMatch } from '@/types'
 
@@ -61,10 +61,11 @@ export function nextMatchStart(now: Date = new Date()): { playedAt: string; play
 
 type WhenInput = Pick<TennisMatch, 'playedAt' | 'playedTime' | 'durationMinutes'>
 
-/** '11.25(수) 10:00~12:00' */
+/** '11.26 (목) 10:00~12:00' — **목록·카드의 일시**. 날짜 모양은 매칭 카드의 날짜 칸(`formatDayWithWeekday`)과 같다(12-16) */
 export function formatMatchWhen(m: WhenInput): string {
     const hours = formatMatchHours(m.playedTime, m.durationMinutes)
-    return hours ? `${formatShortDate(m.playedAt)} ${hours}` : formatShortDate(m.playedAt)
+    const day = formatDayWithWeekday(m.playedAt)
+    return hours ? `${day} ${hours}` : day
 }
 
 /**
@@ -93,13 +94,15 @@ export function matchAutoConfirmAt(m: WhenInput): Date {
     return new Date(matchEndAt(m).getTime() + 24 * 60 * 60_000)
 }
 
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const
-
-/** '12월 16일 (수) 20:30'(KST) — 기한을 말하는 자리(자동 확정 안내 · 승계 기한). 서버·브라우저 어디서 불러도 같은 글자다 */
+/**
+ * '12월 16일 (수) 20:30'(KST) — **기한을 말하는 자리**(자동 확정 안내 · 승계 기한). 서버·브라우저 어디서 불러도 같은 글자다.
+ * 목록의 날짜 칸(「12.16 (수)」)과 달리 문장 속에서는 긴 모양을 쓴다 — 표와 문장의 자리가 다르다(12-16, `lib/format`).
+ */
 export function formatDeadline(at: Date): string {
     const kst = new Date(at.getTime() + 9 * 60 * 60_000)
     const time = `${String(kst.getUTCHours()).padStart(2, '0')}:${String(kst.getUTCMinutes()).padStart(2, '0')}`
-    return `${kst.getUTCMonth() + 1}월 ${kst.getUTCDate()}일 (${WEEKDAYS[kst.getUTCDay()]}) ${time}`
+    const day = `${kst.getUTCFullYear()}-${String(kst.getUTCMonth() + 1).padStart(2, '0')}-${String(kst.getUTCDate()).padStart(2, '0')}`
+    return `${formatDayLongWithWeekday(day)} ${time}`
 }
 
 /**

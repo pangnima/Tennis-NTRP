@@ -13,7 +13,7 @@ export function PostMatchCard({ match, ask }: { match: MatchListItem; ask?: Reac
     return (
         <section className="space-y-3">
             <h2 className={TYPO.h3}>붙인 매칭</h2>
-            <DataList head={MATCH_HEAD}>
+            <DataList head={MATCH_HEAD} compact table label="붙인 매칭">
                 <MatchCard match={match} />
             </DataList>
             {ask}

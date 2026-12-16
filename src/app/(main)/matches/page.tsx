@@ -59,7 +59,7 @@ export default async function MatchesPage({ searchParams }: Props) {
                     actions={create}
                 />
             ) : !mine ? (
-                <DataList head={MATCH_HEAD}>
+                <DataList head={MATCH_HEAD} compact table label="매칭 목록">
                     {upcoming.map((m) => <MatchCard key={m.id} match={m} />)}
                 </DataList>
             ) : (
@@ -83,7 +83,7 @@ function MatchListSection({ title, matches, empty }: { title: string; matches: M
             {matches.length === 0
                 ? <p className={TYPO.caption}>{empty}</p>
                 : (
-                    <DataList head={MATCH_HEAD}>
+                    <DataList head={MATCH_HEAD} compact table label="매칭 목록">
                         {matches.map((m) => <MatchCard key={m.id} match={m} showJoined={false} />)}
                     </DataList>
                 )}
