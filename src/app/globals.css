@@ -135,6 +135,30 @@
   --text-micro: 0.6875rem; /* 11px — 배지·카운트 전용 예외 */
   --text-micro--line-height: 1;
   --tracking-eyebrow: 0.16em;
+
+  /* 하단 기록 탭의 테니스공 — 지금 치는 매칭이 있는 동안 「지금 눌러서 기록하세요」 하고 손짓한다(12-16).
+     2.8초에 한 번 통통 튀고(3px · 착지에 살짝 납작해진다) 같은 순간 공 둘레로 파동이 번지며 사라진다.
+     한 주기의 앞 절반만 움직인다 — 계속 흔들리면 손짓이 아니라 장식으로 읽힌다.
+     `prefers-reduced-motion`이면 쓰는 쪽이 끈다(`motion-reduce:animate-none` · `motion-reduce:hidden` —
+     components/common/record-tab.tsx). */
+  --animate-ball-nudge: ball-nudge 2.8s ease-in-out infinite;
+  --animate-ball-wave: ball-wave 2.8s ease-out infinite;
+
+  @keyframes ball-nudge {
+    0%, 58%, 100% { transform: translateY(0) scale(1); }
+    16% { transform: translateY(-3px) scale(1.015, 1.03); }
+    28% { transform: translateY(0) scale(1.04, 0.95); }
+    38% { transform: translateY(-1px) scale(1, 1.015); }
+    48% { transform: translateY(0) scale(1.015, 0.99); }
+  }
+
+  /* 공에서 바깥으로 퍼지는 소프트 파동 한 줄 — 공과 같은 순간에 출발해 1.55배에서 흔적도 없이 사라진다 */
+  @keyframes ball-wave {
+    0%, 8% { transform: scale(1); opacity: 0; }
+    16% { opacity: 0.5; }
+    58% { transform: scale(1.55); opacity: 0; }
+    100% { transform: scale(1.55); opacity: 0; }
+  }
 }
 
 /* 본문 줄간격 — 모바일 1.65 / md(48rem) 이상 1.55.
