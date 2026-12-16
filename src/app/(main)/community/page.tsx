@@ -54,7 +54,7 @@ export default async function CommunityPage({ searchParams }: Props) {
                     actions={q ? <ActionButton href={communityHref({ category })} size="md" variant="outline">검색 지우기</ActionButton> : write}
                 />
             ) : (
-                <DataList head={POST_HEAD}>
+                <DataList head={POST_HEAD} compact>
                     {notices.map((p) => <PostRow key={p.id} post={p} />)}
                     {posts.map((p) => <PostRow key={p.id} post={p} />)}
                 </DataList>

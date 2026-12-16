@@ -16,6 +16,12 @@ type Props = {
      * (경기 결과: 묶음 하나가 카드 한 장). 묶음이 떨어져 있어 맨 위 한 줄의 열 제목은 두지 않는다 — `head`는 무시한다.
      */
     grouped?: boolean
+    /**
+     * **좁은 자리에서도 한 상자 목록** — 줄마다 카드를 세우지 않고, 표 모드와 같은 한 테두리 안에서 얇은 구분선으로 나눈다.
+     * 글 목록처럼 줄이 짧고 수가 많은 곳에 쓴다(커뮤니티, 12-16 — 한 화면에 서는 줄이 두 배 가까이 는다).
+     * 줄 자신은 이때 좁은 자리에서 테두리·둥글기·바탕을 걸지 않는다(행 컴포넌트가 `@max-4xl:`로만 장식을 건다).
+     */
+    compact?: boolean
 }
 
 /**
@@ -39,18 +45,21 @@ export const CARD_HEAD_ACTION = '@max-4xl:col-start-2 @max-4xl:row-start-1'
 /**
  * 목록의 그릇 — **놓인 자리가 넓으면 표, 좁으면 카드**(container query, 화면 폭이 아니라 자리의 폭을 본다).
  *   · 넓은 자리(896px 이상): 한 테두리 안에 구분선으로 나뉜 행 + 맨 위 열 제목 줄
- *   · 좁은 자리: 행마다 카드가 간격을 두고 쌓이고 열 제목은 숨는다
+ *   · 좁은 자리: 행마다 카드가 간격을 두고 쌓이고 열 제목은 숨는다 — 단 `compact`면 좁은 자리에서도 한 상자 목록이다
  *
  * 행은 `MatchCard`·`GameRow`처럼 자기 열 상수를 가진 컴포넌트다. 행마다 독립 grid라서 **열 폭은 전부 고정값이거나 fr**이어야
  * 한다(`auto`를 쓰면 내용 길이에 따라 행마다 칸이 어긋난다 — 한 번 겪은 정렬 문제의 원인).
  * 카드 전용 장식은 행이 `@max-4xl:`로만 건다: 표 모드에서 "걸었다가 지우는" 클래스 쌍을 두지 않는다.
  */
-const LIST_TABLE = '@4xl:gap-0 @4xl:divide-y @4xl:divide-border @4xl:overflow-hidden @4xl:rounded-lg @4xl:border @4xl:border-border @4xl:bg-card'
+const LIST_BOX = '@4xl:overflow-hidden @4xl:rounded-lg @4xl:border @4xl:border-border @4xl:bg-card'
+const LIST_TABLE = `@4xl:gap-0 @4xl:divide-y @4xl:divide-border ${LIST_BOX}`
+/** `compact` — 표 모드의 상자를 좁은 자리에도 그대로 세운다(간격 0 · 얇은 구분선 · 한 테두리) */
+const LIST_COMPACT = '@max-4xl:gap-0 @max-4xl:divide-y @max-4xl:divide-border @max-4xl:overflow-hidden @max-4xl:rounded-lg @max-4xl:border @max-4xl:border-border @max-4xl:bg-card'
 
-export function DataList({ head, children, className, grouped = false }: Props) {
+export function DataList({ head, children, className, grouped = false, compact = false }: Props) {
     return (
         <div className={cn('@container', className)}>
-            <div className={cn('flex flex-col gap-3', !grouped && LIST_TABLE)}>
+            <div className={cn('flex flex-col gap-3', !grouped && LIST_TABLE, compact && !grouped && LIST_COMPACT)}>
                 {head && !grouped && (
                     <div aria-hidden className={cn('hidden @4xl:py-3 @4xl:bg-muted/40', ROW_GRID, ROW_PAD, head.cols, TYPO.label)}>
                         {head.labels.map((cell, i) => (

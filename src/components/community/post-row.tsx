@@ -15,7 +15,17 @@ import { cn } from '@/lib/utils'
 export const POST_COLS = '@4xl:grid-cols-[5.5rem_minmax(0,1fr)_11rem_6.5rem]'
 export const POST_HEAD = { cols: POST_COLS, labels: ['말머리', '제목', '글쓴이', '날짜'] } as const
 
-const CARD_ONLY = '@max-4xl:rounded-lg @max-4xl:border @max-4xl:border-border @max-4xl:bg-card @max-4xl:p-4'
+/**
+ * 좁은 자리(모바일)의 여백 — 위아래 10px · 좌우 12px. 카드 한 장을 세우던 때(p-4, 줄 간격 12px)보다 줄 높이가
+ * 118 → 72px로 낮아져 한 화면에 서는 글이 3~4줄에서 6~7줄로 는다(390×844 실측, 12-16).
+ */
+const ROW_COMPACT = '@max-4xl:px-3 @max-4xl:py-2.5'
+
+/**
+ * 1줄 — **말머리 칩과 제목을 한 줄에** 세운다(12-16). 좁은 자리에서는 이 그릇이 `flex`라 칩·제목이 나란히 서고,
+ * 넓은 자리에서는 `contents`라 그릇이 사라져 칩과 제목이 표의 1열·2열로 흩어진다(표 모드 회귀 없음).
+ */
+const LINE_TITLE = '@max-4xl:flex @max-4xl:min-w-0 @max-4xl:items-start @max-4xl:gap-x-2 @4xl:contents'
 
 /** 말머리 칩 — 공지만 눈에 띄게(주의 톤), 나머지는 무채 */
 export function PostCategoryChip({ category }: { category: PostListItem['category'] }) {
@@ -28,23 +38,27 @@ export function PostCategoryChip({ category }: { category: PostListItem['categor
  * 글쓴이는 「닉네임(김*수)」 — 서버가 가린 이름이다. 남의 이름은 누르면 메뉴(쪽지 보내기 · 차단하기)가 뜬다.
  * 줄 전체가 글로 가는 누름 영역이되 링크는 제목 하나다(링크 안에 버튼을 넣을 수 없다) — 제목 링크의 `::after`가 줄을 덮고,
  * 이름 버튼만 그 위에 선다(`z-10`). 내 이름·탈퇴한 회원은 글자만이라 눌러도 글로 간다.
- * **모바일 카드에서는 「작성자 · 날짜」를 오른쪽 아래에 붙인다**(12-15) — 왼쪽 아래에 서면 제목·글을 누르려다 이름 버튼에 닿아
- * 이름 메뉴가 열렸다. 글자는 그대로 두고 줄만 `justify-end`로 민다(표 모드 `@4xl:contents`는 그대로 4열).
+ * **좁은 자리에서는 카드가 아니라 한 상자 안의 2줄 목록**(12-16, `DataList compact`) — 1줄에 [말머리] 칩 · 제목(두 줄까지) ·
+ * [댓글 수] · 「매칭」/「숨김」, 2줄에 「작성자 · 날짜」를 **오른쪽**(`@max-4xl:justify-end`)에 붙인다(12-15 규칙 유지 — 왼쪽 아래에
+ * 서면 제목을 누르려다 이름 버튼에 닿아 이름 메뉴가 열렸다). 표 모드 `@4xl:contents`는 그대로 4열이다.
  */
 export function PostRow({ post }: { post: PostListItem }) {
     return (
-        <div className={cn('relative flex flex-col gap-2 transition-colors hover:bg-muted/50', CARD_ONLY, ROW_GRID, ROW_PAD, ROW_BOX, POST_COLS)}>
-            <PostCategoryChip category={post.category} />
-            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                <Link href={`/community/${post.id}`} className={cn(TYPO.body2Strong, "flex min-w-0 items-center gap-1.5 after:absolute after:inset-0 after:content-['']")}>
-                    {post.isSecret && <><Lock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="sr-only">비밀글</span></>}
-                    <span className="min-w-0 break-keep wrap-anywhere">{post.title}</span>
-                </Link>
-                {post.commentCount > 0 && (
-                    <span className={cn(TYPO.body2Muted, 'shrink-0 tabular-nums')}><span className="sr-only">댓글 </span>[{post.commentCount}]</span>
-                )}
-                {post.matchId && <span className={cn(chipClass({ size: 'micro' }), CHIP_NEUTRAL)}>매칭</span>}
-                {post.hidden && <span className={cn(chipClass({ size: 'micro' }), CHIP_NEUTRAL)}>숨김</span>}
+        <div className={cn('relative flex flex-col gap-1 transition-colors hover:bg-muted/50', ROW_GRID, ROW_PAD, ROW_BOX, ROW_COMPACT, POST_COLS)}>
+            <div className={LINE_TITLE}>
+                <PostCategoryChip category={post.category} />
+                {/* 좁은 자리에서는 칩·댓글 수가 제목 아래로 떨어지지 않는다(`flex-nowrap`) — 제목이 두 줄이면 줄 높이만 는다 */}
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 @max-4xl:flex-1 @max-4xl:flex-nowrap">
+                    <Link href={`/community/${post.id}`} className={cn(TYPO.body2Strong, "flex min-w-0 items-center gap-1.5 after:absolute after:inset-0 after:content-['']")}>
+                        {post.isSecret && <><Lock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="sr-only">비밀글</span></>}
+                        <span className="min-w-0 break-keep wrap-anywhere @max-4xl:line-clamp-2">{post.title}</span>
+                    </Link>
+                    {post.commentCount > 0 && (
+                        <span className={cn(TYPO.body2Muted, 'shrink-0 tabular-nums')}><span className="sr-only">댓글 </span>[{post.commentCount}]</span>
+                    )}
+                    {post.matchId && <span className={cn(chipClass({ size: 'micro' }), CHIP_NEUTRAL)}>매칭</span>}
+                    {post.hidden && <span className={cn(chipClass({ size: 'micro' }), CHIP_NEUTRAL)}>숨김</span>}
+                </div>
             </div>
             <div className="flex min-w-0 items-center gap-x-1.5 @max-4xl:justify-end @4xl:contents">
                 <MemberName
