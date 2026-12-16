@@ -78,9 +78,10 @@ export function DataList({ head, children, className, grouped = false, compact =
                 className={cn('flex flex-col gap-3', !grouped && LIST_TABLE, compact && !grouped && LIST_COMPACT)}
             >
                 {head && !grouped && (
-                    <div role="row" className={cn('hidden @4xl:py-3 @4xl:bg-muted/40', ROW_GRID, ROW_PAD, head.cols, TYPO.label)}>
+                    // 표로 읽지 않는 목록은 예전처럼 머리를 읽어 주지 않는다(열 제목만 있고 표가 아닌 채로 두면 `aria-required-parent`·`empty-table-header`)
+                    <div role={table ? 'row' : undefined} aria-hidden={table ? undefined : true} className={cn('hidden @4xl:py-3 @4xl:bg-muted/40', ROW_GRID, ROW_PAD, head.cols, TYPO.label)}>
                         {head.labels.map((cell, i) => (
-                            <span key={i} role="columnheader" className={cn('truncate', typeof cell === 'string' ? undefined : cell.className)}>
+                            <span key={i} role={table ? 'columnheader' : undefined} className={cn('truncate', typeof cell === 'string' ? undefined : cell.className)}>
                                 {typeof cell === 'string' ? cell : cell.label}
                             </span>
                         ))}
