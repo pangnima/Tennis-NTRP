@@ -29,8 +29,9 @@ export const MATCH_HEAD = { cols: MATCH_COLS, labels: ['종목', '날짜', '시�
 /**
  * 모바일 2줄 목록(12-16, `DataList compact`) — 커뮤니티 글 목록과 같은 규격(위아래 10px · 좌우 12px · 줄 사이 구분선)이라
  * 한 화면에 서는 매칭이 두 배 가까이 는다(390px 실측 118 → 72px).
- *   1줄 = [종목] 날짜 시간 · 경기장(남는 폭, 말줄임) … 참가 2/4명
+ *   1줄 = [종목] 날짜 시간 · 경기장(남는 폭, 말줄임) … 2/4명
  *   2줄 = 제목(말줄임) + 상태 칩 … 1인당 금액
+ * 1줄의 인원은 이름표 없이 「2/4명」 — 이름표(「참가」)를 붙이면 경기장이 한 글자 폭으로 줄어 값이 사라졌다(390px 실측).
  * **호스트는 좁은 화면에서 그리지 않는다** — 날짜·경기장·제목·상태·인원·금액이 고르는 데 먼저이고, 호스트는 표(896px 이상)와 상세가 말한다.
  */
 const ROW_COMPACT = '@max-4xl:gap-1 @max-4xl:px-3 @max-4xl:py-2.5'
@@ -41,6 +42,11 @@ const COL = {
     type: '@4xl:col-start-1', date: '@4xl:col-start-2', time: '@4xl:col-start-3', title: '@4xl:col-start-4',
     court: '@4xl:col-start-5', host: '@4xl:col-start-6', fee: '@4xl:col-start-7', join: '@4xl:col-start-8',
 } as const
+/**
+ * 칸마다 **행도 못 박는다**(`@4xl:row-start-1`) — 열만 정하면 브라우저의 auto-placement가 앞 칸들이 놓인 뒤의
+ * 커서로 판단해 제목·호스트·1인당을 **둘째 행**으로 밀어 버린다(12-16 실측: 행 65px, 제목이 아래 줄). 표는 한 줄이다.
+ */
+const ROW1 = '@4xl:row-start-1'
 /** 날짜·시간 — 모바일에서는 16px 굵게(그 줄의 제목), 표에서는 다른 칸과 같은 14px */
 const WHEN = cn(TYPO.bodyStrong, 'shrink-0 tabular-nums @4xl:text-body2 @4xl:font-medium')
 /** 모바일에서만 붙는 이름표(「참가」·「1인당」) — 표 모드에서는 열 제목이 그 일을 한다 */
@@ -95,7 +101,7 @@ export function MatchCard({ match, showJoined = true, preview = false }: Props) 
     return (
         <div role={preview ? undefined : 'row'} className={rowClass}>
             <div role={preview ? undefined : 'presentation'} className={cn(LINE, '@4xl:contents')}>
-                <span role={preview ? undefined : 'cell'} className={cn(chipClass(), 'justify-self-start', COL.type, getMatchTypeBadgeClass(match.matchType))}>{MATCH_TYPE_LABELS[match.matchType]}</span>
+                <span role={preview ? undefined : 'cell'} className={cn(chipClass(), 'justify-self-start', COL.type, ROW1, getMatchTypeBadgeClass(match.matchType))}>{MATCH_TYPE_LABELS[match.matchType]}</span>
                 <span role={preview ? undefined : 'cell'} className={cn(WHEN, COL.date)}>{formatDayWithWeekday(match.playedAt)}</span>
                 <span role={preview ? undefined : 'cell'} className={cn(WHEN, COL.time)}>{formatMatchHours(match.playedTime, match.durationMinutes) || '시간 미정'}</span>
                 <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'min-w-0 flex-1 truncate', COL.court)} title={place}>{place}</span>
@@ -106,15 +112,15 @@ export function MatchCard({ match, showJoined = true, preview = false }: Props) 
             {/* 표에서는 **한 줄**(12-15 — 행 높이 56px을 지킨다): 칩은 줄지 않고 제목이 말줄임. 제목 칸은 최소 11rem을 지켜
                 한 글자 폭으로 서지 않는다(12-11의 23px). */}
             <div role={preview ? undefined : 'presentation'} className={cn(LINE, '@4xl:contents')}>
-                <div role={preview ? undefined : 'cell'} className={cn('flex min-w-0 items-center gap-x-2 @max-4xl:flex-1', COL.title)}>
+                <div role={preview ? undefined : 'cell'} className={cn('flex min-w-0 items-center gap-x-2 @max-4xl:flex-1', COL.title, ROW1)}>
                     {titleAnchor}
                     <MatchStatusChips match={match} showJoined={showJoined} />
                 </div>
                 {/* 호스트 — 표에서만(좁은 화면은 그리지 않는다) */}
-                <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'hidden min-w-0 max-w-full items-center @4xl:flex', COL.host)} title={match.hostName}>
+                <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'hidden min-w-0 max-w-full items-center @4xl:flex', COL.host, ROW1)} title={match.hostName}>
                     <MemberLabelText label={match.hostName} />
                 </span>
-                <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'shrink-0 tabular-nums', COL.fee)}>
+                <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'shrink-0 tabular-nums', COL.fee, ROW1)}>
                     <span className={CARD_LABEL}>1인당 </span>{formatPerPerson(match)}
                 </span>
             </div>
