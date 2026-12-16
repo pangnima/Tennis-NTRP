@@ -1539,6 +1539,10 @@ export type Database = {
         Args: { p_exclude_user_id?: string; p_nickname: string }
         Returns: boolean
       }
+      is_push_notification: {
+        Args: { p_match_id: string; p_payload: Json; p_type: string }
+        Returns: boolean
+      }
       is_push_type: { Args: { p_type: string }; Returns: boolean }
       join_match: {
         Args: { p_match_id?: string; p_password?: string; p_token?: string }
