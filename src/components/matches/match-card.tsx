@@ -130,7 +130,7 @@ export function MatchCard({ match, showJoined = true, preview = false }: Props) 
                     {formatHeadcount(match.memberCount, match.capacity)}
                 </span>
                 <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'shrink-0 tabular-nums', COL.fee, ROW1)}>
-                    <span className="text-muted-foreground @max-4xl:pr-1">·</span>
+                    <span className="hidden text-muted-foreground @max-4xl:mr-1 @max-4xl:inline">·</span>
                     <span className={CARD_LABEL}>1인당 </span>{formatPerPerson(match)}
                 </span>
             </div>
