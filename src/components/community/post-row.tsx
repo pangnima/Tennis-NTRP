@@ -28,8 +28,8 @@ const ROW_COMPACT = '@max-4xl:px-3 @max-4xl:py-2.5'
 const LINE_TITLE = '@max-4xl:flex @max-4xl:min-w-0 @max-4xl:items-start @max-4xl:gap-x-2 @4xl:contents'
 
 /** 말머리 칩 — 공지만 눈에 띄게(주의 톤), 나머지는 무채 */
-export function PostCategoryChip({ category }: { category: PostListItem['category'] }) {
-    return <span className={cn(chipClass(), 'self-start justify-self-start', category === 'notice' ? CHIP_ATTENTION : CHIP_NEUTRAL)}>{POST_CATEGORY_LABEL[category]}</span>
+export function PostCategoryChip({ category, role }: { category: PostListItem['category']; role?: 'cell' }) {
+    return <span role={role} className={cn(chipClass(), 'self-start justify-self-start', category === 'notice' ? CHIP_ATTENTION : CHIP_NEUTRAL)}>{POST_CATEGORY_LABEL[category]}</span>
 }
 
 /**
@@ -44,11 +44,11 @@ export function PostCategoryChip({ category }: { category: PostListItem['categor
  */
 export function PostRow({ post }: { post: PostListItem }) {
     return (
-        <div className={cn('relative flex flex-col gap-1 transition-colors hover:bg-muted/50', ROW_GRID, ROW_PAD, ROW_BOX, ROW_COMPACT, POST_COLS)}>
-            <div className={LINE_TITLE}>
-                <PostCategoryChip category={post.category} />
+        <div role="row" className={cn('relative flex flex-col gap-1 transition-colors hover:bg-muted/50', ROW_GRID, ROW_PAD, ROW_BOX, ROW_COMPACT, POST_COLS)}>
+            <div role="presentation" className={LINE_TITLE}>
+                <PostCategoryChip category={post.category} role="cell" />
                 {/* 좁은 자리에서는 칩·댓글 수가 제목 아래로 떨어지지 않는다(`flex-nowrap`) — 제목이 두 줄이면 줄 높이만 는다 */}
-                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 @max-4xl:flex-1 @max-4xl:flex-nowrap">
+                <div role="cell" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 @max-4xl:flex-1 @max-4xl:flex-nowrap">
                     <Link href={`/community/${post.id}`} className={cn(TYPO.body2Strong, "flex min-w-0 items-center gap-1.5 after:absolute after:inset-0 after:content-['']")}>
                         {post.isSecret && <><Lock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="sr-only">비밀글</span></>}
                         <span className="min-w-0 break-keep wrap-anywhere @max-4xl:line-clamp-2">{post.title}</span>
@@ -60,13 +60,15 @@ export function PostRow({ post }: { post: PostListItem }) {
                     {post.hidden && <span className={cn(chipClass({ size: 'micro' }), CHIP_NEUTRAL)}>숨김</span>}
                 </div>
             </div>
-            <div className="flex min-w-0 items-center gap-x-1.5 @max-4xl:justify-end @4xl:contents">
-                <MemberName
-                    member={post.author} mine={false} plain={post.mine} className={cn(TYPO.body2, 'z-10 justify-self-start')}
-                    messageHref={post.author?.messageOpen ? messageHref(post.author.id, { postId: post.id }) : null}
-                />
+            <div role="presentation" className="flex min-w-0 items-center gap-x-1.5 @max-4xl:justify-end @4xl:contents">
+                <span role="cell" className="contents">
+                    <MemberName
+                        member={post.author} mine={false} plain={post.mine} className={cn(TYPO.body2, 'z-10 justify-self-start')}
+                        messageHref={post.author?.messageOpen ? messageHref(post.author.id, { postId: post.id }) : null}
+                    />
+                </span>
                 <span className={cn(TYPO.body2Muted, 'shrink-0 @4xl:hidden')} aria-hidden>·</span>
-                <time dateTime={post.createdAt} className={cn(TYPO.body2Muted, 'shrink-0 tabular-nums')}>{commentStamp(post.createdAt)}</time>
+                <time role="cell" dateTime={post.createdAt} className={cn(TYPO.body2Muted, 'shrink-0 tabular-nums')}>{commentStamp(post.createdAt)}</time>
             </div>
         </div>
     )

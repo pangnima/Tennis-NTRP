@@ -5,7 +5,8 @@ import { ActionButton } from '@/components/common/action-button'
 import type { Notification } from '@/types'
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { NotificationRow } from '@/components/notifications/notification-row'
-import { TEXT_LINK, TYPO } from '@/lib/design/tokens'
+import { LINK_HIT, TEXT_LINK, TYPO } from '@/lib/design/tokens'
+import { cn } from '@/lib/utils'
 
 type Props = {
     recent: Notification[]
@@ -48,7 +49,7 @@ export function NotificationMenu({ recent, readIds, unreadCount, onOpen, onReadA
                 >
                     모두 읽음
                 </ActionButton>
-                <Link href="/me/notifications" className={`${TEXT_LINK} text-caption`}>전체 보기</Link>
+                <Link href="/me/notifications" className={cn(TEXT_LINK, LINK_HIT, 'text-caption')}>전체 보기</Link>
             </div>
         </DropdownMenuContent>
     )

@@ -2,9 +2,11 @@ import { BellOff } from 'lucide-react'
 import Link from 'next/link'
 
 import { Notice } from '@/components/common/notice'
+import { LINK_HIT } from '@/lib/design/tokens'
+import { cn } from '@/lib/utils'
 import { fetchHasPushDevice } from '@/lib/queries/notifications'
 
-const LINK = 'font-medium text-foreground underline underline-offset-2'
+const LINK = cn('font-medium text-foreground underline underline-offset-2', LINK_HIT)
 
 /**
  * 매칭룸의 알림 경고(오너 결정 12-15) — **알림을 받는 기기가 하나도 없는** 참가 회원에게만(계정 기준, `has_push_subscription`).

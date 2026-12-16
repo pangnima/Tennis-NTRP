@@ -56,7 +56,7 @@ export function ActivityHourHeatmapCard({ weekly, monthly }: Props) {
             {isEmpty ? (
                 <p className="text-body2 text-foreground">이 기간에 시간 기록이 있는 경기가 없습니다.</p>
             ) : (
-                <div className="flex-1 min-h-0 overflow-x-auto overflow-y-hidden">
+                <div role="group" aria-label="경기 활동 히트맵 — 좌우로 밀어 보기" tabIndex={0} className="flex-1 min-h-0 overflow-x-auto overflow-y-hidden focus-visible:outline-2">
                 <div
                     className="grid h-full min-h-[150px] gap-[3px]"
                     onClick={(e) => {

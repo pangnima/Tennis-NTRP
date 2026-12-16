@@ -50,7 +50,7 @@ export function MemberMenu({ userId, label, name, messageHref, afterBlock, class
         <>
             <DropdownMenu>
                 {/* 누름 영역(`TOUCH_Y`의 ::after)이 잘리지 않게 말줄임은 안쪽 span에 건다 */}
-                <DropdownMenuTrigger ref={triggerRef} className={cn(TOUCH_Y, 'inline-flex min-w-0 max-w-full cursor-pointer rounded-sm text-left hover:underline data-popup-open:underline', className)}>
+                <DropdownMenuTrigger ref={triggerRef} className={cn(TOUCH_Y, 'inline-flex min-h-6 min-w-0 max-w-full cursor-pointer items-center rounded-sm text-left hover:underline data-popup-open:underline', className)}>
                     <span className="min-w-0 truncate">{label}</span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-auto min-w-36">

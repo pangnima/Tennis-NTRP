@@ -36,7 +36,8 @@ export function WinRateTrendBody({ result, minPointWidth }: Props) {
 
     return (
         <div className="flex-1 min-h-0 flex flex-col">
-            <div className="flex-1 min-h-[220px] overflow-x-auto">
+            {/* 가로로 밀어 보는 영역은 **키보드로도** 들어가야 한다(12-16, 접근성 점검) — 탭으로 초점을 받고, 이름으로 무엇인지 읽힌다 */}
+            <div role="group" aria-label="승률 추이 — 좌우로 밀어 보기" tabIndex={0} className="flex-1 min-h-[220px] overflow-x-auto focus-visible:outline-2">
                 {/* 넓은 카드는 채우고(스크롤 X), minPointWidth가 있으면 좁을 때 스크롤(주간) */}
                 <div
                     className="h-full flex flex-col"

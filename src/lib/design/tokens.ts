@@ -74,6 +74,12 @@ export const TYPO_SCALE: ReadonlyArray<{ token: keyof typeof TYPO; size: string;
 export const LIST_CARD = `${CARD_BASE} divide-y divide-border`
 // 본문 안 텍스트 링크 — 색·밑줄만 든다. 크기는 자리마다 TYPO를 앞에 붙인다(버튼은 ActionButton)
 export const TEXT_LINK = 'text-primary hover:underline'
+/**
+ * **글자만 있는 링크의 누름 영역**(12-16) — 글자 크기·줄 간격은 그대로 두고 투명한 `::after`로 위아래를 넓힌다.
+ * 캡션(12px → 18px)·본문(14px → 21px) 링크는 그대로 두면 손가락으로 누를 수 있는 높이(WCAG 2.5.8의 24×24)에 못 미쳤다.
+ * 인라인 문장 속 링크에도 붙일 수 있도록 `inline-flex`로 바꾸지 않는다 — 상자 크기는 그대로다.
+ */
+export const LINK_HIT = "relative after:absolute after:-inset-x-1 after:-inset-y-2.5 after:content-['']"
 // 빈 상태도 데이터 카드(CARD_BASE)와 동일한 채워진 surface로 표시 — 라이트 모드 시인성.
 // break-keep: 한글이 글자 단위가 아닌 어절(띄어쓰기) 단위로 줄바꿈되도록.
 export const EMPTY_BLOCK =

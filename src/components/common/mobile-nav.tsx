@@ -43,7 +43,7 @@ export function MobileNav({ userId = null }: MobileNavProps) {
                         <X className="size-4" />
                     </SheetClose>
                 </SheetHeader>
-                <nav className="relative flex-1 min-h-0 overflow-y-auto p-3 space-y-1">
+                <nav aria-label="메뉴" className="relative flex-1 min-h-0 overflow-y-auto p-3 space-y-1">
                     {userId && <div className="mb-3"><NavCreateLink size="lg" onNavigate={() => setOpen(false)} /></div>}
                     {items.map((item) => {
                         const active = isNavItemActive(item, pathname)

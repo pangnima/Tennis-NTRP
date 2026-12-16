@@ -10,7 +10,7 @@ import { TYPO } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
 
 /** matchId가 있으면 매칭 게임 — [수정]은 매칭 화면의 게임 보드로 간다(매칭 게임에는 상세 수정 화면이 없다) */
-type Props = { gameId: string; matchId?: string; locked: boolean; canEdit: boolean; canLock: boolean }
+type Props = { gameId: string; matchId?: string; locked: boolean; canEdit: boolean; canLock: boolean; role?: 'cell' }
 
 /**
  * 행동 칸의 틀.
@@ -30,7 +30,7 @@ const WIDE = '@4xl:col-span-3 @4xl:justify-self-end'
  * 잠긴 게임은 같은 칸에 「확정됨」 표시만 온다 — 확정은 되돌릴 수 없다(0118). 보조 행동이라 **sm(32px)**.
  * 자격은 서버가 계산해 넘긴다(`canEditGame`·`canLockGame` — DB 가드의 거울).
  */
-export function GameCardActions({ gameId, matchId, locked, canEdit, canLock }: Props) {
+export function GameCardActions({ gameId, matchId, locked, canEdit, canLock, role }: Props) {
     const router = useRouter()
 
     async function run(action: () => Promise<{ error: string | null }>): Promise<string | null> {
@@ -41,7 +41,7 @@ export function GameCardActions({ gameId, matchId, locked, canEdit, canLock }: P
 
     if (locked) {
         return (
-            <div className={SLOT}>
+            <div role={role} className={SLOT}>
                 <span className={cn(TYPO.captionStrong, 'inline-flex items-center gap-1', WIDE)}>
                     <Lock className="size-3" aria-hidden />확정됨
                 </span>
@@ -50,10 +50,10 @@ export function GameCardActions({ gameId, matchId, locked, canEdit, canLock }: P
     }
 
     // 고칠 수 없는 남의 게임 — 표 모드에서는 빈 칸으로 열을 지키고, 카드 모드에서는 줄 자체를 그리지 않는다
-    if (!canEdit && !canLock) return <div aria-hidden className="hidden @4xl:block" />
+    if (!canEdit && !canLock) return <div role={role} aria-hidden className="hidden @4xl:block" />
 
     return (
-        <div className={SLOT}>
+        <div role={role} className={SLOT}>
             {canEdit && (
                 <ActionButton href={matchId ? `/matches/${matchId}` : `/games/${gameId}/edit`} size="sm" className={cn(CELL, '@4xl:col-start-2')}>수정</ActionButton>
             )}

@@ -50,7 +50,7 @@ export function Header({ userDisplay = null, userId = null, inbox = null, unread
                 <BrandLogo size="sm" />
             </Link>
             <div className="flex-1" />
-            <nav className="flex items-center gap-2">
+            <nav aria-label="상단 메뉴" className="flex items-center gap-2">
                 {userDisplay ? (
                     <>
                         <MessageIconLink unread={unreadMessages} />

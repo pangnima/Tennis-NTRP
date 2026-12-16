@@ -65,7 +65,11 @@ export function GameSessionBlock({ session, viewerId, edits = [], defaultOpen = 
                 </>
             }>
                 <GameSessionMemo memos={session.memos} />
-                {session.games.map((game, i) => <GameRow key={game.id} game={game} index={i} viewerId={viewerId} />)}
+                {/* 게임 줄 묶음이 표 하나(12-16) — 행마다 `role="row"`·칸마다 `role="cell"`(GameRow)이라 그릇이 필요하다.
+                    `divide-y`는 이 그릇이 이어받는다(바깥과 같은 구분선 — 줄 사이는 그 안에서) */}
+                <div role="table" aria-label={`${sessionWhen(session)} 게임`} className="divide-y divide-border">
+                    {session.games.map((game, i) => <GameRow key={game.id} game={game} index={i} viewerId={viewerId} />)}
+                </div>
                 <GameHistory edits={edits} viewerId={viewerId} />
             </GameSessionFold>
         </section>

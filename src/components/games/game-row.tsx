@@ -58,6 +58,7 @@ export function GameRow({ game, index, viewerId }: Props) {
 
     return (
         <article
+            role="row"
             className={cn(
                 'relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-2.5 pl-5',
                 ROW_GRID, ROW_PAD, ROW_BOX, GAME_COLS,
@@ -65,20 +66,20 @@ export function GameRow({ game, index, viewerId }: Props) {
         >
             <span aria-hidden className={cn('absolute inset-y-0 left-0 w-1', played ? badge.barClass : 'bg-border')} />
 
-            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 @max-4xl:col-span-2 @4xl:contents">
-                <span className={cn(TYPO.body2, 'shrink-0 tabular-nums')}>{index + 1}게임</span>
-                <p className={cn(TYPO.body2Strong, 'flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 break-keep @4xl:flex-nowrap @4xl:overflow-hidden @4xl:whitespace-nowrap')}>
+            <div role="presentation" className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 @max-4xl:col-span-2 @4xl:contents">
+                <span role="cell" className={cn(TYPO.body2, 'shrink-0 tabular-nums')}>{index + 1}게임</span>
+                <p role="cell" className={cn(TYPO.body2Strong, 'flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 break-keep @4xl:flex-nowrap @4xl:overflow-hidden @4xl:whitespace-nowrap')}>
                     <TeamNames game={game} team={seat.team} viewerId={viewerId} />
                     <span className="font-normal text-muted-foreground">vs</span>
                     <TeamNames game={game} team={otherTeam} viewerId={viewerId} />
                 </p>
             </div>
 
-            <div className="flex items-center gap-2 @4xl:contents">
-                <span className="justify-self-start">
+            <div role="presentation" className="flex items-center gap-2 @4xl:contents">
+                <span role="cell" className="justify-self-start">
                     {played && <span className={cn(chipClass(), 'border-transparent font-bold', badge.badgeClass)}>{badge.label}</span>}
                 </span>
-                <GameScoreChips sets={sets} />
+                <GameScoreChips sets={sets} role="cell" />
             </div>
 
             <GameCardActions
@@ -87,6 +88,7 @@ export function GameRow({ game, index, viewerId }: Props) {
                 locked={game.locked}
                 canEdit={canEditGame(game, viewerId)}
                 canLock={canLockGame(game, viewerId)}
+                role="cell"
             />
         </article>
     )

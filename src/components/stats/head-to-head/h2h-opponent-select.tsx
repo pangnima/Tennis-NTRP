@@ -20,6 +20,8 @@ export function h2hOpponentKey(h: UnifiedHeadToHead): string {
 
 /**
  * 상대 선택 드롭다운 — 회원 / 비회원 두 그룹.
+ * 칸의 이름은 **화면에 보이는 글자가 아니라 `aria-label`**으로 준다(12-16) — 열어 보기 전의 트리거에는 고른 값만 있어
+ * 무엇을 고르는 칸인지 읽을 수 없었다(통계 카드 안에는 다른 선택 칸도 있다).
  * @base-ui Select.Value는 raw value를 표시하므로 value→label 매핑을 items로 넘긴다(드롭다운 표시와 동일한 라벨).
  */
 export function H2HOpponentSelect({ h2hList, userMap, value, onChange }: Props) {
@@ -37,7 +39,7 @@ export function H2HOpponentSelect({ h2hList, userMap, value, onChange }: Props) 
 
     return (
         <Select value={value} onValueChange={(v) => v && onChange(v)} items={items}>
-            <SelectTrigger className="w-full sm:w-[200px] h-8 text-body2 bg-card">
+            <SelectTrigger aria-label="상대 선택" className="w-full sm:w-[200px] h-8 text-body2 bg-card">
                 <SelectValue placeholder="상대 선택" />
             </SelectTrigger>
             <SelectContent>

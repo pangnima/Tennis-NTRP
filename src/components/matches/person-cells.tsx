@@ -26,9 +26,9 @@ export function GenderChip({ gender }: { gender?: 'male' | 'female' }) {
  * 이름은 서버가 만든 「닉네임(김*수)」(12-15 밤 — `toPerson`) — 자리가 모자라면 닉네임이 먼저 줄어든다.
  * 카드에서는 16px 굵게, 표에서는 다른 칸과 같은 14px.
  */
-export function PersonCell({ person }: { person: Person }) {
+export function PersonCell({ person, role }: { person: Person; role?: 'cell' }) {
     return (
-        <span className="flex min-w-0 flex-1 items-center gap-2.5">
+        <span role={role} className="flex min-w-0 flex-1 items-center gap-2.5">
             <UserAvatar name={person.name} nickname={person.nickname} image={person.profileImage} userId={person.id} />
             <span className={cn(TYPO.bodyStrong, 'flex min-w-0 items-center gap-1.5 @4xl:text-body2 @4xl:font-medium')}>
                 {person.deleted
@@ -46,11 +46,11 @@ export function PersonCell({ person }: { person: Person }) {
  * 이름은 지키고 있는 칸(캐시 `personal_step`)에서 읽는다 — 강등 완충 중이면 값의 칸보다 한 칸 위다.
  * 경기 기록이 없는 회원(가입 때 고른 값뿐 — 티어가 뜻이 없다)과 통계 비공개 회원(개인 NTRP가 새면 안 된다)은 티어를 그리지 않는다.
  */
-export function NtrpTierCell({ person, label = false }: { person: Person; label?: boolean }) {
+export function NtrpTierCell({ person, label = false, role }: { person: Person; label?: boolean; role?: 'cell' }) {
     const ntrp = derivePublicNtrp(person)
     const rung = person.personalNtrp != null && !person.statsHidden ? cachedRung(person.personalNtrp, person.personalStep) : null
     return (
-        <span className={cn(TYPO.body2, 'inline-flex items-center gap-1.5 tabular-nums')}>
+        <span role={role} className={cn(TYPO.body2, 'inline-flex items-center gap-1.5 tabular-nums')}>
             {label && <span className="text-muted-foreground">NTRP</span>}
             {ntrp == null ? '-' : formatNtrp(ntrp)}
             {rung !== null && (

@@ -22,6 +22,17 @@ type Props = {
      * 줄 자신은 이때 좁은 자리에서 테두리·둥글기·바탕을 걸지 않는다(행 컴포넌트가 `@max-4xl:`로만 장식을 건다).
      */
     compact?: boolean
+    /**
+     * 표의 이름 — 스크린리더가 「표, 매칭 목록」처럼 읽는다(12-16). 열 제목이 있는 표(`head`)에만 쓰인다.
+     * 뜻은 `role="table"`·`role="row"`·`role="columnheader"`가 세우고, 이 이름이 그 표가 무엇인지 말한다.
+     */
+    label?: string
+    /**
+     * **표로 읽어 주기** — 행 컴포넌트가 `role="row"`·`role="cell"`을 달았을 때만 켠다(12-16).
+     * 켜면 이 그릇이 `role="table"`, 열 제목 줄이 `role="row"` + `role="columnheader"`가 된다.
+     * 줄이 링크 하나인 목록(랭킹)이나 아직 역할을 달지 않은 목록은 켜지 않는다 — 표인데 행이 없으면 스크린리더가 더 헷갈린다.
+     */
+    table?: boolean
 }
 
 /**
@@ -56,14 +67,20 @@ const LIST_TABLE = `@4xl:gap-0 @4xl:divide-y @4xl:divide-border ${LIST_BOX}`
 /** `compact` — 표 모드의 상자를 좁은 자리에도 그대로 세운다(간격 0 · 얇은 구분선 · 한 테두리) */
 const LIST_COMPACT = '@max-4xl:gap-0 @max-4xl:divide-y @max-4xl:divide-border @max-4xl:overflow-hidden @max-4xl:rounded-lg @max-4xl:border @max-4xl:border-border @max-4xl:bg-card'
 
-export function DataList({ head, children, className, grouped = false, compact = false }: Props) {
+export function DataList({ head, children, className, grouped = false, compact = false, label, table: asTable = false }: Props) {
+    // 표로 읽는 것은 **요청한 목록만**이다 — 열 제목이 있고(`head`), 묶음 목록이 아니고, 행이 역할을 단 목록
+    const table = asTable && !!head && !grouped
     return (
         <div className={cn('@container', className)}>
-            <div className={cn('flex flex-col gap-3', !grouped && LIST_TABLE, compact && !grouped && LIST_COMPACT)}>
+            <div
+                role={table ? 'table' : undefined}
+                aria-label={table ? label : undefined}
+                className={cn('flex flex-col gap-3', !grouped && LIST_TABLE, compact && !grouped && LIST_COMPACT)}
+            >
                 {head && !grouped && (
-                    <div aria-hidden className={cn('hidden @4xl:py-3 @4xl:bg-muted/40', ROW_GRID, ROW_PAD, head.cols, TYPO.label)}>
+                    <div role="row" className={cn('hidden @4xl:py-3 @4xl:bg-muted/40', ROW_GRID, ROW_PAD, head.cols, TYPO.label)}>
                         {head.labels.map((cell, i) => (
-                            <span key={i} className={cn('truncate', typeof cell === 'string' ? undefined : cell.className)}>
+                            <span key={i} role="columnheader" className={cn('truncate', typeof cell === 'string' ? undefined : cell.className)}>
                                 {typeof cell === 'string' ? cell : cell.label}
                             </span>
                         ))}

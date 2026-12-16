@@ -46,7 +46,7 @@ export function Sidebar({ userId }: SidebarProps) {
                     )}
                 </div>
 
-                <nav className={cn('flex-1 min-h-0 p-3 space-y-1', collapsed ? 'overflow-visible' : 'overflow-y-auto overflow-x-hidden')}>
+                <nav aria-label="사이드 메뉴" className={cn('flex-1 min-h-0 p-3 space-y-1', collapsed ? 'overflow-visible' : 'overflow-y-auto overflow-x-hidden')}>
                     {userId && <div className="mb-3"><NavCreateLink collapsed={collapsed} /></div>}
                     {items.map((item) => (
                         <SidebarNavRow key={item.href} item={item} active={isNavItemActive(item, pathname)} collapsed={collapsed} />
