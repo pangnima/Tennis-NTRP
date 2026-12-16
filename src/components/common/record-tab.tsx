@@ -33,7 +33,8 @@ export type LiveMatchSummary = { title: string; when: string }
  * `aria-hidden` — 뜻은 공 안의 글자가 말한다) ② 공 **안쪽 가운데 「진행 중」** — 11px 굵은 글자를 테니스공 실밥
  * 사이에 앉히고 글자 뒤를 `bg-spot-solid/90` 알약으로 받쳐 실밥이 글자를 스치지 않게 한다(`whitespace-nowrap`)
  * ③ 공이 **2.8초에 한 번 통통 튄다**(`animate-ball-nudge` 3px · 착지에 살짝 납작해진다) + 같은 순간 **공 둘레로
- * 파동 한 줄이 번지며 사라진다**(`animate-ball-wave` 1.55배 · `border-live/50`). 12-16 오너: 이건 상태 표시가 아니라
+ * 파동 한 줄이 번지며 사라진다**(`animate-ball-wave` 1.5배 · `border-live/40` — 라이트 테마에서 링이 돌아온 것처럼
+ * 보이지 않게 진하기를 눌렀다). 12-16 오너: 이건 상태 표시가 아니라
  * **누르라고 손짓하는 모션**이라 한 주기의 앞 절반만 움직이고 나머지는 가만히 있는다(계속 흔들리면 장식으로 읽힌다).
  * 시트가 열려 있는 동안(`open`)은 **유도를 멈추고** 공이 -12도 돌아가 있는 것만 남긴다. 둘 다
  * `prefers-reduced-motion`이면 움직이지 않는다. 아래 글자는 **「기록」 그대로**(`{label}` — 12-16 오너: 「진행 중」을
@@ -78,7 +79,7 @@ export function RecordTabButton({ label, liveMatch }: { label: string; liveMatch
                         {live && !open && (
                             <span
                                 aria-hidden
-                                className="absolute inset-0 animate-ball-wave rounded-full border-2 border-live/50 motion-reduce:hidden"
+                                className="absolute inset-0 animate-ball-wave rounded-full border-2 border-live/40 motion-reduce:hidden"
                             />
                         )}
                         {live && (

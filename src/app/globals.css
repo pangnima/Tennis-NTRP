@@ -152,12 +152,13 @@
     48% { transform: translateY(0) scale(1.015, 0.99); }
   }
 
-  /* 공에서 바깥으로 퍼지는 소프트 파동 한 줄 — 공과 같은 순간에 출발해 1.55배에서 흔적도 없이 사라진다 */
+  /* 공에서 바깥으로 퍼지는 소프트 파동 한 줄 — 공과 같은 순간에 출발해 1.5배에서 흔적도 없이 사라진다.
+     라이트 테마에서 「떼어 낸 강조 링이 돌아왔다」로 읽히지 않게 진하기는 0.4까지다. */
   @keyframes ball-wave {
     0%, 8% { transform: scale(1); opacity: 0; }
-    16% { opacity: 0.5; }
-    58% { transform: scale(1.55); opacity: 0; }
-    100% { transform: scale(1.55); opacity: 0; }
+    16% { opacity: 0.42; }
+    58% { transform: scale(1.5); opacity: 0; }
+    100% { transform: scale(1.5); opacity: 0; }
   }
 }
 
