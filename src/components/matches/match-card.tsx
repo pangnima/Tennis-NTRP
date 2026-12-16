@@ -20,10 +20,11 @@ import { cn } from '@/lib/utils'
 /**
  * 표 모드의 열 — 열 제목 줄과 행이 같이 읽는다. 전부 고정 폭 또는 fr(행마다 독립 grid라 auto는 어긋난다).
  * **제목이 남는 폭을 전부** 갖고 말줄임 없이 다 보인다(40자 제한 — 길면 칸 안에서 줄바꿈). 경기장·호스트·1인당·참가는 좁은 고정 폭(넘치면 말줄임).
- * **경기장 열은 8~11rem**(12-16) — 예전 6~8rem에서는 1280px에서 「서남물재생센터 테니스장 3번 코트」가 「서남물재생센터 테니…」로 잘렸다.
- * 그만큼 제목의 최소 폭을 13rem → 11rem으로 내주되, 좁은 표(896px)에서도 여덟 열이 넘치지 않는 합(796px + 칸 사이 112px)을 지킨다.
+ * **경기장 열은 8~12rem**(12-16) — 예전 6~8rem에서는 1280px에서 「서남물재생센터 테니스장 3번 코트」가 「서남물재생센터 테니…」로 잘렸다.
+ * 그만큼 제목의 최소 폭을 13rem → 11rem으로, 시간 열을 6.5rem → 6rem(「19:00~21:00」가 들어가는 폭)으로 줄여 자리를 냈다.
+ * 좁은 표(896px)에서도 여덟 열의 최소 합이 900px을 넘지 않게 유지한다.
  */
-export const MATCH_COLS = '@4xl:grid-cols-[3.25rem_5.5rem_6.5rem_minmax(11rem,1fr)_minmax(8rem,11rem)_minmax(6rem,8rem)_5.5rem_4rem]'
+export const MATCH_COLS = '@4xl:grid-cols-[3.25rem_5.5rem_6rem_minmax(11rem,1fr)_minmax(8rem,12rem)_minmax(6rem,8rem)_5.5rem_4rem]'
 export const MATCH_HEAD = { cols: MATCH_COLS, labels: ['종목', '날짜', '시간', '제목', '경기장', '호스트', '1인당', '참가'] } as const
 
 /**
@@ -102,11 +103,11 @@ export function MatchCard({ match, showJoined = true, preview = false }: Props) 
         <div role={preview ? undefined : 'row'} className={rowClass}>
             <div role={preview ? undefined : 'presentation'} className={cn(LINE, '@4xl:contents')}>
                 <span role={preview ? undefined : 'cell'} className={cn(chipClass(), 'justify-self-start', COL.type, ROW1, getMatchTypeBadgeClass(match.matchType))}>{MATCH_TYPE_LABELS[match.matchType]}</span>
-                <span role={preview ? undefined : 'cell'} className={cn(WHEN, COL.date)}>{formatDayWithWeekday(match.playedAt)}</span>
-                <span role={preview ? undefined : 'cell'} className={cn(WHEN, COL.time)}>{formatMatchHours(match.playedTime, match.durationMinutes) || '시간 미정'}</span>
-                <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'min-w-0 flex-1 truncate', COL.court)} title={place}>{place}</span>
-                <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'shrink-0 tabular-nums', COL.join)}>
-                    <span className={CARD_LABEL}>참가 </span>{formatHeadcount(match.memberCount, match.capacity)}
+                <span role={preview ? undefined : 'cell'} className={cn(WHEN, COL.date, ROW1)}>{formatDayWithWeekday(match.playedAt)}</span>
+                <span role={preview ? undefined : 'cell'} className={cn(WHEN, COL.time, ROW1)}>{formatMatchHours(match.playedTime, match.durationMinutes) || '시간 미정'}</span>
+                <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'min-w-0 flex-1 truncate', COL.court, ROW1)} title={place}>{place}</span>
+                <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'shrink-0 tabular-nums', COL.join, ROW1)} title="참가 / 정원">
+                    {formatHeadcount(match.memberCount, match.capacity)}
                 </span>
             </div>
             {/* 표에서는 **한 줄**(12-15 — 행 높이 56px을 지킨다): 칩은 줄지 않고 제목이 말줄임. 제목 칸은 최소 11rem을 지켜
