@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils'
 
 export const metadata = { title: NAV_LABEL.matches }
 
-type Props = { searchParams: Promise<{ tab?: string; error?: string }> }
+type Props = { searchParams: Promise<{ tab?: string }> }
 
 const TABS = [
     { key: 'all', label: '전체', href: '/matches' },
@@ -34,7 +34,7 @@ export default async function MatchesPage({ searchParams }: Props) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) redirect('/login')
 
-    const { tab, error } = await searchParams
+    const { tab } = await searchParams
     const mine = tab === 'mine'
     const { upcoming, past: allPast } = splitMatchesByEnd(await fetchMatchList(user.id, mine ? 'mine' : 'all'))
     const past = mine ? allPast : []
@@ -47,9 +47,6 @@ export default async function MatchesPage({ searchParams }: Props) {
                 description="함께 칠 사람을 모으는 곳입니다. 참가한 뒤 그 안에서 게임을 기록합니다"
                 actions={create}
             />
-            {error === 'invite' && (
-                <p role="alert" className="text-body2 text-destructive">유효하지 않은 초대 링크이거나, 이미 확정됐거나 모집이 마감된 매칭입니다.</p>
-            )}
             <LinkTabs items={TABS} activeKey={mine ? 'mine' : 'all'} ariaLabel="매칭 범위" />
             {upcoming.length + past.length === 0 ? (
                 <EmptyState

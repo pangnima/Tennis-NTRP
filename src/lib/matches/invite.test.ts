@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import { fromGames, guestKey } from '@/lib/games/board'
 
-import { claimClosedText, claimDeadlineText, guestClaimCopy, inviteClaimOpen, inviteGuestCookie, inviteJoinBlocked, inviteMeCookie, isGuestKey, toInviteView } from './invite'
+import {
+    claimClosedText, claimDeadlineText, guestClaimCopy, INVITE_BLOCKED_TEXT, inviteBlockedPath, inviteBlockedReason, inviteClaimOpen, invitedMatchPath,
+    inviteGuestCookie, inviteJoinBlocked, inviteMeCookie, isGuestKey, toInviteView,
+} from './invite'
 
 const MATCH_ROW = {
     id: 'm1', title: '혼복 모임', match_type: 'mixed_doubles', played_at: '2026-11-30', played_time: '10:00:00', duration_minutes: 120,
@@ -79,6 +82,22 @@ describe('초대 링크로 읽는 매칭(0108)', () => {
         expect(inviteJoinBlocked({ ...view, roster: [...view.roster, { key: 'guest:x', name: 'x', kind: 'guest', deleted: false }] })).toBe(true)
         expect(inviteJoinBlocked({ ...view, match: { ...view.match, closedAt: '2026-11-27T01:00:00Z' } })).toBe(true)
         expect(inviteJoinBlocked({ ...view, match: { ...view.match, confirmedAt: '2026-11-27T01:00:00Z' } })).toBe(true)
+    })
+
+    it('막힌 까닭은 하나 — 확정 → 모집 마감 → 정원 순(로그인 회원의 회원 보기가 한 줄로 말한다, 12-16)', () => {
+        const view = toInviteView(PAYLOAD)!
+        const full = { ...view, roster: [...view.roster, { key: 'guest:x', name: 'x', kind: 'guest' as const, deleted: false }] }
+        expect(inviteBlockedReason(view)).toBeNull()
+        expect(inviteBlockedReason(full)).toBe('full')
+        expect(inviteBlockedReason({ ...full, match: { ...full.match, closedAt: '2026-11-27T01:00:00Z' } })).toBe('closed')
+        expect(inviteBlockedReason({ ...full, match: { ...full.match, closedAt: '2026-11-27T01:00:00Z', confirmedAt: '2026-11-27T02:00:00Z' } })).toBe('confirmed')
+        expect(INVITE_BLOCKED_TEXT.full).toContain('정원')
+    })
+
+    it('착지 주소 — 막히면 초대 화면의 회원 보기, 승계했으면 상세에 한 줄(착지 라우트와 로그인 직후가 같은 주소)', () => {
+        expect(inviteBlockedPath('ab/c')).toBe('/invite/ab%2Fc?join=blocked')
+        expect(invitedMatchPath('m1', true)).toBe('/matches/m1?notice=guest-claimed')
+        expect(invitedMatchPath('m1', false)).toBe('/matches/m1')
     })
 })
 

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
 
 import type { BoardDiff, SavedRef } from '@/lib/games/board'
 import { gameErrorMessage } from '@/lib/games/errors'
@@ -9,7 +10,8 @@ import { recomputePersonalNtrpFor } from '@/lib/games/recompute'
 import { validateMatchPassword } from '@/lib/matches/password'
 import { COURT_NO_MAX } from '@/lib/matches/court'
 import { CAPACITY_MAX, CAPACITY_MIN, COURT_FEE_MAX } from '@/lib/matches/fee'
-import { inviteCookieOptions, inviteGuestCookie, inviteMeCookie } from '@/lib/matches/invite'
+import { claimInvitedGuest, forgetGuestClaim } from '@/lib/matches/claim'
+import { inviteCookieOptions, inviteGuestCookie, inviteMeCookie, invitedMatchPath } from '@/lib/matches/invite'
 import { validateMatchTitle } from '@/lib/matches/title'
 import { createClient } from '@/lib/supabase/server'
 import type { CourtSurface, MatchType } from '@/types'
@@ -213,6 +215,26 @@ export async function pickInviteGuestAction(token: string, name: string | null):
     if (name === null) (await cookies()).delete(inviteMeCookie(token))
     else await setInviteCookie(inviteMeCookie(token), name.trim().slice(0, 20))
     return { error: null }
+}
+
+/**
+ * 참가가 막힌 초대 화면에서 **로그인 회원**이 명단의 내 이름을 고른다(12-16 오너 결정 — 초대 화면의 회원 보기).
+ * 비로그인이 「이름 고르기 → 로그인」으로 하던 승계를 그 자리에서 바로 한다 — 권한은 같다(이름이 열쇠, `claim_match_guest`가
+ * 확정 전 · 기한 전 · 같은 게임에 선수로 있지 않은지 본다). 가져오면 그 자리가 이 계정이 되어 참가자가 되므로 따로 참가시키지 않는다.
+ * 못 가져오면 새로 참가시키지 않는다 — 이름을 눌렀는데 빈자리에 새로 들어가면 뜻과 다르다.
+ */
+export async function claimInviteGuestAction(token: string, name: string): Promise<ActionResult> {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: LOGIN_REQUIRED }
+    const claim = await claimInvitedGuest(supabase, token, name.trim().slice(0, 20))
+    if (claim?.status === 'claimed') {
+        await forgetGuestClaim(token)
+        revalidateAll()
+        redirect(invitedMatchPath(claim.matchId, true))
+    }
+    if (claim?.status === 'already_member' && claim.matchId) redirect(invitedMatchPath(claim.matchId, false))
+    return { error: '이 이름의 자리를 가져오지 못했습니다. 이미 다른 회원이 가져갔거나, 가져올 수 있는 기한이 지났습니다.' }
 }
 
 export async function leaveMatchAction(matchId: string): Promise<ActionResult> {

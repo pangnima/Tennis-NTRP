@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { claimInvitedGuest, forgetGuestClaim, guestNameFromLink } from '@/lib/matches/claim'
 import { parseInviteLanding } from '@/lib/matches/guest-link'
-import { GUEST_CLAIMED_NOTICE } from '@/lib/matches/invite'
+import { inviteBlockedPath, invitedMatchPath } from '@/lib/matches/invite'
 import type { Database } from '@/types/supabase'
 
 /**
@@ -24,12 +24,22 @@ export async function resolveInviteLanding(supabase: SupabaseClient<Database>, n
     const landing = parseInviteLanding(next)
     if (!landing) return next
     const { token } = landing
-    const claim = await claimInvitedGuest(supabase, token, await guestNameFromLink(supabase, token, landing.ref))
+    return joinByInvite(supabase, token, await guestNameFromLink(supabase, token, landing.ref))
+}
+
+/**
+ * **로그인 회원의 초대 링크 착지 하나**(12-16) — 링크를 직접 연 착지 라우트와 로그인·가입 직후의 착지가 같이 쓴다.
+ * 승계(아는 열쇠가 있으면) → `join_match` → 매칭 주소. 참가하지 못하면(확정·모집 마감·정원·잠깐의 실패) 초대 화면의
+ * **회원 보기**(`?join=blocked`)로 보낸다 — 까닭을 한 줄로 말하고, 명단에 내 비회원 이름이 있으면 거기서 바로 가져온다.
+ * 예전에는 로그인 직후의 착지만 `/matches?error=invite` 한 줄로 떨어져, 같은 실패가 길마다 다른 화면이었다.
+ */
+export async function joinByInvite(supabase: SupabaseClient<Database>, token: string, linkName: string | null): Promise<string> {
+    const claim = await claimInvitedGuest(supabase, token, linkName)
     if (claim?.status === 'claimed') await forgetGuestClaim(token)
 
     const { data, error } = await supabase.rpc('join_match', { p_token: token })
     const matchId = (data as { matchId?: string } | null)?.matchId
-    if (error || !matchId) return '/matches?error=invite'
+    if (error || !matchId) return inviteBlockedPath(token)
     // 승계는 끝났다는 것을 매칭 화면이 한 줄로 알린다 — 명단에서 내 이름이 바뀐 이유가 보이게
-    return claim?.status === 'claimed' ? `/matches/${matchId}?notice=${GUEST_CLAIMED_NOTICE}` : `/matches/${matchId}`
+    return invitedMatchPath(matchId, claim?.status === 'claimed')
 }

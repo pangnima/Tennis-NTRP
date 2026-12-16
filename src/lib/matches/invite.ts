@@ -132,8 +132,36 @@ export function inviteClaimOpen(view: Pick<InviteView, 'match'>, now: Date = new
     return !view.match.confirmedAt && matchAutoConfirmAt(view.match).getTime() > now.getTime()
 }
 
-/** 링크로 새로 참가할 수 있나 — 확정·모집 마감·정원(DB `join_match_as_guest`·`join_match`의 거울). 경기 시작은 막지 않는다 */
-export function inviteJoinBlocked(view: Pick<InviteView, 'match' | 'roster'>): boolean {
+/** 링크로 새로 참가할 수 없는 까닭 — 확정 → 모집 마감 → 정원 순으로 하나(DB `join_match_as_guest`·`join_match`의 거울) */
+export type InviteBlockedReason = 'confirmed' | 'closed' | 'full'
+
+export function inviteBlockedReason(view: Pick<InviteView, 'match' | 'roster'>): InviteBlockedReason | null {
     const { match, roster } = view
-    return !!match.confirmedAt || !!match.closedAt || roster.length >= match.capacity
+    if (match.confirmedAt) return 'confirmed'
+    if (match.closedAt) return 'closed'
+    if (roster.length >= match.capacity) return 'full'
+    return null
 }
+
+/** 링크로 새로 참가할 수 있나 — 경기 시작은 막지 않는다 */
+export function inviteJoinBlocked(view: Pick<InviteView, 'match' | 'roster'>): boolean {
+    return inviteBlockedReason(view) !== null
+}
+
+/**
+ * 참가가 막힌 **로그인 회원**에게 맨 위 한 줄(12-16 오너 결정 — 초대 화면의 회원 보기). 까닭을 하나로 말한다.
+ * 까닭이 없는데 막혔으면(시도 제한 등 잠깐의 실패) 다시 시도하게 한다 — 화면이 [다시 참가하기]를 함께 세운다.
+ */
+export const INVITE_BLOCKED_TEXT: Record<InviteBlockedReason, string> = {
+    confirmed: '최종 확정된 매칭이라 새로 참가할 수 없습니다.',
+    closed: '호스트가 모집을 마감한 매칭이라 새로 참가할 수 없습니다.',
+    full: '정원이 다 찬 매칭이라 새로 참가할 수 없습니다.',
+}
+export const INVITE_RETRY_TEXT = '지금은 참가하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+
+/** 초대 링크로 참가하지 못한 로그인 회원이 돌아가는 곳 — 착지 라우트와 로그인·가입 직후의 착지가 같은 주소를 쓴다(12-16) */
+export const INVITE_JOIN_BLOCKED = 'blocked'
+export const inviteBlockedPath = (token: string): string => `/invite/${encodeURIComponent(token)}?join=${INVITE_JOIN_BLOCKED}`
+/** 참가·승계에 성공한 뒤의 매칭 주소 — 승계했으면 상세가 한 줄로 알린다 */
+export const invitedMatchPath = (matchId: string, claimed: boolean): string =>
+    claimed ? `/matches/${matchId}?notice=${GUEST_CLAIMED_NOTICE}` : `/matches/${matchId}`
