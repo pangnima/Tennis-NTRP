@@ -27,7 +27,7 @@ export function NotificationMenu({ recent, readIds, unreadCount, onOpen, onReadA
             {recent.length === 0 ? (
                 <p className="px-3 py-6 text-center text-caption text-foreground">새 알림이 없습니다</p>
             ) : (
-                <div className="max-h-[60vh] overflow-y-auto divide-y divide-border">
+                <div className="relative max-h-[60vh] overflow-y-auto divide-y divide-border">
                     {recent.map((n) => (
                         <DropdownMenuItem
                             key={n.id}

@@ -57,12 +57,12 @@ const amountOf = (p: SystemCommentPayload) => (typeof p.amount === 'number' ? fo
 
 /** 자동 댓글 한 줄 — 모르는 사건(배포 순서가 어긋난 순간)은 빈 글이라 줄을 그리지 않는다 */
 export function systemCommentText(event: string | undefined, p: SystemCommentPayload): string {
-    const who = p.actorName ?? '호스트'
+    const who = withHonorific(p.actorName ?? '호스트') // 「님」까지 — 이름이 이미 「님」으로 끝나면 더 붙이지 않는다
     const amount = amountOf(p)
     switch (event) {
-        case 'settlement_started': return amount ? `${who}님이 정산을 시작했습니다 · 1인당 ${amount}` : `${who}님이 정산을 시작했습니다`
+        case 'settlement_started': return amount ? `${who}이 정산을 시작했습니다 · 1인당 ${amount}` : `${who}이 정산을 시작했습니다`
         case 'settlement_amount_changed': return amount ? `1인당 금액이 ${amount}으로 바뀌었습니다` : '1인당 금액이 바뀌었습니다'
-        case 'settlement_closed': return `${who}님이 정산을 마감했습니다`
+        case 'settlement_closed': return `${who}이 정산을 마감했습니다`
         case 'payment_paid': return p.name ? `${withHonorific(p.name)} 정산 완료` : ''
         case 'payment_unpaid': return p.name ? `${withHonorific(p.name)} 정산 완료 취소` : ''
         default: return ''

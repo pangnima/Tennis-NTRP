@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { LegalPage } from '@/components/legal/legal-page'
-import { TEXT_LINK, TYPO } from '@/lib/design/tokens'
+import { TYPO, UNDERLINE_LINK } from '@/lib/design/tokens'
 import { TERMS_SECTIONS } from '@/lib/legal/terms'
 
 /** 공개 페이지 — 정본 주소를 스스로 갖는다(12-16 — root layout은 canonical을 두지 않는다, 랜딩과 같은 규칙) */
@@ -16,7 +16,7 @@ export default function TermsPage() {
             footer={(
                 <p className={TYPO.body2Muted}>
                     개인정보의 수집·이용에 관한 내용은{' '}
-                    <Link href="/privacy" className={TEXT_LINK}>개인정보처리방침</Link>
+                    <Link href="/privacy" className={UNDERLINE_LINK}>개인정보처리방침</Link>
                     에서 따로 안내합니다.
                 </p>
             )}

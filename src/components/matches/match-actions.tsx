@@ -5,6 +5,7 @@ import { ConfirmButton } from '@/components/common/confirm-button'
 import { MatchApplyButton } from '@/components/matches/match-apply-button'
 import { useActionRun } from '@/components/matches/use-action-run'
 import { confirmMatchAction, deleteMatchAction, leaveMatchAction, removeMatchMemberAction } from '@/lib/actions/matches'
+import { withHonorific } from '@/lib/profile/nickname'
 
 /**
  * 매칭 상세의 행동 — **버튼은 자기가 다루는 것 옆에 놓인다**.
@@ -86,7 +87,7 @@ export function MatchRemoveButton({ matchId, userId, name, disabled }: { matchId
     const run = useActionRun()
     return (
         <ConfirmButton
-            size="sm" variant="danger" tone="destructive" title={`${name}님을 내보낼까요?`} confirmLabel="내보내기" disabled={disabled}
+            size="sm" variant="danger" tone="destructive" title={`${withHonorific(name)}을 내보낼까요?`} confirmLabel="내보내기" disabled={disabled}
             description="매칭 명단에서 빠지고 알림이 갑니다. 이 회원이 든 예정 게임(스코어 없음)은 함께 지워지고, 스코어가 들어간 게임은 그대로 남습니다."
             onConfirm={() => run(() => removeMatchMemberAction(matchId, userId))}
         >

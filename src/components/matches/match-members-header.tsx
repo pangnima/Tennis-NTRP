@@ -4,26 +4,9 @@ import { PayoutCopyButton } from '@/components/matches/settlement/payout-copy-bu
 import { SettlementStartButton } from '@/components/matches/settlement/settlement-start-button'
 import { TYPO } from '@/lib/design/tokens'
 import { formatHeadcount, formatWon } from '@/lib/matches/fee'
-import { formatSettlementTitle, type Settlement, type SettlementSummary } from '@/lib/matches/settlement'
-import { formatPayoutHint, type PayoutHint } from '@/lib/profile/payout-account'
+import { formatSettlementTitle, type MemberSettlement } from '@/lib/matches/settlement'
+import { formatPayoutHint } from '@/lib/profile/payout-account'
 import { cn } from '@/lib/utils'
-
-/** 참가자 표가 읽는 정산 한 벌 — 참가 회원에게만 온다(비참가자·초대 화면은 null) */
-export type MemberSettlement = {
-    /** null = 아직 정산을 시작하지 않았다 */
-    settlement: Settlement | null
-    summary: SettlementSummary
-    /** 정산 중인가 — 이때만 [계좌 복사]가 보인다(DB 판정: 안 낸 사람이 있고 매칭 종료 7일 전) */
-    open: boolean
-    /** 보는 사람이 받는 사람인가 — 줄의 [정산 완료]·[취소]는 이 사람에게만 */
-    isPayee: boolean
-    /** 보는 사람의 줄이 「미정산」인가 — [계좌 복사]가 채움 버튼이 된다 */
-    viewerDue: boolean
-    /** 호스트 본인의 정산 계좌(가린 모양) — 없으면 [정산 시작]이 등록하러 가는 길을 보인다 */
-    myAccount: PayoutHint | null
-    /** [정산 시작]에 미리 채울 금액(코트비 ÷ 지금 인원) */
-    defaultAmount: number | null
-}
 
 type Props = {
     matchId: string

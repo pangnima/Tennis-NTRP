@@ -1,12 +1,12 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
+import { ExitHint, useExitHint } from '@/components/common/exit-hint'
 import { standaloneNow } from '@/lib/pwa/display'
 import {
     EXIT_ARM_MS,
-    EXIT_HINT,
     hasExitGuard,
     isGuardDevice,
     isTabRootPath,
@@ -34,19 +34,8 @@ import { isRecordSheetOpen, requestRecordSheetClose } from '@/lib/pwa/record-she
  */
 export function ExitBackGuard({ userId }: { userId: string }) {
     const pathname = usePathname()
-    const [hintKey, setHintKey] = useState(0)
-    const hintTimer = useRef<number | null>(null)
+    const { hintKey, showHint } = useExitHint()
     const guard = useRef<GuardMemory>({ pathname, href: '', armedAt: 0, leavingUntil: 0, spare: null })
-
-    /** 토스트 — 2초. 두 번째로 부르면 노드를 새로 그려 화면 읽기 프로그램이 다시 읽게 한다 */
-    const showHint = useCallback(() => {
-        setHintKey((key) => key + 1)
-        if (hintTimer.current) window.clearTimeout(hintTimer.current)
-        hintTimer.current = window.setTimeout(() => {
-            hintTimer.current = null
-            setHintKey(0)
-        }, EXIT_ARM_MS)
-    }, [])
 
     /**
      * 먹힌 가드 칸을 같은 주소에 다시 얹는다. 주소는 이미 우리 자리(리스너에서 확인)라 넘기지 않는다 —
@@ -114,26 +103,7 @@ export function ExitBackGuard({ userId }: { userId: string }) {
         return () => window.removeEventListener('popstate', onPopState)
     }, [userId, restoreGuard, showHint])
 
-    useEffect(
-        () => () => {
-            if (hintTimer.current) window.clearTimeout(hintTimer.current)
-        },
-        [],
-    )
-
-    if (!hintKey) return null
-    return (
-        <div
-            key={hintKey}
-            role="status"
-            aria-live="polite"
-            className="pointer-events-none fixed inset-x-0 bottom-24 z-30 flex justify-center px-4 md:hidden"
-        >
-            <span className="rounded-full bg-popover px-4 py-2 text-body2 font-medium text-popover-foreground shadow-lg ring-1 ring-border">
-                {EXIT_HINT}
-            </span>
-        </div>
-    )
+    return <ExitHint hintKey={hintKey} />
 }
 
 type GuardMemory = {

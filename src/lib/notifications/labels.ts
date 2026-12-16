@@ -1,5 +1,6 @@
 import { formatWon } from '@/lib/matches/fee'
 import { DEFAULT_DURATION_MINUTES, formatDeadline, matchAutoConfirmAt, matchTitle } from '@/lib/matches/when'
+import { withHonorific } from '@/lib/profile/nickname'
 import type { Notification, NotificationPayload, NotificationType } from '@/types'
 
 /**
@@ -12,7 +13,8 @@ import type { Notification, NotificationPayload, NotificationType } from '@/type
  */
 export type NotificationLabel = { title: string; body: string }
 
-const who = (p: NotificationPayload, fallback = '참가자') => p.actorName ?? fallback
+/** 한 사람의 이름 + 「님」(「김철수님」) — 「님」은 `withHonorific` 한 곳에서 붙인다(이름이 이미 「님」으로 끝나면 더 붙이지 않는다) */
+const who = (p: NotificationPayload, fallback = '참가자') => withHonorific(p.actorName ?? fallback)
 
 /** 「경기 종료」의 확정 시각 — 스냅샷의 일시·길이에서 만든다(DB `match_auto_confirm_at`과 같은 식). 날짜가 없으면 null */
 function endedDeadline(p: NotificationPayload): string | null {
@@ -23,53 +25,53 @@ function endedDeadline(p: NotificationPayload): string | null {
 const CHANGED_LABEL = { when: '일시', court: '코트' } as const
 
 export const NOTIFICATION_LABEL: Record<NotificationType, (p: NotificationPayload) => NotificationLabel> = {
-    match_added: (p) => ({ title: '매칭에 초대됐습니다', body: `${who(p, '호스트')}님이 매칭에 추가했습니다. 원하지 않으면 매칭에서 나갈 수 있습니다.` }),
+    match_added: (p) => ({ title: '매칭에 초대됐습니다', body: `${who(p, '호스트')}이 매칭에 추가했습니다. 원하지 않으면 매칭에서 나갈 수 있습니다.` }),
     // 비회원이 명단에 올랐을 때도 같은 사건이다(0108) — 타입을 늘리지 않고 payload.guestName으로 가른다.
     // 회원이 비회원 자리를 이어받은 것도 같다(0132 승계, payload.claimedGuest) — 인원은 그대로고 명단의 그 이름이 회원이 된다.
     // 호스트가 「누가 어느 자리를 가져갔나」를 여기서 본다(이름 열쇠는 비밀이 아니라 호스트가 안전판이다)
     match_joined: (p) => ({
         title: '새 참가자',
         body: p.claimedGuest
-            ? `${who(p, '회원')}님이 비회원 「${p.claimedGuest}」 자리를 이어받았습니다. 그 이름의 대진·스코어가 이 회원의 기록이 됩니다.`
+            ? `${who(p, '회원')}이 비회원 「${p.claimedGuest}」 자리를 이어받았습니다. 그 이름의 대진·스코어가 이 회원의 기록이 됩니다.`
             : !p.guestName
-                ? `${who(p)}님이 매칭에 참가했습니다.`
+                ? `${who(p)}이 매칭에 참가했습니다.`
                 : p.viaLink || !p.actorName
                     ? `비회원 「${p.guestName}」님이 초대 링크로 참가했습니다.`
-                    : `${p.actorName}님이 비회원 「${p.guestName}」님을 참가자로 추가했습니다.`,
+                    : `${withHonorific(p.actorName)}이 비회원 「${p.guestName}」님을 참가자로 추가했습니다.`,
     }),
     // 초대 링크로 등록한 비회원의 본인 취소(0109)도 같은 사건
-    match_left: (p) => ({ title: '참가자 나감', body: p.guestName ? `비회원 「${p.guestName}」님이 참가를 취소했습니다.` : `${who(p)}님이 매칭에서 나갔습니다.` }),
+    match_left: (p) => ({ title: '참가자 나감', body: p.guestName ? `비회원 「${p.guestName}」님이 참가를 취소했습니다.` : `${who(p)}이 매칭에서 나갔습니다.` }),
     match_confirmed: (p) => ({
         title: '매칭 확정',
         body: p.auto
             ? '경기가 끝나고 24시간이 지나 매칭이 자동으로 확정됐습니다. 기록은 더 이상 수정되지 않습니다.'
-            : `${who(p, '호스트')}님이 매칭을 최종 확정했습니다. 기록은 더 이상 수정되지 않습니다.`,
+            : `${who(p, '호스트')}이 매칭을 최종 확정했습니다. 기록은 더 이상 수정되지 않습니다.`,
     }),
-    match_deleted: (p) => ({ title: '매칭 삭제', body: `${who(p, '호스트')}님이 매칭을 삭제했습니다.` }),
-    match_applied: (p) => ({ title: '참가 신청', body: `${who(p, '회원')}님이 매칭 참가를 신청했습니다. 매칭 화면에서 승인하거나 거절해 주세요.` }),
-    match_approved: (p) => ({ title: '참가 확정', body: `${who(p, '호스트')}님이 참가를 승인했습니다. 이제 매칭 참가자입니다.` }),
+    match_deleted: (p) => ({ title: '매칭 삭제', body: `${who(p, '호스트')}이 매칭을 삭제했습니다.` }),
+    match_applied: (p) => ({ title: '참가 신청', body: `${who(p, '회원')}이 매칭 참가를 신청했습니다. 매칭 화면에서 승인하거나 거절해 주세요.` }),
+    match_approved: (p) => ({ title: '참가 확정', body: `${who(p, '호스트')}이 참가를 승인했습니다. 이제 매칭 참가자입니다.` }),
     // 신청이 취소된 이유(0101) — 호스트의 거절 · 모집 마감 · 비공개 전환. 타입을 늘리지 않고 payload.reason으로 가른다
     match_declined: (p) =>
         p.reason === 'closed'
-            ? { title: '참가 신청 취소', body: `${who(p, '호스트')}님이 모집을 마감해 참가 신청이 취소됐습니다.` }
+            ? { title: '참가 신청 취소', body: `${who(p, '호스트')}이 모집을 마감해 참가 신청이 취소됐습니다.` }
             : p.reason === 'private'
-                ? { title: '참가 신청 취소', body: `${who(p, '호스트')}님이 매칭을 비공개로 바꿔 참가 신청이 취소됐습니다.` }
-                : { title: '참가 신청 거절', body: `${who(p, '호스트')}님이 이번 매칭 참가 신청을 받지 않았습니다.` },
-    match_removed: (p) => ({ title: '매칭에서 빠졌습니다', body: `${who(p, '호스트')}님이 매칭 명단에서 내보냈습니다. 이미 기록된 경기는 그대로 남습니다.` }),
+                ? { title: '참가 신청 취소', body: `${who(p, '호스트')}이 매칭을 비공개로 바꿔 참가 신청이 취소됐습니다.` }
+                : { title: '참가 신청 거절', body: `${who(p, '호스트')}이 이번 매칭 참가 신청을 받지 않았습니다.` },
+    match_removed: (p) => ({ title: '매칭에서 빠졌습니다', body: `${who(p, '호스트')}이 매칭 명단에서 내보냈습니다. 이미 기록된 경기는 그대로 남습니다.` }),
     // 매칭마다 안 읽은 알림 1건(0119) — 댓글이 여럿 달려도 한 줄이다
-    match_commented: (p) => ({ title: '새 댓글', body: `${who(p)}님이 매칭에 댓글을 남겼습니다.` }),
+    match_commented: (p) => ({ title: '새 댓글', body: `${who(p)}이 매칭에 댓글을 남겼습니다.` }),
     // 정산(0121) — 사건 둘(시작·정산 완료)을 payload.event로 가른다. 독촉은 없다(시작을 한 번 알리고, 표시된 당사자에게만 결과를 알린다)
     match_settlement: (p) => {
         const amount = typeof p.amount === 'number' ? ` 1인당 ${formatWon(p.amount)}입니다.` : ''
-        if (p.event === 'paid') return { title: '정산 완료', body: `${who(p, '호스트')}님이 정산 완료로 표시했습니다.` }
-        return { title: '정산 시작', body: `${who(p, '호스트')}님이 정산을 시작했습니다.${amount} 매칭 화면에서 계좌를 복사할 수 있습니다.` }
+        if (p.event === 'paid') return { title: '정산 완료', body: `${who(p, '호스트')}이 정산 완료로 표시했습니다.` }
+        return { title: '정산 시작', body: `${who(p, '호스트')}이 정산을 시작했습니다.${amount} 매칭 화면에서 계좌를 복사할 수 있습니다.` }
     },
     match_tomorrow: (p) => ({ title: '내일 매칭', body: p.playedTime ? `내일 ${p.playedTime} 매칭이 있습니다.` : '내일 매칭이 있습니다.' }),
     // 일정(0135) — 바뀐 뒤의 일시·코트는 알림 줄의 매칭 한 줄(스냅샷)이 말한다. 무엇이 바뀌었는지만 문장으로
     match_updated: (p) => {
         const parts = (p.changed ?? []).map((c) => CHANGED_LABEL[c]).filter(Boolean)
         const what = parts.length > 0 ? `${parts.join('와 ')}를` : '일정을'
-        return { title: '매칭 변경', body: `${who(p, '호스트')}님이 매칭의 ${what} 바꿨습니다. 바뀐 내용을 확인해 주세요.` }
+        return { title: '매칭 변경', body: `${who(p, '호스트')}이 매칭의 ${what} 바꿨습니다. 바뀐 내용을 확인해 주세요.` }
     },
     // 경기 종료(0135) — 끝난 뒤 1시간이 지난 첫 점검에 한 번. 스코어가 아직 없으면 기록을 부탁하고(0137),
     // 있으면 자동 확정 시각(경기 종료 + 24시간, 0133)을 알린다. 스코어 없는 매칭은 자동 확정도 되지 않는다
@@ -81,12 +83,12 @@ export const NOTIFICATION_LABEL: Record<NotificationType, (p: NotificationPayloa
             body: `${at ? `${at}에` : '경기가 끝나고 24시간 뒤'} 자동으로 최종 확정됩니다. 그 뒤에는 누구도 스코어를 고칠 수 없으니 지금 확인해 주세요.`,
         }
     },
-    game_recorded: (p) => ({ title: '경기가 기록됐습니다', body: `${who(p)}님이 함께 뛴 경기를 기록했습니다. 스코어가 틀리면 직접 고칠 수 있습니다.` }),
-    game_updated: (p) => ({ title: '경기가 수정됐습니다', body: `${who(p)}님이 경기 기록을 고쳤습니다. 확인해 주세요.` }),
-    game_deleted: (p) => ({ title: '경기가 삭제됐습니다', body: `${who(p)}님이 경기 기록을 삭제했습니다.` }),
+    game_recorded: (p) => ({ title: '경기가 기록됐습니다', body: `${who(p)}이 함께 뛴 경기를 기록했습니다. 스코어가 틀리면 직접 고칠 수 있습니다.` }),
+    game_updated: (p) => ({ title: '경기가 수정됐습니다', body: `${who(p)}이 경기 기록을 고쳤습니다. 확인해 주세요.` }),
+    game_deleted: (p) => ({ title: '경기가 삭제됐습니다', body: `${who(p)}이 경기 기록을 삭제했습니다.` }),
     // 글마다 · 대화마다 안 읽은 알림 1건(0126·0127). 이름은 닉네임이다 — 게시판·쪽지는 함께 친 적 없는 사람도 닿는 자리
-    post_commented: (p) => ({ title: '내 글에 새 댓글', body: `${who(p, '회원')}님이 댓글을 남겼습니다.` }),
-    message_received: (p) => ({ title: '새 쪽지', body: `${who(p, '회원')}님이 쪽지를 보냈습니다.` }),
+    post_commented: (p) => ({ title: '내 글에 새 댓글', body: `${who(p, '회원')}이 댓글을 남겼습니다.` }),
+    message_received: (p) => ({ title: '새 쪽지', body: `${who(p, '회원')}이 쪽지를 보냈습니다.` }),
 }
 
 export function notificationLabel(n: Pick<Notification, 'type' | 'payload'>): NotificationLabel {

@@ -25,7 +25,7 @@ export function ReportRow({ report }: { report: Report }) {
             <div className="space-y-1 rounded-md bg-muted/40 p-3">
                 <p className={TYPO.caption}>쓴 사람 {author}</p>
                 {s.title && <p className={cn(TYPO.body2Strong, 'break-keep wrap-anywhere')}>{s.title}</p>}
-                {s.body && <p className={cn(TYPO.body2, 'max-h-48 overflow-y-auto whitespace-pre-line break-keep wrap-anywhere')}>{s.body}</p>}
+                {s.body && <p className={cn(TYPO.body2, 'relative max-h-48 overflow-y-auto whitespace-pre-line break-keep wrap-anywhere')}>{s.body}</p>}
             </div>
             {report.note && <p className={cn(TYPO.body2, 'break-keep wrap-anywhere')}><span className="text-muted-foreground">신고 내용 </span>{report.note}</p>}
             <div className="flex flex-wrap items-center justify-between gap-2">

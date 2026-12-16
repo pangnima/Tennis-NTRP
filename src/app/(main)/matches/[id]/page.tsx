@@ -1,27 +1,22 @@
 import { redirect } from 'next/navigation'
-import { CircleCheck } from 'lucide-react'
 
-import { ActionButton } from '@/components/common/action-button'
-import { EmptyState } from '@/components/common/empty-state'
-import { Notice } from '@/components/common/notice'
 import { PageContainer } from '@/components/common/page-container'
 import { MatchCommentsSection } from '@/components/matches/comments/match-comments-section'
-import { MatchGameBoard } from '@/components/matches/board/match-game-board'
 import { MatchHeaderActions } from '@/components/matches/match-actions'
 import { MatchApplicationList } from '@/components/matches/match-application-list'
+import { GuestClaimedNotice, MatchConfirmedNote, MatchNotFound } from '@/components/matches/match-detail-notes'
+import { MatchGamesSection } from '@/components/matches/match-games-section'
 import { MatchHeadline } from '@/components/matches/match-headline'
 import { MatchMembersSection } from '@/components/matches/match-members-section'
 import { MatchPasswordGate } from '@/components/matches/match-password-gate'
 import { MatchPushWarning } from '@/components/matches/match-push-warning'
-import { CARD_BASE, TYPO } from '@/lib/design/tokens'
 import { rosterPool } from '@/lib/games/board'
 import { COMMENTS_PAGE, commentsClosed } from '@/lib/matches/comments'
 import { isMatchFull } from '@/lib/matches/fee'
 import { guestLinkPath } from '@/lib/matches/guest-link'
 import { GUEST_CLAIMED_NOTICE } from '@/lib/matches/invite'
-import { defaultSettlementAmount, summarizeSettlement, type SettlementPerson } from '@/lib/matches/settlement'
+import { buildMemberSettlement } from '@/lib/matches/settlement'
 import { autoConfirmNotice, isRecruitmentClosed, matchAutoConfirmAt } from '@/lib/matches/when'
-import { NAV_LABEL } from '@/lib/nav-items'
 import { memberLabel } from '@/lib/profile/mask-name'
 import { fetchMatchComments } from '@/lib/queries/comments'
 import {
@@ -30,7 +25,6 @@ import {
 import { fetchMatchSettlement, fetchMyPayoutHint } from '@/lib/queries/settlement'
 import { fetchUserById } from '@/lib/queries/users'
 import { createClient } from '@/lib/supabase/server'
-import { cn } from '@/lib/utils'
 
 export const metadata = { title: '매칭' }
 
@@ -51,17 +45,7 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
 
     const { id } = await params
     const match = await fetchMatchById(id)
-    if (!match) {
-        return (
-            <PageContainer>
-                {/* 막다른 화면을 두지 않는다 — 목록으로 나가는 버튼이 없으면 뒤로 가기밖에 길이 없다(12-14 QA) */}
-                <EmptyState
-                    size="md" title="없는 매칭입니다" description="삭제됐거나 주소가 잘못됐습니다"
-                    actions={<ActionButton href="/matches" size="md" variant="outline">{NAV_LABEL.matches}로</ActionButton>}
-                />
-            </PageContainer>
-        )
-    }
+    if (!match) return <MatchNotFound />
 
     const isHost = match.hostId === user.id
     const [members, guests, games, host, applicants, hasApplied] = await Promise.all([
@@ -84,23 +68,9 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
         isMember ? fetchMatchSettlement(id) : null,
         isHost ? fetchMyPayoutHint() : null,
     ])
-    // 정산의 명단 — 회원 + 비회원
-    const settlementRoster: SettlementPerson[] = settlementData
-        ? [
-            ...members.map((m) => ({ userId: m.id, name: m.name })),
-            ...guests.map((g) => ({ name: g.name })),
-        ]
-        : []
-    const summary = settlementData
-        ? summarizeSettlement(settlementRoster, settlementData.payments, settlementData.settlement?.payeeId ?? match.hostId)
-        : null
-    const settle = settlementData && summary
-        ? {
-            settlement: settlementData.settlement, summary, open: !!settlementData.hint, myAccount,
-            isPayee: settlementData.settlement?.payeeId === user.id,
-            viewerDue: summary.lines.some((l) => l.userId === user.id && l.status === 'due'),
-            defaultAmount: defaultSettlementAmount(match.courtFee, members.length + guests.length),
-        }
+    // 정산 한 벌(참가자 표가 읽는다) — 명단은 회원 + 비회원
+    const settle = settlementData
+        ? buildMemberSettlement({ data: settlementData, members, guests, hostId: match.hostId, courtFee: match.courtFee, viewerId: user.id, myAccount })
         : null
     const confirmed = !!match.confirmedAt
     const locked = !match.isListed && !isMember
@@ -121,11 +91,7 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
 
     return (
         <PageContainer>
-            {guestClaimed && (
-                <Notice tone="win" icon={<CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-win" />} className="mb-4">
-                    초대 링크에서 참가했던 비회원 기록을 내 계정으로 가져왔습니다. 대진·스코어가 내 전적과 통계에 쌓입니다.
-                </Notice>
-            )}
+            {guestClaimed && <GuestClaimedNotice />}
             <MatchHeadline
                 match={match} hostName={hostName} headcount={headcount} hideNotes={locked}
                 actions={
@@ -138,11 +104,7 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
             />
             {/* 알림 받는 기기가 없는 참가 회원에게 — 놓친 알림의 불이익을 매칭룸에서 말한다(12-15) */}
             {isMember && !confirmed && <MatchPushWarning />}
-            {confirmed && (
-                <p className={cn(CARD_BASE, TYPO.body2Muted, 'p-4 break-keep')}>
-                    최종 확정된 매칭입니다. 게임을 추가하거나 고칠 수 없고, 확정은 되돌릴 수 없습니다.
-                </p>
-            )}
+            {confirmed && <MatchConfirmedNote />}
 
             {locked ? (
                 !confirmed && <MatchPasswordGate matchId={match.id} hostName={hostName || '호스트'} hostId={host && !host.deletedAt ? match.hostId : undefined} closed={closed} />
@@ -154,24 +116,10 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
                         isHost={isHost} isMember={isMember} confirmed={confirmed} isListed={match.isListed} inviteToken={inviteToken}
                         closed={closed} applicantCount={applicants.length} capacity={match.capacity} settle={settle} guestLinks={guestLinks}
                     />
-                    {/* 참가자는 고치는 보드, 확정된 매칭·비참가자는 같은 보드를 읽기 전용으로 — 확정해도 모양이 바뀌지 않는다 */}
-                    {(isMember && !confirmed) || games.length > 0 ? (
-                        <>
-                            <MatchGameBoard
-                                matchId={match.id} matchType={match.matchType} durationMinutes={match.durationMinutes}
-                                games={games} roster={roster} readOnly={!isMember || confirmed} meKey={isMember ? user.id : undefined}
-                            />
-                            {/* 자동 확정(0133) — 기한 전에는 시각을 한 줄로, 지났으면 곧 잠긴다는 주의를 눈에 띄게 */}
-                            {autoConfirm && (autoConfirm.overdue
-                                ? <Notice variant="inline" tone="spot">{autoConfirm.text}</Notice>
-                                : <p className={cn(TYPO.caption, 'break-keep')}>{autoConfirm.text}</p>)}
-                        </>
-                    ) : (
-                        <section className="space-y-3">
-                            <h2 className={TYPO.h3}>게임 0</h2>
-                            <EmptyState title="아직 기록된 게임이 없습니다" description={confirmed ? '확정된 매칭입니다' : '참가자가 되면 대진을 짜고 스코어를 입력할 수 있습니다'} />
-                        </section>
-                    )}
+                    <MatchGamesSection
+                        matchId={match.id} matchType={match.matchType} durationMinutes={match.durationMinutes} games={games} roster={roster}
+                        isMember={isMember} confirmed={confirmed} viewerId={user.id} autoConfirm={autoConfirm}
+                    />
                     {commentList && (
                         <MatchCommentsSection
                             matchId={match.id} comments={commentList.comments} total={commentList.total} viewerId={user.id} isHost={isHost}

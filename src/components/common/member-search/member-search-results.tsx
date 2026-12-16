@@ -30,7 +30,7 @@ export function MemberSearchResults({ status, query, results, hasMore, error, re
 
     return (
         <div className="space-y-1.5">
-            <ul className={`${LIST_CARD} max-h-64 overflow-y-auto`} aria-label="검색 결과">
+            <ul className={`${LIST_CARD} relative max-h-64 overflow-y-auto`} aria-label="검색 결과">
                 {results.map(renderRow)}
             </ul>
             {hasMore && (

@@ -13,6 +13,7 @@
  * 정산은 매칭 상태가 아니다(상태는 둘뿐). 낼 사람을 세는 판정은 DB `match_settlement_dues`의 거울이고, 「정산 중」은 DB가 정한다(`match_settlement_open` — 화면은 계좌 힌트가 왔는지만 본다).
  */
 import { formatWon, perPersonFee } from '@/lib/matches/fee'
+import type { PayoutHint } from '@/lib/profile/payout-account'
 
 export const SETTLEMENT_AMOUNT_MAX = 10_000_000
 
@@ -54,6 +55,47 @@ export function summarizeSettlement(roster: SettlementPerson[], payments: Paymen
  * 받는 사람의 줄(`line` 없음)과 미정산은 묶이지 않는다.
  */
 export const isRosterLocked = (line: Pick<SettlementLine, 'status'> | undefined): boolean => line?.status === 'paid'
+
+/** 참가자 표가 읽는 정산 한 벌 — 참가 회원에게만 온다(비참가자·초대 화면은 null) */
+export type MemberSettlement = {
+    /** null = 아직 정산을 시작하지 않았다 */
+    settlement: Settlement | null
+    summary: SettlementSummary
+    /** 정산 중인가 — 이때만 [계좌 복사]가 보인다(DB 판정: 안 낸 사람이 있고 매칭 종료 7일 전) */
+    open: boolean
+    /** 보는 사람이 받는 사람인가 — 줄의 [정산 완료]·[취소]는 이 사람에게만 */
+    isPayee: boolean
+    /** 보는 사람의 줄이 「미정산」인가 — [계좌 복사]가 채움 버튼이 된다 */
+    viewerDue: boolean
+    /** 호스트 본인의 정산 계좌(가린 모양) — 없으면 [정산 시작]이 등록하러 가는 길을 보인다 */
+    myAccount: PayoutHint | null
+    /** [정산 시작]에 미리 채울 금액(코트비 ÷ 지금 인원) */
+    defaultAmount: number | null
+}
+
+/**
+ * 매칭 상세가 조회한 정산 한 벌(정산 · 낸 표시 · 받는 계좌 힌트)을 참가자 표가 읽는 모양으로 — 명단은 회원 + 명단의 비회원(0108),
+ * 받는 사람이 정해지지 않았으면 호스트다. 정산 중(`open`)은 DB가 판정해 계좌 힌트를 줄 때다.
+ */
+export function buildMemberSettlement(input: {
+    data: { settlement: Settlement | null; payments: Payment[]; hint: PayoutHint | null }
+    members: readonly { id: string; name: string }[]
+    guests: readonly { name: string }[]
+    hostId: string
+    courtFee: number | undefined
+    viewerId: string
+    myAccount: PayoutHint | null
+}): MemberSettlement {
+    const { data, members, guests, hostId, viewerId } = input
+    const roster: SettlementPerson[] = [...members.map((m) => ({ userId: m.id, name: m.name })), ...guests.map((g) => ({ name: g.name }))]
+    const summary = summarizeSettlement(roster, data.payments, data.settlement?.payeeId ?? hostId)
+    return {
+        settlement: data.settlement, summary, open: !!data.hint, myAccount: input.myAccount,
+        isPayee: data.settlement?.payeeId === viewerId,
+        viewerDue: summary.lines.some((l) => l.userId === viewerId && l.status === 'due'),
+        defaultAmount: defaultSettlementAmount(input.courtFee, members.length + guests.length),
+    }
+}
 
 /** [정산 시작]에 미리 채우는 1인당 금액 — 코트비 ÷ **지금 인원**(정원이 아니다: 덜 찬 매칭에서 합계가 모자라지 않게). 100원 올림 */
 export function defaultSettlementAmount(courtFee: number | undefined, headcount: number): number | null {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-    defaultSettlementAmount, formatSettlementTitle, isRosterLocked, summarizeSettlement, validateSettlementAmount,
+    buildMemberSettlement, defaultSettlementAmount, formatSettlementTitle, isRosterLocked, summarizeSettlement, validateSettlementAmount,
     type Payment, type SettlementPerson,
 } from '@/lib/matches/settlement'
 
@@ -54,5 +54,33 @@ describe('금액', () => {
         expect(validateSettlementAmount(0)).not.toBeNull()
         expect(validateSettlementAmount(Number.NaN)).not.toBeNull()
         expect(validateSettlementAmount(10_000_001)).not.toBeNull()
+    })
+})
+
+describe('buildMemberSettlement — 매칭 상세가 참가자 표에 넘기는 한 벌', () => {
+    const members = [{ id: 'host', name: '호스트' }, { id: 'a', name: '남자01' }]
+    const guests = [{ name: '박서연' }]
+    const base = { members, guests, hostId: 'host', courtFee: 30000, myAccount: null }
+
+    it('정산 전 — 받는 사람은 호스트, 명단은 회원 + 비회원, 미리 채울 금액은 코트비 ÷ 지금 인원', () => {
+        const s = buildMemberSettlement({ ...base, data: { settlement: null, payments: [], hint: null }, viewerId: 'a' })
+        expect(s.settlement).toBeNull()
+        expect(s.summary.lines.map((l) => l.name)).toEqual(['남자01', '박서연'])
+        expect(s.open).toBe(false)
+        expect(s.isPayee).toBe(false)
+        expect(s.viewerDue).toBe(true)
+        expect(s.defaultAmount).toBe(defaultSettlementAmount(30000, 3))
+    })
+
+    it('정산 중 — 받는 사람의 표 · 낸 사람은 「미정산」이 아니다 · 계좌 힌트가 있으면 열려 있다', () => {
+        const data = {
+            settlement: { payeeId: 'host', amount: 10000, startedAt: T(1) },
+            payments: [pay({ userId: 'a', name: '남자01' })],
+            hint: { bank: '은행', holder: '호스트', last4: '1234' },
+        }
+        const payee = buildMemberSettlement({ ...base, data, viewerId: 'host' })
+        expect(payee.isPayee).toBe(true)
+        expect(payee.open).toBe(true)
+        expect(buildMemberSettlement({ ...base, data, viewerId: 'a' }).viewerDue).toBe(false)
     })
 })

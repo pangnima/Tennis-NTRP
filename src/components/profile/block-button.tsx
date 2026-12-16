@@ -10,6 +10,7 @@ import { setUserBlockAction } from '@/lib/actions/blocks'
 import { blockConfirm, UNBLOCKED_TOAST } from '@/lib/community/block'
 import { TYPO } from '@/lib/design/tokens'
 import { notify } from '@/lib/feedback/notify'
+import { withHonorific } from '@/lib/profile/nickname'
 import { cn } from '@/lib/utils'
 
 /**
@@ -26,7 +27,7 @@ export function BlockButton({ userId, name, blocked, size = 'sm' }: { userId: st
             <span className="inline-flex items-center gap-2">
                 {error && <span role="alert" className={cn(TYPO.caption, 'text-destructive')}>{error}</span>}
                 <ActionButton
-                    size={size} variant="outline" disabled={isPending} aria-busy={isPending} aria-label={`${name}님 차단 해제`}
+                    size={size} variant="outline" disabled={isPending} aria-busy={isPending} aria-label={`${withHonorific(name)} 차단 해제`}
                     onClick={() => startTransition(async () => {
                         const failed = await run(() => setUserBlockAction(userId, false))
                         setError(failed)
@@ -40,7 +41,7 @@ export function BlockButton({ userId, name, blocked, size = 'sm' }: { userId: st
     }
     return (
         <ConfirmButton
-            size={size} variant="ghost" tone="destructive" ariaLabel={`${name}님 차단`}
+            size={size} variant="ghost" tone="destructive" ariaLabel={`${withHonorific(name)} 차단`}
             {...blockConfirm(name)}
             onConfirm={() => run(() => setUserBlockAction(userId, true))}
         >

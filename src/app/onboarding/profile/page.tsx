@@ -44,7 +44,7 @@ export default async function ProfileOnboardingPage({ searchParams }: Props) {
     if (!needsProfileOnboarding(profile)) redirect(safeNext ?? HOME_PATH)
 
     return (
-        <div className="h-dvh overflow-y-auto bg-background text-foreground">
+        <div className="relative h-dvh overflow-y-auto bg-background text-foreground">
             <div className="min-h-full flex items-center justify-center px-6 py-10">
                 <div className="w-full max-w-md">
                     <span className="inline-flex mb-10 text-foreground">

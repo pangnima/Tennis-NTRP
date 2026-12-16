@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { MatchPasswordForm } from '@/components/matches/match-password-form'
 import { AppDialog } from '@/components/common/app-dialog'
 import { AskByMessage } from '@/components/messages/ask-by-message'
+import { withHonorific } from '@/lib/profile/nickname'
 
 type Props = { matchId: string; hostName: string; hostId?: string; title: string; className: string; children: ReactNode }
 
@@ -31,7 +32,7 @@ export function PrivateMatchLink({ matchId, hostName, hostId, title, className, 
             <Link href={href} className={className} onClick={intercept} aria-haspopup="dialog">{children}</Link>
             <AppDialog
                 open={open} onOpenChange={setOpen} title={title}
-                description={<>비공개 매칭입니다. 비밀번호를 넣으면 바로 참가합니다. 비밀번호는 호스트({hostName}님)에게 받으세요.</>}
+                description={<>비공개 매칭입니다. 비밀번호를 넣으면 바로 참가합니다. 비밀번호는 호스트({withHonorific(hostName)})에게 받으세요.</>}
             >
                 {open && <MatchPasswordForm matchId={matchId} onJoined={() => router.push(href)} onCancel={() => setOpen(false)} />}
                 {hostId && <AskByMessage userId={hostId} who="호스트" context={{ matchId }} />}

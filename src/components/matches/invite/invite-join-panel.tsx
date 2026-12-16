@@ -12,6 +12,7 @@ import { joinMatchAsGuestAction, pickInviteGuestAction } from '@/lib/actions/mat
 import { CARD_BASE, TYPO, UNDERLINE_LINK } from '@/lib/design/tokens'
 import type { PoolPlayer } from '@/lib/games/board'
 import type { InviteMe } from '@/lib/matches/invite'
+import { withHonorific } from '@/lib/profile/nickname'
 import { cn } from '@/lib/utils'
 import type { MatchType } from '@/types'
 
@@ -75,7 +76,7 @@ export function InviteJoinPanel({ token, matchType, hostName, takenKeys, guestNa
                 ) : (
                     <>
                         <p className={cn(TYPO.body2, 'break-keep')}>
-                            {prompt ? '명단에 내 이름이 없다면 새로 참가해 주세요.' : `${hostName}님이 초대한 매칭입니다. 어떻게 참가할까요?`}
+                            {prompt ? '명단에 내 이름이 없다면 새로 참가해 주세요.' : `${withHonorific(hostName)}이 초대한 매칭입니다. 어떻게 참가할까요?`}
                         </p>
                         <div className="flex flex-wrap gap-2">
                             <ActionButton size="lg" variant={prompt ? 'outline' : 'solid'} href={`/login?next=${encodeURIComponent(back)}`}>회원으로 참가</ActionButton>

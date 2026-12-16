@@ -66,7 +66,7 @@ export function H2HDetail({ detail, myName, opponentDisplayName }: Props) {
             {detail.matches.length > 0 && (
                 <div className="border-t border-border pt-3 space-y-1.5">
                     <p className="text-caption text-muted-foreground">전체 경기 내역</p>
-                    <div className="space-y-1 max-h-56 overflow-y-auto">
+                    <div className="relative space-y-1 max-h-56 overflow-y-auto">
                         {detail.matches.map((m) => (
                             <H2HMatchRow key={m.id} m={m} myName={myName} opponentDisplayName={opponentDisplayName} />
                         ))}

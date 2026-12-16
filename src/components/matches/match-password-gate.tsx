@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { MatchPasswordForm } from '@/components/matches/match-password-form'
 import { AskByMessage } from '@/components/messages/ask-by-message'
 import { CARD_BASE, TYPO } from '@/lib/design/tokens'
+import { withHonorific } from '@/lib/profile/nickname'
 import { cn } from '@/lib/utils'
 
 /**
@@ -20,7 +21,7 @@ export function MatchPasswordGate({ matchId, hostName, hostId, closed = false }:
         return (
             <div className={cn(CARD_BASE, 'space-y-2 p-5')}>
                 <p className={cn(TYPO.h4, 'flex items-center gap-2')}><Lock className="size-4" aria-hidden />모집이 마감된 매칭입니다</p>
-                <p className={cn(TYPO.body2Muted, 'break-keep')}>호스트({hostName}님)가 마감을 해제하면 다시 비밀번호로 들어올 수 있습니다.</p>
+                <p className={cn(TYPO.body2Muted, 'break-keep')}>호스트({withHonorific(hostName)})가 마감을 해제하면 다시 비밀번호로 들어올 수 있습니다.</p>
             </div>
         )
     }
@@ -29,7 +30,7 @@ export function MatchPasswordGate({ matchId, hostName, hostId, closed = false }:
         <div className={cn(CARD_BASE, 'space-y-3 p-5')}>
             <p className={cn(TYPO.h4, 'flex items-center gap-2')}><Lock className="size-4" aria-hidden />비공개 매칭입니다</p>
             <p className={cn(TYPO.body2Muted, 'break-keep')}>
-                비밀번호를 넣으면 바로 참가하고 참가자 명단과 게임이 보입니다. 비밀번호는 호스트({hostName}님)에게 받으세요.
+                비밀번호를 넣으면 바로 참가하고 참가자 명단과 게임이 보입니다. 비밀번호는 호스트({withHonorific(hostName)})에게 받으세요.
             </p>
             <MatchPasswordForm matchId={matchId} onJoined={() => router.refresh()} />
             {hostId && <AskByMessage userId={hostId} who="호스트" context={{ matchId }} />}

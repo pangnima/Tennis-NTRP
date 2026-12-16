@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { LegalPage } from '@/components/legal/legal-page'
 import { ADMIN_CONTACT_EMAIL } from '@/lib/auth/admin-contact'
-import { TEXT_LINK, TYPO } from '@/lib/design/tokens'
+import { TYPO, UNDERLINE_LINK } from '@/lib/design/tokens'
 import { PRIVACY_SECTIONS } from '@/lib/legal/privacy'
 
 /** 공개 페이지 — 정본 주소를 스스로 갖는다(12-16 — root layout은 canonical을 두지 않는다, 랜딩과 같은 규칙) */
@@ -24,12 +24,12 @@ export default function PrivacyPage() {
                         {ADMIN_CONTACT_EMAIL && (
                             <>
                                 {' · '}
-                                <a href={`mailto:${ADMIN_CONTACT_EMAIL}`} className={TEXT_LINK}>{ADMIN_CONTACT_EMAIL}</a>
+                                <a href={`mailto:${ADMIN_CONTACT_EMAIL}`} className={UNDERLINE_LINK}>{ADMIN_CONTACT_EMAIL}</a>
                             </>
                         )}
                     </p>
                     <p className={TYPO.body2Muted}>
-                        서비스 이용 조건은 <Link href="/terms" className={TEXT_LINK}>이용약관</Link>을 참고해 주세요.
+                        서비스 이용 조건은 <Link href="/terms" className={UNDERLINE_LINK}>이용약관</Link>을 참고해 주세요.
                     </p>
                 </div>
             )}
