@@ -230,7 +230,8 @@ git branch --show-current
 npm install
 ```
 → 1~3분. 마지막에 `added NNN packages` 가 나오면 성공. 빨간 `ERR!`이면 §8.
-> 노란 `npm warn allow-scripts … esbuild · msw · unrs-resolver` 경고는 **무시해도 된다**(최신 npm이 설치 스크립트를 묻는 것 — 2026-11 새 clone에서 이 경고가 뜬 채로 확인 4종이 모두 통과했다). `npm approve-scripts`는 하지 않아도 된다.
+> 노란 `npm warn allow-scripts … esbuild · msw · unrs-resolver` 경고는 **무시해도 된다**(최신 npm이 설치 스크립트를 묻는 것 — 2026-11 새 clone에서 이 경고가 뜬 채로 확인 명령이 모두 통과했다). `npm approve-scripts`는 하지 않아도 된다.
+> `npm install`은 **push 전 검사**도 켠다(§3.8 — `package.json`의 `prepare`가 `.githooks/`를 git에 알려 준다). 따로 할 일은 없다.
 
 ### 3.6 `.env.local` 만들기
 
@@ -271,23 +272,25 @@ npm run dev
 2. [로그인] → 아이디 `aaaa`, 비밀번호 `123123`(dev 테스트 계정 — `docs/e2e/README.md`) → 홈 화면이 뜨면 **DB 연결까지 성공**.
 3. 끌 때는 그 창에서 `Ctrl + C`.
 
-### 3.8 확인 명령 네 가지
+### 3.8 확인 명령 (`npm run check`)
 
-**왜** — 고친 코드가 실서비스 빌드에서도 통과하는지 미리 본다. 커밋 전마다 돌리는 것이 규칙이다.
+**왜** — 고친 코드가 프로젝트 규칙을 지키고 실서비스 빌드에서도 통과하는지 미리 본다. 커밋 전마다 돌리는 것이 규칙이다.
 
-Windows (PowerShell) — 한 줄씩:
-```powershell
-npx tsc --noEmit
-npm run lint
-npm run build
-npx vitest run
-```
-Mac (터미널) — 한 번에:
+Windows (PowerShell) · Mac (터미널) 같다:
 ```bash
-npx tsc --noEmit && npm run lint && npm run build && npx vitest run
+npm run check
+npm run build
 ```
+- `check` = 타입 검사 · 린트 · 테스트(**규칙 지킴이** 포함 — 화면 규칙, 문서가 코드를 따라오는지, DB 규칙). 1분 안쪽.
+- `build` = 실서비스 빌드, 1~3분. **`npm run dev`가 켜져 있으면 먼저 끈다**(같은 폴더의 build가 dev 서버를 깨뜨린다).
 
-**확인** — 넷 다 빨간 `error` 없이 끝나면 성공. `build`는 1~3분, `vitest`는 마지막에 `Tests  NNN passed`.
+**확인** — 둘 다 빨간 `error`·`FAIL` 없이 끝나면 성공. `check`는 마지막에 `Tests  NNN passed`.
+
+**저절로 도는 검사 둘**(12-17 — 누가 고쳐도 규칙이 지켜지게):
+- **push 전 검사** — `git push`를 하면 `npm run check`가 먼저 돈다. 실패하면 「push를 멈췄습니다」가 나오고 올라가지 않는다(`.githooks/pre-push`, §3.5의 `npm install`이 켜 둔다).
+- **배포 검사** — Vercel이 빌드 전에 린트·테스트를 다시 돌린다(`vercel.json`의 `buildCommand`). 실패하면 그 배포는 `Error`이고, 사이트는 **직전 배포 그대로** 떠 있다.
+
+**막혔을 때** — 빨간 줄이 어느 규칙·어느 문서를 고치라는지 말한다(예: 「setup-and-release.html이 md와 다르다 — npm run docs:html로 다시 만든다」). 고치고 다시 push한다. 무슨 말인지 모르면 Claude에게 「push가 막혔어, 고쳐줘」. **`git push --no-verify`로 넘기지 않는다** — 규칙이 틀렸다고 생각되면 그 규칙을 고칠지 먼저 정한다(`CLAUDE.md` 「규칙 지킴이」).
 
 ### 3.9 Claude Code 설치와 연결
 
@@ -352,7 +355,7 @@ claude mcp list
 **왜** — 이 순서를 지키면 실서비스는 절대 건드리지 않고 안전하게 작업이 쌓인다.
 
 ```
-① 최신 받기 → ② 고치기 → ③ 확인 4종 → ④ 커밋 → ⑤ push → ⑥ 미리보기 확인
+① 최신 받기 → ② 고치기 → ③ 확인(`npm run check`) → ④ 커밋 → ⑤ push(검사가 한 번 더 돈다) → ⑥ 미리보기 확인
 ```
 
 > 💬 **Claude에게 맡기기**: 「○○ 기능 고쳐줘」 → 끝나면 「확인하고 dev에 커밋·push해줘」. Claude는 `CLAUDE.md` 규칙대로 확인 명령을 돌리고 `dev`에만 커밋한다.
@@ -365,7 +368,7 @@ claude mcp list
    git pull
    ```
 2. 코드를 고치고 `npm run dev`로 화면을 본다.
-3. [§3.8](#38-확인-명령-네-가지) 확인 명령 넷.
+3. [§3.8](#38-확인-명령-npm-run-check) 확인 명령 — `npm run check`(+ 큰 변경이면 `npm run build`).
 4. 커밋 — 무엇을 바꿨는지 한 줄로:
    ```bash
    git add -A
@@ -400,14 +403,14 @@ claude mcp list
 
 **직접 하기** (Claude 없이 — 실수하기 쉬우니 가능하면 위 방법)
 
-1. `supabase/migrations/`에 다음 번호로 파일을 만든다(예: `0113_add_match_level.sql`).
+1. `supabase/migrations/`에 다음 번호로 파일을 만든다(예: 지금 마지막이 `0137_…`이면 `0138_add_match_level.sql`).
 2. Supabase 대시보드 → **dev 프로젝트** → **SQL Editor** → [New query] → 파일 내용을 붙여 넣고 **[Run]**. 에러가 없어야 한다.
 3. **적용 기록 남기기** — 같은 SQL Editor에서 새 쿼리로 아래를 실행한다. `$mig$`와 `$mig$` 사이에 **2번에서 실행한 파일 내용을 그대로 한 번 더** 붙인다.
    ```sql
    insert into supabase_migrations.schema_migrations (version, name, statements)
    values (
        to_char(now() at time zone 'utc', 'YYYYMMDDHH24MISS'),
-       '0113_add_match_level',
+       '0138_add_match_level',
        array[$mig$
    -- 여기에 파일 내용 전체
    $mig$]
@@ -417,8 +420,8 @@ claude mcp list
 4. `supabase/history/`에 같은 내용을 `<위 version>_<name>.sql`로 저장한다(앞의 파일들 머리 두 줄 모양을 따른다).
 5. **DB 타입 다시 만들기** — Claude에게 「dev 기준으로 supabase 타입 다시 만들어줘」가 가장 쉽다. 타입은 두 파일이다(12-09):
    - `src/types/supabase.generated.ts` — 생성기(Supabase MCP `generate_typescript_types`, dev) 출력을 **그대로** 덮어쓴다. 손으로 고치지 않는다.
-   - `src/types/supabase.ts` — 생성기가 떨어뜨리는 nullable(RPC 인자·반환의 `| null`)만 되돌리는 덮어쓰기 표. 평소에는 손댈 일이 없고, 새 생성본 뒤 `npx tsc --noEmit`이 「null을 넘길 수 없다」로 터질 때만 그 칸을 표에 더한다.
-6. 확인 4종 → `dev` 커밋·push.
+   - `src/types/supabase.ts` — 생성기가 떨어뜨리는 nullable(RPC 인자·반환의 `| null`)만 되돌리는 덮어쓰기 표. 평소에는 손댈 일이 없고, 새 생성본 뒤 `npm run typecheck`가 「null을 넘길 수 없다」로 터질 때만 그 칸을 표에 더한다.
+6. `npm run check` → `dev` 커밋·push. 생성 타입이나 `supabase/history`를 빠뜨리면 check의 DB 지킴이가 막는다.
 
 **하지 말 것**
 - prod SQL Editor에서 데이터를 직접 고치기(INSERT/UPDATE/DELETE). 실사용자 데이터다.
@@ -435,7 +438,7 @@ claude mcp list
 
 ### 6.0 사전 확인 체크리스트
 
-- [ ] `dev`에서 확인 4종 통과
+- [ ] `dev`에서 `npm run check` · `npm run build` 통과(미리보기 배포가 `Ready`면 Vercel의 배포 검사도 통과한 것)
 - [ ] 바뀐 흐름의 E2E(`docs/e2e/rebuild-scenarios.md`)를 dev에서 돌렸다
 - [ ] 모두 커밋·push했다(`git status`가 깨끗)
 - [ ] 미리보기(Preview)가 `Ready`이고 눌러 봤다
@@ -501,7 +504,7 @@ git checkout main && git pull && git merge dev && git push origin main && git ch
 
 1. Vercel → `ntrp.me` → **Deployments**. 맨 위에 Branch `main` · **Production** 줄이 생긴다.
 2. `Building`(1~2분) → **`Ready`** 가 되면 실서비스가 바뀐 것이다.
-3. `Error`면 그 줄 → **Build Logs**에서 빨간 줄을 찾는다(대개 환경변수 누락 — §8). 이때 실서비스는 **이전 버전 그대로** 떠 있으니 서두르지 않아도 된다.
+3. `Error`면 그 줄 → **Build Logs**에서 빨간 줄을 찾는다(대개 환경변수 누락, 또는 배포 검사의 린트·테스트 실패 — §8). 이때 실서비스는 **이전 버전 그대로** 떠 있으니 서두르지 않아도 된다.
 
 ### 6.6 실서비스 확인
 
@@ -734,6 +737,8 @@ https://ntrp.me 에서:
 | 실서비스 모든 페이지 500, 응답에 `MIDDLEWARE_INVOCATION_FAILED` | Vercel Production에 `NEXT_PUBLIC_SUPABASE_URL`·`_ANON_KEY`가 없다 | §7.1대로 넣고 **Redeploy**. 급하면 먼저 Instant Rollback(§6.7) |
 | 환경변수를 바꿨는데 그대로다 | 이미 떠 있는 배포는 안 바뀐다 | 해당 환경 최신 배포 `⋯` → Redeploy |
 | 로컬은 되는데 Vercel 빌드만 `Error` | ① 환경변수 누락 ② 로컬에서 `npm run build`를 안 돌렸다 ③ 대소문자만 다른 파일 이름(Windows는 구분 안 함, Vercel은 구분함) | Build Logs의 빨간 줄 확인 → ①은 §7.1, ②는 §3.8, ③은 파일 이름 맞추기 |
+| `git push`가 「push를 멈췄습니다」로 끝난다 | push 전 검사(`npm run check`)가 실패했다 — 규칙이나 문서가 어긋났다 | 위쪽 빨간 줄이 고칠 곳을 말한다. 고치고 다시 push(§3.8 「막혔을 때」). 모르면 Claude에게 「push가 막혔어」 |
+| Vercel 빌드가 `Error`이고 Build Logs에 `FAIL` 또는 eslint `error` | 배포 검사(린트·테스트)가 실패했다 — push 전 검사를 건너뛴 커밋 | 로컬에서 `npm run check`로 같은 실패를 보고 고친 뒤 push. 사이트는 직전 배포 그대로라 서두르지 않아도 된다 |
 | `git push` 때 `Authentication failed` / `Invalid username or token` | GitHub 로그인이 만료됐다 | 한 번 더 push(브라우저 로그인 창이 뜬다). 안 되면 Windows: 「자격 증명 관리자」 → Windows 자격 증명 → `git:https://github.com` 삭제 후 다시 push |
 | `git push`가 `rejected (fetch first)` | GitHub에 내 PC에 없는 커밋이 있다(다른 PC에서 올림) | `git pull` 후 다시 push |
 | 실수로 `main`에서 커밋했다(**push 전**) | — | 멈추고 Claude에게 「main에 실수로 커밋했어, dev로 옮겨줘」. 직접이면(커밋이 **하나**일 때) 차례로: `git checkout dev` → `git cherry-pick main`(그 커밋을 dev에 복사) → `git checkout main` → `git reset --hard origin/main`(main을 GitHub 상태로) → `git checkout dev`. 이미 push했다면 손대지 말고 Claude에게 |

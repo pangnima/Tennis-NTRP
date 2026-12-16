@@ -285,7 +285,7 @@
   --selected-foreground: var(--palette-ink-800);
   --data: var(--palette-mint-700);            /* 순차 데이터(활동량 히트맵) — 결과색이 아니다 */
   --holiday: var(--palette-red-700);          /* 달력의 빨간날(일요일·공휴일) 숫자 — 패·오류(코랄)가 아니다 */
-  --live: var(--palette-red-700);             /* 「지금 진행 중」 — 하단 기록 탭의 라이브 점·강조 링(면이 노란 공이라 결과색 코랄로는 묻힌다) */
+  --live: var(--palette-red-700);             /* 「지금 진행 중」 — 하단 기록 탭의 라이브 점(면이 노란 공이라 결과색 코랄로는 묻힌다. 바깥 강조 링은 12-16에 걷었다) */
 
   /* L3 도메인 */
   --match-singles: var(--palette-pink-700);

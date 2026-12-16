@@ -46,7 +46,7 @@ export const memberRowClass = (table: MemberTable, wideAction?: boolean) => cn(C
 export const MEMBER_META = cn('flex flex-wrap items-center gap-x-3 gap-y-1 @4xl:contents', CARD_WIDE)
 /**
  * 「정산」 칸 — 표에서는 다섯째 열, **카드에서는 제 줄**(둘째 줄의 구분·NTRP·주력손 아래 왼쪽).
- * 카드에서 줄의 행동([내보내기]·[나가기]·[빼기])은 첫 줄 오른쪽에 있다 — 손가락 기기의 44px 누름 영역이
+ * 카드에서 회원 줄의 행동([내보내기]·[나가기])은 첫 줄 오른쪽에 있다(비회원 줄의 버튼은 맨 아래 제 줄 — `match-guest-row.tsx`) — 손가락 기기의 44px 누름 영역이
  * 세로로 4px 겹쳐 오탭이 났다(12-15: 카드 높이 106px에서 [내보내기] 592~624 · [취소] 626~670).
  * 자리를 갈라 두면 같은 오른쪽 끝에 서지 않는다.
  */

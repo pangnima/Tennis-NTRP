@@ -79,7 +79,7 @@ li:has(> input[type=checkbox]){list-style:none;margin-left:-20px}
 <a class="toc-3" href="#35-라이브러리-설치-npm-install">3.5 라이브러리 설치 (<code>npm install</code>)</a>
 <a class="toc-3" href="#36-envlocal-만들기">3.6 <code>.env.local</code> 만들기</a>
 <a class="toc-3" href="#37-실행해-보기-npm-run-dev">3.7 실행해 보기 (<code>npm run dev</code>)</a>
-<a class="toc-3" href="#38-확인-명령-네-가지">3.8 확인 명령 네 가지</a>
+<a class="toc-3" href="#38-확인-명령-npm-run-check">3.8 확인 명령 (<code>npm run check</code>)</a>
 <a class="toc-3" href="#39-claude-code-설치와-연결">3.9 Claude Code 설치와 연결</a>
 <a class="toc-3" href="#310-선택-claude-메모리-옮기기">3.10 (선택) Claude 메모리 옮기기</a>
 <a class="toc-2" href="#4-매일-개발하는-흐름">4. 매일 개발하는 흐름</a>
@@ -101,6 +101,7 @@ li:has(> input[type=checkbox]){list-style:none;margin-left:-20px}
 <a class="toc-3" href="#74-도메인을-새로-사서-붙일-때">7.4 도메인을 새로 사서 붙일 때</a>
 <a class="toc-3" href="#75-비밀번호를-잊은-회원이-문의했을-때-메일-재설정을-켜기-전까지">7.5 비밀번호를 잊은 회원이 문의했을 때 (메일 재설정을 켜기 전까지)</a>
 <a class="toc-3" href="#76-계정-메일-켜기--ntrpme에서-메일-보내기-resend">7.6 계정 메일 켜기 — <code>ntrp.me</code>에서 메일 보내기 (Resend)</a>
+<a class="toc-3" href="#77-휴대폰-알림웹-푸시-켜기--환경마다-한-번">7.7 휴대폰 알림(웹 푸시) 켜기 — 환경마다 한 번</a>
 <a class="toc-2" href="#8-문제-해결">8. 문제 해결</a>
 <a class="toc-2" href="#9-용어집">9. 용어집</a>
 </nav>
@@ -408,7 +409,8 @@ git checkout dev
 </code></pre>
 <p>→ 1~3분. 마지막에 <code>added NNN packages</code> 가 나오면 성공. 빨간 <code>ERR!</code>이면 §8.</p>
 <blockquote>
-<p>노란 <code>npm warn allow-scripts … esbuild · msw · unrs-resolver</code> 경고는 <strong>무시해도 된다</strong>(최신 npm이 설치 스크립트를 묻는 것 — 2026-11 새 clone에서 이 경고가 뜬 채로 확인 4종이 모두 통과했다). <code>npm approve-scripts</code>는 하지 않아도 된다.</p>
+<p>노란 <code>npm warn allow-scripts … esbuild · msw · unrs-resolver</code> 경고는 <strong>무시해도 된다</strong>(최신 npm이 설치 스크립트를 묻는 것 — 2026-11 새 clone에서 이 경고가 뜬 채로 확인 명령이 모두 통과했다). <code>npm approve-scripts</code>는 하지 않아도 된다.
+<code>npm install</code>은 <strong>push 전 검사</strong>도 켠다(§3.8 — <code>package.json</code>의 <code>prepare</code>가 <code>.githooks/</code>를 git에 알려 준다). 따로 할 일은 없다.</p>
 </blockquote>
 <h3 id="36-envlocal-만들기"><a class="anchor" href="#36-envlocal-만들기">#</a>3.6 <code>.env.local</code> 만들기</h3>
 <p><strong>왜</strong> — 앱이 어느 DB(dev)에 어떤 키로 붙을지 알려 준다. git에 없으므로 PC마다 만든다. <strong>로컬은 언제나 dev 값만 넣는다</strong>(실수로 실서비스 데이터를 건드리지 않게).</p>
@@ -447,18 +449,23 @@ SUPABASE_SERVICE_ROLE_KEY=…(대시보드에서 복사)
 <li>[로그인] → 아이디 <code>aaaa</code>, 비밀번호 <code>123123</code>(dev 테스트 계정 — <code>docs/e2e/README.md</code>) → 홈 화면이 뜨면 <strong>DB 연결까지 성공</strong>.</li>
 <li>끌 때는 그 창에서 <code>Ctrl + C</code>.</li>
 </ol>
-<h3 id="38-확인-명령-네-가지"><a class="anchor" href="#38-확인-명령-네-가지">#</a>3.8 확인 명령 네 가지</h3>
-<p><strong>왜</strong> — 고친 코드가 실서비스 빌드에서도 통과하는지 미리 본다. 커밋 전마다 돌리는 것이 규칙이다.</p>
-<p>Windows (PowerShell) — 한 줄씩:</p>
-<pre><code class="language-powershell">npx tsc --noEmit
-npm run lint
+<h3 id="38-확인-명령-npm-run-check"><a class="anchor" href="#38-확인-명령-npm-run-check">#</a>3.8 확인 명령 (<code>npm run check</code>)</h3>
+<p><strong>왜</strong> — 고친 코드가 프로젝트 규칙을 지키고 실서비스 빌드에서도 통과하는지 미리 본다. 커밋 전마다 돌리는 것이 규칙이다.</p>
+<p>Windows (PowerShell) · Mac (터미널) 같다:</p>
+<pre><code class="language-bash">npm run check
 npm run build
-npx vitest run
 </code></pre>
-<p>Mac (터미널) — 한 번에:</p>
-<pre><code class="language-bash">npx tsc --noEmit &amp;&amp; npm run lint &amp;&amp; npm run build &amp;&amp; npx vitest run
-</code></pre>
-<p><strong>확인</strong> — 넷 다 빨간 <code>error</code> 없이 끝나면 성공. <code>build</code>는 1~3분, <code>vitest</code>는 마지막에 <code>Tests  NNN passed</code>.</p>
+<ul>
+<li><code>check</code> = 타입 검사 · 린트 · 테스트(<strong>규칙 지킴이</strong> 포함 — 화면 규칙, 문서가 코드를 따라오는지, DB 규칙). 1분 안쪽.</li>
+<li><code>build</code> = 실서비스 빌드, 1~3분. <strong><code>npm run dev</code>가 켜져 있으면 먼저 끈다</strong>(같은 폴더의 build가 dev 서버를 깨뜨린다).</li>
+</ul>
+<p><strong>확인</strong> — 둘 다 빨간 <code>error</code>·<code>FAIL</code> 없이 끝나면 성공. <code>check</code>는 마지막에 <code>Tests  NNN passed</code>.</p>
+<p><strong>저절로 도는 검사 둘</strong>(12-17 — 누가 고쳐도 규칙이 지켜지게):</p>
+<ul>
+<li><strong>push 전 검사</strong> — <code>git push</code>를 하면 <code>npm run check</code>가 먼저 돈다. 실패하면 「push를 멈췄습니다」가 나오고 올라가지 않는다(<code>.githooks/pre-push</code>, §3.5의 <code>npm install</code>이 켜 둔다).</li>
+<li><strong>배포 검사</strong> — Vercel이 빌드 전에 린트·테스트를 다시 돌린다(<code>vercel.json</code>의 <code>buildCommand</code>). 실패하면 그 배포는 <code>Error</code>이고, 사이트는 <strong>직전 배포 그대로</strong> 떠 있다.</li>
+</ul>
+<p><strong>막혔을 때</strong> — 빨간 줄이 어느 규칙·어느 문서를 고치라는지 말한다(예: 「setup-and-release.html이 md와 다르다 — npm run docs:html로 다시 만든다」). 고치고 다시 push한다. 무슨 말인지 모르면 Claude에게 「push가 막혔어, 고쳐줘」. <strong><code>git push --no-verify</code>로 넘기지 않는다</strong> — 규칙이 틀렸다고 생각되면 그 규칙을 고칠지 먼저 정한다(<code>CLAUDE.md</code> 「규칙 지킴이」).</p>
 <h3 id="39-claude-code-설치와-연결"><a class="anchor" href="#39-claude-code-설치와-연결">#</a>3.9 Claude Code 설치와 연결</h3>
 <p><strong>왜</strong> — Claude가 코드를 읽고 고치고, MCP로 Supabase DB·브라우저를 다룬다.</p>
 <p><strong>1) 설치</strong> — 공식 설치 프로그램(관리자 권한 필요 없음).</p>
@@ -519,7 +526,7 @@ claude mcp add --scope user playwright -- npx @playwright/mcp@latest
 <hr>
 <h2 id="4-매일-개발하는-흐름"><a class="anchor" href="#4-매일-개발하는-흐름">#</a>4. 매일 개발하는 흐름</h2>
 <p><strong>왜</strong> — 이 순서를 지키면 실서비스는 절대 건드리지 않고 안전하게 작업이 쌓인다.</p>
-<pre><code>① 최신 받기 → ② 고치기 → ③ 확인 4종 → ④ 커밋 → ⑤ push → ⑥ 미리보기 확인
+<pre><code>① 최신 받기 → ② 고치기 → ③ 확인(`npm run check`) → ④ 커밋 → ⑤ push(검사가 한 번 더 돈다) → ⑥ 미리보기 확인
 </code></pre>
 <blockquote class="claude"><p>💬 <strong>Claude에게 맡기기</strong>: 「○○ 기능 고쳐줘」 → 끝나면 「확인하고 dev에 커밋·push해줘」. Claude는 <code>CLAUDE.md</code> 규칙대로 확인 명령을 돌리고 <code>dev</code>에만 커밋한다.</p>
 </blockquote>
@@ -530,7 +537,7 @@ git pull
 </code></pre>
 </li>
 <li>코드를 고치고 <code>npm run dev</code>로 화면을 본다.</li>
-<li><a href="#38-확인-명령-네-가지">§3.8</a> 확인 명령 넷.</li>
+<li><a href="#38-확인-명령-npm-run-check">§3.8</a> 확인 명령 — <code>npm run check</code>(+ 큰 변경이면 <code>npm run build</code>).</li>
 <li>커밋 — 무엇을 바꿨는지 한 줄로:<pre><code class="language-bash">git add -A
 git commit -m &quot;✨ feat: 매칭 목록에 정렬 추가&quot;
 </code></pre>
@@ -573,12 +580,12 @@ Claude가 하는 일: 파일 작성 → dev에서 <strong>롤백 스모크</stro
 </blockquote>
 <p><strong>직접 하기</strong> (Claude 없이 — 실수하기 쉬우니 가능하면 위 방법)</p>
 <ol>
-<li><code>supabase/migrations/</code>에 다음 번호로 파일을 만든다(예: <code>0113_add_match_level.sql</code>).</li>
+<li><code>supabase/migrations/</code>에 다음 번호로 파일을 만든다(예: 지금 마지막이 <code>0137_…</code>이면 <code>0138_add_match_level.sql</code>).</li>
 <li>Supabase 대시보드 → <strong>dev 프로젝트</strong> → <strong>SQL Editor</strong> → [New query] → 파일 내용을 붙여 넣고 <strong>[Run]</strong>. 에러가 없어야 한다.</li>
 <li><strong>적용 기록 남기기</strong> — 같은 SQL Editor에서 새 쿼리로 아래를 실행한다. <code>$mig$</code>와 <code>$mig$</code> 사이에 <strong>2번에서 실행한 파일 내용을 그대로 한 번 더</strong> 붙인다.<pre><code class="language-sql">insert into supabase_migrations.schema_migrations (version, name, statements)
 values (
     to_char(now() at time zone &#39;utc&#39;, &#39;YYYYMMDDHH24MISS&#39;),
-    &#39;0113_add_match_level&#39;,
+    &#39;0138_add_match_level&#39;,
     array[$mig$
 -- 여기에 파일 내용 전체
 $mig$]
@@ -591,10 +598,10 @@ $mig$]
 <li><code>supabase/history/</code>에 같은 내용을 <code>&lt;위 version&gt;_&lt;name&gt;.sql</code>로 저장한다(앞의 파일들 머리 두 줄 모양을 따른다).</li>
 <li><strong>DB 타입 다시 만들기</strong> — Claude에게 「dev 기준으로 supabase 타입 다시 만들어줘」가 가장 쉽다. 타입은 두 파일이다(12-09):<ul>
 <li><code>src/types/supabase.generated.ts</code> — 생성기(Supabase MCP <code>generate_typescript_types</code>, dev) 출력을 <strong>그대로</strong> 덮어쓴다. 손으로 고치지 않는다.</li>
-<li><code>src/types/supabase.ts</code> — 생성기가 떨어뜨리는 nullable(RPC 인자·반환의 <code>| null</code>)만 되돌리는 덮어쓰기 표. 평소에는 손댈 일이 없고, 새 생성본 뒤 <code>npx tsc --noEmit</code>이 「null을 넘길 수 없다」로 터질 때만 그 칸을 표에 더한다.</li>
+<li><code>src/types/supabase.ts</code> — 생성기가 떨어뜨리는 nullable(RPC 인자·반환의 <code>| null</code>)만 되돌리는 덮어쓰기 표. 평소에는 손댈 일이 없고, 새 생성본 뒤 <code>npm run typecheck</code>가 「null을 넘길 수 없다」로 터질 때만 그 칸을 표에 더한다.</li>
 </ul>
 </li>
-<li>확인 4종 → <code>dev</code> 커밋·push.</li>
+<li><code>npm run check</code> → <code>dev</code> 커밋·push. 생성 타입이나 <code>supabase/history</code>를 빠뜨리면 check의 DB 지킴이가 막는다.</li>
 </ol>
 <p><strong>하지 말 것</strong></p>
 <ul>
@@ -609,7 +616,7 @@ Claude가 하는 일: 6.1~6.3 확인과 prod 마이그레이션 적용, 6.4 병�
 </blockquote>
 <h3 id="60-사전-확인-체크리스트"><a class="anchor" href="#60-사전-확인-체크리스트">#</a>6.0 사전 확인 체크리스트</h3>
 <ul>
-<li><input disabled="" type="checkbox"> <code>dev</code>에서 확인 4종 통과</li>
+<li><input disabled="" type="checkbox"> <code>dev</code>에서 <code>npm run check</code> · <code>npm run build</code> 통과(미리보기 배포가 <code>Ready</code>면 Vercel의 배포 검사도 통과한 것)</li>
 <li><input disabled="" type="checkbox"> 바뀐 흐름의 E2E(<code>docs/e2e/rebuild-scenarios.md</code>)를 dev에서 돌렸다</li>
 <li><input disabled="" type="checkbox"> 모두 커밋·push했다(<code>git status</code>가 깨끗)</li>
 <li><input disabled="" type="checkbox"> 미리보기(Preview)가 <code>Ready</code>이고 눌러 봤다</li>
@@ -685,7 +692,7 @@ git checkout dev
 <ol>
 <li>Vercel → <code>ntrp.me</code> → <strong>Deployments</strong>. 맨 위에 Branch <code>main</code> · <strong>Production</strong> 줄이 생긴다.</li>
 <li><code>Building</code>(1~2분) → <strong><code>Ready</code></strong> 가 되면 실서비스가 바뀐 것이다.</li>
-<li><code>Error</code>면 그 줄 → <strong>Build Logs</strong>에서 빨간 줄을 찾는다(대개 환경변수 누락 — §8). 이때 실서비스는 <strong>이전 버전 그대로</strong> 떠 있으니 서두르지 않아도 된다.</li>
+<li><code>Error</code>면 그 줄 → <strong>Build Logs</strong>에서 빨간 줄을 찾는다(대개 환경변수 누락, 또는 배포 검사의 린트·테스트 실패 — §8). 이때 실서비스는 <strong>이전 버전 그대로</strong> 떠 있으니 서두르지 않아도 된다.</li>
 </ol>
 <h3 id="66-실서비스-확인"><a class="anchor" href="#66-실서비스-확인">#</a>6.6 실서비스 확인</h3>
 <p><a href="https://ntrp.me" target="_blank" rel="noopener">https://ntrp.me</a> 에서:</p>
@@ -749,6 +756,30 @@ git checkout dev
 <td><code>CRON_SECRET</code></td>
 <td>(선택)</td>
 <td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>NEXT_PUBLIC_VAPID_PUBLIC_KEY</code></td>
+<td>✅ prod 공개 키 — <strong>출시일에</strong>(§7.7)</td>
+<td>✅ dev 공개 키</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>VAPID_PRIVATE_KEY</code></td>
+<td>✅ prod 비밀 키</td>
+<td>✅ dev 비밀 키</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>VAPID_SUBJECT</code></td>
+<td>(선택) 비우면 사이트 주소</td>
+<td>(선택)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>PUSH_DISPATCH_SECRET</code></td>
+<td>✅ prod DB Vault <code>push_dispatch_secret</code>과 같은 값</td>
+<td>✅ dev DB Vault와 같은 값</td>
 <td>—</td>
 </tr>
 </tbody></table></div>
@@ -990,7 +1021,7 @@ nslookup -type=TXT _dmarc.ntrp.me
 </ul>
 <p><strong>8. 스위치 켜기 — 여기부터는 Claude에게 맡긴다</strong>(「메일 켜기 8단계 해 줘」)</p>
 <ul>
-<li><code>src/lib/auth/auth-mail-mode.ts</code>의 <code>AUTH_MAIL_ENABLED = true</code> → 로컬(dev DB)에서 비밀번호 찾기로 내 지메일·네이버 메일에 실제로 오는지 → 스팸함이 아닌지 → 링크를 눌러 <code>/reset-password</code>가 아이디와 새 비밀번호 칸을 보이는지 → 이메일 변경 확인 메일(11-30에 확인 못 한 것) → E2E A3.8 · A4.5 · A6.7b.</li>
+<li>(12-11에 끝난 단계 — 이 스위치와 파일은 운영 수신을 확인한 뒤 걷어 지금은 없다. 메일은 늘 나간다) <code>src/lib/auth/auth-mail-mode.ts</code>의 <code>AUTH_MAIL_ENABLED = true</code> → 로컬(dev DB)에서 비밀번호 찾기로 내 지메일·네이버 메일에 실제로 오는지 → 스팸함이 아닌지 → 링크를 눌러 <code>/reset-password</code>가 아이디와 새 비밀번호 칸을 보이는지 → 이메일 변경 확인 메일(11-30에 확인 못 한 것) → E2E A3.8 · A4.5 · A6.7b.</li>
 <li>함께 고친 것(12-11 완료): 운영자 문의 카드(<code>PasswordResetContactNotice</code>)를 「메일이 오지 않으면 운영자에게 문의」 한 줄로 · 개인정보처리방침의 처리 위탁·국외 이전에 Resend(미국) 추가(문구는 오너 확인, 시행 7일 전 공지).</li>
 <li>릴리스는 §6 순서대로(DB 변경 없음).</li>
 </ul>
@@ -1025,6 +1056,22 @@ nslookup -type=TXT _dmarc.ntrp.me
 <td>템플릿 링크가 <code>{{ .ConfirmationURL }}</code>인지(6단계) · Site URL(7단계) · 링크가 1시간이 지났는지</td>
 </tr>
 </tbody></table></div>
+<h3 id="77-휴대폰-알림웹-푸시-켜기--환경마다-한-번"><a class="anchor" href="#77-휴대폰-알림웹-푸시-켜기--환경마다-한-번">#</a>7.7 휴대폰 알림(웹 푸시) 켜기 — 환경마다 한 번</h3>
+<blockquote>
+<p>2026-12-14 작성(PWA 2단계 단계 4·6). 코드와 DB(0129)는 키가 없으면 <strong>아무것도 하지 않는다</strong> — 화면에 켜기 스위치·홈 안내 카드·가이드 절 「알림과 앱 설치」(휴대폰 알림 FAQ 포함, 12-15)가 없고, DB 트리거는 요청을 보내지 않고, 발송 라우트는 401이다. 아래를 마친 환경에서만 울린다.</p>
+</blockquote>
+<p><strong>흐름</strong> — 알림이 DB에 들어가면 → DB 트리거가 Vault의 주소로 <code>pg_net</code> POST(헤더 <code>x-push-secret</code>) → 앱 <code>/api/push/dispatch</code>가 열쇠를 대조하고 → 푸시 서버(구글·애플·모질라)로 암호화해 보낸다. 그래서 값은 <strong>세 곳이 짝</strong>이다: Vercel 환경변수 · 그 환경 DB의 Vault · 회원 브라우저의 구독(공개 키로 만든다).</p>
+<ol>
+<li><strong>키 한 쌍 만들기</strong>(환경마다 다른 쌍) — 터미널에서 <code>npx web-push generate-vapid-keys</code> → <code>Public Key</code>·<code>Private Key</code> 두 줄. 열쇠 하나 더 — <code>openssl rand -hex 32</code>(발송 라우트 비밀값). ⚠ 공개 키를 나중에 바꾸면 그 환경의 구독이 모두 쓸모없어진다(회원이 다시 켜야 한다) — 한 번 정하면 그대로 둔다. 비밀 키·비밀값은 채팅·이슈에 붙이지 않는다.</li>
+<li><strong>Vercel 환경변수</strong>(§7.1 표) — dev 값은 <strong>Preview</strong>에, prod 값은 <strong>Production</strong>에. 넣은 뒤 그 환경을 <strong>Redeploy</strong>(공개 키는 빌드 때 박힌다).</li>
+<li><strong>발송 주소 정하기</strong> — DB가 부를 <strong>고정 주소</strong>여야 한다. prod = <code>https://ntrp.me/api/push/dispatch</code>. dev = <code>dev</code> 브랜치의 고정 프리뷰 주소 + <code>/api/push/dispatch</code> — <strong><code>https://ntrp-git-dev-pangnima1s-projects.vercel.app/api/push/dispatch</code></strong>(12-14 dev Vault에 넣었다. 규칙 = <code>&lt;프로젝트&gt;-git-&lt;브랜치&gt;-&lt;팀&gt;.vercel.app</code>, 배포마다 바뀌는 <code>ntrp-&lt;무작위&gt;-…</code> 주소는 쓰지 않는다). 프리뷰의 Deployment Protection은 꺼져 있다(12-14 오너 확인). ⚠ 프리뷰에 <strong>Deployment Protection</strong>(Vercel 로그인 요구)이 켜져 있으면 DB의 요청이 로그인 화면에 막힌다 — Settings → Deployment Protection에서 확인한다(끄거나, 이 경로만 열 방법을 정한다 — 오너 결정).</li>
+<li><strong>그 환경 DB의 Vault에 두 칸</strong> — Supabase 대시보드 → 그 프로젝트 → SQL Editor(prod는 사람이 직접 — Claude는 prod에 데이터를 쓰지 않는다):<pre><code class="language-sql">select vault.create_secret(&#39;&lt;3의 주소&gt;&#39;, &#39;push_dispatch_url&#39;);
+select vault.create_secret(&#39;&lt;1의 비밀값&gt;&#39;, &#39;push_dispatch_secret&#39;);
+</code></pre>
+바꿀 때는 <code>select vault.update_secret((select id from vault.secrets where name = &#39;push_dispatch_url&#39;), &#39;&lt;새 값&gt;&#39;);</code>. <strong>끄려면</strong> 두 칸 중 하나를 지운다(<code>delete from vault.secrets where name = &#39;push_dispatch_url&#39;;</code>) — 트리거가 바로 멈춘다.</li>
+<li><strong>확인</strong> — 그 환경에서 내 정보 → 「이 기기 알림」 켜기 → 다른 계정으로 그 회원에게 쪽지 → 몇 초 안에 휴대폰 알림. 안 오면: Supabase → 그 프로젝트 SQL <code>select status_code, content::text, error_msg from net._http_response order by created desc limit 5;</code>(DB → 앱 요청의 결과 — 401이면 비밀값이 짝이 아니다, 로그인 HTML이면 3의 Deployment Protection) · Vercel → Logs에서 <code>[push]</code> 줄.</li>
+</ol>
+<p><strong>아이폰</strong>: iOS 16.4 이상에서 사파리의 공유 → 「홈 화면에 추가」로 설치한 앱에서만 켤 수 있다(사파리 탭에서는 스위치 대신 안내 한 줄). 설치한 앱은 사파리와 로그인이 따로다.</p>
 <h2 id="8-문제-해결"><a class="anchor" href="#8-문제-해결">#</a>8. 문제 해결</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -1048,6 +1095,16 @@ nslookup -type=TXT _dmarc.ntrp.me
 <td>로컬은 되는데 Vercel 빌드만 <code>Error</code></td>
 <td>① 환경변수 누락 ② 로컬에서 <code>npm run build</code>를 안 돌렸다 ③ 대소문자만 다른 파일 이름(Windows는 구분 안 함, Vercel은 구분함)</td>
 <td>Build Logs의 빨간 줄 확인 → ①은 §7.1, ②는 §3.8, ③은 파일 이름 맞추기</td>
+</tr>
+<tr>
+<td><code>git push</code>가 「push를 멈췄습니다」로 끝난다</td>
+<td>push 전 검사(<code>npm run check</code>)가 실패했다 — 규칙이나 문서가 어긋났다</td>
+<td>위쪽 빨간 줄이 고칠 곳을 말한다. 고치고 다시 push(§3.8 「막혔을 때」). 모르면 Claude에게 「push가 막혔어」</td>
+</tr>
+<tr>
+<td>Vercel 빌드가 <code>Error</code>이고 Build Logs에 <code>FAIL</code> 또는 eslint <code>error</code></td>
+<td>배포 검사(린트·테스트)가 실패했다 — push 전 검사를 건너뛴 커밋</td>
+<td>로컬에서 <code>npm run check</code>로 같은 실패를 보고 고친 뒤 push. 사이트는 직전 배포 그대로라 서두르지 않아도 된다</td>
 </tr>
 <tr>
 <td><code>git push</code> 때 <code>Authentication failed</code> / <code>Invalid username or token</code></td>

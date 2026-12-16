@@ -321,4 +321,9 @@
 | `src/components/common/chip.test.ts` | 칩 모양을 손으로 적기(`px-2 py-0.5 rounded-sm` 조합) · `rounded-[Npx]` |
 | `src/lib/notifications/visuals.test.ts` · `src/lib/matches/comments.test.ts` | 그림 없는 알림 타입 · 정산 알림과 자동 댓글의 그림이 갈리기 · 정산 완료와 취소가 같은 그림이 되기 · 사건 아이콘 색을 글자색(`text-*`)으로 싣기 |
 | `src/lib/design/notation.test.ts` | 정사각형 크기를 `w-N h-N` 쌍으로 적기(`size-N` 하나) · 진행 중 글자의 말줄임표 문자(마침표 셋) |
+| `src/lib/design/no-emoji.test.ts` | 앱 소스의 이모지(§6.4 — 그림은 `EventIcon`과 색 토큰이 맡는다) |
+| `src/components/common/table-cols.test.ts` | 표 열 최소 폭의 합 + 칸 사이 + 좌우 여백이 896px를 넘기 · 열 폭의 `auto`(§목록) |
+| `src/lib/guards/code-rules.test.ts` | 150줄 넘는 컴포넌트 · 밑줄 링크 클래스를 손으로 적기(`UNDERLINE_LINK`·`NOTICE_LINK` 밖의 `underline-offset-*`) · HTML 요소의 정적 `title="…"` · `relative` 없는 스크롤 그릇과 그 위의 `items-center`·`justify-center` |
 | `eslint.config.mjs`(`no-restricted-imports` — 에디터에서 바로 보인다) | `ui/button`·`ui/badge`·`sonner` import |
+
+화면 밖 규칙(문서 동기화 · DB · 비밀값 · 「님」)의 지킴이와 그것들을 저절로 돌리는 문(push 전 훅 · Vercel 빌드)은 `CLAUDE.md` 「규칙 지킴이」 한 표에 있다.

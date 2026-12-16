@@ -33,6 +33,7 @@ src/
 │   ├── (legal)/                 terms · privacy — 로고와 본문뿐인 틀. **(main) 밖**이라 프로필 완성 게이트를 타지 않는다(소셜 가입자가 동의 전에 읽는다). 주소는 `/terms`·`/privacy` 그대로
 │   ├── matches/join/[token]/    초대 링크 착지(route handler, **보호 라우트 아님**) — 로그인 회원은 참가시키고 매칭으로(**참가가 막히면 `/invite/<token>?join=blocked` 회원 보기** — 로그인·가입 직후의 착지도 같은 `joinByInvite`), 비로그인은 `/invite/<token>`으로
 │   ├── api/keepalive/           Vercel Cron(매일 1회) — prod 무활동 정지 방지
+│   ├── api/push/dispatch/       웹 푸시 발송 라우트 — DB 트리거가 `pg_net`으로 부른다(헤더 `x-push-secret`)
 │   ├── (main)/                  로그인 후 셸 + 프로필 완성 게이트
 │   │   ├── home/                홈 — 진입 카드 둘(게임 기록하기·매칭 만들기) + **「현재 진행 중인 매칭」**(12-15 — 치는 중일 때만, `splitHomeMatches` → `pickLiveMatch`) + 휴대폰 알림 안내 카드(휴대폰 · 꺼져 있을 때만) + 숫자 셋(게임·승률·NTRP) + **「내 일정」 달력** + 다가오는 내 매칭(진행 중인 것은 빼고) + **커뮤니티 최근 글**(한 카드의 1줄 링크 셋 — `RecentPostLinks`) + 최근 경기
 │   │   ├── matches/             목록(전체/내 매칭) · new · [id](상세)
@@ -76,6 +77,7 @@ src/
 │   ├── analytics/ rating/       통계 집계·레이팅 엔진(순수) — 입력은 `PersonalMatch` 관점 모양
 │   ├── personal-matches/        analytics가 읽는 관점 타입의 도우미(winner·result-badge·ntrp)
 │   ├── design/                  **화면 토큰** — tokens.ts(TYPO·TYPO_SCALE·TEXT_TONES·CARD·`CARD_EMPHASIS` — 꼭 봐야 하는 카드의 강조 면: 초대 화면 유도 카드 · 홈 진행 중 카드)·도메인 스타일 맵(match-type-style·surface·outcome·member-badges·**event-visual**(사건 아이콘의 톤 넷))·강제 테스트(colors·typography) · feedback/notify.ts(토스트 하나)
+│   ├── guards/                  **규칙 지킴이 테스트**(12-17) — code-rules · docs-sync · db-rules(「규칙 지킴이」). 문서·SQL 읽기 도우미는 `design/testing/repo-files.ts`
 │   ├── examples/                **기록 0건인 회원의 예시 조각** 재료 — sample-games.ts(오늘 기준 24게임) → sample-stats.ts(실제 집계 함수에 넣은 값, 테스트가 카드마다 비지 않음을 지킨다)
 │   ├── guide/                   content.ts = 안내 문구 단일 출처(`GUIDE_OVERVIEW` — 랜딩 「이렇게 씁니다」도 읽는다 · `GUIDE_FLOWS` · `guideFaq`) · fixtures.ts = 랜딩·가이드의 화면 조각 더미
 │   ├── community/ messages/     커뮤니티·쪽지의 순수 규칙(vitest) — categories.ts(말머리 · 탭 · 누가 고르나)·post.ts(글 입력 검증 · 길이)·report.ts(신고 사유 · 상태) / message.ts(쪽지 검증 · `messageHref` · 초안 문구) + server-only 도우미(form.ts · context.ts)
@@ -84,7 +86,7 @@ src/
 │   └── photos.ts(사진 표 — 자리 이름 → 사진·alt, 스크림 실측 주석) · nav-items.ts(메뉴 단일 출처) · stats.ts(승률 winRateOf·승패 한 벌 WinLoss) · auth/(+ **protected-paths.ts** — 로그인해야 여는 경로 한 벌: 미들웨어 · robots) profile/ format/ legal/ image/ og/(공유 이미지 — 다크 토큰 미러·사진 로더) · brand/(로고 도형 상수 — 화면과 OG가 함께 읽는다) · pwa/(install-prompt.ts — 크롬의 `beforeinstallprompt`를 붙잡아 [앱 설치]가 쓴다 · **install.ts** — 설치 갈래 판정 `installMode`·아이폰 판별·아이폰 안내 순서(정본) · display.ts — standalone·손가락 판정)
 ├── middleware.ts                세션 갱신 + 보호 라우트(POST는 통과 — 목록은 `lib/auth/protected-paths.ts`)
 └── types/                       index.ts(도메인 타입) · supabase.generated.ts(DB 타입 **생성물** — 손대지 않는다) · supabase.ts(생성물 + RPC nullable 덮어쓰기 표 — 앱은 이것만 import)
-scripts/                         db-history.ts · backfill-personal-ntrp.ts · e2e-cleanup.sql · **reset-dev.ts**(dev 전용 — 전부 비우고 테스트 계정 53개를 다시 만든다, dev가 아니면 멈춘다) · **seed-dev.sql**(dev 시드 — 견본 매칭 + 90일 치 기록, RPC로 넣는다)
+scripts/                         db-history.ts · backfill-personal-ntrp.ts · e2e-cleanup.sql · docs-to-html.mjs + docs-html.mjs(`docs/setup-and-release.md` → `.html` 사본, `npm run docs:html` — 렌더 함수는 지킴이도 쓴다) · **reset-dev.ts**(dev 전용 — 전부 비우고 테스트 계정 53개를 다시 만든다, dev가 아니면 멈춘다) · **seed-dev.sql**(dev 시드 — 견본 매칭 + 90일 치 기록, RPC로 넣는다)
 supabase/                        migrations/(00NN_slug) · history/(재현 정본)
 ```
 
@@ -172,7 +174,7 @@ Client Component (read)  → lib/supabase/client.ts — RLS로 보호된 read-on
 | **이름 표기** | 남에게 보이는 회원 이름은 **어디서나 「닉네임(김*수)」**(12-11 목록 호스트 → 12-15 밤 오너 결정으로 전부 — 참가자 표·신청·보드·경기 결과·수정 기록·통계(상대 전적·라이벌·파트너)·랭킹·프로필 머리·댓글·자동 댓글·알림·휴대폰 알림·회원 검색). **나에게는 「닉네임(홍길동)」**(실명 전체 — 헤더·홈 인사·내 정보·기록 폼도 실명). **비회원은 적은 이름 그대로**(이름이 곧 키 `guest:<이름>`). 탈퇴는 「탈퇴한 회원」(게임 좌석은 가린 스냅샷 + 탈퇴 배지). **초대 화면만 「김*수」**(닉네임 없음 — 개인정보처리방침 2조. 초대 RPC가 주는 이름이라 참가가 막혀 그 화면을 보는 로그인 회원에게도 같다). **「님」은 한 번만** — 이름 뒤에 「님」을 붙이는 자리는 `withHonorific`을 거친다(비회원 이름은 자유 글자라 「김코치님」이면 더 붙이지 않는다, 12-16. 알림의 「「이름」님」처럼 따옴표로 묶은 이름은 그대로). **관리자 신고 화면은 실명**(운영 판단). **가리는 곳은 서버** — 규칙 `lib/profile/mask-name.ts`(`memberLabel`·`maskName`·`splitMemberLabel`), 길목 `lib/queries/member-labels.ts`(`fetchMemberLabels`), 게임 좌석 `lib/games/labels.ts`(`labelGamePlayers`), 알림 `lib/notifications/actor-label.ts`(`withActorLabel`). 쿼리는 `viewerId`를 받아 라벨을 만들고 **남의 실명을 HTML·RSC에 싣지 않는다**(`toPerson`의 `name`이 이미 라벨). 표시는 `MemberLabelText`(좁으면 닉네임이 먼저 줄어든다). 깊이는 **화면만**(DB 컬럼 권한은 그대로 — 회원 검색은 브라우저 조회라 응답에는 남는다). 회원 이름 스냅샷은 DB가 `users`에서 다시 읽어 라벨이 저장되지 않는다(`insert_game_players`) |
 | **방 제목** | 목록·상세의 이름(`displayMatchTitle` — 없으면 「남복 매칭」). 알림의 매칭 한 줄은 그대로 일시·코트·종목(`matchTitle`) |
 | **공개 / 비공개 · 초대** | **공개** = 목록에서 누구나 [참가 신청] → 호스트 [승인]/[거절](둘 다 알림), 신청자는 언제든 취소, 경기 시작이면 신청 마감. **비공개** = 목록에 자물쇠, **비밀번호**(4~20자, bcrypt — 호스트도 다시 볼 수 없고 바꾸기만)를 넣으면 바로 참가, 명단·게임은 참가 전 비공개. **초대**(호스트가 회원을 부르기·초대 링크) = 신청·비밀번호 없이 즉시 참가 — 그래서 초대는 호스트만. 호스트는 참가자를 **[내보내기]**(스코어 게임은 남고 그 사람이 든 예정 게임은 지워진다(0134), 다시 신청·입장할 수 있다 — 차단 목록 없음). **초대 링크는 비로그인에게도 열린다**(0108) — 로그인하지 않은 사람은 `/invite/<token>`에서 매칭을 보고 [회원으로 참가](로그인·가입 후 자동 참가) 또는 [비회원으로 참가]를 고른다. 링크로 보이는 것은 참가자의 이름·성별·구분과 대진·스코어뿐이고 매칭 종료 7일 뒤 닫힌다(재발급은 없다) |
-| **비회원** | 계정 없이 이름으로 적는 선수. **매칭에서는 명단에 등록한다**(0108, `match_guests` — 정원에 포함. 참가자 누구나 넣고 호스트·넣은 사람이 뺀다, 초대 링크로 본인이 직접 등록할 수도 있다. 넣는 곳은 명단 하나 — 참가자 표의 [+ 비회원 추가]와 보드의 [+ 비회원]이 같은 문), 직접 기록에서는 그 기록의 참가자로만 존재한다. 계정이 없어 스코어 입력·통계·레이팅이 없고, **초대 링크에서 등록했거나 명단에서 내 이름을 고른 비회원은 그 기기에서 가입·로그인하면 그 자리가 내 계정으로 승계된다**(0130~0133 `claim_match_guest` — **매칭이 최종 확정되기 전 · 경기 종료 24시간 전에만**(오너 결정 12-15 — 확정된 기록과 남의 레이팅은 승계로 바뀌지 않는다), 정원이 찬 매칭에서도, 대전·스코어·전적이 따라온다. 열쇠는 기기의 비회원 id 쿠키 · 그 기기에서 고른 이름 · **호스트가 건넨 전용 링크**(비회원 줄의 [링크 복사] → `/matches/join/<token>?g=<sha256(토큰+이름) 앞 12자>`, `lib/matches/guest-link.ts` — 저장하지 않는 꼬리표라 DB 변경 없음, 권한은 이름 고르기와 같다. 고른 이름은 가입 주소의 `next`로도 실려 다른 브라우저에서도 따라간다). **잘못된 승계의 되돌리기는 [내보내기]**(자동 복원 없음 — 오너 12-15): 내보내면 그 회원이 든 예정 게임은 저절로 지워지고(0134), 내보낸 자리는 회원이든 비회원이든 새로 등록해 스코어 게임은 보드에서 선수를 바꾸고 예정 게임은 대진을 다시 짠다. 승계는 **선수 변경**이다 — 호스트에게 「OO님이 비회원 「△△」 자리를 이어받았습니다」 알림, 스코어 있던 게임에 수정 기록, 승계 전에 연 보드의 저장은 충돌. 초대 화면은 명단에 비회원이 있으면 맨 위 강조 카드 「명단에서 내 이름을 골라 주세요」로 먼저 이름을 고르게 한다(`InviteClaimPrompt` → [가입하고 내 기록 가져오기]). **이미 회원이면**(12-16 오너 결정) 로그인한 채 링크를 열면 된다 — 참가가 막힌 매칭(확정 전 · 정원·모집 마감)이면 초대 화면의 회원 보기에서 「명단에 내 이름이 있나요?」의 이름을 누르는 즉시 그 자리를 가져와 매칭으로 간다(`claimInviteGuestAction` — 권한은 이름 고르기와 같다). 매칭 없이 직접 기록한 비회원은 이어지지 않는다. `lib/matches/claim.ts` · 여는 술어 `inviteClaimOpen`). 초대 화면은 **기기로 본인을 알아본다**(0109 — 등록한 기기 = 쿠키의 비회원 id → 강조 + 본인 취소 / 다른 기기 = 명단에서 이름 고르기 → 강조만. `lib/matches/invite.ts` `InviteMe`). 넣을 때 이름·NTRP·**성별**·주력손을 받는다(`GuestAddForm` 하나 — 참가자 표·자동 대진표·초대 화면·경기 기록 공용). 성별은 종목과 상관없이 받되 **남복 = 남 · 여복 = 여로 고정**(`fixedGuestGender` — 화면 규칙, 회원은 막지 않는다), 게임과 함께 저장된다(0107). 게임마다 회원이 한 명은 있어야 한다 |
+| **비회원** | 계정 없이 이름으로 적는 선수. **매칭에서는 명단에 등록한다**(0108, `match_guests` — 정원에 포함. 참가자 누구나 넣고 호스트·넣은 사람이 뺀다, 초대 링크로 본인이 직접 등록할 수도 있다. 넣는 곳은 명단 하나 — 참가자 표의 [+ 비회원 추가]와 보드의 [+ 비회원]이 같은 문), 직접 기록에서는 그 기록의 참가자로만 존재한다. 계정이 없어 스코어 입력·통계·레이팅이 없고, **초대 링크에서 등록했거나 명단에서 내 이름을 고른 비회원은 그 기기에서 가입·로그인하면 그 자리가 내 계정으로 승계된다**(0130~0133 `claim_match_guest` — **매칭이 최종 확정되기 전 · 경기 종료 24시간 전에만**(오너 결정 12-15 — 확정된 기록과 남의 레이팅은 승계로 바뀌지 않는다), 정원이 찬 매칭에서도, 대전·스코어·전적이 따라온다. 열쇠는 기기의 비회원 id 쿠키 · 그 기기에서 고른 이름 · **호스트가 건넨 전용 링크**(비회원 줄의 [링크 복사] → `/matches/join/<token>?g=<sha256(토큰+이름) 앞 12자>`, `lib/matches/guest-link.ts` — 저장하지 않는 꼬리표라 DB 변경 없음, 권한은 이름 고르기와 같다. 고른 이름은 가입 주소의 `next`로도 실려 다른 브라우저에서도 따라간다). **잘못된 승계의 되돌리기는 [내보내기]**(자동 복원 없음 — 오너 12-15): 내보내면 그 회원이 든 예정 게임은 저절로 지워지고(0134), 내보낸 자리는 회원이든 비회원이든 새로 등록해 스코어 게임은 보드에서 선수를 바꾸고 예정 게임은 대진을 다시 짠다. 승계는 **선수 변경**이다 — 호스트에게 「OO님이 비회원 「△△」 자리를 이어받았습니다」 알림, 스코어 있던 게임에 수정 기록, 승계 전에 연 보드의 저장은 충돌. 초대 화면은 명단에 비회원이 있으면 맨 위 강조 카드 「명단에서 내 이름을 골라 주세요」로 먼저 이름을 고르게 한다(`InviteClaimPrompt` → [가입하고 내 기록 가져오기]). **이미 회원이면**(12-16 오너 결정) 호스트가 건넨 **전용 링크**(또는 그 기기에서 비회원으로 직접 등록했으면 공용 링크)를 로그인한 채 열면 바로 승계된다(그 밖에 공용 링크로 빈자리가 있는 매칭을 열면 새 참가자로 들어가고 비회원 자리는 남는다 — 12-17 점검에서 확인, ROADMAP 후보). 참가가 막힌 매칭(확정 전 · 정원·모집 마감)이면 초대 화면의 회원 보기에서 「명단에 내 이름이 있나요?」의 이름을 누르는 즉시 그 자리를 가져와 매칭으로 간다(`claimInviteGuestAction` — 권한은 이름 고르기와 같다). 매칭 없이 직접 기록한 비회원은 이어지지 않는다. `lib/matches/claim.ts` · 여는 술어 `inviteClaimOpen`). 초대 화면은 **기기로 본인을 알아본다**(0109 — 등록한 기기 = 쿠키의 비회원 id → 강조 + 본인 취소 / 다른 기기 = 명단에서 이름 고르기 → 강조만. `lib/matches/invite.ts` `InviteMe`). 넣을 때 이름·NTRP·**성별**·주력손을 받는다(`GuestAddForm` 하나 — 참가자 표·자동 대진표·초대 화면·경기 기록 공용). 성별은 종목과 상관없이 받되 **남복 = 남 · 여복 = 여로 고정**(`fixedGuestGender` — 화면 규칙, 회원은 막지 않는다), 게임과 함께 저장된다(0107). 게임마다 회원이 한 명은 있어야 한다 |
 | **NTRP · 티어 · 점수** | **화면의 말은 셋**(12-01 오너 결정 — 화면에 「레이팅」을 쓰지 않는다, 코드 식별자·`docs/rating.md`에만): **NTRP** = 숫자 · **티어** = 그 숫자의 구간 이름 · **티어마다 1·2·3 세 단계**(12-11 — 글자 「골드 2」, 그림 자리는 별 세 칸 「골드 ★★☆」 `TierStars`) · **점수** = 그 단계 안의 위치 0~99(단위 대문자 `P`, 「골드 2 84P」 — 100P면 다음 단계, 점수는 저장하지 않고 `getTierProgress`가 만든다). 숫자는 홈·통계 머리, 티어 + 점수는 통계·**랭킹**(랭킹은 숫자 없이 티어 · 단계 + 점수만 — 같은 값의 두 표현을 한 줄에 나란히 두지 않는다). **자릿수 둘**: 가입 값·비회원 값·스냅샷 1자리(「3.5」) / 경기로 움직이는 내 NTRP 2자리(「2.54」, `formatNtrp(v, 2)`). 값의 출처는 셋: 자가선언 `users.ntrp`(가입 1회, 불변) / 개인 경기로 오르내리는 값(통계·홈은 매번 계산, **`users.personal_ntrp`는 그 캐시**로 랭킹과 다음 게임의 스냅샷이 읽는다) / `game_players.ntrp` = 기록 시점 스냅샷(상대 강도 — **비회원 상대도 넣을 때 적은 NTRP로 레이팅에 반영된다**, 비회원 본인은 레이팅이 없다). **티어**(아이언~챌린저)는 그 값을 0.5 폭으로 묶은 이름이라 NTRP와 같은 숫자다 — **가입 값이 티어의 한가운데**(골드 = 2.25~2.75, 가입 2.5 = 「골드 2 50P」. 챌린저는 4.25~ 단계 없이 점수만), 한 단계 = NTRP 0.167 = 100P. **승급은 경계에서, 강등은 40P 더 내려가야**(강등 완충 — 그동안 칸을 지키고 점수는 0P, `nextRung`) — 그래서 칸은 값만으로 알 수 없고 **`users.personal_step`에 캐시한다**(0123, 칸 번호 = 티어 × 3 + 단계. 화면은 재생 결과의 `rung`이나 `cachedRung`을 읽고 값에서 다시 만들지 않는다 — `tier.test.ts` 지킴이). 참가자 표에서는 NTRP 칸에 붙이고(「골드 2」), 경기 기록이 없거나 **통계 비공개면 그리지 않는다**(프로필 머리 칩·라이벌 줄도 같다 — 남에게 보이는 값은 `derivePublicNtrp`) |
 | **레이팅 캐시** | 게임을 기록·수정·삭제하면 액션이 **참가 회원 전원**의 캐시(값 `personal_ntrp` + 칸 `personal_step`)를 다시 계산한다(`lib/games/recompute.ts`). **`SUPABASE_SERVICE_ROLE_KEY`가 꼭 있어야 한다**(0103·0123 — 두 칸은 회원 세션으로 쓸 수 없게 잠겼다. 키가 없으면 아무것도 갱신되지 않는다). 일괄 보정은 `npm run db:backfill-personal-ntrp` |
 | **댓글** | 매칭룸의 1차 소통 창구(0119, 오너 결정 12-10 — 실시간 대화 P5 전까지). **참가 회원만** 읽고 쓴다(비회원·초대 화면·비참가자에게는 없다). 실시간이 아니다(새로 그려야 보인다) — 새 글은 알림으로 안다. 확정된 매칭에서도 쓴다. 안전판은 호스트 삭제·500자·시도 제한(신고·차단은 P4). **자동 댓글** = 정산 사건의 한 줄(`kind = 'system'`, 지울 수 없다 — `lib/matches/comments.ts`). 줄 앞에 **사건 아이콘**이 선다(「정산 완료」 = 체크·민트 ↔ 「정산 완료 취소」 = 되돌리기·노랑 — `systemCommentVisual`, 알림의 정산 그림과 같은 표) |
@@ -216,7 +218,8 @@ Client Component (read)  → lib/supabase/client.ts — RLS로 보호된 read-on
 
 ## 자주 쓰는 커맨드
 ```bash
-npm run dev · npm run build · npm run lint · npx tsc --noEmit · npx vitest run · npm run db:backfill-personal-ntrp
+npm run check          # 타입(tsconfig.check.json) · 린트 · 테스트(지킴이 포함) — push 전 훅과 Vercel 빌드가 같은 검사를 돈다
+npm run dev · npm run build · npm run docs:html(setup-and-release.md → .html) · npm run db:backfill-personal-ntrp
 npm run db:reset-dev   # dev 초기화만(계정 53개). 그 뒤 scripts/seed-dev.sql 실행 → npm run db:backfill-personal-ntrp 를 따로 돌린다. dev 서버가 도는 동안 build를 돌리지 않는다(dev 서버가 깨진다)
 ```
 
@@ -224,17 +227,41 @@ npm run db:reset-dev   # dev 초기화만(계정 53개). 그 뒤 scripts/seed-de
 - `any`, default export, `console.log` 커밋, `components/ui/` 직접 수정, 환경변수 하드코딩, `NEXT_PUBLIC_`에 비밀값
 - 테이블 직접 INSERT/UPDATE/DELETE(쓰기는 RPC), 게임을 쓰는 문을 늘리기(직접 = `record_game`, 매칭 = `save_match_games` — 선수 검증은 `insert_game_players` 하나), 한 줄에 스코어를 둘 이상 담기(한 게임 = 한 줄)
 - **prod**에 `execute_sql`로 데이터 쓰기·E2E·시드. 히스토리 밖 DDL
+- 지킴이에 막힌 것을 넘기기 — `git push --no-verify` · `eslint-disable` · 테스트의 예외 표 늘리기 · 지킴이 테스트를 지우거나 약하게 고치기. 규칙이 틀렸으면 **오너에게 묻는다**(아래 「규칙 지킴이」)
 - 확인·승인·수락처럼 **기다리게 하는 단계**를 더 늘리기(공개 매칭 참가 승인은 오너가 정한 예외), 매칭 상태를 셋 이상으로 늘리기 — 오너가 걷어낸 복잡도다(되살릴 근거가 생기면 먼저 묻는다)
 
 ## 작업 완료 후 체크리스트
-- [ ] `npx tsc --noEmit` · `npm run lint` · `npm run build` · `npx vitest run`
-- [ ] DB 변경 시 롤백 스모크 + `types/supabase.generated.ts` 재생성(nullable은 `supabase.ts`의 표) 갱신 + `supabase/history` 갱신
-- [ ] 흐름을 건드렸으면 `docs/e2e/rebuild-scenarios.md`의 해당 시나리오를 돌리고 `runs.md`에 한 줄
+- [ ] `npm run check` 통과 + `npm run build`(dev 서버가 돌고 있으면 작업 트리 사본에서). push 전 훅이 check를 다시 돌리고, Vercel은 lint · test · build를 통과한 커밋만 배포한다
+- [ ] **바꾼 것에 따라 함께 고칠 문서**(지킴이가 일부를 잡지만 문장의 뜻까지는 못 본다):
+
+  | 바꾼 것 | 함께 고칠 것 |
+  |---|---|
+  | 화면 · 버튼 이름 · 조건(기간·개수) | `docs/screens.md`의 그 화면 줄 · `lib/guide/content.ts` · 공지 초안(`docs/notices/`) |
+  | 흐름(사용자가 누르는 순서) | `docs/e2e/rebuild-scenarios.md`의 시나리오를 돌리고 `runs.md`에 한 줄 |
+  | DB(마이그레이션) | 롤백 스모크 → dev 적용 → `types/supabase.generated.ts` 재생성(nullable은 `supabase.ts`의 표) → `supabase/history` → `docs/db-rpc.md` · 이 문서의 DB 표 |
+  | 알림 타입 · 받는 사람 · 휴대폰 여부 | `lib/notifications/labels.ts` · `visuals.ts` · `push.ts` ↔ DB · `docs/notifications.md` · 공지 초안 |
+  | 화면 규칙(토큰 · 공통 컴포넌트) | `docs/design-system.md` — 새 규칙이면 지킴이도 더한다 |
+  | 세팅 · 배포 절차 | `docs/setup-and-release.md` → `npm run docs:html` |
+  | 릴리스 | `ROADMAP.md`의 절 제목(「다음 릴리스」 → 「…로 나갔다」) · 이 문서의 「다음 할 일」 |
 - [ ] git commit (conventional commits) — **`dev` 브랜치에서**
+
+## 규칙 지킴이
+**규칙은 사람·세션의 기억에 맡기지 않는다**(12-17 오너 결정 — 12-16 하루에 표 폭 · 150줄 · 「님」 · 링크 토큰 · 생성 타입 · 문서 숫자가 새어 나갔다). 문장으로만 있는 규칙을 더하면 지킴이도 더한다. 실패 메시지는 어느 규칙 · 어느 문서인지 말한다.
+
+| 어디서 | 무엇을 막나 |
+|---|---|
+| `eslint.config.mjs` | `console.log` · default export(Next 규약 파일 밖) · 테이블 직접 쓰기(`users` 본인 UPDATE만 예외) · `users`의 `select('*')` · `confirm()` · service_role import(세 파일 밖) · `ui/button`·`ui/badge`·`sonner` · `any` · 쓰이지 않는 `eslint-disable` |
+| `src/lib/guards/code-rules.test.ts` | 150줄 넘는 컴포넌트 · 손으로 붙인 「님」 · 밑줄 링크 클래스 · HTML 요소의 정적 `title` · 기준 상자 없는 스크롤 그릇 · 제어 문자 · 비밀값 모양 · 지킴이 규칙을 끄는 `eslint-disable` · `startsWith('/')` · root canonical |
+| `src/lib/guards/docs-sync.test.ts` | 화면 주소 ↔ `screens.md` · 앱이 부르는 RPC ↔ `db-rpc.md` · 테이블 ↔ DB 표·개수 · 알림 타입 ↔ `notifications.md` · 문서의 「N종」 · 문서가 가리키는 파일 · 문서의 `[버튼]` · HTML 사본 |
+| `src/lib/guards/db-rules.test.ts` | 새 함수의 `revoke … from public` · `set search_path` · 정책의 `(select auth.uid())` · 생성 타입 누락 · `supabase/history` 사본 누락 |
+| 화면 규칙 테스트(색 · 글자 · 칩 · 버튼 · 칸 · 표 열 폭 · 이모지) | `docs/design-system.md` 「강제」 표 |
+| 문(門) | **push 전 훅** `.githooks/pre-push`(= `npm run check`, `npm install`의 `prepare`가 켠다) · **Vercel 빌드** `vercel.json`의 `buildCommand`(lint · test · build — 실패한 커밋은 배포되지 않고 직전 배포가 그대로 서비스된다) |
+
+예외는 그 테스트 파일 안의 표에 **이유와 함께** 둔다. 막히면 규칙을 따르고, 규칙이 틀렸다고 생각되면 넘기지 말고 오너에게 묻는다.
 
 ## 다음 할 일
 `ROADMAP.md`가 정본이다(단계 P0~P8 · 오너 결정 · 후보 · 릴리스 기록). 지금 맨 앞:
-1. **다음 릴리스(아직 dev에만)** — 12-16 오후 작업(모바일 2줄 목록 · 표 역할·글자 링크 누름 영역 · Pretendard dynamic subset · robots·sitemap·보안 헤더 · 열리지 않는 초대 링크 화면 · 날짜 표기 · 하단 기록 탭 라이브 표시 · **0137** 알림 조건 — 경기 종료 1시간 뒤·개인 기록·매칭 첫 스코어) + 12-16 밤 보완(로그인 회원의 초대 실패 화면 · 매칭 표 1024px 넘침 · 「님」 한 번 · 보호 경로 한 벌 · canonical). **0137은 더하기만 하는 변경이라 prod DB 먼저** → `main` 병합(`docs/setup-and-release.md` 6장)
+1. **다음 릴리스(아직 dev에만)** — 12-16 오후 작업(모바일 2줄 목록 · 표 역할·글자 링크 누름 영역 · Pretendard dynamic subset · robots·sitemap·보안 헤더 · 열리지 않는 초대 링크 화면 · 날짜 표기 · 하단 기록 탭 라이브 표시 · **0137** 알림 조건 — 경기 종료 1시간 뒤·개인 기록·매칭 첫 스코어) + 12-16 밤 보완(로그인 회원의 초대 실패 화면 · 매칭 표 1024px 넘침 · 「님」 한 번 · 보호 경로 한 벌 · canonical) + **12-17 규칙 지킴이**(린트 · 지킴이 테스트 · push 전 훅 · Vercel 빌드 게이트 — 배포 검사가 처음 도는 릴리스라 프리뷰 빌드 로그에서 lint · test 단계를 먼저 본다). **0137은 더하기만 하는 변경이라 prod DB 먼저** → `main` 병합(`docs/setup-and-release.md` 6장)
 2. **12-16 릴리스까지 운영에 나갔다**(`main` = ce13512, prod 0129 기록 복구 + 0130~0136 — 비회원 자리 승계 · 매칭 자동 확정 종료 + 24시간 고정 · 빠진 사람의 예정 게임 삭제 · 알림 「매칭 변경」·「경기 종료」 + 매칭룸 알림 경고 · 이름 「닉네임(김*수)」 전면 · 12-15 E2E 결함(보호 칸 넷 · 쪽지 하루 한도 문구 등) · 약관·방침 시행 12-16). 남은 것: **오너 공지**(`docs/notices/2026-12-guest-claim.md`) · 운영 화면 확인. 그 앞: 12-15 2차(3f69265 — 휴대폰 알림 · 앱 설치 · 하단 탭 다섯) · 12-14(eec5edf) · 12-13(6279e8d, prod 0128 — 커뮤니티 · 쪽지 · 차단 · 신고) · 12-11 4차(4f98a46)
 3. **정리 계획(12-11 점검)은 끝났다** — 메일 스위치의 꺼짐 분기를 걷었고 DB 잔재 `close_match_settlement`는 0124로 지웠다
 4. **오너의 일**: 실서비스에서 댓글·정산 눌러 보기 · 실기기 사파리의 `Load failed` 확인
