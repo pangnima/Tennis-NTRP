@@ -273,7 +273,7 @@
 ### 알림 · 푸시 조건 개선 (12-16 · dev — **다음 릴리스에 나간다**, DB 0137)
 - [x] **0137_push_conditions**: `is_push_type` **17종**(+`match_confirmed`·경기 기록 셋) · 새 `is_push_notification(type, match_id, payload)`(트리거·`get_push_jobs`가 함께 읽는다) · `run_match_jobs`의 「경기 종료」 = 종료 + 1시간 · `hasScores` · `save_match_games`의 첫 스코어 `firstScore` payload
 - [x] 앱: `PUSH_TYPES` 17종 · `isPushNotification` · `labels.ts`의 「경기 종료」 두 갈래 · 가이드 「휴대폰 알림」 절·FAQ · `docs/notifications.md`(19종 표 · 휴대폰 열) · `docs/db-rpc.md` · `docs/screens.md` · `CLAUDE.md`
-- [x] 검증: tsc · lint · vitest 전수(`push.test.ts`가 0137 글자와 대조) · build · dev DB 롤백 스모크(첫 스코어 1건만 울림 · 개인 기록 울림 · 매칭 수정/삭제 안 울림 · 경기 종료 두 갈래) · dev 프리뷰 스모크(`bbbb`/`aaaa`)
+- [x] 검증(12-16): tsc 0 · lint 0 error · vitest 973 · build 통과 · **dev DB 적용** + 함수 6개 `md5(prosrc)`가 레포 파일 본문과 일치 · 롤백 스모크(종료 두 갈래 · 매칭 보드 첫 스코어만 울림 · 개인 기록 셋 다 울림 · 매칭 수정/삭제·둘째 게임은 안 울림 · 매칭 확정 울림) · **dev 프리뷰 스모크**(`bbbb`/`aaaa` — 개인 기록 `game_recorded`·보드 첫 스코어 `firstScore=true`·둘째 게임 `false`·`match_confirmed`) · 만든 시험 데이터 삭제(남은 0건). 상세는 `docs/e2e/runs.md`
 - [ ] **운영 반영 순서**: 릴리스 전 **prod DB에 0137 먼저**(더하기만 하는 변경) → `main` 병합. 옛 앱이 떠 있는 동안은 13종만 울린다(앱의 `isPushType`이 거른다)
 
 ### 12-15 2차 릴리스 — 앱 설치 진입점 · 하단 탭 다섯 · 뒤로가기 두 번 · 홈 「현재 진행 중인 매칭」 (DB 변경 없음 → `main` = 3f69265)
