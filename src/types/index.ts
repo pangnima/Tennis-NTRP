@@ -101,6 +101,10 @@ export type NotificationPayload = {
     claimedGuest?: string
     /** match_updated — 무엇이 바뀌었나(0135): 일시·길이 · 코트 이름·번호. 바뀐 뒤의 값은 위의 스냅샷이 말한다 */
     changed?: ('when' | 'court')[]
+    /** match_ended — 경기 종료 시점에 스코어가 있었나(0137). false면 「오늘 경기 기록을 입력해 주세요」, true면 자동 확정 시각 안내 */
+    hasScores?: boolean
+    /** game_recorded — 매칭 보드에 **처음** 들어간 스코어다(0137). 휴대폰 알림은 이 한 번만 울린다(매칭당 1회) */
+    firstScore?: boolean
     /** match_settlement — 정산 사건(0121): 호스트가 시작 · 내가 정산 완료로 표시됨 */
     event?: 'started' | 'paid'
     /** match_settlement — 1인당 금액(원) */

@@ -68,6 +68,16 @@
 | 손맛 | 누를 때 미세하게 눌렸다 튀고(`active:scale-90`), 시트가 열려 있는 동안 공이 조금 돌아가 있다 — `prefers-reduced-motion`이면 움직이지 않는다 |
 | 조건의 출처 | 「치는 중」은 `/record`와 **같은 판정 하나**(`lib/games/live.ts` `pickLiveMatch` — 셸이 `fetchMyLiveMatch`로 한 번 읽는다) |
 
+## 오너 결정 (12-16 · 알림 · 푸시 조건)
+
+| 주제 | 결정 |
+|---|---|
+| 경기 종료 리마인드 | `match_ended`는 **경기 종료 + 1시간** 뒤 첫 점검에. **스코어를 아무도 안 넣었으면** 「경기가 끝났습니다. 오늘 경기 기록을 입력해 주세요」, 이미 있으면 지금처럼 「종료 + 24시간에 자동 확정됩니다」(`payload.hasScores`) — 매칭마다 1번(0137) |
+| 개인 기록 | **매칭 없이 적는 기록**(`match_id is null`)의 등록·수정·삭제는 이제 휴대폰으로도 울린다 |
+| 매칭 보드 기록 | 한 번의 저장에 게임 4줄이 들어가도 폭탄이 되지 않게 **매칭당 첫 스코어 한 번**만 울린다(`payload.firstScore`). 매칭 게임의 수정·삭제는 알림 목록에만 |
+| 매칭 확정 | `match_confirmed`(수동 [최종 확정] · 자동 확정)도 울린다 — 매칭당 1번 |
+| 판정의 자리 | 타입 단위 목록 17종(`is_push_type` ↔ `PUSH_TYPES`) + **알림 한 건 단위 조건** `is_push_notification(type, match_id, payload)` ↔ 앱 `isPushNotification`(0137) |
+
 ## 오너 결정 (12-14 · 웹 푸시 — PWA 2단계)
 
 | 주제 | 결정 |
@@ -259,6 +269,12 @@
 - DB: prod `schema_migrations`에 0129 행 복구(dev와 같은 version · statements md5 일치 · 0129 함수 정의 일치 확인) → 0130 → 0131 → 0132 → 0133 → 0134 → 0135 → 0136(더하기만 하는 변경 — DB 먼저). 적용 뒤 public 함수 119개를 dev와 비교: 전부 같고, `create_match`·`get_invited_match`·`join_match` 셋은 **주석만** 다르다(옛 prod 적용 때 주석이 빠진 것 — 주석을 걷으면 해시 일치, 이번 릴리스와 무관)
 - 앱: 약관·방침 시행일 **12-16**(`LEGAL_EFFECTIVE_DATE` — 승계 약관 4조·방침 3·7조 + 방침 2조 이름 표기). `main` 병합 = ce13512
 - 남은 것: 오너 공지(`docs/notices/2026-12-guest-claim.md`) · 운영 화면 확인(초대 링크 승계 · 이름 표기 · 휴대폰 알림 「매칭 변경」·「경기 종료」) · 0133 적용 뒤 첫 점검에서 종료 24시간 지난 미확정 매칭 확정 · 0135 적용 뒤 첫 점검에서 최근 24시간 안에 끝난 미확정 매칭이 「경기 종료」 1회
+
+### 알림 · 푸시 조건 개선 (12-16 · dev — **다음 릴리스에 나간다**, DB 0137)
+- [x] **0137_push_conditions**: `is_push_type` **17종**(+`match_confirmed`·경기 기록 셋) · 새 `is_push_notification(type, match_id, payload)`(트리거·`get_push_jobs`가 함께 읽는다) · `run_match_jobs`의 「경기 종료」 = 종료 + 1시간 · `hasScores` · `save_match_games`의 첫 스코어 `firstScore` payload
+- [x] 앱: `PUSH_TYPES` 17종 · `isPushNotification` · `labels.ts`의 「경기 종료」 두 갈래 · 가이드 「휴대폰 알림」 절·FAQ · `docs/notifications.md`(19종 표 · 휴대폰 열) · `docs/db-rpc.md` · `docs/screens.md` · `CLAUDE.md`
+- [x] 검증: tsc · lint · vitest 전수(`push.test.ts`가 0137 글자와 대조) · build · dev DB 롤백 스모크(첫 스코어 1건만 울림 · 개인 기록 울림 · 매칭 수정/삭제 안 울림 · 경기 종료 두 갈래) · dev 프리뷰 스모크(`bbbb`/`aaaa`)
+- [ ] **운영 반영 순서**: 릴리스 전 **prod DB에 0137 먼저**(더하기만 하는 변경) → `main` 병합. 옛 앱이 떠 있는 동안은 13종만 울린다(앱의 `isPushType`이 거른다)
 
 ### 12-15 2차 릴리스 — 앱 설치 진입점 · 하단 탭 다섯 · 뒤로가기 두 번 · 홈 「현재 진행 중인 매칭」 (DB 변경 없음 → `main` = 3f69265)
 - [x] `fcd99c8` → `3f69265`(커밋 17개): 앱 설치 진입점 · 홈 화면 앱 알림 배너(3bdd324·98b9b55) · 모바일 하단 탭 다섯 재구성 + 테니스공 기록 시트(9b545aa·16fc40c) · 탭 `replace`(673e7ec) · 뒤로가기 두 번(93094b7) · 홈 「현재 진행 중인 매칭」 분리 · 커뮤니티 최근 글 1줄(357859b). 이 기록은 12-15 점검에서 `origin/main`을 보고 뒤늦게 적었다 — 배포 확인 내용은 남아 있지 않다

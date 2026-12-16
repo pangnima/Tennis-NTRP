@@ -55,11 +55,16 @@ describe('NOTIFICATION_LABEL', () => {
         expect(notificationLabel({ type: 'match_joined', payload: { actorName: '남자01' } }).body).toBe('남자01님이 매칭에 참가했습니다.')
     })
 
-    it('경기 종료(0135) — 스냅샷의 일시·길이로 자동 확정 시각(종료 + 24시간)을 말한다', () => {
+    it('경기 종료(0135·0137) — 스코어가 있으면 자동 확정 시각, 없으면 기록을 부탁한다', () => {
         // 12-05(토) 10:00 + 120분 = 12:00 종료 → 12-06(일) 12:00
-        const label = notificationLabel({ type: 'match_ended', payload: SNAPSHOT })
+        const label = notificationLabel({ type: 'match_ended', payload: { ...SNAPSHOT, hasScores: true } })
         expect(label.title).toBe('경기 종료')
         expect(label.body).toBe('12월 6일 (일) 12:00에 자동으로 최종 확정됩니다. 그 뒤에는 누구도 스코어를 고칠 수 없으니 지금 확인해 주세요.')
+        // 스코어를 아무도 안 넣었다 — 자동 확정도 되지 않으니 입력을 부탁한다(0137)
+        expect(notificationLabel({ type: 'match_ended', payload: { ...SNAPSHOT, hasScores: false } })).toEqual({
+            title: '경기 종료',
+            body: '경기가 끝났습니다. 오늘 경기 기록을 입력해 주세요.',
+        })
         // 스냅샷이 없어도 문장이 선다
         expect(notificationLabel({ type: 'match_ended', payload: {} }).body).toContain('경기가 끝나고 24시간 뒤 자동으로 최종 확정됩니다')
     })

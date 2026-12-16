@@ -7,22 +7,39 @@ import { notificationLabel, notificationTitleLine } from './labels'
 /**
  * 웹 푸시(PWA 2단계, 0129)의 순수 규칙 — 무엇을 울리고, 무슨 글자로, 누르면 어디로 가는가.
  *
- * 울리는 것은 **내가 볼 일 13종**뿐이다(오너 결정 12-14 · 0135에 매칭 변경 · 경기 종료를 더했다). 경기 기록·수정·삭제, 참가·나감,
- * 확정은 알림 목록에만 남는다 — 함께 친 사람이 많으면 하루에 여러 번 울려 알림을 끄게 만든다.
- * DB `is_push_type`(마지막 정의 0135)이 이 목록의 거울이다 — 고치면 둘 다 고친다(`push.test.ts`가 마이그레이션 글자와 대조한다).
- * 타입마다 언제·누구에게 가는지는 `docs/notifications.md`.
+ * 타입 단위로는 **17종**이 대상이다(오너 결정 12-14 · 0135의 매칭 변경·경기 종료 · 0137의 매칭 확정·경기 기록 셋).
+ * 그중 경기 기록·수정·삭제는 **매칭 없이 적는 개인 기록**만 울리고(함께 친 사람의 전적·레이팅이 바뀌는 일),
+ * 매칭 보드는 **매칭당 첫 스코어 한 번**만 울린다 — 한 번의 저장에 게임 4줄이 들어가도 폭탄이 되지 않는다.
+ * 그 판단이 `isPushNotification`이고, DB `is_push_notification(type, match_id, payload)`(0137)이 그 거울이다.
+ * 타입 목록은 DB `is_push_type`(0137)의 거울 — 고치면 둘 다 고친다(`push.test.ts`가 마이그레이션 글자와 대조한다).
+ * 참가·나감은 알림 목록에만 남는다. 타입마다 언제·누구에게 가는지는 `docs/notifications.md`.
  */
 export const PUSH_TYPES = [
     'message_received', 'post_commented', 'match_commented',
     'match_applied', 'match_approved', 'match_declined', 'match_removed', 'match_added',
     'match_tomorrow', 'match_settlement', 'match_deleted',
-    'match_updated', 'match_ended',
+    'match_updated', 'match_ended', 'match_confirmed',
+    'game_recorded', 'game_updated', 'game_deleted',
 ] as const satisfies readonly NotificationType[]
 
 export type PushType = (typeof PUSH_TYPES)[number]
 
 export function isPushType(type: string): type is PushType {
     return (PUSH_TYPES as readonly string[]).includes(type)
+}
+
+/**
+ * 알림 한 건이 기기로 울릴 일인가 — DB `is_push_notification`의 거울(0137).
+ * - 매칭이 없는(개인 기록) 알림은 그대로 울린다
+ * - 매칭 보드의 `game_recorded`는 첫 스코어(`payload.firstScore`)에만, 매칭 게임의 수정·삭제는 울리지 않는다
+ * - 나머지 타입은 매칭이 있어도 그대로 울린다
+ */
+export function isPushNotification(n: Pick<Notification, 'type' | 'matchId' | 'payload'>): boolean {
+    if (!isPushType(n.type)) return false
+    if (n.matchId === null) return true
+    if (n.type === 'game_recorded') return n.payload.firstScore === true
+    if (n.type === 'game_updated' || n.type === 'game_deleted') return false
+    return true
 }
 
 /** 서비스 워커(`public/sw.js`)가 받는 한 벌 — 키를 바꾸면 워커도 함께 고친다 */

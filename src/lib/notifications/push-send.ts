@@ -8,7 +8,7 @@ import { DEFAULT_SITE_URL } from '@/lib/site-url'
 import type { NotificationPayload, NotificationType } from '@/types'
 
 import { withActorLabel } from './actor-label'
-import { PUSH_TTL_SECONDS, buildPushMessage, isGoneStatus, isPushType, parsePushTargets } from './push'
+import { PUSH_TTL_SECONDS, buildPushMessage, isGoneStatus, isPushNotification, parsePushTargets } from './push'
 
 /**
  * 웹 푸시 발송(PWA 2단계, 0129) — 발송 라우트(`/api/push/dispatch`)만 부른다.
@@ -52,11 +52,13 @@ export async function dispatchPush(ids: string[]): Promise<PushDispatchResult> {
     // 잠금 화면에도 실명을 띄우지 않는다(12-15 밤) — 행위자는 라벨로. 받는 사람은 행위자가 아니다(`send_notifications`가 뺀다)
     const labels = await fetchMemberLabels(admin, (jobs ?? []).map((j) => j.actor_user_id), null)
     const sends = (jobs ?? []).flatMap((job) => {
-        if (!isPushType(job.type)) return []
+        const notificationPayload = (job.payload ?? {}) as NotificationPayload
+        // DB `get_push_jobs`가 이미 걸렀지만 한 겹 더 — 매칭 보드의 수정·삭제처럼 타입은 대상이나 이 건은 울리지 않는 알림이 있다(0137)
+        if (!isPushNotification({ type: job.type as NotificationType, matchId: job.match_id, payload: notificationPayload })) return []
         const message = buildPushMessage({
             id: job.notification_id,
             type: job.type as NotificationType,
-            payload: withActorLabel((job.payload ?? {}) as NotificationPayload, job.actor_user_id, labels),
+            payload: withActorLabel(notificationPayload, job.actor_user_id, labels),
             matchId: job.match_id,
             actorUserId: job.actor_user_id,
         })

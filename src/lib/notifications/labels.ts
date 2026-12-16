@@ -71,8 +71,10 @@ export const NOTIFICATION_LABEL: Record<NotificationType, (p: NotificationPayloa
         const what = parts.length > 0 ? `${parts.join('와 ')}를` : '일정을'
         return { title: '매칭 변경', body: `${who(p, '호스트')}님이 매칭의 ${what} 바꿨습니다. 바뀐 내용을 확인해 주세요.` }
     },
-    // 경기 종료(0135) — 끝난 뒤 첫 점검에 한 번. 자동 확정 시각은 경기 종료 + 24시간으로 고정이다(0133)
+    // 경기 종료(0135) — 끝난 뒤 1시간이 지난 첫 점검에 한 번. 스코어가 아직 없으면 기록을 부탁하고(0137),
+    // 있으면 자동 확정 시각(경기 종료 + 24시간, 0133)을 알린다. 스코어 없는 매칭은 자동 확정도 되지 않는다
     match_ended: (p) => {
+        if (p.hasScores === false) return { title: '경기 종료', body: '경기가 끝났습니다. 오늘 경기 기록을 입력해 주세요.' }
         const at = endedDeadline(p)
         return {
             title: '경기 종료',

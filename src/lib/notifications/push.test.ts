@@ -3,11 +3,11 @@ import path from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { NOTIFICATION_TYPES, type NotificationPayload } from '@/types'
+import { NOTIFICATION_TYPES, type NotificationPayload, type NotificationType } from '@/types'
 
 import { notificationLabel } from './labels'
 import {
-    PUSH_JOB_LIMIT, PUSH_TYPES, buildPushMessage, isGoneStatus, isPushType, notificationOpenPath, parsePushDispatchBody, parsePushTargets, pushSupport, encodePushDevice, decodePushDevice,
+    PUSH_JOB_LIMIT, PUSH_TYPES, buildPushMessage, isGoneStatus, isPushNotification, isPushType, notificationOpenPath, parsePushDispatchBody, parsePushTargets, pushSupport, encodePushDevice, decodePushDevice,
     homePushCardMode,
 } from './push'
 
@@ -22,25 +22,45 @@ const SNAPSHOT: NotificationPayload = {
 }
 
 describe('PUSH_TYPES', () => {
-    it('알림 타입 안에 있다 · 겹치지 않는다 · 13종(0135 — 매칭 변경 · 경기 종료)', () => {
+    it('알림 타입 안에 있다 · 겹치지 않는다 · 17종(0137 — 매칭 확정 · 경기 기록 셋을 더했다)', () => {
         for (const t of PUSH_TYPES) expect(NOTIFICATION_TYPES).toContain(t)
         expect(new Set(PUSH_TYPES).size).toBe(PUSH_TYPES.length)
-        expect(PUSH_TYPES).toHaveLength(13)
+        expect(PUSH_TYPES).toHaveLength(17)
     })
 
-    it('경기 기록·참가·나감·확정은 울리지 않는다(알림 목록에만)', () => {
-        for (const t of ['game_recorded', 'game_updated', 'game_deleted', 'match_joined', 'match_left', 'match_confirmed']) {
-            expect(isPushType(t), t).toBe(false)
-        }
+    it('참가·나감은 울리지 않고, 확정과 경기 기록은 울린다(0137)', () => {
+        for (const t of ['match_joined', 'match_left']) expect(isPushType(t), t).toBe(false)
+        for (const t of ['match_confirmed', 'game_recorded', 'game_updated', 'game_deleted']) expect(isPushType(t), t).toBe(true)
         expect(isPushType('message_received')).toBe(true)
     })
 
-    it('DB is_push_type(마지막 정의 = 0135)과 같은 목록이다', () => {
-        const sql = readFileSync(path.resolve(__dirname, '../../../supabase/migrations/0135_match_notices.sql'), 'utf-8')
+    it('DB is_push_type(마지막 정의 = 0137)과 같은 목록이다', () => {
+        const sql = readFileSync(path.resolve(__dirname, '../../../supabase/migrations/0137_push_conditions.sql'), 'utf-8')
         const body = sql.match(/function public\.is_push_type[\s\S]*?select p_type in \(([\s\S]*?)\);/)
         expect(body, 'is_push_type 본문').not.toBeNull()
         const dbTypes = [...(body?.[1] ?? '').matchAll(/'([a-z_]+)'/g)].map((m) => m[1])
         expect([...dbTypes].sort()).toEqual([...PUSH_TYPES].sort())
+    })
+})
+
+describe('isPushNotification — 알림 한 건 단위(0137)', () => {
+    const at = (type: NotificationType, matchId: string | null, payload: NotificationPayload = {}) => ({ type, matchId, payload })
+
+    it('매칭 없는 개인 기록의 기록·수정·삭제는 울린다', () => {
+        for (const t of ['game_recorded', 'game_updated', 'game_deleted'] as const) expect(isPushNotification(at(t, null)), t).toBe(true)
+    })
+
+    it('매칭 보드는 첫 스코어 한 번만 — 매칭 게임의 수정·삭제는 울리지 않는다', () => {
+        expect(isPushNotification(at('game_recorded', MATCH, { firstScore: true }))).toBe(true)
+        expect(isPushNotification(at('game_recorded', MATCH, {}))).toBe(false)
+        expect(isPushNotification(at('game_updated', MATCH, {}))).toBe(false)
+        expect(isPushNotification(at('game_deleted', MATCH, {}))).toBe(false)
+    })
+
+    it('그 밖의 타입은 매칭이 있어도 그대로 울린다 · 푸시 대상이 아니면 언제나 false', () => {
+        for (const t of ['match_confirmed', 'match_ended', 'match_updated', 'match_tomorrow'] as const) expect(isPushNotification(at(t, MATCH)), t).toBe(true)
+        for (const t of ['match_joined', 'match_left'] as const) expect(isPushNotification(at(t, MATCH)), t).toBe(false)
+        expect(isPushNotification(at('match_commented', null))).toBe(true)
     })
 })
 
