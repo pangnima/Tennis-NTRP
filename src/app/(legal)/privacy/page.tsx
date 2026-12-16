@@ -4,7 +4,8 @@ import { ADMIN_CONTACT_EMAIL } from '@/lib/auth/admin-contact'
 import { TEXT_LINK, TYPO } from '@/lib/design/tokens'
 import { PRIVACY_SECTIONS } from '@/lib/legal/privacy'
 
-export const metadata = { title: '개인정보처리방침' }
+/** 공개 페이지 — 정본 주소를 스스로 갖는다(root layout의 「/」 canonical을 물려받지 않게, 12-16) */
+export const metadata = { title: '개인정보처리방침', alternates: { canonical: '/privacy' } }
 
 /**
  * 개인정보처리방침(Week 70) — 공개 페이지. 문의 연락처는 비밀번호 찾기 안내와 같은 `ADMIN_CONTACT_EMAIL`을 쓴다

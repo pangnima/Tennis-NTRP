@@ -76,7 +76,9 @@ type Props = {
  * `preview`면 링크 없이 같은 모양만 그린다 — 예시 조각이 없는 매칭 주소로 보내지 않게.
  */
 export function MatchCard({ match, showJoined = true, preview = false }: Props) {
-    const place = [formatCourt(match.courtName, match.courtNo), match.surface && SURFACE_LABELS[match.surface]].filter(Boolean).join(' · ') || '장소 미정'
+    const court = formatCourt(match.courtName, match.courtNo)
+    const surface = match.surface ? SURFACE_LABELS[match.surface] : null
+    const place = [court, surface].filter(Boolean).join(' · ') || '장소 미정'
     const title = displayMatchTitle(match)
     const rowClass = cn(
         'relative flex flex-col transition-colors', !preview && 'hover:bg-muted/50',
@@ -105,7 +107,11 @@ export function MatchCard({ match, showJoined = true, preview = false }: Props) 
                 <span role={preview ? undefined : 'cell'} className={cn(chipClass(), 'justify-self-start', COL.type, ROW1, getMatchTypeBadgeClass(match.matchType))}>{MATCH_TYPE_LABELS[match.matchType]}</span>
                 <span role={preview ? undefined : 'cell'} className={cn(WHEN, COL.date, ROW1)}>{formatDayWithWeekday(match.playedAt)}</span>
                 <span role={preview ? undefined : 'cell'} className={cn(WHEN, COL.time, ROW1)}>{formatMatchHours(match.playedTime, match.durationMinutes) || '시간 미정'}</span>
-                <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'min-w-0 flex-1 truncate', COL.court, ROW1)} title={place}>{place}</span>
+                {/* 좁은 화면은 **코트 이름만** — 표면(하드·클레이)까지 붙이면 한 줄에 남는 폭(약 50px)이 두 글자로 줄어든다 */}
+                <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'min-w-0 flex-1 truncate', COL.court, ROW1)} title={place}>
+                    <span className="@4xl:hidden">{court || '장소 미정'}</span>
+                    <span className="hidden @4xl:inline">{place}</span>
+                </span>
                 <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'shrink-0 tabular-nums', COL.join, ROW1)} title="참가 / 정원">
                     {formatHeadcount(match.memberCount, match.capacity)}
                 </span>

@@ -3,7 +3,8 @@ import { LegalPage } from '@/components/legal/legal-page'
 import { TEXT_LINK, TYPO } from '@/lib/design/tokens'
 import { TERMS_SECTIONS } from '@/lib/legal/terms'
 
-export const metadata = { title: '이용약관' }
+/** 공개 페이지 — 정본 주소를 스스로 갖는다(root layout의 「/」 canonical을 물려받지 않게, 12-16) */
+export const metadata = { title: '이용약관', alternates: { canonical: '/terms' } }
 
 /** 이용약관(Week 70) — 비로그인도 열리는 공개 페이지. 가입·프로필 완성 폼의 동의 문구와 랜딩 푸터가 링크한다 */
 export default function TermsPage() {
