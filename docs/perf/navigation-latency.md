@@ -299,3 +299,4 @@ jobs:
 | 같은 자리 | 같은 자리 | 프록시가 리전 값을 언제 읽나 | 빌드 결과(`.next/server/chunks/…`)에 `process.env.VERCEL_REGION??"local"`이 그대로 — 실행할 때 읽는다. 운영 `x-ntrp-proxy-region: sin1`은 참값 |
 | 같은 자리 | dev 로컬(3100) · 390px · `ffff` | 탈출구 결함 재현(고치기 전) | 비공개 매칭 줄 → 팝업 → 6초 뒤 `/matches/<id>`로 문서째 이동 · `/matches?tab=mine`에서 하단 탭 다시 누름 → 6초 뒤 `/matches`로 새로 열림, `history.length` 6 → 8 |
 | 같은 자리 | 같은 자리 | 고친 뒤 | 두 자리 모두 6.5초 뒤에도 같은 문서·같은 주소(히스토리 그대로) · 하단 탭 [커뮤니티]의 RSC를 8초 지연시키면 **5.4초에 탈출구가 울려** `/community` 도착, 히스토리 +1(= 탭 뿌리의 뒤로가기 가드 몫 — 같은 화면을 새로 열면 +2) · 보통 이동(홈 → 매칭 → 만들기)은 30초 넘게 같은 문서 |
+| **12-17 밤 3차 릴리스 뒤** | prod `ntrp.me`(`8be16d2`) · curl(이 PC → 엣지 icn1) | 공개 정적 경로를 프록시 밖으로(4.4 ②) | `/guide` CDN HIT **40~75ms**(6회 · 전 142~304ms) · `/terms` **40~76ms**(전 127~168ms) · `/privacy` 51·62ms · `/robots.txt` 37·38ms(전 125·142ms) · `/api/health` 65·67ms — 응답에 `x-ntrp-proxy-region` 없음. `/`·`/login`·비로그인 `/home` 307은 그대로 프록시(sin1) 통과 |
