@@ -15,7 +15,7 @@ import { needsProfileOnboarding, PROFILE_ONBOARDING_PATH } from '@/lib/profile/o
 import { readPushDevice } from '@/lib/notifications/push-device'
 import { PushSync } from '@/components/pwa/push-sync'
 import { getViewer } from '@/lib/auth/viewer'
-import { createClient } from '@/lib/supabase/server'
+import { fetchViewerProfile } from '@/lib/queries/users'
 
 /**
  * 로그인 후 셸 — PC는 사이드바, 모바일은 하단 탭(같은 메뉴, `lib/nav-items.ts`).
@@ -44,7 +44,7 @@ import { createClient } from '@/lib/supabase/server'
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
     const user = await getViewer()
     // 게이트·아바타가 이 한 행으로 정해진다 — 헤더 신원과 함께 읽어 왕복을 한 번으로 둔다
-    const profile = user ? await fetchShellProfile(user.id) : null
+    const profile = user ? await fetchViewerProfile(user.id) : null
     if (user && needsProfileOnboarding(profile)) redirect(PROFILE_ONBOARDING_PATH)
 
     const userDisplay = user && profile
@@ -95,11 +95,4 @@ export default async function MainLayout({ children }: { children: React.ReactNo
             </SidebarProvider>
         </NavigationFeedbackProvider>
     )
-}
-
-/** 헤더의 내 이름·사진·역할 + 프로필 완성 게이트가 보는 `ntrp` 한 컬럼 */
-async function fetchShellProfile(userId: string) {
-    const supabase = await createClient()
-    const { data } = await supabase.from('users').select('name, nickname, role, profile_image, ntrp').eq('id', userId).single()
-    return data
 }

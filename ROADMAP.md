@@ -180,7 +180,8 @@
 - [x] 1단계: 미들웨어 `getUser` → `getClaims` · `getViewer`(`lib/auth/viewer.ts`, 요청당 한 번) · `createClient`도 요청당 하나 · 페이지·레이아웃 22곳 · 레이아웃 조회 병렬 · 지킴이(화면 쪽 `auth.getUser(` 금지)
 - [x] 2단계: `Link`(`app-link.tsx` — `useLinkStatus`) · `NavigationFeedback`(맨 위 진행 막대 · 탭·사이드바·서랍 강조가 먼저 · 가는 중인 링크 다시 누름 무시) · 코드 이동 `useNavigate`(알림 · 이름 메뉴 · 비밀번호 뒤 · 폼 취소) · 린트(`next/link` 직접 import 금지) · `design-system.md` §8. 로컬 측정: 탭 강조 16~18ms · 지연 600ms에서 3번 눌러도 요청 1번
 - [ ] 릴리스 뒤: prod 로그로 전후 비교(문서 3절 ② — 미들웨어 `auth/v1/user` ≈0이 목표)
-- [ ] 3차(3단계 중복 렌더) · 4차(4단계 워터폴) · 5단계 인프라(측정 뒤)
+- [x] 3차(3단계 중복 렌더) · 4차(4단계 워터폴) — 아래 절(12-17 `dev`)
+- [ ] 5단계 인프라(3·4단계 측정값을 들고) · 릴리스 뒤 prod 로그 전후 비교
 
 ### 12-17 페이지 이동 지연 1순위 보완 — 셸 스트리밍 · 멈춘 이동의 탈출구 · 가이드 정적화 (12-17 밤 — **`0ba1253` 릴리스로 나갔다**, DB 변경 없음)
 > 정본은 `docs/perf/navigation-latency.md` 4.1. 세 가지 모두 코드만 바뀐다(DB·환경변수 없음).
@@ -189,6 +190,13 @@
 - [x] **`/guide` 정적화** — `(main)` → `(legal)`(쿠키 없음). 빌드 `○ /guide` · 주소·뒤로가기 그대로. 대가: `(main)` 헤더의 [회원가입]·[로그인]·앱 메뉴가 사라진다(로그 시 → `/`) — 오너 확인 대기
 - [x] 검증: `npm run check`(타입·린트·테스트 1029) · `npm run build`(`○ /guide` 정적) · dev 프리뷰 실측(문서 5절 — `/guide` PRERENDER→HIT · 셸 스트리밍 확인 · 탈출구는 배포 번들에 있음. **탈출구가 실제로 울리는 순간은 못 봤다** — 따뜻해진 프리뷰의 이동은 모되 5초 안이었다) · prod `test_qa` 계정 실측(5절)
 - [x] **오너 결정(12-17 밤)**: 가이드에 앱 입구를 둔다 → 본문 CTA(아래 절)
+
+### 12-17 페이지 이동 지연 3·4단계 — 중복 렌더 · 워터폴 · 본문 스트리밍 (12-17 — **`dev`**, DB 변경 없음)
+> 정본은 `docs/perf/navigation-latency.md` 4.2(무엇을·왜) · 5절(실측). 코드만 바뀐다 — DB·환경변수 없음. **`main` 병합·운영 배포는 오너 판단**.
+- [x] **3단계 중복 렌더**: 액션의 `revalidatePath('/', 'layout')`(전역 무효화 — 프리패치 캐시까지 버린다)을 `refresh()`로(`call-rpc`·`games`·`matches`·`community`·`messages`·`profile`) · 액션 뒤 클라이언트 `router.refresh()` 19곳 제거 · **알림 한 건 읽기는 다시 그리지 않는다**(그 자리에 남는 전체 읽음만 `redraw`) · **쪽지는 안 읽은 것이 있을 때만**(`fetchConversation`의 `unread`) · **레이팅 캐시를 `after()`로** + 조회 실패가 `personal_ntrp`·`personal_step`을 null로 덮던 구멍 막음(`fetchGamesByPlayer`가 실패와 0건을 가른다)
+- [x] **4단계 워터폴**: 매칭 상세 5물결→3 · 통계 4→2 · 홈 4→3 · 매칭 목록 3→2 · 경기 수정 3→2 · **폼 기본값 경량화**(`fetchGameDefaults` — 전적 전체 대신 최근 코트·표면)
+- [x] **본문 스트리밍**: 홈(진입 카드 먼저 · `HomeGreeting`/`HomeBody`) · 커뮤니티(제목·말머리 탭 먼저 · `CommunityPostList`) · 내 정보(제목 먼저 · `ProfileSettingsBody`) — 내 정보의 `auth.getUser()`도 토큰(`getViewerAccount`)으로, 비밀번호·소셜 판정은 그대로
+- [x] 검증: `npm run check`(타입·린트·1029) · `npm run build` · dev 프리뷰 실측(문서 5절)
 
 ### 12-17 가이드에 앱 입구 — [앱 시작하기] (12-17 밤 — **`0ba1253` 릴리스로 나갔다**, DB 변경 없음)
 > 정적화(`(legal)`)로 가이드에서 `(main)` 헤더의 앱 메뉴·[회원가입]·[로그인]이 사라진 자리. 오너가 "가이드에 추가하고 배포까지"라고 지시했다.

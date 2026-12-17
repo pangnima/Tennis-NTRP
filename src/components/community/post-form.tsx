@@ -58,8 +58,8 @@ export function PostForm({ categories, matchOptions, initial, edit }: Props) {
             const result = edit ? await updatePostAction(edit.postId, input, edit.wasSecret) : await createPostAction(input)
             if (result.error) return setError(result.error)
             const id = edit?.postId ?? ('postId' in result ? result.postId : undefined)
+            // 액션이 지금 화면을 다시 그린다(`refresh()`) — 클라이언트의 한 번 더는 겹친다(12-17 3단계)
             router.push(id ? `/community/${id}` : '/community')
-            router.refresh()
         })
     }
 

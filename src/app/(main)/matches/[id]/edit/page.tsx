@@ -5,9 +5,8 @@ import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { MatchForm } from '@/components/matches/match-form'
 import type { MatchFormValues } from '@/components/matches/use-match-form'
-import { recentCourtNames } from '@/lib/games/defaults'
 import { formatAmountInput } from '@/lib/matches/fee'
-import { fetchUserGames } from '@/lib/queries/games'
+import { fetchGameDefaults } from '@/lib/queries/games'
 import { fetchMatchById, fetchMatchGames } from '@/lib/queries/matches'
 import { getViewer } from '@/lib/auth/viewer'
 
@@ -29,7 +28,8 @@ export default async function EditMatchPage({ params }: Props) {
     if (!match) redirect('/matches')
     if (match.hostId !== user.id || match.confirmedAt) redirect(`/matches/${id}`)
 
-    const [games, myGames] = await Promise.all([fetchMatchGames(id, false, user.id), fetchUserGames(user.id, user.id)])
+    // 폼의 코트 후보만 필요하다 — 전적 전체가 아니라 최근 코트명(12-17 4단계)
+    const [games, defaults] = await Promise.all([fetchMatchGames(id, false, user.id), fetchGameDefaults(user.id)])
     const initial: MatchFormValues = {
         title: match.title ?? '', matchType: match.matchType, playedAt: match.playedAt, playedTime: match.playedTime ?? '',
         duration: String(match.durationMinutes), surface: match.surface ?? '', courtName: match.courtName ?? '', courtNo: match.courtNo ?? '',
@@ -46,7 +46,7 @@ export default async function EditMatchPage({ params }: Props) {
             />
             <div className={FORM_PAGE_WIDE}>
                 <MatchForm
-                    viewerId={user.id} initial={initial} recentCourtNames={recentCourtNames(myGames)}
+                    viewerId={user.id} initial={initial} recentCourtNames={defaults.recentCourtNames}
                     edit={{ matchId: id, typeLocked: games.length > 0, wasPrivate: !match.isListed }}
                 />
             </div>

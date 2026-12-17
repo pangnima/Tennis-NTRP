@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
 import { useNavigate } from '@/components/common/navigation-feedback'
 import { Bell } from 'lucide-react'
 import type { Notification } from '@/types'
@@ -16,11 +15,10 @@ type Props = { inbox: NotificationInbox }
 
 /**
  * 헤더 종 아이콘(Week 71) — "일어난 일"의 창구. 숫자 뱃지("내가 할 일")는 두지 않는다.
- * 읽음은 낙관적으로 먼저 그리고 서버 액션 뒤 `router.refresh()`로 레이아웃 props를 다시 받는다 — 새 props가
- * 오면 로컬 상태를 비운다(서버가 정본).
+ * 읽음은 낙관적으로 먼저 그린다 — 새 props(서버 정본)가 오면 로컬 상태를 비운다.
+ * **전체 읽음만** 액션이 지금 화면을 다시 그린다(`redraw`) — 한 건 읽고 떠나는 자리는 그리지 않는다(12-17 3단계).
  */
 export function NotificationBell({ inbox }: Props) {
-    const router = useRouter()
     const [, startTransition] = useTransition()
     const navigate = useNavigate()
     const [readIds, setReadIds] = useState<ReadonlySet<string>>(() => new Set())
@@ -49,8 +47,7 @@ export function NotificationBell({ inbox }: Props) {
     const readAll = () => {
         setAllRead(true)
         startTransition(async () => {
-            await markNotificationsReadAction()
-            router.refresh()
+            await markNotificationsReadAction(undefined, { redraw: true })
         })
     }
 

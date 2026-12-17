@@ -42,18 +42,31 @@ export async function fetchMessagePeer(peerId: string): Promise<(MessagePeer & {
 /**
  * 한 상대와의 쪽지 — 최근 `limit`통을 오래된 순으로 + 전체 수. 대화가 아직 없으면 빈 목록.
  * 운영자가 숨긴 쪽지는 RLS가 받는 쪽에서 뺀다(보낸 사람에게는 「숨김」으로 남는다).
+ *
+ * `unread` = 내가 마지막으로 읽은 뒤에 받은 쪽지가 있나(`conversation_reads`) — 있으면 화면이 `ThreadReadMarker`를 올린다.
+ * 12-17 3단계: 예 전에는 안 읽은 것이 없어도 대화를 열 때마다 읽음 액션이 돌았고, 그 액션이 전역 무효화 +
+ * 클라이언트 다시 그리기를 겹쳐 화면을 3번 그렸다.
  */
-export async function fetchConversation(viewerId: string, peerId: string, limit: number): Promise<{ messages: Message[]; total: number }> {
+export async function fetchConversation(viewerId: string, peerId: string, limit: number): Promise<{ messages: Message[]; total: number; unread: boolean }> {
     const supabase = await createClient()
     const [low, high] = viewerId < peerId ? [viewerId, peerId] : [peerId, viewerId]
     const { data: conversation } = await supabase
         .from('conversations').select('id').eq('user_low', low).eq('user_high', high).maybeSingle()
-    if (!conversation) return { messages: [], total: 0 }
-    const { data, count } = await supabase
-        .from('messages').select('id, sender_id, body, hidden_at, created_at', { count: 'exact' })
-        .eq('conversation_id', conversation.id).order('created_at', { ascending: false }).limit(limit)
-    const messages = (data ?? []).map((row): Message => ({
+    if (!conversation) return { messages: [], total: 0, unread: false }
+    const [{ data, count }, { data: readRow }] = await Promise.all([
+        supabase
+            .from('messages').select('id, sender_id, body, hidden_at, created_at', { count: 'exact' })
+            .eq('conversation_id', conversation.id).order('created_at', { ascending: false }).limit(limit),
+        supabase.from('conversation_reads').select('last_read_at')
+            .eq('conversation_id', conversation.id).eq('user_id', viewerId).maybeSingle(),
+    ])
+    const rows = data ?? []
+    const lastReadAt = readRow?.last_read_at ?? null
+    const unread = lastReadAt === null
+        ? rows.some((row) => row.sender_id !== viewerId)
+        : rows.some((row) => row.sender_id !== viewerId && row.created_at > lastReadAt)
+    const messages = rows.map((row): Message => ({
         id: row.id, body: row.body, mine: row.sender_id === viewerId, hidden: row.hidden_at != null, createdAt: row.created_at,
     }))
-    return { messages: messages.reverse(), total: count ?? messages.length }
+    return { messages: messages.reverse(), total: count ?? messages.length, unread }
 }

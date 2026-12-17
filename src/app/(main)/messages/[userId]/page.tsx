@@ -50,7 +50,7 @@ export default async function MessageThreadPage({ params, searchParams }: Props)
     const [{ userId: peerId }, query] = await Promise.all([params, searchParams])
     if (peerId === user.id) redirect(MESSAGES_PATH)
     const shown = Math.max(MESSAGES_PAGE, Math.min(Number(query.n) || MESSAGES_PAGE, 1000))
-    const [peer, me, blocked, { messages, total }, draft] = await Promise.all([
+    const [peer, me, blocked, { messages, total, unread }, draft] = await Promise.all([
         fetchMessagePeer(peerId), fetchUserById(user.id), fetchIsBlockedByMe(peerId),
         fetchConversation(user.id, peerId, shown), fetchMessageDraft(peerId, { postId: query.post, matchId: query.match }),
     ])
@@ -110,7 +110,8 @@ export default async function MessageThreadPage({ params, searchParams }: Props)
                 </div>
                 <ThreadScrollToEnd lastId={messages.at(-1)?.id ?? null} />
             </div>
-            {lastReceived && <ThreadReadMarker peerId={peer.id} latest={lastReceived.createdAt} />}
+            {/* 읽을 것이 있을 때만 — 없으면 액션도 다시 그리기도 돌지 않는다(12-17 3단계) */}
+            {unread && lastReceived && <ThreadReadMarker peerId={peer.id} latest={lastReceived.createdAt} />}
         </PageContainer>
     )
 }

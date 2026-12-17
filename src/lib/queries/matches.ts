@@ -183,10 +183,13 @@ export async function fetchMyLiveMatch(viewerId: string): Promise<TennisMatch | 
  */
 export async function fetchMatchList(viewerId: string, filter: 'all' | 'mine'): Promise<MatchListItem[]> {
     const supabase = await createClient()
-    const { data: mine } = await supabase.from('match_members').select('match_id').eq('user_id', viewerId)
+    // 내 참가·내 신청은 서로를 기다릴 이유가 없다 — 한 물결에(12-17 4단계)
+    const [{ data: mine }, { data: applied }] = await Promise.all([
+        supabase.from('match_members').select('match_id').eq('user_id', viewerId),
+        supabase.from('match_applications').select('match_id').eq('user_id', viewerId),
+    ])
     const myIds = new Set((mine ?? []).map((r) => r.match_id))
     if (filter === 'mine' && myIds.size === 0) return []
-    const { data: applied } = await supabase.from('match_applications').select('match_id').eq('user_id', viewerId)
     const appliedIds = new Set((applied ?? []).map((r) => r.match_id))
 
     const base = supabase.from('matches').select(MATCH_LIST_COLUMNS)

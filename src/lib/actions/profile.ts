@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { revalidatePath } from 'next/cache'
+import { refresh } from 'next/cache'
 import { resolveRacketBrand, normalizeRacketModel } from '@/lib/profile/signup-fields'
 import { parseYearMonth, toStartDateString } from '@/lib/format/year-month'
 import { checkIdentityFields, isNicknameConflict } from '@/lib/profile/identity-fields'
@@ -80,10 +80,8 @@ export async function updateProfileAction(
     if (isNicknameConflict(error)) return { error: NICKNAME_TAKEN_MESSAGE }
     if (error) return { error: error.message }
 
-    revalidatePath('/profile/settings')
-    revalidatePath(`/profile/${user.id}`)
-    // 헤더(이름·아바타)가 포함된 (main) 레이아웃 무효화 → 저장 후 즉시 반영
-    revalidatePath('/', 'layout')
+    // 셸(헤더 이름·아바타)과 지금 화면을 함께 다시 그린다 — `refresh()`는 레이아웃부터 요쳓 하나(12-17 3단계)
+    refresh()
     return { success: true }
 }
 
@@ -93,10 +91,8 @@ export async function toggleStatsHiddenAction(hidden: boolean): Promise<void> {
     if (!user) return
 
     await supabase.from('users').update({ stats_hidden: hidden }).eq('id', user.id)
-    revalidatePath(`/profile/${user.id}`)
-    revalidatePath('/profile/settings')
-    // 내 분석 화면(/profile/[userId])의 블러 모드 즉시 반영
-    revalidatePath('/profile', 'layout')
+    // 내 분석 화면(/profile/[userId])의 블러 모드 즉시 반영 — 지금 화면만(12-17 3단계)
+    refresh()
 }
 
 export async function updatePasswordAction(

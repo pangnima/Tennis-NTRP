@@ -12,8 +12,8 @@ import { cn } from '@/lib/utils'
 
 type Props = {
     matchId: string
-    /** 맞았을 때 — 상세 카드는 새로 그리고, 목록 팝업은 그 매칭으로 간다 */
-    onJoined: () => void
+    /** 맞았을 때 할 일 — 목록 팝업은 그 매칭으로 간다. 없으면 액션의 `refresh()`가 상세를 다시 그린다(12-17 3단계) */
+    onJoined?: () => void
     /** 팝업 — 입력칸을 한 줄로 두고 아래에 [입장][취소](FormActions). 없으면 상세 카드처럼 입력칸 옆 [입장] */
     onCancel?: () => void
 }
@@ -31,7 +31,7 @@ export function MatchPasswordForm({ matchId, onJoined, onCancel }: Props) {
         startTransition(async () => {
             const result = await joinMatchByPasswordAction(matchId, value)
             if (result.error) return setError(result.error)
-            onJoined()
+            onJoined?.()
         })
     }
 

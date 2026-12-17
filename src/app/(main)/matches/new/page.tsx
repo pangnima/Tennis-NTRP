@@ -5,10 +5,9 @@ import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { MatchForm } from '@/components/matches/match-form'
 import type { MatchFormValues } from '@/components/matches/use-match-form'
-import { recentCourtNames, recordDefaults } from '@/lib/games/defaults'
 import { defaultCapacity } from '@/lib/matches/fee'
 import { DEFAULT_DURATION_MINUTES, nextMatchStart } from '@/lib/matches/when'
-import { fetchUserGames } from '@/lib/queries/games'
+import { fetchGameDefaults } from '@/lib/queries/games'
 import { getViewer } from '@/lib/auth/viewer'
 
 export const metadata = { title: '매칭 만들기' }
@@ -17,13 +16,13 @@ export default async function NewMatchPage() {
     const user = await getViewer()
     if (!user) redirect('/login')
 
-    const games = await fetchUserGames(user.id, user.id)
-    const d = recordDefaults(games)
+    // 폼의 기본값만 필요하다 — 전적 전체가 아니라 최근 코트·표면 한 번(12-17 4단계)
+    const defaults = await fetchGameDefaults(user.id)
     // 기본 일시는 다음 정각 — 직접 기록의 기본값(오늘 현재 시)을 쓰면 만들자마자 이미 시작한 매칭이 된다
     const start = nextMatchStart()
     const initial: MatchFormValues = {
         title: '', matchType: 'men_doubles', playedAt: start.playedAt, playedTime: start.playedTime, duration: String(DEFAULT_DURATION_MINUTES),
-        surface: d.surface, courtName: d.courtName, courtNo: '', courtFee: '', capacity: String(defaultCapacity('men_doubles')), notes: '', access: 'public', password: '', invitees: [],
+        surface: defaults.surface, courtName: defaults.courtName, courtNo: '', courtFee: '', capacity: String(defaultCapacity('men_doubles')), notes: '', access: 'public', password: '', invitees: [],
     }
     return (
         <PageContainer>
@@ -33,7 +32,7 @@ export default async function NewMatchPage() {
                 description="일정과 장소를 정하고 사람을 부릅니다. 스코어는 매칭 안에서 게임마다 기록합니다"
             />
             <div className={FORM_PAGE_WIDE}>
-                <MatchForm viewerId={user.id} initial={initial} recentCourtNames={recentCourtNames(games)} />
+                <MatchForm viewerId={user.id} initial={initial} recentCourtNames={defaults.recentCourtNames} />
             </div>
         </PageContainer>
     )

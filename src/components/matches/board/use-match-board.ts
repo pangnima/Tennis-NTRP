@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useMemo, useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
 
 import { saveMatchBoardAction } from '@/lib/actions/matches'
 import {
@@ -24,7 +23,6 @@ const without = (set: ReadonlySet<string>, key: string) => new Set([...set].filt
  */
 export function useMatchBoard(input: Input) {
     const { matchId, matchType } = input
-    const router = useRouter()
     const size = seatCount(matchType)
     const [seen, setSeen] = useState(input.games)
     const [state, setState] = useState<BoardState>(() => {
@@ -76,7 +74,6 @@ export function useMatchBoard(input: Input) {
             if (result.error) return setRowError(row.key, result.error)
             setState((prev) => applySaved(prev, [row.key], result.rows))
             setEditing((prev) => without(prev, row.key))
-            router.refresh()
         })
     }
 
@@ -93,7 +90,6 @@ export function useMatchBoard(input: Input) {
             setState((prev) => applySaved(prev, keys, result.rows, diff.deletes))
             setEditing(new Set())
             setRowErrors({})
-            router.refresh()
         })
     }
 
@@ -103,7 +99,6 @@ export function useMatchBoard(input: Input) {
         const result = await saveMatchBoardAction(matchId, { upserts: [], deletes: [row.id] })
         if (result.error) return result.error
         setState((prev) => ({ loaded: prev.loaded.filter((r) => r.id !== row.id), rows: prev.rows.filter((r) => r.key !== row.key) }))
-        router.refresh()
         return null
     }
 

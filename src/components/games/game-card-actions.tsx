@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { Lock } from 'lucide-react'
 
 import { ActionButton } from '@/components/common/action-button'
@@ -31,11 +30,9 @@ const WIDE = '@4xl:col-span-3 @4xl:justify-self-end'
  * 자격은 서버가 계산해 넘긴다(`canEditGame`·`canLockGame` — DB 가드의 거울).
  */
 export function GameCardActions({ gameId, matchId, locked, canEdit, canLock, role }: Props) {
-    const router = useRouter()
-
     async function run(action: () => Promise<{ error: string | null }>): Promise<string | null> {
+        // 액션이 지금 화면을 다시 그린다(`refresh()`) — 여기서 한 번 더 그리지 않는다(12-17 3단계)
         const result = await action()
-        if (!result.error) router.refresh()
         return result.error
     }
 

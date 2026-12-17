@@ -59,7 +59,13 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
 
     const { userId } = await params
     const { notice } = await searchParams
-    const found = await fetchUserById(userId)
+    // ① 회원 행 · 전적 번들 · 내가 건 차단을 한꺼번에(12-17 4단계 — 예전에는 행 → 번들 → 차단이 차례로 이어졌다).
+    //    통계 비공개·탈퇴는 번들이 스스로 빈 배열을 준다(`get_user_games`의 판정) — 먼저 받아 두어도 새는 값은 없다.
+    const [found, bundle, blocked] = await Promise.all([
+        fetchUserById(userId),
+        fetchAnalyticsBundle(userId, authUser.id),
+        fetchIsBlockedByMe(userId),
+    ])
     if (!found) notFound()
     // 화면의 이름(12-15 밤) — 남은 「닉네임(김*수)」, 나는 「닉네임(홍길동)」. 실명은 머리·통계 카드로 가지 않는다
     const target = { ...found, name: memberLabel({ name: found.name, nickname: found.nickname, deleted: !!found.deletedAt }, { self: found.id === authUser.id }) }
@@ -68,7 +74,7 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
     // 남의 프로필의 [쪽지]·[차단] — 내가 한 차단만 안다(상대가 나를 차단했는지는 보내 봐야 안다)
     const peerActions = isSelf || target.deletedAt
         ? undefined
-        : <ProfilePeerActions userId={target.id} name={target.nickname || target.name} blocked={await fetchIsBlockedByMe(target.id)} messageOpen={target.messageOpen} />
+        : <ProfilePeerActions userId={target.id} name={target.nickname || target.name} blocked={blocked} messageOpen={target.messageOpen} />
 
     // 탈퇴한 회원의 URL — 익명화된 행이라 통계도 메타도 없다. 헤더만 배지와 함께 그린다
     if (target.deletedAt) {
@@ -96,7 +102,6 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
         )
     }
 
-    const bundle = await fetchAnalyticsBundle(userId, authUser.id)
     const form = aggregateRecentForm(bundle)
     const snapshot = replayPersonalRatings(bundle.personalMatches, target.ntrp ?? null, (id) => bundle.userMap.get(id)?.ntrp)
     const personalRating = snapshot.matchesPlayed > 0

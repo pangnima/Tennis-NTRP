@@ -106,8 +106,8 @@ for i in 1 2 3; do curl -s -o /dev/null -D - https://ntrp.me/home -w 'ttfb=%{tim
 | 0 | 기준선 고정(이 문서) | 12-17 |
 | 1 | **인증 왕복 제거** — 미들웨어 `getUser()` → `getClaims()`(ES256 서명을 캐시된 공개키로 로컬 검증 = 네트워크 0회), 요청 단위 뷰어 `getViewer`(`src/lib/auth/viewer.ts`) · `createClient`도 요청당 하나(`cache()`). 페이지·레이아웃 22곳이 `getViewer`. **쓰기(서버 액션)는 `getUser()` 그대로** — 오너 결정 12-17 | 12-17 dev |
 | 2 | **누르는 즉시 반응** — 앱의 링크를 `Link`(`src/components/common/app-link.tsx`) 하나로: Next `useLinkStatus`로 「가는 중」을 올리면 맨 위 진행 막대(120ms 뒤) · 하단 탭·사이드바·서랍의 강조가 먼저 옮겨 가고 · **가는 중인 링크를 다시 누르면 무시**(`src/components/common/navigation-feedback.tsx`). 프로그램 이동(알림 · 이름 메뉴 · 비밀번호 뒤 · 폼 취소)은 `useNavigate()` | 12-17 dev |
-| 3 | 중복 렌더 제거 — `revalidatePath('/', 'layout')` → `refresh()` · 액션 뒤 `router.refresh()` 걷기 · 알림 읽음을 라우터 밖으로 · 안 읽은 쪽지가 있을 때만 읽음 표시 · 레이팅 재계산을 `after()`로(조회 실패 때 null을 쓰는 구멍도) | 다음 |
-| 4 | 워터폴 평탄화 — 매칭 목록 병렬 · 매칭 상세 깊이 8→3 · 통계 6→3 · 홈 5→3 + 스트리밍 · 게임 수정 병렬 | 다음 |
+| 3 | 중복 렌더 제거 — `revalidatePath('/', 'layout')` → `refresh()` · 액션 뒤 `router.refresh()` 걷기 · 알림 읽음을 라우터 밖으로 · 안 읽은 쪽지가 있을 때만 읽음 표시 · 레이팅 재계산을 `after()`로(조회 실패 때 null을 쓰는 구멍도) | 12-17 **dev** |
+| 4 | 워터폴 평탄화 — 매칭 목록 병렬 · 매칭 상세 5물결→3 · 통계 4물결→2 · 홈 4물결→3 + 본문 스트리밍 · 게임 수정 병렬 (+ 폼 기본값 경량화) | 12-17 **dev** |
 | 5 | 인프라(1~4 뒤 측정을 보고) — proxy.ts(Node) 이전 시도 · 깨우기 핑 · Fluid compute 확인 · 빈 fetch 핸들러 제거. 유료(Pro)는 측정값을 들고 오너에게 다시 묻는다 | 측정 뒤 |
 | 6 | 검증 · 문서 · 지킴이 | 단계마다 |
 | 2-가 | **멈춘 이동의 탈출구**(12-17 2차) — 가는 중이 5초 그대로면 잠금을 풀고 `window.location.assign`(전체 문서 이동). 아래 4.1 | 12-17 **운영**(`0ba1253`) |
@@ -129,6 +129,34 @@ for i in 1 2 3; do curl -s -o /dev/null -D - https://ntrp.me/home -w 'ttfb=%{tim
 **게이트는 왜 스트리밍 뒤로 못 미루나**: 프로필 완성 게이트가 스트리밍이 시작된 뒤에 redirect하면 이미 보낸 셸을 되돌릴 수 없다(소셜 가입자에게 셸이 보였다가 통째로 바뀐다). `ntrp` 한 컬럼 조회는 계속 첫 렌더에 남긴다 — 대신 헤더 신원과 같은 행이라 왕복은 하나다.
 
 **가이드가 잃은 것과 되찾은 것**: `(main)` 헤더의 [회원가입]·[로그인]과 앱 메뉴(가이드에 있던 유일한 앱 쪽 입구)가 사라졌고, **12-17 밤 오너 결정으로 본문에 [앱 시작하기]를 두어 입구를 되찾았다**(`components/guide/guide-cta.tsx` — 첫머리 강조 카드 · 자주 묻는 질문 뒤 카드). 주소는 `/` 하나다: 정적 문서라 로그인 상태에 따라 달라지는 버튼은 이 틀에 둘 수 없으므로, 로그인한 사람은 미들웨어가 `/home`으로 보내고 처음 온 사람은 랜딩에서 가입·로그인을 고른다(로그인 상태로 눌러 `/home` 착지 확인). 뒤로가기는 보던 화면 그대로다.
+
+### 4.2 3차(12-17) — 중복 렌더 제거 · 워터폴 평탄화 · 본문 스트리밍
+
+세 가지를 함께 고쳤다: ① 한 번의 조작에 화면이 2~3번 그려지던 것(3단계) ② 페이지마다 조회가 줄지어 늘어서던 것(4단계) ③ 목록·카드가 도착할 때까지 첫 글자까지 막히던 것(본문 스트리밍). DB·환경변수 변경 없음 — 코드만 바뀐다.
+
+| | 무엇을 바꿨나 | 어디 | 왜 |
+|---|---|---|---|
+| ① | **다시 그리기는 `refresh()` 하나**. `revalidatePath('/', 'layout')`(전역 무효화)을 액션 전부에서 걷었다 | `src/lib/actions/call-rpc.ts` · `games.ts` · `matches.ts` · `community.ts` · `messages.ts` · `profile.ts` | `revalidatePath('/', 'layout')`은 응답 헤더로 `ActionDidRevalidateStaticAndDynamic`을 보내고, 클라이언트는 **프리패치 캐시를 통째로 버린다**(`invalidateEntirePrefetchCache`) — 보이는 링크가 전부 다시 받고, 액션이 부른 화면이 RefreshAll로 한 번 다시 그려졌다. `refresh()`는 `ActionDidRevalidateDynamicOnly`라 프리패치 캐시를 건드리지 않고 지금 화면만 다시 받는다. 다른 화면은 동적 경로라 옮겨 갈 때 늘 새로 받는다(`staleTimes.dynamic` = 0) |
+| ② | **액션 뒤 클라이언트 `router.refresh()` 걷기** — `useActionRun` · 폼·보드·정산·알림·쪽지에서 19곳 제거 | `src/components/matches/use-action-run.ts` · `match-form` · `post-form` · `board/use-match-board` · `settlement-start-button` · `notification-bell` · `thread-read-marker` 등 | 액션이 이미 다시 그리는데 클라이언트가 한 번 더 그려 같은 화면이 두 번 돌았다. 남긴 것은 **서버가 다시 그리지 않는 자리**뿐(없음 — 전부 액션이 `refresh()`를 부른다) |
+| ③ | **알림 읽음을 라우터 밖으로** — 한 건 읽고 떠나는 자리는 다시 그리지 않는다(`markNotificationsReadAction(ids)`), 그 자리에 남는 **전체 읽음만** `redraw`로 한 번 | `src/lib/actions/notifications.ts` · `components/notifications/` | 예전에는 목록에서 알림을 누르면 ① 읽음 액션이 `/me/notifications`를 무효화해 화면을 다시 그리고 ② `navigate()`가 목적지를 그려 **목적지가 2~3번** 그려졌다(12-16 04:49 로그). 종의 숫자는 이미 낙관적으로 줄고, 목적지로 옮겨 가면 레이아웃도 새로 받는다 |
+| ④ | **쪽지는 안 읽은 것이 있을 때만 읽음 처리** — `fetchConversation`이 `conversation_reads.last_read_at`과 견줘 `unread`를 함께 돌려주고, 화면은 그때만 `ThreadReadMarker`를 올린다 | `src/lib/queries/messages.ts` · `app/(main)/messages/[userId]/page.tsx` · `components/messages/thread-read-marker.tsx` | 예전에는 읽을 것이 없어도 대화를 열 때마다 `markConversationReadAction`(전역 무효화) + `router.refresh()`가 돌아 화면이 3번 그려졌다 |
+| ⑤ | **레이팅 캐시를 `after()`로** — 게임·매칭 액션은 저장 응답을 보낸 뒤 다시 계산한다. **조회 실패 때 null을 덮어쓰는 구멍도 막았다**: `fetchGamesByPlayer`가 실패와 0건을 가른다(`null`) | `src/lib/actions/games.ts` · `matches.ts` · `lib/games/recompute.ts` · `lib/queries/games.ts` | 참가자 수만큼 도는 조회·재생·UPDATE를 저장 응답이 기다렸다. 구멍: 조회가 실패하면 0게임으로 오해해 `personal_ntrp`·`personal_step`을 null로 덮어썼다(랭킹·참가자 표의 값이 사라진다) — 이제 실패면 아무것도 쓰지 않는다 |
+| ⑥ | **워터폴 평탄화** — 매칭 상세 5물결→3 · 통계 4→2 · 홈 4→3 · 매칭 목록 3→2 · 게임 수정 3→2 | 아래 표 | 서로를 기다릴 이유가 없는 조회를 `Promise.all`로 묶고, 매칭 확정 여부·참가자 판정처럼 **판정이 있어야 부를 수 있는 것**만 둘째 물결로 보냈다 |
+| ⑦ | **폼 기본값 경량화** — 매칭 만들기·매칭 수정·경기 수정이 전적 전체(`get_user_games` + 선수 이름 라벨) 대신 **최근 게임의 코트·표면만** 읽는다 | `src/lib/queries/games.ts` `fetchGameDefaults` | 세 화면이 앞 몇 줄만 쓰려고 전적 전체를 받고 버렸다 |
+| ⑧ | **본문 스트리밍** — 홈 · 커뮤니티 · 내 정보가 셸(제목·탭·진입 카드)을 먼저 보내고 내용은 `<Suspense>` 스켈레톤 뒤에서 채운다. 내 정보는 `auth.getUser()`(Auth 왕복 1회)를 토큰(`getViewerAccount`)으로 바꿨다 | `app/(main)/home/page.tsx` · `components/home/home-body.tsx` · `community/page.tsx` · `components/community/community-post-list.tsx` · `profile/settings/page.tsx` · `components/profile/profile-settings-body.tsx` · `lib/auth/viewer.ts` | 목록·카드가 도착할 때까지 첫 글자까지 막혔다. 내 정보의 판정(비밀번호 계정인가)은 토큰의 `app_metadata.providers`로 같은 정확도 — `hasPasswordIdentity`·`PASSWORD_PROVIDER` 그대로 |
+
+**순차 왕복(물결) 전후** — 한 물결 = 앞 물결의 응답이 있어야 시작할 수 있는 조회 묶음. 예전 값은 코드에서 센 값이고, 0단계 문서의 「깊이 8·6·5」는 함수 안쪽 단계까지 센 수라 이 표의 물결 수와 단위가 다르다.
+
+| 화면 | 예전 | 지금 | 어떻게 |
+|---|---|---|---|
+| 매칭 상세 `/matches/[id]` | 5 | **3** | ① 매칭·명단·비회원·게임·내 신청을 한꺼번에(게임은 확정 여부를 기다리지 않고 `locked`만 나중에 덧씌운다) ② 게임 이름표·호스트 행·신청 목록·초대 토큰·내 정산 계좌·댓글·정산 ③ 댓글의 이름표 |
+| 통계 `/profile/[userId]` | 4 | **2** | ① 회원 행·전적 RPC·내가 건 차단 ② 게임 이름표 + 상대·파트너 이름표(같은 물결) |
+| 홈 `/home` | 4 | **3** | 페이지는 조회를 안 기다린다(진입 카드 먼저). 본문 ① 프로필(셸과 같은 함수 — 요청당 한 번)·게임·내 매칭·최근 글·이 기기 알림 ② 게임 이름표·매칭 목록 ③ 최근 게임이 붙은 매칭 |
+| 매칭 목록 `/matches` | 3 | **2** | 내 참가·내 신청을 한꺼번에 → 목록 |
+| 경기 수정 `/games/[id]/edit` | 3 | **2** | 게임과 폼 기본값을 한꺼번에(전적 전체 대신 최근 코트만) |
+| 커뮤니티 `/community` · 내 정보 `/profile/settings` | 1~2 (첫 글자까지 막음) | **셸 0 → 본문 1** | 제목·탭·진입 카드가 먼저 나가고 본문만 물결 하나 |
+
+**하지 않은 것**: 인프라(5단계 — 미들웨어 리전·콜드 스타트) · 페이지 본문 전체의 정적화 · `Link`의 프리패치 방식 변경(동적 경로는 지금도 껍데기만 프리패치한다).
 
 ## 5. 측정 기록
 

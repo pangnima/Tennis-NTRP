@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { refresh } from 'next/cache'
 
 import { callRpc, LOGIN_REQUIRED } from '@/lib/actions/call-rpc'
 import type { ActionResult } from '@/lib/actions/result'
@@ -27,7 +27,8 @@ export async function createPostAction(input: PostInput): Promise<ActionResult &
         p_password: input.secret ? input.password : null,
     })
     if (error) return { error: gameErrorMessage(error.message, '글을 올리지 못했습니다.') }
-    revalidatePath('/', 'layout')
+    // 쓰고 나면 그 글로 간다 — 지금 화면만 다시 그린다(12-17 3단계)
+    refresh()
     return { error: null, postId: data }
 }
 
@@ -64,7 +65,7 @@ export async function unlockPostAction(postId: string, password: string): Promis
     const { data, error } = await supabase.rpc('unlock_post', { p_post_id: postId, p_password: password })
     if (error) return { error: gameErrorMessage(error.message, '글을 열지 못했습니다.') }
     if ((data as UnlockResult)?.status !== 'unlocked') return { error: '비밀번호가 맞지 않습니다.' }
-    revalidatePath('/', 'layout')
+    refresh()
     return { error: null }
 }
 

@@ -3,9 +3,8 @@ import { notFound, redirect } from 'next/navigation'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { GameEditForm } from '@/components/games/game-edit-form'
-import { recentCourtNames } from '@/lib/games/defaults'
 import { canEditGame } from '@/lib/games/permissions'
-import { fetchGameById, fetchUserGames } from '@/lib/queries/games'
+import { fetchGameById, fetchGameDefaults } from '@/lib/queries/games'
 import { getViewer } from '@/lib/auth/viewer'
 
 export const metadata = { title: '경기 수정' }
@@ -21,11 +20,10 @@ export default async function EditGamePage({ params }: Props) {
     if (!user) redirect('/login')
 
     const { id } = await params
-    const game = await fetchGameById(id, user.id)
+    // 게임과 폼의 코트 후보를 함께 받는다(12-17 4단계 — 예전에는 게임 뒤에 전적 전체를 한 번 더 읽었다)
+    const [game, defaults] = await Promise.all([fetchGameById(id, user.id), fetchGameDefaults(user.id)])
     if (!game) notFound()
     if (game.matchId) redirect(`/matches/${game.matchId}`)
-
-    const myGames = await fetchUserGames(user.id, user.id)
     if (!canEditGame(game, user.id)) redirect('/games')
 
     return (
@@ -36,7 +34,7 @@ export default async function EditGamePage({ params }: Props) {
                 description="고치면 다른 참가자에게 알림이 갑니다. 참가자를 바꾸려면 삭제하고 다시 기록해 주세요"
             />
             <div className="mx-auto w-full max-w-2xl">
-                <GameEditForm game={game} viewerId={user.id} recentCourtNames={recentCourtNames(myGames)} returnTo="/games" />
+                <GameEditForm game={game} viewerId={user.id} recentCourtNames={defaults.recentCourtNames} returnTo="/games" />
             </div>
         </PageContainer>
     )

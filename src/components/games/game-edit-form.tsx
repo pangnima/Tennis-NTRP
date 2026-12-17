@@ -58,7 +58,6 @@ export function GameEditForm({ game, viewerId, recentCourtNames, returnTo }: Pro
             })
             if (result.error) return setError(result.error)
             router.push(returnTo)
-            router.refresh()
         })
     }
 

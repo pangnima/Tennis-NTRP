@@ -1,5 +1,7 @@
 import 'server-only'
 
+import { cache } from 'react'
+
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/types/supabase'
 import type { User } from '@/types'
@@ -37,6 +39,18 @@ export function mapUserRow(row: UserRow): User {
         deletedAt: row.deleted_at ?? null,
     }
 }
+
+/**
+ * 셸(헤더 이름·사진·역할)과 홈이 함께 쓰는 내 프로필 한 행 — **요청당 한 번**(`cache()`).
+ * `ntrp`는 프로필 완성 게이트의 재료다(소셜 가입자는 이 값이 비어 있다).
+ * 12-17 4단계: 레이아웃이 먼저 부르는 이 한 행을 홈의 인사말·본문도 같은 함수로 받아 가므로 —
+ * 홈이 이름·NTRP를 받으려고 한 번 더 줄 서지 않는다(레이아웃과 같은 조회를 같이 기다릴 뿐이다).
+ */
+export const fetchViewerProfile = cache(async (userId: string) => {
+    const supabase = await createClient()
+    const { data } = await supabase.from('users').select('name, nickname, role, profile_image, ntrp').eq('id', userId).single()
+    return data
+})
 
 export async function fetchUserById(id: string): Promise<User | null> {
     const supabase = await createClient()

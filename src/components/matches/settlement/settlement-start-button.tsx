@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
@@ -33,7 +32,6 @@ type Props = {
  * 팝업의 저장 버튼은 누르는 동안 글자가 바뀐다 — 버튼의 뜻대로 「시작하는 중...」·「바꾸는 중...」(12-14, docs/design-system.md §8).
  */
 export function SettlementStartButton({ matchId, label, initialAmount, accountLine, restart = false }: Props) {
-    const router = useRouter()
     const initialText = initialAmount ? formatAmountInput(String(initialAmount)) : ''
     const [open, setOpen] = useState(false)
     const [value, setValue] = useState(initialText)
@@ -46,7 +44,6 @@ export function SettlementStartButton({ matchId, label, initialAmount, accountLi
             if (result.error) return setError(result.error)
             setOpen(false)
             notify.success(restart ? '정산 금액을 저장했습니다' : '정산을 시작했습니다')
-            router.refresh()
         })
     }
 

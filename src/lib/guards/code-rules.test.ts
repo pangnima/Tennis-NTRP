@@ -125,7 +125,6 @@ describe('화면을 그리는 곳의 로그인 확인은 getViewer 하나(CLAUDE
      * 쓰기의 권위 있는 확인이라 이 규칙 밖이다.
      */
     const ALLOW: Record<string, string> = {
-        'app/(main)/profile/settings/page.tsx': '내 정보의 「로그인 정보」가 이메일·연결된 로그인(identities)을 보인다 — JWT에 없는 값',
         'app/onboarding/profile/page.tsx': '가입 직후 한 번 — 소셜 provider를 Auth 서버의 최신 기록으로 읽는다',
     }
     const isScreen = (rel: string) => /(^|\/)(page|layout)\.tsx$/.test(rel) || rel.startsWith('components/') || rel.startsWith('lib/queries/')

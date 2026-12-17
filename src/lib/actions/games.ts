@@ -1,6 +1,7 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { refresh } from 'next/cache'
+import { after } from 'next/server'
 
 import { LOGIN_REQUIRED } from '@/lib/actions/call-rpc'
 import { gameErrorMessage } from '@/lib/games/errors'
@@ -11,9 +12,24 @@ import type { CourtSurface, GameSet } from '@/types'
 import type { ActionResult } from '@/lib/actions/result'
 
 
-/** 게임 쓰기는 홈·내 경기·통계·매칭 상세를 한꺼번에 바꾼다 — 경로를 세지 않고 (main) 전체를 무효화한다. */
-function revalidateAll(): void {
-    revalidatePath('/', 'layout')
+/**
+ * 게임 쓰기의 다시 그리기 — 지금 화면의 동적 데이터만(`refresh()`). 12-17 3단계(`docs/perf/navigation-latency.md`).
+ * 예전에는 `revalidatePath('/', 'layout')`으로 (main) 전체를 무효화했다 — 그 한 줄이 클라이언트의 프리패치 캐시를
+ * 통째로 버려 보이는 링크가 모두 다시 받고, 액션이 부른 화면과 클라이언트의 `router.refresh()`가 겹쳐 같은 화면을 2~3번 그렸다.
+ * 다른 화면(홈·통계·매칭 상세)은 동적 경로라 옮겨 갈 때 새로 받는다(`staleTimes.dynamic` = 0).
+ */
+function redraw(): void {
+    refresh()
+}
+
+/**
+ * 레이팅 캐시(`users.personal_ntrp`·`personal_step`) 다시 계산 — **응답을 보낸 뒤**(`after`)에 한다.
+ * 게임은 이미 저장됐고, 이 캐시는 랭킹과 다음 게임의 스냅샷이 읽는 값이라 사용자를 기다리게 할 이유가 없다
+ * (전에는 참가자 수만큼 조회·재생·UPDATE를 마칠 때까지 저장 응답이 늦었다). 실패해도 저장은 그대로다.
+ */
+function recomputeAfterResponse(memberIds: string[]): void {
+    if (memberIds.length === 0) return
+    after(() => recomputePersonalNtrpFor(memberIds))
 }
 
 function asIds(value: unknown): string[] {
@@ -54,8 +70,8 @@ export async function recordGameAction(input: RecordInput): Promise<ActionResult
     if (error) return { error: gameErrorMessage(error.message, '경기를 저장하지 못했습니다.') }
 
     const result = (data ?? {}) as { gameIds?: unknown; memberIds?: unknown }
-    await recomputePersonalNtrpFor(asIds(result.memberIds))
-    revalidateAll()
+    recomputeAfterResponse(asIds(result.memberIds))
+    redraw()
     return { error: null, gameIds: asIds(result.gameIds) }
 }
 
@@ -94,8 +110,8 @@ export async function updateGameAction(gameId: string, input: GameUpdateInput): 
     })
     if (error) return { error: gameErrorMessage(error.message, '경기를 수정하지 못했습니다.') }
 
-    await recomputePersonalNtrpFor(asIds(data))
-    revalidateAll()
+    recomputeAfterResponse(asIds(data))
+    redraw()
     return { error: null }
 }
 
@@ -107,8 +123,8 @@ export async function deleteGameAction(gameId: string): Promise<ActionResult> {
     const { data, error } = await supabase.rpc('delete_game', { p_game_id: gameId })
     if (error) return { error: gameErrorMessage(error.message, '경기를 삭제하지 못했습니다.') }
 
-    await recomputePersonalNtrpFor(asIds(data))
-    revalidateAll()
+    recomputeAfterResponse(asIds(data))
+    redraw()
     return { error: null }
 }
 
@@ -121,6 +137,6 @@ export async function lockGameAction(gameId: string): Promise<ActionResult> {
     const { error } = await supabase.rpc('set_game_locked', { p_game_id: gameId, p_locked: true })
     if (error) return { error: gameErrorMessage(error.message, '처리하지 못했습니다.') }
 
-    revalidateAll()
+    redraw()
     return { error: null }
 }

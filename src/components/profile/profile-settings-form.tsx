@@ -2,7 +2,6 @@
 
 import { notify } from '@/lib/feedback/notify'
 import { useEffect, useActionState, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { ActionButton } from '@/components/common/action-button'
 import { ProfileAvatarField } from '@/components/profile/profile-avatar-field'
 import { ProfileReadonlyFields } from '@/components/profile/profile-readonly-fields'
@@ -34,7 +33,6 @@ type Props = {
 }
 
 export function ProfileSettingsForm({ initialProfile, userId }: Props) {
-    const router = useRouter()
     const [state, formAction, isPending] = useActionState(updateProfileAction, null)
     // 사진이 한계를 넘어 거절된 동안(F-15) — 필드가 input을 비우고 사유를 말한다
     const [avatarError, setAvatarError] = useState(false)
@@ -42,12 +40,11 @@ export function ProfileSettingsForm({ initialProfile, userId }: Props) {
     const [nicknameTaken, setNicknameTaken] = useState(false)
     const [phoneInvalid, setPhoneInvalid] = useState(false)
 
-    // 저장 성공 시 서버 컴포넌트(레이아웃 헤더 포함) 재렌더 → 닉네임·아바타 즉시 반영
+    // 저장 성공의 재렌더는 액션이 한다(`refresh()` — 레이아웃 헤더 포함). 여기서는 알리기만(12-17 3단계)
     useEffect(() => {
         if (!state?.success) return
         notify.success('저장했습니다')
-        router.refresh()
-    }, [state, router])
+    }, [state])
 
     return (
         <form action={formAction} className={`${CARD_BASE} p-5 sm:p-6 space-y-5`}>

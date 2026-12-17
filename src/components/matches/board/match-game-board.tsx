@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
 
 import { DataList } from '@/components/common/data-list'
 import { FormActions } from '@/components/common/form-actions'
@@ -42,7 +41,6 @@ type Props = {
  * 내가 든 게임은 줄 배경과 이름으로 강조하고 제목 옆에 「내 게임 N」을 적는다.
  */
 export function MatchGameBoard({ matchId, matchType, durationMinutes, games, roster, readOnly = false, meKey, focusNext = false }: Props) {
-    const router = useRouter()
     const board = useMatchBoard({ matchId, matchType, games, roster })
     // 스크롤할 줄은 처음 한 번만 정한다 — 저장할 때마다 화면이 다음 줄로 움직이면 방금 적은 것을 확인할 수 없다
     const sectionRef = useRef<HTMLElement>(null)
@@ -61,7 +59,6 @@ export function MatchGameBoard({ matchId, matchType, durationMinutes, games, ros
     async function addGuest(guest: PoolPlayer): Promise<string | null> {
         const result = await addMatchGuestAction(matchId, { name: guest.name, ntrp: guest.ntrp ?? 0, gender: guest.gender, hand: guest.hand })
         if (result.error) return result.error
-        router.refresh()
         return null
     }
 

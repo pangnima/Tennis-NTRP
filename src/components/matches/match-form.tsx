@@ -49,8 +49,8 @@ export function MatchForm({ viewerId, initial, recentCourtNames, edit }: Props) 
             const result = edit ? await updateMatchAction(edit.matchId, toInput(), edit.wasPrivate) : await createMatchAction(toInput())
             const id = edit ? edit.matchId : 'matchId' in result ? result.matchId : undefined
             if (result.error || !id) return setError(result.error ?? '저장하지 못했습니다.')
+            // 액션이 지금 화면을 다시 그린다(`refresh()`) — 목적지는 동적 경로라 옮겨 갈 때 새로 받는다(12-17 3단계)
             router.push(`/matches/${id}`)
-            router.refresh()
         })
     }
 

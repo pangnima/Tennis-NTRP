@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
@@ -23,7 +22,6 @@ const EMPTY: PayoutAccount = { bank: '', accountNumber: '', holder: '' }
  * 칸은 controlled(서버 오류 뒤에도 남는다), 저장·삭제는 화면이 그대로라 토스트로 알린다.
  */
 export function PayoutAccountCard({ initial }: { initial: PayoutAccount | null }) {
-    const router = useRouter()
     const [values, setValues] = useState<PayoutAccount>(initial ?? EMPTY)
     const [error, setError] = useState<string | null>(null)
     const [pending, startTransition] = useTransition()
@@ -40,7 +38,6 @@ export function PayoutAccountCard({ initial }: { initial: PayoutAccount | null }
             setError(result.error)
             if (result.error) return
             notify.success('정산 계좌를 저장했습니다')
-            router.refresh()
         })
     }
 
@@ -50,7 +47,6 @@ export function PayoutAccountCard({ initial }: { initial: PayoutAccount | null }
         setValues(EMPTY)
         setError(null)
         notify.success('정산 계좌를 지웠습니다')
-        router.refresh()
         return null
     }
 

@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
 
 import { AppDialog } from '@/components/common/app-dialog'
 import { fieldMessageClass } from '@/components/common/field-class'
@@ -24,7 +23,6 @@ type Props = {
  * 여닫기를 밖에서 쥐는(controlled) 이유: 여는 손이 둘이다(넓은 화면의 버튼 · 좁은 화면의 「⋯ 관리」 메뉴).
  */
 export function MatchInviteDialog({ matchId, viewerId, memberIds, open, onOpenChange }: Props) {
-    const router = useRouter()
     const [picks, setPicks] = useState<MemberPick[]>([])
     const [error, setError] = useState<string | null>(null)
     const [isPending, startTransition] = useTransition()
@@ -41,7 +39,6 @@ export function MatchInviteDialog({ matchId, viewerId, memberIds, open, onOpenCh
             if (result.error) return setError(result.error)
             setPicks([])
             onOpenChange(false)
-            router.refresh()
         })
     }
 

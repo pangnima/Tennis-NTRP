@@ -109,7 +109,6 @@ export function useGameForm(d: GameFormDefaults) {
             const result = await recordGameAction(input)
             if (result.error) return setError(result.error)
             router.push(d.returnTo)
-            router.refresh()
         })
     }
 

@@ -37,41 +37,49 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ c?: stri
  * 참가자는 회원 + **명단의 비회원**(0108) — 인원·정원·1인당 금액이 둘을 함께 센다.
  * 화면은 셋이다: 참가자 · 게임 보드 · 댓글. **정산(0121)은 참가자 표에 녹아 있다**(12-10 — 제목의 진행 상황, 줄의 「정산」 칸,
  * 제목 오른쪽 [계좌 복사]) — 참가 회원에게만, 호스트가 시작해야 보인다. 맨 아래 「댓글」(0119)도 참가 회원에게만 — 최근 30개, `?c=`가 30씩 늘린다. 확정된 매칭에도 쓴다.
+ *
+ * **조회는 두 물결**(12-17 4단계 — `docs/perf/navigation-latency.md`): 예전에는 이 화면이 순차 왕복 다섯(문서 기준 깊이 8)이었다.
+ * ① `id`만 있으면 되는 다섯을 한꺼번에(매칭 · 명단 · 비회원 · 게임 · 내 신청) ② 참가자/호스트에게만 있는 것들(호스트 행 ·
+ * 신청 목록 · 초대 토큰 · 내 정산 계좌 · 댓글 · 정산). 게임은 확정 여부를 기다리지 않고 먼저 받아 `locked`만 뒤에 씌운다.
  */
 export default async function MatchDetailPage({ params, searchParams }: Props) {
     const user = await getViewer()
     if (!user) redirect('/login')
 
     const { id } = await params
-    const match = await fetchMatchById(id)
-    if (!match) return <MatchNotFound />
-
-    const isHost = match.hostId === user.id
-    const [members, guests, games, host, applicants, hasApplied] = await Promise.all([
+    // ① id만으로 되는 조회 — 게임은 확정 여부를 모른 채 먼저 받고(`matchConfirmed: false`) 아래에서 잠금만 덧씌운다
+    const [match, members, guests, rawGames, hasApplied] = await Promise.all([
+        fetchMatchById(id),
         fetchMatchMembers(id, user.id),
         fetchMatchGuests(id, user.id),
-        fetchMatchGames(id, !!match.confirmedAt, user.id),
-        fetchUserById(match.hostId),
-        isHost ? fetchMatchApplicants(id, user.id) : [],
+        fetchMatchGames(id, false, user.id),
         fetchHasApplied(id, user.id),
     ])
+    if (!match) return <MatchNotFound />
+    const confirmed = !!match.confirmedAt
+    const games = confirmed ? rawGames.map((g) => (g.locked ? g : { ...g, locked: true })) : rawGames
+    const isHost = match.hostId === user.id
     const isMember = members.some((m) => m.id === user.id)
-    // 호스트의 화면 이름(12-15 밤 — 「닉네임(김*수)」, 비참가자의 머리·비밀번호 관문에도 실명을 보내지 않는다)
-    const hostName = host ? memberLabel({ name: host.name, nickname: host.nickname, deleted: !!host.deletedAt }, { self: host.id === user.id }) : ''
-    const inviteToken = isHost ? await fetchInviteToken(id) : null
-    const shownComments = Math.min(Math.max(Number((await searchParams).c) || COMMENTS_PAGE, COMMENTS_PAGE), 3000)
+    const { c, notice } = await searchParams
+    const shownComments = Math.min(Math.max(Number(c) || COMMENTS_PAGE, COMMENTS_PAGE), 3000)
     // 초대 링크에서 비회원 자리를 내 계정으로 승계하고 돌아왔다(0130) — 명단에서 이름이 바뀐 이유를 한 줄로 알린다
-    const guestClaimed = (await searchParams).notice === GUEST_CLAIMED_NOTICE && isMember
-    const [commentList, settlementData, myAccount] = await Promise.all([
+    const guestClaimed = notice === GUEST_CLAIMED_NOTICE && isMember
+
+    // ② 참가자/호스트 판정이 있어야 부를 수 있는 것들 — 한꺼번에
+    const [host, applicants, inviteToken, myAccount, commentList, settlementData] = await Promise.all([
+        fetchUserById(match.hostId),
+        isHost ? fetchMatchApplicants(id, user.id) : [],
+        isHost ? fetchInviteToken(id) : null,
+        isHost ? fetchMyPayoutHint() : null,
         isMember ? fetchMatchComments(id, shownComments, user.id) : null,
         isMember ? fetchMatchSettlement(id) : null,
-        isHost ? fetchMyPayoutHint() : null,
     ])
+    // 호스트의 화면 이름(12-15 밤 — 「닉네임(김*수)」, 비참가자의 머리·비밀번호 관문에도 실명을 보내지 않는다)
+    const hostName = host ? memberLabel({ name: host.name, nickname: host.nickname, deleted: !!host.deletedAt }, { self: host.id === user.id }) : ''
     // 정산 한 벌(참가자 표가 읽는다) — 명단은 회원 + 비회원
     const settle = settlementData
         ? buildMemberSettlement({ data: settlementData, members, guests, hostId: match.hostId, courtFee: match.courtFee, viewerId: user.id, myAccount })
         : null
-    const confirmed = !!match.confirmedAt
     const locked = !match.isListed && !isMember
     // 보드의 선수 풀 = 명단(회원 + 비회원, 탈퇴한 회원 제외)
     const roster = rosterPool(members, guests)

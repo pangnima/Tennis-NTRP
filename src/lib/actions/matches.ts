@@ -1,8 +1,9 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { refresh } from 'next/cache'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { after } from 'next/server'
 
 import type { BoardDiff, SavedRef } from '@/lib/games/board'
 import { gameErrorMessage } from '@/lib/games/errors'
@@ -63,8 +64,19 @@ function validate(input: MatchInput, passwordOptional = false): string | null {
     return validateMatchPassword(input.password ?? '')
 }
 
-function revalidateAll(): void {
-    revalidatePath('/', 'layout')
+/**
+ * 매칭 쓰기의 다시 그리기 — 지금 화면만(`refresh()`, 12-17 3단계 — `docs/perf/navigation-latency.md`).
+ * 예전에는 `revalidatePath('/', 'layout')`으로 프리패치 캐시까지 통째로 버렸다(보이는 링크가 전부 다시 받고,
+ * 액션 뒤 클라이언트 `router.refresh()`와 겹쳐 같은 화면이 2~3번 그려졌다). 다른 화면은 동적 경로라 옮겨 갈 때 새로 받는다.
+ */
+function redraw(): void {
+    refresh()
+}
+
+/** 레이팅 캐시 다시 계산은 응답을 보낸 뒤 — 사용자를 기다리게 하지 않는다(`after`, 12-17 3단계) */
+function recomputeAfterResponse(memberIds: string[] | undefined): void {
+    if (!memberIds || memberIds.length === 0) return
+    after(() => recomputePersonalNtrpFor(memberIds))
 }
 
 /** 매칭 만들기 — 일정과 장소를 정하고 사람을 부른다. 초대한 회원은 곧바로 참가자가 된다(수락 단계 없음). */
@@ -93,7 +105,7 @@ export async function createMatchAction(input: MatchInput): Promise<ActionResult
         p_password: input.isListed ? null : input.password ?? null,
     })
     if (error) return { error: gameErrorMessage(error.message, '매칭을 만들지 못했습니다.') }
-    revalidateAll()
+    redraw()
     return { error: null, matchId: data }
 }
 
@@ -137,7 +149,7 @@ export async function joinMatchByPasswordAction(matchId: string, password: strin
     const { data, error } = await supabase.rpc('join_match', { p_match_id: matchId, p_password: password })
     if (error) return { error: gameErrorMessage(error.message, '입장하지 못했습니다.') }
     if ((data as JoinResult)?.status === 'wrong_password') return { error: '비밀번호가 맞지 않습니다.' }
-    revalidateAll()
+    redraw()
     return { error: null }
 }
 
@@ -186,7 +198,7 @@ export async function joinMatchAsGuestAction(token: string, guest: GuestInput): 
     // 이 기기가 등록한 사람을 기억한다(0109) — 다시 열면 버튼 대신 「OO님으로 참가 중」, [참가 취소]의 열쇠
     const guestId = (data as { guestId?: string } | null)?.guestId
     if (guestId) await setInviteCookie(inviteGuestCookie(token), guestId)
-    revalidateAll()
+    redraw()
     return { error: null }
 }
 
@@ -203,7 +215,7 @@ export async function leaveMatchAsGuestAction(token: string): Promise<ActionResu
     const { error } = await supabase.rpc('leave_match_as_guest', { p_token: token, p_guest_id: guestId })
     if (error) return { error: gameErrorMessage(error.message, '취소하지 못했습니다.') }
     store.delete(inviteGuestCookie(token))
-    revalidateAll()
+    redraw()
     return { error: null }
 }
 
@@ -230,7 +242,7 @@ export async function claimInviteGuestAction(token: string, name: string): Promi
     const claim = await claimInvitedGuest(supabase, token, name.trim().slice(0, 20))
     if (claim?.status === 'claimed') {
         await forgetGuestClaim(token)
-        revalidateAll()
+        redraw()
         redirect(invitedMatchPath(claim.matchId, true))
     }
     if (claim?.status === 'already_member' && claim.matchId) redirect(invitedMatchPath(claim.matchId, false))
@@ -272,8 +284,8 @@ export async function saveMatchBoardAction(matchId: string, diff: BoardDiff): Pr
     if (error) return { error: gameErrorMessage(error.message, '저장하지 못했습니다.'), rows: [] }
     // rows = upsert 순서대로 저장된 게임의 {id, version} — 보드가 그 줄의 기준만 바꾼다(게임별 저장)
     const result = data as { memberIds?: string[]; rows?: SavedRef[] } | null
-    await recomputePersonalNtrpFor(result?.memberIds ?? [])
-    revalidateAll()
+    recomputeAfterResponse(result?.memberIds)
+    redraw()
     return { error: null, rows: result?.rows ?? [] }
 }
 
