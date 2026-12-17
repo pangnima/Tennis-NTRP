@@ -9,6 +9,19 @@ import { isProtectedPath } from '@/lib/auth/protected-paths'
 import { isSafeNext } from '@/lib/auth/safe-next'
 import { supabaseEnv } from '@/lib/supabase/env'
 
+/**
+ * 프록시가 Supabase에 보내는 요청의 표식 — `User-Agent: ntrp-proxy`(12-17 밤).
+ * 프록시가 Node가 된 뒤(5단계) 프록시도 페이지 함수도 UA `node`라 Supabase 로그(`edge_logs`)에서 둘을 가를 수 없었다
+ * (`X-Client-Info`는 `@supabase/ssr`가 덮어쓴다). 토큰 갱신·JWKS 조회 수를 재는 SQL이 이 값을 본다 — `docs/perf/navigation-latency.md` 3절.
+ */
+export const PROXY_USER_AGENT = 'ntrp-proxy'
+
+const proxyFetch: typeof fetch = (input, init) => {
+    const headers = new Headers(init?.headers)
+    headers.set('User-Agent', PROXY_USER_AGENT)
+    return fetch(input, { ...init, headers })
+}
+
 export async function updateSession(request: NextRequest) {
     // supabaseResponse를 초기화한 뒤 setAll 내부에서 재생성하는 이유:
     // @supabase/ssr이 갱신된 쿠키를 응답에 실을 수 있도록 NextResponse 인스턴스를 교체해야 함.
@@ -19,6 +32,7 @@ export async function updateSession(request: NextRequest) {
         url,
         anonKey,
         {
+            global: { fetch: proxyFetch },
             cookies: {
                 getAll() {
                     return request.cookies.getAll()

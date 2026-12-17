@@ -3,7 +3,7 @@
 import NextLink, { useLinkStatus } from 'next/link'
 import type { ComponentProps } from 'react'
 
-import { useReportPending } from '@/components/common/navigation-feedback'
+import { useArmNavigation, useReportPending } from '@/components/common/navigation-feedback'
 
 type LinkProps = ComponentProps<typeof NextLink>
 
@@ -12,12 +12,23 @@ type LinkProps = ComponentProps<typeof NextLink>
  * 눌린 링크가 Next의 `useLinkStatus`로 「가는 중」을 알리면 화면 맨 위 진행 막대가 켜지고 하단 탭·사이드바의 강조가 먼저 옮겨 가며,
  * 같은 링크를 다시 누르면 무시된다. 피드백 자리(`NavigationFeedbackProvider`) 밖(랜딩·인증 화면)에서는 아무것도 하지 않는다.
  * `next/link`를 직접 import하지 않는다(eslint `no-restricted-imports`).
+ *
+ * 멈춘 이동의 탈출구(5초) 시계는 **`onNavigate`에서** 건다(12-17 밤) — Next가 실제로 클라이언트 이동을 시작할 때만 부르므로,
+ * `onClick`에서 이동을 막은 링크(비공개 매칭 줄의 비밀번호 팝업 · 하단 탭 뿌리 다시 누름)에는 시계가 걸리지 않는다.
  */
-export function Link({ children, ...props }: LinkProps) {
+export function Link({ children, onNavigate, ...props }: LinkProps) {
+    const arm = useArmNavigation()
+    const href = hrefText(props.href)
+    const navigate: LinkProps['onNavigate'] = (event) => {
+        // 넘겨받은 onNavigate가 이동을 막으면 시계도 걸지 않는다 — 막았는지 알 수 있게 preventDefault를 감싸 넘긴다
+        let prevented = false
+        onNavigate?.({ preventDefault: () => { prevented = true; event.preventDefault() } })
+        if (!prevented) arm(href, props.replace === true)
+    }
     return (
-        <NextLink {...props}>
+        <NextLink {...props} onNavigate={navigate}>
             {children}
-            <PendingSignal href={hrefText(props.href)} />
+            <PendingSignal href={href} />
         </NextLink>
     )
 }

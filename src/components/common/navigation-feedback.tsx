@@ -3,7 +3,8 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react'
 
-import { samePageKey, useNavigationWatchdog } from '@/components/common/navigation-watchdog'
+import { samePageKeyAt } from '@/components/common/navigation-key'
+import { useNavigationWatchdog } from '@/components/common/navigation-watchdog'
 import { cn } from '@/lib/utils'
 
 /**
@@ -15,12 +16,21 @@ import { cn } from '@/lib/utils'
  * - 그동안: 화면 맨 위 얇은 진행 막대(`NavigationProgress`) · 하단 탭·사이드바·서랍 메뉴는 **누른 곳으로 강조가 먼저 옮겨 간다**(`useNavPath`).
  * - **가는 중인 링크를 다시 누르면 무시한다** — 같은 이동을 다시 시작하지 않게(창 단위 click 가로채기, React보다 먼저).
  * - **5초가 지나도 닿지 못하면 잠금을 풀고 문서째 다시 연다**(12-17 2차) — `navigation-watchdog.ts`가 pending과
- *   클릭 두 곳에 시계를 건다. 막대·잠금은 앱이 산 채로 도는 장치라, 라우터가 응답을 잃으면 영원히 「가는 중」이
+ *   「이동을 시작한 순간」(`Link`의 `onNavigate` · `useNavigate`) 두 곳에 시계를 건다. 막대·잠금은 앱이 산 채로 도는 장치라, 라우터가 응답을 잃으면 영원히 「가는 중」이
  *   되어 아무것도 누를 수 없었다(간헐적 2~18초 먹통). 브라우저의 문서 이동은 앱과 무관하게 늘 동작한다.
  */
-type NavigationFeedback = { pendingHref: string | null; report: (href: string, pending: boolean) => void }
+type NavigationFeedback = {
+    pendingHref: string | null
+    report: (href: string, pending: boolean) => void
+    /** 클라이언트 이동을 시작한 순간 — 탈출구 시계 ②를 건다(`Link`의 `onNavigate` · `useNavigate`) */
+    armNavigation: (href: string, replace: boolean) => void
+}
 
-const NavigationFeedbackContext = createContext<NavigationFeedback>({ pendingHref: null, report: () => {} })
+const NavigationFeedbackContext = createContext<NavigationFeedback>({ pendingHref: null, report: () => {}, armNavigation: () => {} })
+
+function samePageKey(href: string): string {
+    return samePageKeyAt(href, window.location.origin)
+}
 
 export function NavigationFeedbackProvider({ children }: { children: ReactNode }) {
     const [pendingHref, setPendingHref] = useState<string | null>(null)
@@ -40,7 +50,7 @@ export function NavigationFeedbackProvider({ children }: { children: ReactNode }
         setPendingHref(null)
     }, [])
 
-    useNavigationWatchdog(pendingHref, pendingRef, release)
+    const { armNavigation } = useNavigationWatchdog(pendingHref, pendingRef, release)
 
     // 가는 중인 링크를 다시 누르면 무시한다 — 같은 이동을 처음부터 다시 시작하지 않게(창 단위, React보다 먼저)
     useEffect(() => {
@@ -57,12 +67,17 @@ export function NavigationFeedbackProvider({ children }: { children: ReactNode }
         return () => window.removeEventListener('click', onClick, true)
     }, [])
 
-    const value = useMemo(() => ({ pendingHref, report }), [pendingHref, report])
+    const value = useMemo(() => ({ pendingHref, report, armNavigation }), [pendingHref, report, armNavigation])
     return <NavigationFeedbackContext.Provider value={value}>{children}</NavigationFeedbackContext.Provider>
 }
 
 export function useNavigationReport() {
     return useContext(NavigationFeedbackContext).report
+}
+
+/** 클라이언트 이동을 시작했다고 알린다 — 탈출구 시계 ②(`Link`의 `onNavigate`가 부른다) */
+export function useArmNavigation() {
+    return useContext(NavigationFeedbackContext).armNavigation
 }
 
 /** 메뉴 강조의 기준 경로 — 가는 중이면 그 화면의 경로(검색어 뺀 것), 아니면 지금 경로. 누르는 순간 강조가 옮겨 간다 */
@@ -88,13 +103,15 @@ export function useReportPending(href: string | null, pending: boolean) {
  */
 export function useNavigate() {
     const router = useRouter()
+    const arm = useArmNavigation()
     const [isPending, startTransition] = useTransition()
     const [target, setTarget] = useState<string | null>(null)
     useReportPending(target, isPending)
     return useCallback((href: string, options: { replace?: boolean } = {}) => {
         setTarget(href)
+        arm(href, options.replace === true)
         startTransition(() => (options.replace ? router.replace(href) : router.push(href)))
-    }, [router])
+    }, [router, arm])
 }
 
 /** 빠른 이동은 깜빡이지 않게 — 이만큼 지나도 가는 중이면 막대를 보인다 */

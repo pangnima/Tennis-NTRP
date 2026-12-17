@@ -6,8 +6,10 @@ import { readRepo, repoHas } from '@/lib/design/testing/repo-files'
  * 인프라 지킴이(5단계, 12-17) — `docs/perf/navigation-latency.md` 4.3의 결정이 조용히 되돌아가지 않게.
  *
  * 왜 필요한가: 셋 다 **고치기 쉬운 대신 되돌아가기 쉬운** 자리다. ① 빈 `fetch` 핸들러는 "설치 조건"이라는
- * 옛 이유로 다시 붙기 쉽다(지금은 설치를 막지 않으면서 요청마다 값을 치른다) ② `proxy.ts`를 `middleware.ts`로
- * 되돌리면 조용히 Edge(싱가포르)로 돌아가고 경고 한 줄만 남는다 ③ 깨우기 핑은 `/api/health`가 **동적**이어야
+ * 옛 이유로 다시 붙기 쉽다(지금은 설치를 막지 않으면서 요청마다 값을 치른다) ② `proxy.ts`(Next 16 규약)를 `middleware.ts`로
+ * 되돌리면 폐기 경고 한 줄만 남고 조용히 Edge로 돌아간다. ⚠ 프록시가 **어디서** 도는지는 코드가 정하지 못한다 — Vercel Routing
+ * Middleware는 함수 리전과 무관하게 요청 가까운 리전에서 돈다(운영 실측 sin1, 12-17 밤). 그래서 세션이 필요 없는 공개 정적
+ * 경로는 matcher에서 빼 그 왕복을 물지 않게 한다 ③ 깨우기 핑은 `/api/health`가 **동적**이어야
  * 뜻이 있는데, 정적 프리렌더가 되면 CDN이 응답해 함수가 안 깨어난다(그리고 조용하다).
  */
 
@@ -29,7 +31,7 @@ describe('서비스 워커 — 가로채지 않는다', () => {
     })
 })
 
-describe('프록시 — Node 런타임(서울 함수 리전)', () => {
+describe('프록시 — Next 16 규약 · 필요한 요청만', () => {
     it('src/proxy.ts가 proxy를 내보내고, middleware.ts는 없다', () => {
         expect(repoHas('src/proxy.ts')).toBe(true)
         expect(repoHas('src/middleware.ts')).toBe(false)
@@ -41,6 +43,17 @@ describe('프록시 — Node 런타임(서울 함수 리전)', () => {
         expect(proxy).toContain('_next/static')
         expect(proxy).toContain('sw\\\\.js$')
         expect(proxy).toContain('manifest\\\\.webmanifest$')
+    })
+
+    it('공개 정적 경로는 프록시 밖 — 가이드·약관·방침·검색 파일·API(12-17 밤, 싱가포르 왕복 0.1~0.25초를 물지 않게)', () => {
+        const matcher = readRepo('src/proxy.ts').match(/matcher: \[\s*'([^']+)'/)?.[1] ?? ''
+        const pattern = new RegExp(`^${matcher.replace(/\\\\/g, '\\')}$`)
+        for (const path of ['/guide', '/terms', '/privacy', '/robots.txt', '/sitemap.xml', '/opengraph-image', '/api/health', '/api/keepalive', '/api/push/dispatch']) {
+            expect(pattern.test(path), `${path}는 프록시 밖이어야 한다`).toBe(false)
+        }
+        for (const path of ['/', '/login', '/home', '/matches', '/matches/abc', '/community', '/guide-x', '/api/other']) {
+            expect(pattern.test(path), `${path}는 프록시를 지나야 한다(세션 갱신·리다이렉트)`).toBe(true)
+        }
     })
 
     it('프록시가 돈 리전을 응답 헤더로 알린다 — 리다이렉트는 x-vercel-id에 리전이 없다', () => {
