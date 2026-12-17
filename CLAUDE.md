@@ -32,6 +32,7 @@ src/
 │   ├── onboarding/profile/      소셜 가입자 프로필 완성 — (main) 밖(게이트가 그 레이아웃에 있어 안에 두면 루프)
 │   ├── (legal)/                 terms · privacy · **guide** — 로고와 본문뿐인 틀. **(main) 밖**이라 프로필 완성 게이트를 타지 않고, 쿠키를 읽지 않아 **정적 프리렌더·CDN 캐시**가 된다(가이드는 12-17에 여기로 — 콜드 2.44초를 물던 자리, `docs/perf/navigation-latency.md`). 주소는 `/terms`·`/privacy`·`/guide` 그대로
 │   ├── matches/join/[token]/    초대 링크 착지(route handler, **보호 라우트 아님**) — 로그인 회원은 참가시키고 매칭으로(**참가가 막히면 `/invite/<token>?join=blocked` 회원 보기** — 로그인·가입 직후의 착지도 같은 `joinByInvite`), 비로그인은 `/invite/<token>`으로
+│   ├── api/health/              깨우기 핑 — **DB 없이** 200(함수·프록시를 데워 둔다, `force-dynamic` · 5단계 인프라 12-17)
 │   ├── api/keepalive/           Vercel Cron(매일 1회) — prod 무활동 정지 방지
 │   ├── api/push/dispatch/       웹 푸시 발송 라우트 — DB 트리거가 `pg_net`으로 부른다(헤더 `x-push-secret`)
 │   ├── (main)/                  로그인 후 셸 + 프로필 완성 게이트
@@ -76,14 +77,14 @@ src/
 │   ├── analytics/ rating/       통계 집계·레이팅 엔진(순수) — 입력은 `PersonalMatch` 관점 모양
 │   ├── personal-matches/        analytics가 읽는 관점 타입의 도우미(winner·result-badge·ntrp)
 │   ├── design/                  **화면 토큰** — tokens.ts(TYPO·TYPO_SCALE·TEXT_TONES·CARD·`CARD_EMPHASIS` — 꼭 봐야 하는 카드의 강조 면: 초대 화면 유도 카드 · 홈 진행 중 카드)·도메인 스타일 맵(match-type-style·surface·outcome·member-badges·**event-visual**(사건 아이콘의 톤 넷))·강제 테스트(colors·typography) · feedback/notify.ts(토스트 하나)
-│   ├── guards/                  **규칙 지킴이 테스트**(12-17) — code-rules · docs-sync · db-rules(「규칙 지킴이」). 문서·SQL 읽기 도우미는 `design/testing/repo-files.ts`
+│   ├── guards/                  **규칙 지킴이 테스트**(12-17) — code-rules · docs-sync · db-rules · **infra-rules**(5단계 — 워커에 fetch 리스너 없음 · proxy.ts · icn1·Fluid · /api/health 동적)(「규칙 지킴이」). 문서·SQL 읽기 도우미는 `design/testing/repo-files.ts`
 │   ├── examples/                **기록 0건인 회원의 예시 조각** 재료 — sample-games.ts(오늘 기준 24게임) → sample-stats.ts(실제 집계 함수에 넣은 값, 테스트가 카드마다 비지 않음을 지킨다)
 │   ├── guide/                   content.ts = 안내 문구 단일 출처(`GUIDE_OVERVIEW` — 랜딩 「이렇게 씁니다」도 읽는다 · `GUIDE_FLOWS` · `guideFaq`) · fixtures.ts = 랜딩·가이드의 화면 조각 더미
 │   ├── community/ messages/     커뮤니티·쪽지의 순수 규칙(vitest) — categories.ts(말머리 · 탭 · 누가 고르나)·post.ts(글 입력 검증 · 길이)·report.ts(신고 사유 · 상태) / message.ts(쪽지 검증 · `messageHref` · 초안 문구) + server-only 도우미(form.ts · context.ts)
 │   ├── notifications/           labels.ts = 알림 19종 문구·링크 단일 출처(언제·누구에게는 `docs/notifications.md`) · visuals.ts = 알림의 그림(타입마다 아이콘 + 톤) · **push.ts**(웹 푸시 순수 규칙 — 대상 17종 `PUSH_TYPES` · 알림 한 건 단위 조건 `isPushNotification`(0137) · 푸시 한 벌 `buildPushMessage` · 기기 지원 판정 · 기기 쿠키) · push-browser.ts(브라우저 — 구독 만들기) · push-device.ts·push-send.ts·open-landing.ts(server-only — 기기 쿠키 · 발송 · 알림 열기)
 │   ├── supabase/                env · client · server · middleware · **admin(service_role, server-only)**
 │   └── photos.ts(사진 표 — 자리 이름 → 사진·alt, 스크림 실측 주석) · nav-items.ts(메뉴 단일 출처) · stats.ts(승률 winRateOf·승패 한 벌 WinLoss) · auth/(+ **viewer.ts** — 읽기의 로그인 확인 `getViewer`(getClaims, 요청당 한 번 · 12-17) · **protected-paths.ts** — 로그인해야 여는 경로 한 벌: 미들웨어 · robots) profile/ format/ legal/ image/ og/(공유 이미지 — 다크 토큰 미러·사진 로더) · brand/(로고 도형 상수 — 화면과 OG가 함께 읽는다) · pwa/(install-prompt.ts — 크롬의 `beforeinstallprompt`를 붙잡아 [앱 설치]가 쓴다 · **install.ts** — 설치 갈래 판정 `installMode`·아이폰 판별·아이폰 안내 순서(정본) · display.ts — standalone·손가락 판정)
-├── middleware.ts                세션 갱신 + 보호 라우트(POST는 통과 — 목록은 `lib/auth/protected-paths.ts`)
+├── proxy.ts                     세션 갱신 + 보호 라우트(POST는 통과 — 목록은 `lib/auth/protected-paths.ts`). Next 16 프록시 = 옛 미들웨어 · **Node 런타임이라 함수 리전(icn1)에서 돈다**(12-17 5단계)
 └── types/                       index.ts(도메인 타입) · supabase.generated.ts(DB 타입 **생성물** — 손대지 않는다) · supabase.ts(생성물 + RPC nullable 덮어쓰기 표 — 앱은 이것만 import)
 scripts/                         db-history.ts · backfill-personal-ntrp.ts · e2e-cleanup.sql · docs-to-html.mjs + docs-html.mjs(`docs/setup-and-release.md` → `.html` 사본, `npm run docs:html` — 렌더 함수는 지킴이도 쓴다) · **reset-dev.ts**(dev 전용 — 전부 비우고 테스트 계정 53개를 다시 만든다, dev가 아니면 멈춘다) · **seed-dev.sql**(dev 시드 — 견본 매칭 + 90일 치 기록, RPC로 넣는다)
 supabase/                        migrations/(00NN_slug) · history/(재현 정본)

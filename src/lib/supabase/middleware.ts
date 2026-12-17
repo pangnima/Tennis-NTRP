@@ -1,4 +1,4 @@
-// 핵심 목적: 매 요청마다 Supabase 세션 토큰을 자동 갱신한다.
+// 핵심 목적: 매 요청마다 Supabase 세션 토큰을 자동 갱신한다 — `src/proxy.ts`(Next 16의 프록시 = 옛 미들웨어, Node 런타임)가 부른다.
 // getClaims() 호출 자체가 토큰 갱신 트리거이므로 반드시 호출되어야 함(만료가 가까우면 갱신한 뒤 검증한다).
 // 인증 가드(리다이렉트) 도 이 함수에서 함께 처리.
 import { createServerClient } from '@supabase/ssr'
