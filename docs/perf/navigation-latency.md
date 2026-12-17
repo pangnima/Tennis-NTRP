@@ -123,7 +123,7 @@ for i in 1 2 3; do curl -s -o /dev/null -D - https://ntrp.me/home -w 'ttfb=%{tim
 | | 무엇을 바꿨나 | 어디 | 왜 |
 |---|---|---|---|
 | ① | 셸 스트리밍. 첫 렌더이 기다리는 것은 `getViewer`(네트워크 0)와 **프로필 한 행**(아바타·이름·완성 게이트)뿐. 알림 받은편지함 · 안 읽은 쪽지(`ShellHeader`)와 지금 치는 매칭(`ShellTabBar`)은 `<Suspense>` 안에서 도착하는 대로 채운다 | `src/app/(main)/layout.tsx` · `src/components/common/shell-header.tsx` · `src/components/common/shell-tab-bar.tsx` | 예전에는 레이아웃의 다섯 조회가 한 `Promise.all`에 묶여 첫 글자까지 막았다(콜드 1~3초 하얀 화면). 이제 **셸 + `loading.tsx` 스켈레톤**이 먼저 나가고 본문이 스트리밍된다 |
-| ② | 멈춘 이동의 탈출구. 가는 중이 `FALLBACK_MS`(5초) 동안 그대로면 pending 잠금을 먼저 풀고 `window.location.assign(href)`로 문서째 다시 연다 | `src/components/common/navigation-feedback.tsx` | 막대·잠금은 앱이 산 채로 도는 장치라, 라우터가 응답을 잃으면 영원히 「가는 중」이 되어 아무것도 누를 수 없었다(간헐적 2~18초 먹통). 브라우저의 문서 이동은 앱과 무관하게 늘 동작한다 |
+| ② | 멈춘 이동의 탈출구. `FALLBACK_MS`(5초) 동안 그대로면 pending 잠금을 먼저 풀고 `window.location.assign(href)`로 문서째 다시 연다. 시계는 **둘** — ① pending이 올라온 뒤(`useLinkStatus`·`useNavigate`) ② **누른 순간부터**(프리패치가 끝난 링크는 pending이 안 올라와 5~11초 이동에 막대도 잠금도 켜지지 않았다 — 프리뷰 실측) | `src/components/common/navigation-feedback.tsx` | 막대·잠금은 앱이 산 채로 도는 장치라, 라우터가 응답을 잃으면 영원히 「가는 중」이 되어 아무것도 누를 수 없었다(간헐적 2~18초 먹통). 브라우저의 문서 이동은 앱과 무관하게 늘 동작한다 |
 | ③ | `/guide`를 `(main)`에서 `(legal)`로. 주소 `/guide` 그대로, 틀은 약관·방침과 같은 로고 + 본문 | `src/app/(legal)/guide/page.tsx` · `src/app/(legal)/layout.tsx` | 비로그인도 읽는 정적 문서가 세션 쿠키를 읽는 레이아웃 아래 있어 매 요청 서버 렌더 + 콜드 2.44초를 물었다. 쿠키 없는 그룹이라 **정적 프리렌더 · CDN 캐시**가 된다(빌드 결과 `○ /guide`) |
 
 **게이트는 왜 스트리밍 뒤로 못 미루나**: 프로필 완성 게이트가 스트리밍이 시작된 뒤에 redirect하면 이미 보낸 셸을 되돌릴 수 없다(소셜 가입자에게 셸이 보였다가 통째로 바뀐다). `ntrp` 한 컬럼 조회는 계속 첫 렌더에 남긴다 — 대신 헤더 신원과 같은 행이라 왕복은 하나다.

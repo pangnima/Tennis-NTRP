@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react'
 
+import { samePageKey, useNavigationWatchdog } from '@/components/common/navigation-watchdog'
 import { cn } from '@/lib/utils'
 
 /**
@@ -13,23 +14,13 @@ import { cn } from '@/lib/utils'
  *   프로그램 이동(`router.push`)은 `useNavigate()`가 같은 자리로 올린다.
  * - 그동안: 화면 맨 위 얇은 진행 막대(`NavigationProgress`) · 하단 탭·사이드바·서랍 메뉴는 **누른 곳으로 강조가 먼저 옮겨 간다**(`useNavPath`).
  * - **가는 중인 링크를 다시 누르면 무시한다** — 같은 이동을 다시 시작하지 않게(창 단위 click 가로채기, React보다 먼저).
- * - **`FALLBACK_MS`(5초)가 지나도 가는 중이면 멈춘 것으로 본다**(12-17 2차) — 잠금을 풀고 그 주소를
- *   **전체 문서 이동**(`window.location.assign`)으로 다시 연다. 막대·잠금은 앱이 산 채로 도는 장치라,
- *   앱의 라우터가 응답을 잃으면 영원히 「가는 중」이 되어 아무것도 누를 수 없었다(간헐적 2~18초 먹통).
- *   브라우저가 문서를 새로 받는 길은 앱과 무관하게 늘 동작한다 — 느린 대신 멈추지 않는 쪽을 고른다.
+ * - **5초가 지나도 닿지 못하면 잠금을 풀고 문서째 다시 연다**(12-17 2차) — `navigation-watchdog.ts`가 pending과
+ *   클릭 두 곳에 시계를 건다. 막대·잠금은 앱이 산 채로 도는 장치라, 라우터가 응답을 잃으면 영원히 「가는 중」이
+ *   되어 아무것도 누를 수 없었다(간헐적 2~18초 먹통). 브라우저의 문서 이동은 앱과 무관하게 늘 동작한다.
  */
-/** 이만큼(5초) 가는 중이 그대로면 라우터가 응답을 잃은 것으로 보고 전체 문서 이동으로 넘긴다 */
-const FALLBACK_MS = 5000
-
 type NavigationFeedback = { pendingHref: string | null; report: (href: string, pending: boolean) => void }
 
 const NavigationFeedbackContext = createContext<NavigationFeedback>({ pendingHref: null, report: () => {} })
-
-/** 같은 출처의 주소를 「경로 + 검색어」 한 모양으로 — 링크의 href(상대·절대)와 누른 `<a>`의 href를 견준다 */
-function samePageKey(href: string): string {
-    const url = new URL(href, window.location.origin)
-    return url.origin === window.location.origin ? `${url.pathname}${url.search}` : url.href
-}
 
 export function NavigationFeedbackProvider({ children }: { children: ReactNode }) {
     const [pendingHref, setPendingHref] = useState<string | null>(null)
@@ -43,24 +34,15 @@ export function NavigationFeedbackProvider({ children }: { children: ReactNode }
         setPendingHref(next)
     }, [])
 
-    /**
-     * 멈춘 이동의 탈출구(12-17 2차). pending이 올라간 뒤 `FALLBACK_MS` 동안 그대로면(도착도, 다른 곳으로의 이동도
-     * 없었으면) 잠금을 먼저 내리고 그 주소를 문서째 다시 연다. `pendingHref`는 같은 출처면 「경로 + 검색어」라
-     * 그대로 `location.assign`에 쓸 수 있다(다른 출처 링크는 절대 주소 — Next `Link`가 다루지 않아 오지 않는다).
-     * 이동이 도착해 pending이 내려가면 정리 함수가 타이머를 지운다 — 정상 이동은 이 길을 타지 않는다.
-     */
-    useEffect(() => {
-        if (!pendingHref) return
-        const stuck = pendingHref
-        const timer = window.setTimeout(() => {
-            if (pendingRef.current !== stuck) return
-            pendingRef.current = null
-            setPendingHref(null)
-            window.location.assign(stuck)
-        }, FALLBACK_MS)
-        return () => window.clearTimeout(timer)
-    }, [pendingHref])
+    // 탈출구가 잠금을 내릴 때 ref와 state를 함께 비운다
+    const release = useCallback(() => {
+        pendingRef.current = null
+        setPendingHref(null)
+    }, [])
 
+    useNavigationWatchdog(pendingHref, pendingRef, release)
+
+    // 가는 중인 링크를 다시 누르면 무시한다 — 같은 이동을 처음부터 다시 시작하지 않게(창 단위, React보다 먼저)
     useEffect(() => {
         const onClick = (event: MouseEvent) => {
             const pending = pendingRef.current
