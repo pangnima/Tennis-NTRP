@@ -217,6 +217,7 @@
 - [x] **지킴이**(`src/lib/guards/infra-rules.test.ts` 8건) — 빈 fetch 핸들러·`middleware.ts`·정적 health·icn1·Fluid가 조용히 되돌아가지 않게
 - [x] 검증: `npm run check`(1037건) · `npm run build`(`○ /guide`·`ƒ /api/health`, 프록시 폐기 경고 없음) · Vercel 프리뷰에서 `aaaa` 로그인(서버 액션 POST)·`/matches`·`/home`·`/community`·`/admin` 404·`/guide` CDN `HIT`·`/` → `/home`
 - [ ] **오너 결정 ①: 무료 깨우기 핑을 붙일지** — Hobby는 Vercel Cron이 하루 1회뿐. GitHub Actions 5분은 **`main` 병합 뒤에만** 도므로 병합 전에 정한다(정한 뒤 붙일 워크플로 문안은 문서 4.3에)
+- [ ] ⚠ **운영의 프록시는 `sin1`(싱가포르)에서 돈다**(12-17 밤 2차 릴리스 뒤 실측 — 프리뷰는 icn1, 같은 배포의 `/api/health`는 icn1). 나빠지지는 않았다(옛 Edge도 싱가포르). Vercel 대시보드에서 운영 프로젝트의 함수 리전·프록시 배포를 확인한다
 - [ ] 릴리스 뒤 prod 로그 전후 비교(문서 3절 ②·⑥) — 목표: 미들웨어 `auth/v1/user`의 출발지가 SIN이 아닌 ICN · 2~3초 콜드 감소. 그 값을 들고 **오너 결정 ②: 유료(Pro) 전환 여부**(미리 데우기·바이트코드 캐시는 유료)
 
 ### 12-17 페이지 이동 지연 3·4단계 — 중복 렌더 · 워터폴 · 본문 스트리밍 (12-17 — **`dev`**, DB 변경 없음)
