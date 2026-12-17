@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { useActionState, useState, type ReactNode } from 'react'
 
 import { AuthDivider } from '@/components/auth/auth-divider'

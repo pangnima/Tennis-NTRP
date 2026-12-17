@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { redirect } from 'next/navigation'
 import { CalendarPlus, PlusCircle } from 'lucide-react'
 
@@ -31,7 +31,7 @@ import { fetchUserById } from '@/lib/queries/users'
 import { readPushDevice } from '@/lib/notifications/push-device'
 import { replayPersonalRatings } from '@/lib/rating/personal-rating'
 import { withHonorific } from '@/lib/profile/nickname'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/auth/viewer'
 import { cn } from '@/lib/utils'
 import { formatNtrp } from '@/lib/rating/display'
 
@@ -47,8 +47,7 @@ export const metadata = { title: NAV_LABEL.home }
  * 기록이 0건이면 숫자 셋과 최근 경기 자리에 **예시 조각**(`HomeExample`)을, 10게임 전까지는 숫자 아래 다음 목표 한 줄을 그린다.
  */
 export default async function HomePage() {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getViewer()
     if (!user) redirect('/login')
 
     const [me, games, myMatches, recentPosts, pushDevice] = await Promise.all([

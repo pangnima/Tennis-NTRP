@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { useEffect, useRef } from 'react'
 
 import { TEXT_LINK } from '@/lib/design/tokens'

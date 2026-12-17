@@ -119,6 +119,29 @@ describe('지킴이 규칙을 주석으로 끄지 않는다(CLAUDE.md 「절대 
     })
 })
 
+describe('화면을 그리는 곳의 로그인 확인은 getViewer 하나(CLAUDE.md 「데이터 흐름」 · 오너 결정 12-17)', () => {
+    /**
+     * 예외 — 화면인데 Auth 서버의 사용자 기록이 꼭 필요한 곳(JWT에 없는 값). 서버 액션(`lib/actions`)·라우트 핸들러(`route.ts`)는
+     * 쓰기의 권위 있는 확인이라 이 규칙 밖이다.
+     */
+    const ALLOW: Record<string, string> = {
+        'app/(main)/profile/settings/page.tsx': '내 정보의 「로그인 정보」가 이메일·연결된 로그인(identities)을 보인다 — JWT에 없는 값',
+        'app/onboarding/profile/page.tsx': '가입 직후 한 번 — 소셜 provider를 Auth 서버의 최신 기록으로 읽는다',
+    }
+    const isScreen = (rel: string) => /(^|\/)(page|layout)\.tsx$/.test(rel) || rel.startsWith('components/') || rel.startsWith('lib/queries/')
+
+    it('page·layout·컴포넌트·쿼리에서 auth.getUser()를 부르지 않는다 — 화면 하나에 Auth 서버 왕복이 쌓인다(lib/auth/viewer.ts)', () => {
+        const hits = SOURCE_FILES.filter((f) => isScreen(f.rel) && !ALLOW[f.rel]).flatMap((f) =>
+            lines(f.text).flatMap((line, i) => (!isCommentLine(line) && /auth\.getUser\(/.test(line) ? [`${f.rel}:${i + 1}`] : [])))
+        expect(hits, 'getViewer()(lib/auth/viewer.ts)를 쓴다').toEqual([])
+    })
+
+    it('예외 표의 파일이 아직 getUser를 쓴다(필요 없어진 예외를 남기지 않는다)', () => {
+        const byRel = new Map(SOURCE_FILES.map((f) => [f.rel, f.text]))
+        expect(Object.keys(ALLOW).filter((rel) => !/auth\.getUser\(/.test(byRel.get(rel) ?? ''))).toEqual([])
+    })
+})
+
 describe('그 밖의 한 곳 규칙', () => {
     it("`next` 검사는 isSafeNext 하나 — startsWith('/')를 손으로 적지 않는다(CLAUDE.md 「next」)", () => {
         expect(lineHits(/startsWith\(['"]\/['"]\)/, { skip: ['lib/auth/safe-next.ts'], comments: false })).toEqual([])

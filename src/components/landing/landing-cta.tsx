@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { ArrowUpRight } from 'lucide-react'
 
 import { actionButtonClass } from '@/components/common/action-button-class'

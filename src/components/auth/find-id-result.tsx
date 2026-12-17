@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { AdminContactLink } from '@/components/auth/admin-contact-link'
 import { FindIdMailButton } from '@/components/auth/find-id-mail-button'
 import { BrowserSocialLoginButtons } from '@/components/auth/browser-social-login-buttons'

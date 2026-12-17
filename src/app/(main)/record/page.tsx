@@ -11,7 +11,7 @@ import { NAV_LABEL } from '@/lib/nav-items'
 import { fetchUserGames } from '@/lib/queries/games'
 import { fetchMyLiveMatch } from '@/lib/queries/matches'
 import { fetchUserById } from '@/lib/queries/users'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/auth/viewer'
 
 export const metadata = { title: NAV_LABEL.record }
 
@@ -29,8 +29,7 @@ export default async function RecordPage({ searchParams }: Props) {
     const { match: matchId, mode } = await searchParams
     if (matchId) redirect(`/matches/${encodeURIComponent(matchId)}`)
 
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getViewer()
     if (!user) redirect('/login')
 
     const auto = parseRecordMode(mode) === 'auto'

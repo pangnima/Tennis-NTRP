@@ -20,7 +20,7 @@ import { fetchIsBlockedByMe } from '@/lib/queries/blocks'
 import { fetchUserById } from '@/lib/queries/users'
 import { replayPersonalRatings } from '@/lib/rating/personal-rating'
 import { combineWinLoss, EMPTY_WIN_LOSS } from '@/lib/stats'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/auth/viewer'
 import type { MatchType } from '@/types'
 
 export const metadata = { title: NAV_LABEL.stats }
@@ -54,8 +54,7 @@ function deriveSummary(stats: QuadStats): ProfileSummary {
  * 재료는 그 사람이 뛴 게임 전부(get_user_games → toPersonalMatches)이고, 통계 비공개·탈퇴는 RPC가 빈 배열을 준다.
  */
 export default async function MemberProfilePage({ params, searchParams }: Props) {
-    const supabase = await createClient()
-    const { data: { user: authUser } } = await supabase.auth.getUser()
+    const authUser = await getViewer()
     if (!authUser) redirect('/login')
 
     const { userId } = await params

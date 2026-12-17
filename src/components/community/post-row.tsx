@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { Lock } from 'lucide-react'
 
 import { CHIP_ATTENTION, CHIP_NEUTRAL, chipClass } from '@/components/common/chip-class'

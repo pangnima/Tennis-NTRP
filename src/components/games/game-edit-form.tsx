@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { useNavigate } from '@/components/common/navigation-feedback'
 
 import { FormActions } from '@/components/common/form-actions'
 import { FormSectionCard } from '@/components/common/form-section-card'
@@ -30,6 +31,7 @@ const nameAt = (game: Game, team: 1 | 2, slot: 1 | 2, viewerId: string) => {
  */
 export function GameEditForm({ game, viewerId, recentCourtNames, returnTo }: Props) {
     const router = useRouter()
+    const navigate = useNavigate()
     const [isPending, startTransition] = useTransition()
     const [error, setError] = useState<string | null>(null)
     const seat = viewSeat(game, viewerId)
@@ -89,7 +91,7 @@ export function GameEditForm({ game, viewerId, recentCourtNames, returnTo }: Pro
                 <NotesSection notes={notes} onNotesChange={setNotes} />
             </FormSectionCard>
             {error && <p role="alert" className="text-body2 text-destructive">{error}</p>}
-            <FormActions submitLabel="수정 완료" onCancel={() => router.push(returnTo)} isPending={isPending} />
+            <FormActions submitLabel="수정 완료" onCancel={() => navigate(returnTo)} isPending={isPending} />
         </form>
     )
 }

@@ -15,7 +15,7 @@ import { guestLinkPath } from '@/lib/matches/guest-link'
 import { claimDeadlineText, INVITE_JOIN_BLOCKED, inviteBlockedReason, inviteClaimOpen, inviteJoinBlocked } from '@/lib/matches/invite'
 import { displayMatchTitle } from '@/lib/matches/title'
 import { fetchInvitedMatch } from '@/lib/queries/invite'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/auth/viewer'
 
 type Props = { params: Promise<{ token: string }>; searchParams: Promise<{ join?: string }> }
 
@@ -43,8 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function InvitePage({ params, searchParams }: Props) {
     const { token } = await params
     const { join } = await searchParams
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getViewer()
 
     const view = await fetchInvitedMatch(token)
     // 없는 토큰·닫힌 링크 — 로그인한 사람에게도 같은 화면을 보여 준다(예전에는 매칭 목록의 한 줄로 떨어졌다)

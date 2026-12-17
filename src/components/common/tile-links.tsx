@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { ArrowRight } from 'lucide-react'
 
 import { TYPO } from '@/lib/design/tokens'

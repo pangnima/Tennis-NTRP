@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 
 import { TEXT_LINK, TYPO } from '@/lib/design/tokens'
 import { messageHref } from '@/lib/messages/message'

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 
 import { formatTally } from '@/lib/design/outcome'
 import { CARD_HOVER, TYPO } from '@/lib/design/tokens'

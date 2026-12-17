@@ -9,7 +9,7 @@ import { recentCourtNames } from '@/lib/games/defaults'
 import { formatAmountInput } from '@/lib/matches/fee'
 import { fetchUserGames } from '@/lib/queries/games'
 import { fetchMatchById, fetchMatchGames } from '@/lib/queries/matches'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/auth/viewer'
 
 export const metadata = { title: '매칭 수정' }
 
@@ -21,8 +21,7 @@ type Props = { params: Promise<{ id: string }> }
  * 일시·표면·코트를 바꾸면 매칭 안 게임의 값도 따라간다(DB `update_match`).
  */
 export default async function EditMatchPage({ params }: Props) {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getViewer()
     if (!user) redirect('/login')
 
     const { id } = await params

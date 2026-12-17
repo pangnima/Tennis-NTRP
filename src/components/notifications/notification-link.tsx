@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import type { Notification } from '@/types'
 import { NotificationRow } from '@/components/notifications/notification-row'
 import { markNotificationsReadAction } from '@/lib/actions/notifications'

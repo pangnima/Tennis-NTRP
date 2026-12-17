@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { ChevronRight } from 'lucide-react'
 
 import { CARD_BASE, FORM_TWO_COL, TEXT_LINK, TYPO } from '@/lib/design/tokens'

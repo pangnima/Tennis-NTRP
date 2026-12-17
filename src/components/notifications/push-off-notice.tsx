@@ -1,7 +1,7 @@
 'use client'
 
 import { BellRing } from 'lucide-react'
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { useEffect, useState } from 'react'
 
 import { Notice } from '@/components/common/notice'

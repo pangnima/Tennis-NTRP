@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { TriangleAlert } from 'lucide-react'
 
 import { EnumSelect } from '@/components/common/enum-select'

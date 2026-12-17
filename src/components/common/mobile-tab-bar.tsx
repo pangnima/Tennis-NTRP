@@ -1,9 +1,10 @@
 'use client'
 
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { usePathname } from 'next/navigation'
 
 import { PRESS_HEIGHT } from '@/components/common/action-button-class'
+import { useNavPath } from '@/components/common/navigation-feedback'
 import { RecordTabButton, type LiveMatchSummary } from '@/components/common/record-tab'
 import { buildTabItems, isNavItemActive, isNavItemRoot, type NavItem } from '@/lib/nav-items'
 import { cn } from '@/lib/utils'
@@ -23,6 +24,8 @@ import { cn } from '@/lib/utils'
  */
 export function MobileTabBar({ userId, liveMatch }: { userId: string; liveMatch: LiveMatchSummary | null }) {
     const pathname = usePathname()
+    // 강조는 누르는 순간 옮겨 간다(가는 중인 화면 기준, 12-17) — 스크롤만 올릴지는 지금 선 자리(pathname)로 정한다
+    const navPath = useNavPath()
     return (
         <nav
             aria-label="주 메뉴"
@@ -33,7 +36,7 @@ export function MobileTabBar({ userId, liveMatch }: { userId: string; liveMatch:
                     return <RecordTabButton key="record" label={item.tabLabel ?? item.label} liveMatch={liveMatch} />
                 }
                 const Icon = item.icon
-                const active = isNavItemActive(item, pathname)
+                const active = isNavItemActive(item, navPath)
                 return (
                     <Link
                         key={item.href}

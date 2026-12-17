@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { Notice } from '@/components/common/notice'
 import { PASSWORD_POLICY_MESSAGE } from '@/lib/auth/password-policy'
 import { UNDERLINE_LINK } from '@/lib/design/tokens'

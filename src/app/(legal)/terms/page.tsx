@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { LegalPage } from '@/components/legal/legal-page'
 import { TYPO, UNDERLINE_LINK } from '@/lib/design/tokens'
 import { TERMS_SECTIONS } from '@/lib/legal/terms'

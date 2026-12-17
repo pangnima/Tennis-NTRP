@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 
 import { CARD_BASE, CARD_HOVER, TYPO } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'

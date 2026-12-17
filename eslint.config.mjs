@@ -13,6 +13,7 @@ const SCREEN_IMPORTS = [
   { name: '@/components/ui/button', message: '버튼은 ActionButton을 씁니다(ui/button의 text-sm이 타이포 단계를 우회한다).' },
   { name: '@/components/ui/badge', message: '칩 모양은 chipClass 하나입니다.' },
   { name: 'sonner', message: '토스트는 lib/feedback/notify로만 띄웁니다.' },
+  { name: 'next/link', importNames: ['default'], message: '링크는 @/components/common/app-link의 Link를 씁니다 — 누르는 즉시 진행 막대·탭 강조, 같은 링크 연타 무시(docs/design-system.md §8 「이동 중」).' },
 ];
 // service_role 클라이언트 — 쓰는 곳은 셋뿐이다(CLAUDE.md 「Supabase」): 레이팅 캐시 · 로그인 전 조회 · 웹 푸시 발송
 const ADMIN_IMPORT = { name: '@/lib/supabase/admin', message: 'service_role은 recompute.ts · server-lookup.ts · push-send.ts에서만 씁니다(CLAUDE.md 「Supabase」). 회원 세션으로 RPC를 부르세요.' };
@@ -42,7 +43,7 @@ const eslintConfig = defineConfig([
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/components/ui/**', 'src/lib/feedback/notify.ts', 'src/components/common/toaster.tsx'],
+    ignores: ['src/components/ui/**', 'src/lib/feedback/notify.ts', 'src/components/common/toaster.tsx', 'src/components/common/app-link.tsx'],
     rules: {
       'no-restricted-imports': ['error', { paths: [...SCREEN_IMPORTS, ADMIN_IMPORT] }],
     },

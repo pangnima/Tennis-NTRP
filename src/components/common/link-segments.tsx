@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 
 import { PRESS_HEIGHT, TOUCH_Y } from '@/components/common/action-button-class'
 import { cn } from '@/lib/utils'

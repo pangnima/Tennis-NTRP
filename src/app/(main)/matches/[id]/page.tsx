@@ -24,7 +24,7 @@ import {
 } from '@/lib/queries/matches'
 import { fetchMatchSettlement, fetchMyPayoutHint } from '@/lib/queries/settlement'
 import { fetchUserById } from '@/lib/queries/users'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/auth/viewer'
 
 export const metadata = { title: '매칭' }
 
@@ -39,8 +39,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ c?: stri
  * 제목 오른쪽 [계좌 복사]) — 참가 회원에게만, 호스트가 시작해야 보인다. 맨 아래 「댓글」(0119)도 참가 회원에게만 — 최근 30개, `?c=`가 30씩 늘린다. 확정된 매칭에도 쓴다.
  */
 export default async function MatchDetailPage({ params, searchParams }: Props) {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getViewer()
     if (!user) redirect('/login')
 
     const { id } = await params

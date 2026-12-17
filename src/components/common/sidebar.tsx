@@ -1,12 +1,12 @@
 'use client'
 
 import { PanelLeft } from 'lucide-react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { Link } from '@/components/common/app-link'
 
 import { ActionButton } from '@/components/common/action-button'
 import { BrandSymbol, BrandWordmark } from '@/components/common/brand-logo'
 import { NavCreateLink } from '@/components/common/nav-create-link'
+import { useNavPath } from '@/components/common/navigation-feedback'
 import { useSidebar } from '@/components/common/sidebar-context'
 import { SidebarNavRow } from '@/components/common/sidebar-nav-row'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
@@ -21,7 +21,7 @@ type SidebarProps = { userId?: string | null }
  * 맨 위에 버튼 둘(노란 「게임 기록하기」 · 테두리 「매칭 만들기」), 그 아래는 1뎁스 목록, 구분선 아래 사용 가이드.
  */
 export function Sidebar({ userId }: SidebarProps) {
-    const pathname = usePathname()
+    const pathname = useNavPath()
     const { collapsed, overlay, close } = useSidebar()
     const items = userId ? buildSideItems(userId) : []
     const divider = 'border-border-subtle'

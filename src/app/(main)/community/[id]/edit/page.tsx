@@ -8,7 +8,7 @@ import { fetchPostMatchOptions } from '@/lib/community/form'
 import type { PostInput } from '@/lib/community/post'
 import { fetchPost } from '@/lib/queries/community'
 import { fetchUserById } from '@/lib/queries/users'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/auth/viewer'
 
 export const metadata = { title: '글 수정' }
 
@@ -18,8 +18,7 @@ type Props = { params: Promise<{ id: string }> }
 
 /** 글 고치기 — 글쓴이만(숨긴 글은 못 고친다). 아니면 그 글로 돌려보낸다 */
 export default async function EditPostPage({ params }: Props) {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getViewer()
     if (!user) redirect('/login')
 
     const { id } = await params

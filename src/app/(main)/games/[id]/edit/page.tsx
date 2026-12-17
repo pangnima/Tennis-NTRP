@@ -6,7 +6,7 @@ import { GameEditForm } from '@/components/games/game-edit-form'
 import { recentCourtNames } from '@/lib/games/defaults'
 import { canEditGame } from '@/lib/games/permissions'
 import { fetchGameById, fetchUserGames } from '@/lib/queries/games'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/auth/viewer'
 
 export const metadata = { title: '경기 수정' }
 
@@ -17,8 +17,7 @@ type Props = { params: Promise<{ id: string }> }
  * 매칭 게임은 매칭 화면의 게임 보드에서 그 자리의 [수정]으로 고친다(같은 UI) — 이 주소로 오면 매칭으로 보낸다.
  */
 export default async function EditGamePage({ params }: Props) {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getViewer()
     if (!user) redirect('/login')
 
     const { id } = await params

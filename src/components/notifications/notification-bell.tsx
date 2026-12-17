@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { useNavigate } from '@/components/common/navigation-feedback'
 import { Bell } from 'lucide-react'
 import type { Notification } from '@/types'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -21,6 +22,7 @@ type Props = { inbox: NotificationInbox }
 export function NotificationBell({ inbox }: Props) {
     const router = useRouter()
     const [, startTransition] = useTransition()
+    const navigate = useNavigate()
     const [readIds, setReadIds] = useState<ReadonlySet<string>>(() => new Set())
     const [allRead, setAllRead] = useState(false)
     // 새 props(서버 정본)가 오면 낙관적 상태를 렌더 중에 비운다 — effect로 하면 한 프레임 낡은 값이 보인다
@@ -41,7 +43,7 @@ export function NotificationBell({ inbox }: Props) {
                 await markNotificationsReadAction([n.id])
             })
         }
-        router.push(notificationHref(n))
+        navigate(notificationHref(n))
     }
 
     const readAll = () => {

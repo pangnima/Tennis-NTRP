@@ -7,7 +7,7 @@ import { ThreadRow } from '@/components/messages/thread-row'
 import { LIST_CARD } from '@/lib/design/tokens'
 import { NAV_LABEL } from '@/lib/nav-items'
 import { fetchMessageThreads } from '@/lib/queries/messages'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/auth/viewer'
 
 export const metadata = { title: NAV_LABEL.messages }
 
@@ -15,8 +15,7 @@ const WIDTH = 'mx-auto w-full max-w-3xl'
 
 /** 쪽지함 — 상대별 한 줄, 최근 대화부터. 새 쪽지는 프로필·글·매칭의 [쪽지]에서 시작한다(여기에는 「새 쪽지」 버튼이 없다) */
 export default async function MessagesPage() {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getViewer()
     if (!user) redirect('/login')
 
     const threads = await fetchMessageThreads()

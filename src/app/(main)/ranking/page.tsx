@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { redirect } from 'next/navigation'
 
 import { DataList, ROW_BOX, ROW_GRID, ROW_PAD } from '@/components/common/data-list'
@@ -16,6 +16,7 @@ import { fetchUserGames } from '@/lib/queries/games'
 import { fetchUserById } from '@/lib/queries/users'
 import { cachedRung } from '@/lib/rating/tier'
 import { winRateOf } from '@/lib/stats'
+import { getViewer } from '@/lib/auth/viewer'
 import { createClient } from '@/lib/supabase/server'
 import { memberLabel } from '@/lib/profile/mask-name'
 import { MemberLabelText } from '@/components/common/member-label-text'
@@ -66,7 +67,7 @@ async function myRankingNote(userId: string, kind: 'all' | 'singles' | 'doubles'
  */
 export default async function RankingPage({ searchParams }: Props) {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getViewer()
     if (!user) redirect('/login')
 
     const { kind: raw } = await searchParams

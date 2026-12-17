@@ -1,13 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { Link } from '@/components/common/app-link'
 import { LogOut, Menu, X } from 'lucide-react'
 
 import { PRESS_HEIGHT } from '@/components/common/action-button-class'
 import { BrandLogo } from '@/components/common/brand-logo'
 import { LogoutButton } from '@/components/common/logout-button'
+import { useNavPath } from '@/components/common/navigation-feedback'
 import { NavCreateLink } from '@/components/common/nav-create-link'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
@@ -28,7 +28,7 @@ const IDLE = 'text-muted-foreground hover:bg-muted hover:text-foreground'
  */
 export function MobileNav({ userId = null }: MobileNavProps) {
     const [open, setOpen] = useState(false)
-    const pathname = usePathname()
+    const pathname = useNavPath()
     const items: NavItem[] = [...(userId ? buildSideItems(userId) : []), guideNavItem]
 
     return (

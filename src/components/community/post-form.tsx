@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { useNavigate } from '@/components/common/navigation-feedback'
 
 import { Field } from '@/components/common/field'
 import { fieldClass, fieldMessageClass } from '@/components/common/field-class'
@@ -37,6 +38,7 @@ type Props = {
  */
 export function PostForm({ categories, matchOptions, initial, edit }: Props) {
     const router = useRouter()
+    const navigate = useNavigate()
     const [values, setValues] = useState<PostInput>(initial)
     const [error, setError] = useState<string | null>(null)
     const [isPending, startTransition] = useTransition()
@@ -93,7 +95,7 @@ export function PostForm({ categories, matchOptions, initial, edit }: Props) {
             <FormError>{error}</FormError>
             <FormActions
                 submitLabel={edit ? '저장' : '올리기'} pendingLabel={edit ? '저장하는 중...' : '올리는 중...'}
-                onCancel={() => router.push(back)} isPending={isPending}
+                onCancel={() => navigate(back)} isPending={isPending}
             />
         </form>
     )

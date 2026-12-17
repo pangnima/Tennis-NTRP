@@ -18,7 +18,7 @@ import { MESSAGES_PATH, NAV_LABEL } from '@/lib/nav-items'
 import { fetchIsBlockedByMe } from '@/lib/queries/blocks'
 import { fetchConversation, fetchMessagePeer } from '@/lib/queries/messages'
 import { fetchUserById } from '@/lib/queries/users'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/auth/viewer'
 import { cn } from '@/lib/utils'
 
 export const metadata = { title: NAV_LABEL.messages }
@@ -44,8 +44,7 @@ function closedReason(peer: { deleted: boolean; messageOpen: boolean }, blocked:
  * (`ThreadScrollToEnd` — 최신 쪽지가 보이는 자리). 넓은 화면은 예전처럼 입력 칸이 대화 끝에 있다가, 길면 함께 흐른다.
  */
 export default async function MessageThreadPage({ params, searchParams }: Props) {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getViewer()
     if (!user) redirect('/login')
 
     const [{ userId: peerId }, query] = await Promise.all([params, searchParams])

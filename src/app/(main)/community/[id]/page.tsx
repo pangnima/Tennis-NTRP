@@ -19,7 +19,7 @@ import { NAV_LABEL } from '@/lib/nav-items'
 import { fetchPost, fetchPostComments } from '@/lib/queries/community'
 import { fetchMatchListItem } from '@/lib/queries/matches'
 import { fetchUserById } from '@/lib/queries/users'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/auth/viewer'
 import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = { title: NAV_LABEL.community }
@@ -33,8 +33,7 @@ const ARTICLE_WIDTH = 'mx-auto w-full max-w-3xl space-y-6'
  * 없는 글 · 숨긴 글 · 차단으로 안 보이는 글은 가르지 않고 「없는 글입니다」 하나다. 잠긴 비밀글은 머리까지만 보이고 비밀번호 칸이 선다.
  */
 export default async function PostPage({ params, searchParams }: Props) {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getViewer()
     if (!user) redirect('/login')
 
     const [{ id }, { c }] = await Promise.all([params, searchParams])

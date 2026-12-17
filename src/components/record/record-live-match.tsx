@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 
 import { ActionButton } from '@/components/common/action-button'
 import { PageContainer } from '@/components/common/page-container'

@@ -1,5 +1,5 @@
 import { chipClass } from '@/components/common/chip-class'
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 
 import { GameHistory } from '@/components/games/game-history'
 import { GameRow } from '@/components/games/game-row'

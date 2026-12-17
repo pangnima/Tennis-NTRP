@@ -1,5 +1,5 @@
 import { BellOff } from 'lucide-react'
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 
 import { Notice } from '@/components/common/notice'
 import { NOTICE_LINK } from '@/lib/design/tokens'

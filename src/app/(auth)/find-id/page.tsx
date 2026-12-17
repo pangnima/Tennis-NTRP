@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { FindIdForm } from '@/components/auth/find-id-form'
 import { AuthShell } from '@/components/auth/auth-shell'
 import { UNDERLINE_LINK } from '@/lib/design/tokens'

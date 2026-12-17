@@ -11,7 +11,7 @@ import { TYPO } from '@/lib/design/tokens'
 import { splitMatchesByEnd } from '@/lib/matches/when'
 import { NAV_LABEL } from '@/lib/nav-items'
 import { fetchMatchList, type MatchListItem } from '@/lib/queries/matches'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/auth/viewer'
 import { cn } from '@/lib/utils'
 
 export const metadata = { title: NAV_LABEL.matches }
@@ -30,8 +30,7 @@ const TABS = [
  *     경기 뒤 게임 기록과 최종 확정이 남아 있어 지난 매칭도 흐리게 하지 않는다(읽어야 하는 값이다). 지난 것이 없으면 그 섹션은 없다.
  */
 export default async function MatchesPage({ searchParams }: Props) {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getViewer()
     if (!user) redirect('/login')
 
     const { tab } = await searchParams

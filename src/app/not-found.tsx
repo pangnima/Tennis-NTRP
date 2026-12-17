@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 
 import { actionButtonClass } from '@/components/common/action-button-class'
 import { PhotoBackdrop } from '@/components/common/photo-backdrop'

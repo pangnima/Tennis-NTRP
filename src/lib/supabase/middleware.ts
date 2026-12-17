@@ -1,5 +1,5 @@
 // 핵심 목적: 매 요청마다 Supabase 세션 토큰을 자동 갱신한다.
-// getUser() 호출 자체가 토큰 갱신 트리거이므로 반드시 호출되어야 함.
+// getClaims() 호출 자체가 토큰 갱신 트리거이므로 반드시 호출되어야 함(만료가 가까우면 갱신한 뒤 검증한다).
 // 인증 가드(리다이렉트) 도 이 함수에서 함께 처리.
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
@@ -23,7 +23,7 @@ export async function updateSession(request: NextRequest) {
                 getAll() {
                     return request.cookies.getAll()
                 },
-                setAll(cookiesToSet) {
+                setAll(cookiesToSet, headers) {
                     cookiesToSet.forEach(({ name, value }) =>
                         request.cookies.set(name, value)
                     )
@@ -31,22 +31,28 @@ export async function updateSession(request: NextRequest) {
                     cookiesToSet.forEach(({ name, value, options }) =>
                         supabaseResponse.cookies.set(name, value, options)
                     )
+                    // 갱신된 세션 쿠키를 실은 응답은 CDN이 캐시하면 안 된다(남의 토큰이 나갈 수 있다) — 라이브러리가 주는 no-store 헤더를 그대로 싣는다
+                    Object.entries(headers).forEach(([key, value]) =>
+                        supabaseResponse.headers.set(key, value)
+                    )
                 },
             },
         }
     )
 
-    // getUser() 호출이 세션 토큰 갱신 트리거 — 이 줄을 제거하면 세션이 만료됨
-    const {
-        data: { user },
-    } = await supabase.auth.getUser()
+    // getClaims() 호출이 세션 토큰 갱신 트리거 — 이 줄을 제거하면 세션이 만료됨. createServerClient와 이 줄 사이에 다른 코드를 두지 않는다(Supabase 안내).
+    // getUser()가 아니라 getClaims()다(12-17): JWT 서명을 여기서 직접 검증해(비대칭 키 ES256 + 캐시된 JWKS) Auth 서버에 묻지 않는다.
+    // getUser()일 때는 모든 요청(화면·프리패치·서버 액션)이 Auth 서버를 한 번씩 불렀고, prod 미들웨어는 싱가포르에서 돌아 p50 129ms · p90 353ms였다
+    // (하루 855회 — docs/perf/navigation-latency.md). 끊긴 세션의 읽기 여유(토큰 만료까지)는 오너 결정 12-17 — lib/auth/viewer.ts.
+    const { data } = await supabase.auth.getClaims()
+    const user = data?.claims.sub ? { id: data.claims.sub } : null
 
     const path = request.nextUrl.pathname
 
     // 서버 액션(POST)은 리다이렉트하지 않는다(F-19). 세션이 남은 채 열려 있던 /login(뒤로 가기·다른 탭 로그인)에서
     // 제출하거나 보호 화면에서 세션이 만료된 뒤 제출하면, 307을 받은 액션 응답이 HTML이 되어
     // 「An unexpected response was received from the server」로 터진다. 이 앱이 받는 POST는 서버 액션뿐이고
-    // 액션은 저마다 getUser() null 분기를 가지므로(데이터는 RLS가 지킨다) 세션 갱신만 하고 통과시킨다.
+    // 액션은 저마다 getUser() null 분기를 가지므로(데이터는 RLS가 지킨다 — 쓰기의 로그인 확인은 액션의 getUser()가 Auth 서버에 묻는다) 세션 갱신만 하고 통과시킨다.
     if (request.method === 'POST') return supabaseResponse
 
     // 보호 라우트: 비로그인 시 /login 리다이렉트. 목록은 `lib/auth/protected-paths.ts` 한 벌(robots.txt도 같은 표를 읽는다) —

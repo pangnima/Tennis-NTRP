@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { Mail } from 'lucide-react'
 
 import { MESSAGES_PATH, NAV_LABEL } from '@/lib/nav-items'

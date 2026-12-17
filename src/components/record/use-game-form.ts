@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { useNavigate } from '@/components/common/navigation-feedback'
 
 import { recordGameAction } from '@/lib/actions/games'
 import { FIRST_ROW_KEY, emptyRow, isPlanned, rowUpsert, setScore, setSlot, swapTeam, validateRow, type BoardRow, type PoolPlayer } from '@/lib/games/board'
@@ -50,6 +51,7 @@ function fillFirst(rows: BoardRow[], keys: string[], size: number): BoardRow[] {
  */
 export function useGameForm(d: GameFormDefaults) {
     const router = useRouter()
+    const navigate = useNavigate()
     const [isPending, startTransition] = useTransition()
     const [error, setError] = useState<string | null>(null)
     const [rowErrors, setRowErrors] = useState<Record<string, string>>({})
@@ -112,7 +114,7 @@ export function useGameForm(d: GameFormDefaults) {
     }
 
     return {
-        isPending, error, rowErrors, rowOffset, submit, cancel: () => router.push(d.returnTo),
+        isPending, error, rowErrors, rowOffset, submit, cancel: () => navigate(d.returnTo),
         doubles: isDoubles(matchType), matchType, pool, rows, members, guests, canAdd: rows.length < MAX_RECORD_GAMES,
         playedAt, setPlayedAt, playedTime, setPlayedTime, duration, setDuration, surface, setSurface,
         courtName, setCourtName, courtNo, setCourtNo, notes, setNotes,

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 
 import { BrandLogo } from '@/components/common/brand-logo'
 

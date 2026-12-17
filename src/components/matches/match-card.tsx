@@ -1,5 +1,5 @@
 import { chipClass } from '@/components/common/chip-class'
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { Lock } from 'lucide-react'
 
 import { ROW_BOX, ROW_COMPACT, ROW_GRID, ROW_PAD } from '@/components/common/data-list'

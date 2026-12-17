@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react'
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 
 import { actionButtonClass, type ActionStyle } from '@/components/common/action-button-class'
 

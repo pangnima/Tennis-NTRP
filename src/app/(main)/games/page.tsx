@@ -20,7 +20,7 @@ import {
 import { NAV_LABEL, RECORD_PATH } from '@/lib/nav-items'
 import { fetchGameEdits, fetchUserGames } from '@/lib/queries/games'
 import { fetchMatchesByIds, fetchMatchHeadcounts } from '@/lib/queries/matches'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/auth/viewer'
 
 export const metadata = { title: NAV_LABEL.games }
 
@@ -48,8 +48,7 @@ function hrefOf(filter: GameFilter, shown?: number): string {
  * 맨 아래 [이전 경기 더 보기]가 `?n=`을 10씩 늘린다 — 주소가 상태라 새로 고쳐도 같은 화면이다.
  */
 export default async function GamesPage({ searchParams }: Props) {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getViewer()
     if (!user) redirect('/login')
 
     const params = await searchParams

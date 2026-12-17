@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 
 import { ActionButton } from '@/components/common/action-button'
 import { GuestAddForm } from '@/components/matches/board/guest-add-form'

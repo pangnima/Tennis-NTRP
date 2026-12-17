@@ -12,7 +12,7 @@ import { categoryTabs, communityHref, parseCategory } from '@/lib/community/cate
 import { parseQuery, parseShown, POSTS_PAGE } from '@/lib/community/post'
 import { NAV_LABEL } from '@/lib/nav-items'
 import { fetchPinnedNotices, fetchPostList } from '@/lib/queries/community'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/auth/viewer'
 
 export const metadata = { title: NAV_LABEL.community }
 
@@ -25,8 +25,7 @@ type Props = { searchParams: Promise<{ cat?: string; q?: string; n?: string }> }
  *   · [더 보기]가 20건씩 늘린다(`?n=`)
  */
 export default async function CommunityPage({ searchParams }: Props) {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getViewer()
     if (!user) redirect('/login')
 
     const params = await searchParams

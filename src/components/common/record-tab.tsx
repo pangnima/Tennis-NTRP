@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { CalendarPlus, CirclePlay, PencilLine } from 'lucide-react'
 import { useEffect, useState } from 'react'
 

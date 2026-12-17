@@ -1,5 +1,5 @@
 import { chipClass } from '@/components/common/chip-class'
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { CalendarDays } from 'lucide-react'
 import type { MatchType } from '@/types'
 import { getMatchTypeStyle, MATCH_TYPE_LABELS } from '@/lib/design/match-type-style'

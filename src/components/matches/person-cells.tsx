@@ -1,5 +1,5 @@
 import { chipClass, CHIP_NEUTRAL } from '@/components/common/chip-class'
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 
 import { DeletedBadge } from '@/components/common/deleted-badge'
 import { MemberLabelText } from '@/components/common/member-label-text'

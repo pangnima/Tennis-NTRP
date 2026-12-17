@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useNavigate } from '@/components/common/navigation-feedback'
 
 import { TOUCH_Y } from '@/components/common/action-button-class'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -34,7 +34,7 @@ const ITEM = 'cursor-pointer px-3 py-2 text-body2 pointer-coarse:min-h-11'
  * 차단은 한 번 묻는다. 메뉴 항목을 누르면 메뉴가 닫히므로 확인 팝업의 여닫기는 메뉴 밖(여기)에 둔다.
  */
 export function MemberMenu({ userId, label, name, messageHref, afterBlock, className }: Props) {
-    const router = useRouter()
+    const navigate = useNavigate()
     const run = useActionRun()
     const [confirming, setConfirming] = useState(false)
     // 확인 팝업을 닫으면 포커스가 이름으로 돌아온다(팝업을 연 메뉴 항목은 이미 사라졌다)
@@ -54,7 +54,7 @@ export function MemberMenu({ userId, label, name, messageHref, afterBlock, class
                     <span className="min-w-0 truncate">{label}</span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-auto min-w-36">
-                    {messageHref && <DropdownMenuItem className={ITEM} onClick={() => router.push(messageHref)}>쪽지 보내기</DropdownMenuItem>}
+                    {messageHref && <DropdownMenuItem className={ITEM} onClick={() => navigate(messageHref)}>쪽지 보내기</DropdownMenuItem>}
                     <DropdownMenuItem className={ITEM} variant="destructive" onClick={() => setConfirming(true)}>차단하기</DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>

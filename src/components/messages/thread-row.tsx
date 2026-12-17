@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 
 import { DeletedBadge } from '@/components/common/deleted-badge'
 import { UserAvatar } from '@/components/common/user-avatar'

@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { PRESS_HEIGHT } from '@/components/common/action-button-class'
 
 import type { NavItem } from '@/lib/nav-items'

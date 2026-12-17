@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/auth/viewer'
 import { fetchNotificationList, LIST_LIMIT } from '@/lib/queries/notifications'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
@@ -15,8 +15,7 @@ export const metadata = { title: '알림' }
  * 사이드바 메뉴에는 두지 않는다 — 진입점은 종 하나면 충분하고, "할 일"은 여전히 「참여 중인 매칭」이 맡는다.
  */
 export default async function NotificationsPage() {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getViewer()
     if (!user) redirect('/login?next=/me/notifications')
 
     const [notifications, pushDevice] = await Promise.all([fetchNotificationList(user.id), readPushDevice(user.id)])

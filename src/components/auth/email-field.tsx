@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
+import { Link } from '@/components/common/app-link'
 import { TextField } from '@/components/common/text-field'
 import { useAvailabilityCheck } from '@/components/auth/use-availability-check'
 import { EMAIL_TAKEN_MESSAGE, looksLikeEmail, normalizeEmail } from '@/lib/auth/email'

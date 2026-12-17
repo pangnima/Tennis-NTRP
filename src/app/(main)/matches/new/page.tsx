@@ -9,13 +9,12 @@ import { recentCourtNames, recordDefaults } from '@/lib/games/defaults'
 import { defaultCapacity } from '@/lib/matches/fee'
 import { DEFAULT_DURATION_MINUTES, nextMatchStart } from '@/lib/matches/when'
 import { fetchUserGames } from '@/lib/queries/games'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/auth/viewer'
 
 export const metadata = { title: '매칭 만들기' }
 
 export default async function NewMatchPage() {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getViewer()
     if (!user) redirect('/login')
 
     const games = await fetchUserGames(user.id, user.id)

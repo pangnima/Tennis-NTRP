@@ -3,6 +3,7 @@
 import { FORM_SPAN, FORM_TWO_COL } from '@/lib/design/tokens'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { useNavigate } from '@/components/common/navigation-feedback'
 
 import { fieldMessageClass } from '@/components/common/field-class'
 import { FieldToggle } from '@/components/common/field-toggle'
@@ -35,6 +36,7 @@ type Props = {
  */
 export function MatchForm({ viewerId, initial, recentCourtNames, edit }: Props) {
     const router = useRouter()
+    const navigate = useNavigate()
     const [isPending, startTransition] = useTransition()
     const [error, setError] = useState<string | null>(null)
     const { values: v, set, setMatchType, toInput } = useMatchForm(initial)
@@ -90,7 +92,7 @@ export function MatchForm({ viewerId, initial, recentCourtNames, edit }: Props) 
             <div className={FORM_SPAN}>
                 <FormActions
                     submitLabel={edit ? '저장' : '매칭 만들기'} pendingLabel={edit ? '저장 중...' : '만드는 중...'}
-                    onCancel={() => router.push(back)} isPending={isPending}
+                    onCancel={() => navigate(back)} isPending={isPending}
                 />
             </div>
         </form>
