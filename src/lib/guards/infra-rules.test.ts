@@ -43,6 +43,10 @@ describe('프록시 — Node 런타임(서울 함수 리전)', () => {
         expect(proxy).toContain('manifest\\\\.webmanifest$')
     })
 
+    it('프록시가 돈 리전을 응답 헤더로 알린다 — 리다이렉트는 x-vercel-id에 리전이 없다', () => {
+        expect(readRepo('src/proxy.ts')).toContain("headers.set('x-ntrp-proxy-region'")
+    })
+
     it('함수 리전은 서울 · Fluid compute — vercel.json', () => {
         const vercel = JSON.parse(readRepo('vercel.json')) as { regions?: string[]; fluid?: boolean }
         expect(vercel.regions).toEqual(['icn1'])
