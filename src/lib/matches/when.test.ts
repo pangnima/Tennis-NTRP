@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-    autoConfirmNotice, endTimeOptions, formatDeadline, formatDurationLabel, formatMatchHours, formatMatchWhen, hasStarted, isRecruitmentClosed, MATCH_STATUS_LABEL,
+    confirmGuide, endTimeOptions, formatDeadline, formatDurationLabel, formatMatchHours, formatMatchWhen, hasStarted, isRecruitmentClosed, MATCH_STATUS_LABEL,
     matchAutoConfirmAt, matchEndAt, matchStartAt, matchStatus, matchTitle, nextMatchStart, splitMatchesByEnd,
 } from './when'
 
@@ -128,18 +128,30 @@ describe('자동 확정 시각 — 경기 종료 + 24시간(0133, DB match_auto_
         expect(formatDeadline(new Date('2026-12-31T15:05:00Z'))).toBe('1월 1일 (금) 00:05')
     })
 
-    it('안내 — 기한 전에는 스코어가 있을 때만 시각을 말한다', () => {
+    it('기록 마무리 — 기한 전에는 스코어가 있을 때만 말한다', () => {
         const before = new Date('2026-12-16T11:29:00Z')
-        expect(autoConfirmNotice(match, false, before)).toBeNull()
-        const notice = autoConfirmNotice(match, true, before)
-        expect(notice?.overdue).toBe(false)
-        expect(notice?.text).toContain('12월 16일 (수) 20:30에 자동으로 확정됩니다')
-        expect(notice?.text).toContain('늦춰지지 않습니다')
+        expect(confirmGuide(match, { hasScore: false, isHost: true }, before)).toBeNull()
+        expect(confirmGuide(match, { hasScore: false, isHost: false }, before)).toBeNull()
     })
 
-    it('안내 — 기한이 지났으면 스코어가 없어도 곧 잠긴다고 말한다', () => {
+    it('기록 마무리 — 호스트에게는 확인하고 [최종 확정], 누르지 않아도 되는 시각', () => {
+        const guide = confirmGuide(match, { hasScore: true, isHost: true }, new Date('2026-12-16T11:29:00Z'))
+        expect(guide).toMatchObject({ overdue: false, canConfirm: true })
+        expect(guide?.text).toContain('맞으면 [최종 확정]을 눌러')
+        expect(guide?.text).toContain('12월 16일 (수) 20:30에 자동으로 확정됩니다')
+    })
+
+    it('기록 마무리 — 참가자에게는 버튼 없이 [수정]과 잠기는 때만(0118 — 잠그는 손은 호스트 하나)', () => {
+        const guide = confirmGuide(match, { hasScore: true, isHost: false }, new Date('2026-12-16T11:29:00Z'))
+        expect(guide).toMatchObject({ overdue: false, canConfirm: false })
+        expect(guide?.text).toContain('줄의 [수정]으로')
+        expect(guide?.text).toContain('호스트가 [최종 확정]을 누르거나 12월 16일 (수) 20:30에')
+    })
+
+    it('기록 마무리 — 기한이 지났으면 스코어가 없어도 곧 잠긴다고 말하고, 버튼은 스코어가 있는 호스트에게만', () => {
         const after = new Date('2026-12-16T11:30:00Z')
-        expect(autoConfirmNotice(match, false, after)?.overdue).toBe(true)
-        expect(autoConfirmNotice(match, true, after)?.text).toContain('30분 안에 확정')
+        expect(confirmGuide(match, { hasScore: false, isHost: true }, after)).toMatchObject({ overdue: true, canConfirm: false })
+        expect(confirmGuide(match, { hasScore: true, isHost: true }, after)).toMatchObject({ overdue: true, canConfirm: true })
+        expect(confirmGuide(match, { hasScore: true, isHost: false }, after)?.text).toContain('30분 안에 확정')
     })
 })

@@ -105,17 +105,28 @@ export function formatDeadline(at: Date): string {
     return `${formatDayLongWithWeekday(day)} ${time}`
 }
 
+/** 보드 아래 「기록 마무리」 줄의 재료 — 문구 · 자동 확정 시각이 지났나 · 이 사람에게 [최종 확정]을 주나 */
+export type ConfirmGuide = { text: string; overdue: boolean; canConfirm: boolean }
+
 /**
- * 게임 보드 아래의 자동 확정 안내(확정 전 매칭의 참가자에게) — 기한 전에는 스코어가 있을 때만 시각을 말하고,
- * 기한이 지났으면 스코어가 없어도 말한다(지금 적는 스코어가 곧 잠긴다 — 늦은 기록의 유예는 아직 없다).
+ * 게임 보드 아래 「기록 마무리」 줄(확정 전 매칭의 참가 회원에게, 12-17) — 스코어를 넣은 뒤 할 일을 역할마다 한 문장으로 말한다.
+ *   · 호스트: 확인하고 [최종 확정] — 버튼도 이 줄에 있다(매칭룸 머리에서 옮겨 왔다. 「게임 기록하기」 화면에는 아예 없어 확정을 못 찾았다)
+ *   · 참가자: 확인하고 틀리면 [수정] — 잠그는 손은 호스트 하나(0118)와 자동 확정뿐이라 버튼은 없다(오너 결정 12-17)
+ * 기한 전에는 스코어가 있을 때만 말하고, 기한이 지났으면 스코어가 없어도 말한다(지금 적는 스코어가 곧 잠긴다 — 늦은 기록의 유예는 아직 없다).
+ * [최종 확정]은 스코어 있는 게임이 있을 때만 준다 — DB `set_match_confirmed`의 `match_empty`와 같은 눈높이.
  */
-export function autoConfirmNotice(m: WhenInput, hasScore: boolean, now: Date = new Date()): { text: string; overdue: boolean } | null {
+export function confirmGuide(m: WhenInput, { hasScore, isHost }: { hasScore: boolean; isHost: boolean }, now: Date = new Date()): ConfirmGuide | null {
     const at = matchAutoConfirmAt(m)
+    const canConfirm = isHost && hasScore
     if (at.getTime() <= now.getTime()) {
-        return { overdue: true, text: '자동 확정 시각(경기 종료 24시간 뒤)이 지났습니다. 지금 저장하는 스코어는 30분 안에 확정되어 누구도 고칠 수 없습니다.' }
+        return { overdue: true, canConfirm, text: '자동 확정 시각(경기 종료 24시간 뒤)이 지났습니다. 지금 저장하는 스코어는 30분 안에 확정되어 누구도 고칠 수 없습니다.' }
     }
     if (!hasScore) return null
-    return { overdue: false, text: `${formatDeadline(at)}에 자동으로 확정됩니다(경기 종료 24시간 뒤). 그사이 스코어를 고쳐도 늦춰지지 않습니다. 확정되면 누구도 고칠 수 없습니다.` }
+    const deadline = formatDeadline(at)
+    const text = isHost
+        ? `스코어가 맞는지 확인해 주세요. 맞으면 [최종 확정]을 눌러 기록을 잠급니다. 누르지 않아도 ${deadline}에 자동으로 확정됩니다.`
+        : `스코어가 맞는지 확인해 주세요. 틀린 곳은 줄의 [수정]으로 고칩니다. 호스트가 [최종 확정]을 누르거나 ${deadline}에 자동으로 확정되면 누구도 고칠 수 없습니다.`
+    return { overdue: false, canConfirm, text }
 }
 
 /**

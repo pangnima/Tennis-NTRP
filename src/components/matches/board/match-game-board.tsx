@@ -8,11 +8,13 @@ import { AutoLineupPanel } from '@/components/matches/board/auto-lineup-panel'
 import { boardHead, BoardRow } from '@/components/matches/board/board-row'
 import { BoardRowActions } from '@/components/matches/board/board-row-actions'
 import { BoardEmptyState, BoardTools } from '@/components/matches/board/board-tools'
+import { MatchConfirmBar } from '@/components/matches/board/match-confirm-bar'
 import { useMatchBoard } from '@/components/matches/board/use-match-board'
 import { addMatchGuestAction } from '@/lib/actions/matches'
 import type { PoolPlayer } from '@/lib/games/board'
 import { countMine, isPlanned, isRowDirty, nextRowKey } from '@/lib/games/board'
 import { TYPO } from '@/lib/design/tokens'
+import type { ConfirmGuide } from '@/lib/matches/when'
 import { cn } from '@/lib/utils'
 import type { Game, MatchType } from '@/types'
 
@@ -29,6 +31,11 @@ type Props = {
     meKey?: string
     /** 열자마자 **다음에 적을 게임**(`nextRowKey`)으로 스크롤한다 — 「게임 기록하기」의 매칭 기록 화면. 매칭 상세는 넘기지 않는다 */
     focusNext?: boolean
+    /**
+     * 보드 아래 「기록 마무리」 줄(`MatchConfirmBar`, 12-17) — 참가 회원 · 확정 전 · 스코어가 있을 때(또는 자동 확정 시각이 지났을 때)만 온다.
+     * 보드 안에 두는 까닭은 하나 — 저장하지 않은 변경(`changes`)이 있으면 [최종 확정]을 막아야 한다. `after` = 확정한 뒤 갈 곳
+     */
+    confirm?: { guide: ConfirmGuide; after?: string } | null
 }
 
 /**
@@ -40,7 +47,7 @@ type Props = {
  * 확정된 매칭·비참가자·초대 화면에는 **읽기 전용**으로 — 스코어를 한가운데 둔 대칭형 표, 복식은 고치는 보드와 같은 「포핸드 │ 백핸드」 칸(`boardHead(…, true)`).
  * 내가 든 게임은 줄 배경과 이름으로 강조하고 제목 옆에 「내 게임 N」을 적는다.
  */
-export function MatchGameBoard({ matchId, matchType, durationMinutes, games, roster, readOnly = false, meKey, focusNext = false }: Props) {
+export function MatchGameBoard({ matchId, matchType, durationMinutes, games, roster, readOnly = false, meKey, focusNext = false, confirm }: Props) {
     const board = useMatchBoard({ matchId, matchType, games, roster })
     // 스크롤할 줄은 처음 한 번만 정한다 — 저장할 때마다 화면이 다음 줄로 움직이면 방금 적은 것을 확인할 수 없다
     const sectionRef = useRef<HTMLElement>(null)
@@ -110,6 +117,9 @@ export function MatchGameBoard({ matchId, matchType, durationMinutes, games, ros
                         />
                     </div>
                 </div>
+            )}
+            {confirm && !readOnly && (
+                <MatchConfirmBar matchId={matchId} guide={confirm.guide} unsaved={board.changes} busy={board.busy !== null} after={confirm.after} />
             )}
         </section>
     )

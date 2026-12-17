@@ -16,7 +16,7 @@ import { isMatchFull } from '@/lib/matches/fee'
 import { guestLinkPath } from '@/lib/matches/guest-link'
 import { GUEST_CLAIMED_NOTICE } from '@/lib/matches/invite'
 import { buildMemberSettlement } from '@/lib/matches/settlement'
-import { autoConfirmNotice, isRecruitmentClosed, matchAutoConfirmAt } from '@/lib/matches/when'
+import { confirmGuide, isRecruitmentClosed, matchAutoConfirmAt } from '@/lib/matches/when'
 import { memberLabel } from '@/lib/profile/mask-name'
 import { fetchMatchComments } from '@/lib/queries/comments'
 import {
@@ -88,9 +88,10 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
     const headcount = locked ? null : members.length + guests.length
     const full = !confirmed && isMatchFull(match.capacity, headcount)
     const scoredCount = games.filter((g) => g.sets.length > 0).length
-    // 자동 확정 시각 = 경기 종료 + 24시간(0133) — 고쳐도 늦춰지지 않아 시각으로 말한다. 비회원 자리 승계도 그때 닫힌다
+    // 보드 아래 「기록 마무리」 줄(12-17) — 확인하라는 말 · 자동 확정 시각(경기 종료 + 24시간, 0133 — 고쳐도 늦춰지지 않는다) ·
+    // 호스트의 [최종 확정](머리에서 옮겨 왔다). 비회원 자리 승계도 그 시각에 닫힌다
     const now = new Date()
-    const autoConfirm = isMember && !confirmed ? autoConfirmNotice(match, scoredCount > 0, now) : null
+    const guide = isMember && !confirmed ? confirmGuide(match, { hasScore: scoredCount > 0, isHost }, now) : null
     // 비회원마다의 전용 초대 링크 — 호스트에게만(토큰이 호스트에게만 온다), 승계가 열려 있는 동안만
     const guestLinks = inviteToken && !confirmed && matchAutoConfirmAt(match).getTime() > now.getTime()
         ? Object.fromEntries(guests.map((g) => [g.id, guestLinkPath(inviteToken, g.name)]))
@@ -125,7 +126,7 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
                     />
                     <MatchGamesSection
                         matchId={match.id} matchType={match.matchType} durationMinutes={match.durationMinutes} games={games} roster={roster}
-                        isMember={isMember} confirmed={confirmed} viewerId={user.id} autoConfirm={autoConfirm}
+                        isMember={isMember} confirmed={confirmed} viewerId={user.id} guide={guide}
                     />
                     {commentList && (
                         <MatchCommentsSection
