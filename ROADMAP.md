@@ -174,7 +174,7 @@
 
 ## 지금 할 일
 
-### 12-17 페이지 이동 지연 1차 — 왕복 줄이기 · 누르는 즉시 반응 (dev — **다음 릴리스에 나간다**, DB 변경 없음)
+### 12-17 페이지 이동 지연 1차 — 왕복 줄이기 · 누르는 즉시 반응 (12-17 밤 — **`0ba1253` 릴리스로 나갔다**, DB 변경 없음)
 > 원인 · 측정법 · 단계 정본은 `docs/perf/navigation-latency.md`. prod 미들웨어가 싱가포르에서 매 요청 Auth 서버를 불렀다(12-16 하루 855회, p50 129ms · p90 353ms).
 - [x] 0단계 기준선 문서(측정 SQL 넷 · curl · 12-16 값)
 - [x] 1단계: 미들웨어 `getUser` → `getClaims` · `getViewer`(`lib/auth/viewer.ts`, 요청당 한 번) · `createClient`도 요청당 하나 · 페이지·레이아웃 22곳 · 레이아웃 조회 병렬 · 지킴이(화면 쪽 `auth.getUser(` 금지)
@@ -182,15 +182,22 @@
 - [ ] 릴리스 뒤: prod 로그로 전후 비교(문서 3절 ② — 미들웨어 `auth/v1/user` ≈0이 목표)
 - [ ] 3차(3단계 중복 렌더) · 4차(4단계 워터폴) · 5단계 인프라(측정 뒤)
 
-### 12-17 페이지 이동 지연 1순위 보완 — 셸 스트리밍 · 멈춘 이동의 탈출구 · 가이드 정적화 (dev — **다음 릴리스에 나간다**, DB 변경 없음)
+### 12-17 페이지 이동 지연 1순위 보완 — 셸 스트리밍 · 멈춘 이동의 탈출구 · 가이드 정적화 (12-17 밤 — **`0ba1253` 릴리스로 나갔다**, DB 변경 없음)
 > 정본은 `docs/perf/navigation-latency.md` 4.1. 세 가지 모두 코드만 바뀐다(DB·환경변수 없음).
 - [x] **셸 스트리밍** — `(main)/layout.tsx`가 기다리는 것은 `getViewer` + 프로필 한 행(게이트·아바타)뿐. 알림 받은편지함·안 읽은 쪽지(`shell-header.tsx`)·지금 치는 매칭(`shell-tab-bar.tsx`)은 `<Suspense>` 안에서 채운다 → 첫 진입 하얀 화면 제거
 - [x] **멈춘 이동의 탈출구** — `navigation-feedback.tsx`+`navigation-watchdog.ts` `FALLBACK_MS`(5초). 시계 둘: pending이 올라온 뒤 · **누른 순간부터**(프리패치된 링크는 pending이 안 올라와 5~11초 이동에 막대가 안 떴다). 잠금을 풀고 `window.location.assign`(전체 문서 이동)
 - [x] **`/guide` 정적화** — `(main)` → `(legal)`(쿠키 없음). 빌드 `○ /guide` · 주소·뒤로가기 그대로. 대가: `(main)` 헤더의 [회원가입]·[로그인]·앱 메뉴가 사라진다(로그 시 → `/`) — 오너 확인 대기
 - [x] 검증: `npm run check`(타입·린트·테스트 1029) · `npm run build`(`○ /guide` 정적) · dev 프리뷰 실측(문서 5절 — `/guide` PRERENDER→HIT · 셸 스트리밍 확인 · 탈출구는 배포 번들에 있음. **탈출구가 실제로 울리는 순간은 못 봤다** — 따뜻해진 프리뷰의 이동은 모되 5초 안이었다) · prod `test_qa` 계정 실측(5절)
-- [ ] **오너 결정**: 가이드에 앱 입구를 둘지(정적이라 로그인 상태에 따라 달라지는 버튼은 불가 — CTA를 본문에 고정으로 둔다면 가능)
+- [x] **오너 결정(12-17 밤)**: 가이드에 앱 입구를 둔다 → 본문 CTA(아래 절)
 
-### 12-17 규칙 지킴이 — 누가 고쳐도 규칙을 따르게 (dev — **다음 릴리스에 나간다**, DB 변경 없음)
+### 12-17 가이드에 앱 입구 — [앱 시작하기] (12-17 밤 — **`0ba1253` 릴리스로 나갔다**, DB 변경 없음)
+> 정적화(`(legal)`)로 가이드에서 `(main)` 헤더의 앱 메뉴·[회원가입]·[로그인]이 사라진 자리. 오너가 "가이드에 추가하고 배포까지"라고 지시했다.
+- [x] `components/guide/guide-cta.tsx` — 첫머리 강조 카드(`CARD_EMPHASIS`, 한 화면에 하나) + 자주 묻는 질문 뒤 담백한 카드(`CARD_BASE`). 버튼은 `ActionButton` solid(첫머리 36px · 끝 44px), 좁은 화면은 폭 전체
+- [x] 주소는 `/` 하나 — 세션을 읽지 않는 정적 문서라 로그인 상태별 버튼은 못 그린다. 로그인한 사람은 미들웨어가 `/home`으로, 처음 온 사람은 랜딩에서 가입·로그인
+- [x] 검증: `npm run check`(타입·린트·1029) · `npm run build` **`○ /guide` Static 유지** · 로컬 프로덕션 빌드 1440·390px 배치 확인 · 운영에서 [앱 시작하기] → `/home` 착지 확인
+- 실행 기록: `docs/perf/navigation-latency.md` 5절(릴리스 뒤 실측) · `docs/screens.md` /guide 줄
+
+### 12-17 규칙 지킴이 — 누가 고쳐도 규칙을 따르게 (12-17 밤 — **`0ba1253` 릴리스로 나갔다**, DB 변경 없음)
 - [x] 낡은 문서 전수 대조 — 공지 초안 둘(휴대폰 알림 17종 · 회원 보기) · `screens.md`(표 열 폭 · 비회원 줄 버튼) · H3 라이브 표시 · `db-rpc.md`(`get_my_account`) · CLAUDE.md 폴더 · README 문서 지도 · 세팅 문서 예시 번호 · HTML 사본 · 주석 둘
 - [x] 린트(`eslint.config.mjs`): `console.log` · default export · 테이블 직접 쓰기 · `users`의 `select('*')` · `confirm()` · service_role import
 - [x] 지킴이 테스트 `src/lib/guards/`: code-rules(150줄 · 「님」 · 밑줄 링크 · 정적 `title` · 스크롤 그릇 · 제어 문자 · 비밀값 · `startsWith('/')` · canonical) · docs-sync(주소 · RPC · 테이블 · 알림 타입·「N종」 · 문서 속 파일 · `[버튼]` · HTML 사본) · db-rules(`revoke`·`search_path` · 정책의 `auth.uid()` · 생성 타입 · history 사본)
