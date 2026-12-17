@@ -149,7 +149,7 @@ describe('그 밖의 한 곳 규칙', () => {
 
     it('root layout은 canonical을 두지 않는다 — 공개 화면 넷이 저마다 갖는다(12-16)', () => {
         expect(readRepo('src/app/layout.tsx')).not.toMatch(/canonical\s*:/)
-        for (const rel of ['src/app/page.tsx', 'src/app/(main)/guide/page.tsx', 'src/app/(legal)/terms/page.tsx', 'src/app/(legal)/privacy/page.tsx']) {
+        for (const rel of ['src/app/page.tsx', 'src/app/(legal)/guide/page.tsx', 'src/app/(legal)/terms/page.tsx', 'src/app/(legal)/privacy/page.tsx']) {
             expect(readRepo(rel), rel).toMatch(/canonical\s*:/)
         }
     })

@@ -30,7 +30,7 @@ src/
 │   ├── (auth)/                  login · signup · find-id · forgot-password · reset-password
 │   ├── auth/confirm · callback  계정 메일 링크(재설정 `recovery` · 이메일 변경 `email_change`만 받는다) / 소셜 로그인 착지
 │   ├── onboarding/profile/      소셜 가입자 프로필 완성 — (main) 밖(게이트가 그 레이아웃에 있어 안에 두면 루프)
-│   ├── (legal)/                 terms · privacy — 로고와 본문뿐인 틀. **(main) 밖**이라 프로필 완성 게이트를 타지 않는다(소셜 가입자가 동의 전에 읽는다). 주소는 `/terms`·`/privacy` 그대로
+│   ├── (legal)/                 terms · privacy · **guide** — 로고와 본문뿐인 틀. **(main) 밖**이라 프로필 완성 게이트를 타지 않고, 쿠키를 읽지 않아 **정적 프리렌더·CDN 캐시**가 된다(가이드는 12-17에 여기로 — 콜드 2.44초를 물던 자리, `docs/perf/navigation-latency.md`). 주소는 `/terms`·`/privacy`·`/guide` 그대로
 │   ├── matches/join/[token]/    초대 링크 착지(route handler, **보호 라우트 아님**) — 로그인 회원은 참가시키고 매칭으로(**참가가 막히면 `/invite/<token>?join=blocked` 회원 보기** — 로그인·가입 직후의 착지도 같은 `joinByInvite`), 비로그인은 `/invite/<token>`으로
 │   ├── api/keepalive/           Vercel Cron(매일 1회) — prod 무활동 정지 방지
 │   ├── api/push/dispatch/       웹 푸시 발송 라우트 — DB 트리거가 `pg_net`으로 부른다(헤더 `x-push-secret`)
@@ -46,8 +46,7 @@ src/
 │   │   ├── community/           커뮤니티(0126) — 목록(말머리 탭 · 제목 검색) · new · [id](본문 + 댓글 — 비밀글이면 관문) · [id]/edit
 │   │   ├── messages/            쪽지(0127) — 쪽지함(상대 목록) · [userId](주고받은 쪽지 + 입력 칸)
 │   │   ├── admin/courts/        코트명 정리(**관리자 전용**, 메뉴 없음 — 관리자가 아니면 404)
-│   │   ├── admin/reports/       신고 관리(관리자 전용 — 스냅샷 · [숨기기]·[문제없음]·[되돌리기])
-│   │   └── guide/               사용 가이드 — 비로그인도 열린다
+│   │   └── admin/reports/       신고 관리(관리자 전용 — 스냅샷 · [숨기기]·[문제없음]·[되돌리기])
 │   ├── manifest.ts              PWA 매니페스트(1단계 = 홈 화면 설치·전체 화면) — 아이콘은 `public/icons/`, 워커는 `public/sw.js`
 │   ├── robots.ts · sitemap.ts   검색(12-16) — 여는 것은 공개 화면 넷(`/`·`/guide`·`/terms`·`/privacy`, 정본 주소 canonical은 그 화면들이 제 metadata에 — root layout에는 없다), 막는 목록은 미들웨어 보호 라우트와 같은 표 `lib/auth/protected-paths.ts`
 │   ├── fonts/                   Pretendard **dynamic subset**(12-16 — 글자 조각 92개를 unicode-range로, `next/font`가 아니다. 굵기·글꼴 변수는 `globals.css`)
@@ -105,7 +104,7 @@ supabase/                        migrations/(00NN_slug) · history/(재현 정�
 | `/games` · `/games/[id]/edit` | 경기 결과(묶음 목록 + 수정 기록) · 직접 기록의 스코어 수정(매칭 게임은 매칭 화면으로 보낸다) |
 | `/ranking` | 랭킹(전체/단식/복식, 5게임 이상 — 티어 + 점수로 말한다) |
 | `/profile/[userId]` · `/profile` · `/profile/settings` | 통계(본인/타인 — 남의 것이면 [쪽지]·[차단]) · 내 통계로 보내기 · 내 정보(프로필 · 정산 계좌 · 이 기기 알림 · **앱 설치** · 쪽지 받기 · 차단한 회원 · 로그인 정보) |
-| `/me/notifications` · `/guide` · `/terms` `/privacy` | 알림 목록 · 사용 가이드(비로그인도) · 약관·방침((main) 밖) |
+| `/me/notifications` · `/guide` · `/terms` `/privacy` | 알림 목록 · 사용 가이드(비로그인도, 약관·방침과 같은 얇은 틀 — 12-17에 `(legal)`로 가 정적 프리렌더) · 약관·방침((legal) — 쿠키를 읽지 않아 정적) |
 | `/community` · `/community/new` · `/community/[id]` · `/community/[id]/edit` | 커뮤니티(회원만 — 말머리 탭 전체/자유/대타/모집/건의/공지 · 제목 검색) · 글쓰기 · 글(본문 + 댓글, 비밀글이면 비밀번호 관문) · 수정(글쓴이) |
 | `/messages` · `/messages/[userId]` | 쪽지함(상대 목록) · 한 사람과 주고받은 쪽지 + 입력 칸(`?post=`·`?match=`면 초안) |
 | `/admin/courts` · `/admin/reports` · `/styleguide` | 코트명 정리 · 신고 관리(둘 다 관리자 전용 — 아니면 404) · 스타일 가이드(메뉴 없음·noindex) |

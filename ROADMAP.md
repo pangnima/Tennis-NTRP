@@ -180,7 +180,15 @@
 - [x] 1단계: 미들웨어 `getUser` → `getClaims` · `getViewer`(`lib/auth/viewer.ts`, 요청당 한 번) · `createClient`도 요청당 하나 · 페이지·레이아웃 22곳 · 레이아웃 조회 병렬 · 지킴이(화면 쪽 `auth.getUser(` 금지)
 - [x] 2단계: `Link`(`app-link.tsx` — `useLinkStatus`) · `NavigationFeedback`(맨 위 진행 막대 · 탭·사이드바·서랍 강조가 먼저 · 가는 중인 링크 다시 누름 무시) · 코드 이동 `useNavigate`(알림 · 이름 메뉴 · 비밀번호 뒤 · 폼 취소) · 린트(`next/link` 직접 import 금지) · `design-system.md` §8. 로컬 측정: 탭 강조 16~18ms · 지연 600ms에서 3번 눌러도 요청 1번
 - [ ] 릴리스 뒤: prod 로그로 전후 비교(문서 3절 ② — 미들웨어 `auth/v1/user` ≈0이 목표)
-- [ ] 2차(3단계 중복 렌더) · 3차(4단계 워터폴) · 5단계 인프라(측정 뒤)
+- [ ] 3차(3단계 중복 렌더) · 4차(4단계 워터폴) · 5단계 인프라(측정 뒤)
+
+### 12-17 페이지 이동 지연 1순위 보완 — 셸 스트리밍 · 멈춘 이동의 탈출구 · 가이드 정적화 (dev — **다음 릴리스에 나간다**, DB 변경 없음)
+> 정본은 `docs/perf/navigation-latency.md` 4.1. 세 가지 모두 코드만 바뀐다(DB·환경변수 없음).
+- [x] **셸 스트리밍** — `(main)/layout.tsx`가 기다리는 것은 `getViewer` + 프로필 한 행(게이트·아바타)뿐. 알림 받은편지함·안 읽은 쪽지(`shell-header.tsx`)·지금 치는 매칭(`shell-tab-bar.tsx`)은 `<Suspense>` 안에서 채운다 → 첫 진입 하얀 화면 제거
+- [x] **멈춘 이동의 탈출구** — `navigation-feedback.tsx` `FALLBACK_MS`(5초)가 지나도 가는 중이면 잠금을 풀고 `window.location.assign`(전체 문서 이동). 간헐적 2~18초 먹통 차단
+- [x] **`/guide` 정적화** — `(main)` → `(legal)`(쿠키 없음). 빌드 `○ /guide` · 주소·뒤로가기 그대로. 대가: `(main)` 헤더의 [회원가입]·[로그인]·앱 메뉴가 사라진다(로그 시 → `/`) — 오너 확인 대기
+- [x] 검증: `npm run check`(타입·린트·테스트 1029) · `npm run build`(`○ /guide` 정적) · dev 프리뷰 실측(문서 5절)
+- [ ] **오너 결정**: 가이드에 앱 입구를 둘지(정적이라 로그인 상태에 따라 달라지는 버튼은 불가 — CTA를 본문에 고정으로 둔다면 가능)
 
 ### 12-17 규칙 지킴이 — 누가 고쳐도 규칙을 따르게 (dev — **다음 릴리스에 나간다**, DB 변경 없음)
 - [x] 낡은 문서 전수 대조 — 공지 초안 둘(휴대폰 알림 17종 · 회원 보기) · `screens.md`(표 열 폭 · 비회원 줄 버튼) · H3 라이브 표시 · `db-rpc.md`(`get_my_account`) · CLAUDE.md 폴더 · README 문서 지도 · 세팅 문서 예시 번호 · HTML 사본 · 주석 둘

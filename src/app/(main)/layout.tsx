@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+
 import { Toaster } from '@/components/common/toaster'
 import { redirect } from 'next/navigation'
 
@@ -6,14 +8,10 @@ import { Header } from '@/components/common/header'
 import { MobileTabBar } from '@/components/common/mobile-tab-bar'
 import { Sidebar } from '@/components/common/sidebar'
 import { NavigationFeedbackProvider, NavigationProgress } from '@/components/common/navigation-feedback'
+import { ShellHeader } from '@/components/common/shell-header'
+import { ShellTabBar } from '@/components/common/shell-tab-bar'
 import { SidebarProvider } from '@/components/common/sidebar-context'
-import { formatCourt } from '@/lib/matches/court'
-import { displayMatchTitle } from '@/lib/matches/title'
-import { formatMatchWhen } from '@/lib/matches/when'
 import { needsProfileOnboarding, PROFILE_ONBOARDING_PATH } from '@/lib/profile/onboarding-gate'
-import { fetchMyLiveMatch } from '@/lib/queries/matches'
-import { fetchHasUnreadMessages } from '@/lib/queries/messages'
-import { fetchNotificationInbox } from '@/lib/queries/notifications'
 import { readPushDevice } from '@/lib/notifications/push-device'
 import { PushSync } from '@/components/pwa/push-sync'
 import { getViewer } from '@/lib/auth/viewer'
@@ -22,32 +20,38 @@ import { createClient } from '@/lib/supabase/server'
 /**
  * 로그인 후 셸 — PC는 사이드바, 모바일은 하단 탭(같은 메뉴, `lib/nav-items.ts`).
  *
- * 프로필 완성 게이트가 여기 산다: 소셜 가입자는 테니스 정보(성별·주력손·NTRP) 없이 계정이 생기므로 (main)의 어느
- * 화면이든 들어오면 `/onboarding/profile`로 보낸다(그 페이지는 (main) 밖이라 루프가 없다). 헤더용 프로필 조회에
- * `ntrp` 한 컬럼만 더 실어 게이트가 쿼리를 늘리지 않는다.
+ * **셸은 먼저 뜨고, 늦게 오는 것들은 `<Suspense>` 안에서 채운다**(12-17 2차 — 첫 진입 하얀 화면 제거).
+ * 예전에는 로그인 확인 뒤 다섯 조회(알림 받은편지함 · 안 읽은 쪽지 · 이 기기 알림 · 지금 치는 매칭 · 내 프로필)를
+ * 한꺼번에 기다린 뒤에야 첫 글자를 보냈다 — 서버가 1~3초 멈춘 것처럼 보였고, 그 시간은 다음 화면을 그리는
+ * 일과 무관한 조회들이 앞을 막은 것이었다. 지금 이 렌더이 기다리는 것은 둘뿐이다:
+ *   ① `getViewer` — 서명 검증이라 네트워크가 없다(`lib/auth/viewer.ts`)
+ *   ② 프로필 한 행 — 아바타·이름과 **프로필 완성 게이트**(`ntrp`)가 이 값으로 정해진다. 게이트를 스트리밍 뒤로
+ *      미루면 소셜 가입자에게 셸이 먼저 보였다가 화면이 통째로 바뀐다(리다이렉트는 스트리밍이 시작된 뒤에 못 한다).
+ * 그 뒤 헤더의 종·쪽지 점(`ShellHeader`), 하단 탭의 「지금 치는 매칭」(`ShellTabBar`)은 도착하는 대로 채워진다.
+ * 본문(`children`)은 원래 `loading.tsx` 경계 안이라 셸이 뜨는 즉시 스켈레톤이 함께 나간다.
  *
- * /guide는 보호 라우트가 아니라 비로그인도 이 레이아웃으로 들어온다 — 그때는 메뉴가 비고 탭이 없다.
- * /terms·/privacy는 여기 없다(`(legal)` 그룹, 12-01) — 게이트에 걸린 소셜 가입자도 동의 전에 읽을 수 있어야 한다.
+ * 프로필 완성 게이트가 여기 사는 까닭: 소셜 가입자는 테니스 정보(성별·주력손·NTRP) 없이 계정이 생기므로 (main)의
+ * 어느 화면이든 들어오면 `/onboarding/profile`로 보낸다(그 페이지는 (main) 밖이라 루프가 없다).
  *
- * **지금 치는 매칭**을 여기서 한 번 읽는다(12-15) — 하단 탭 가운데 시트가 「현재 진행 중인 매칭 기록」을 띄울지 정하려면 셸이 알아야 하고,
- * 그 판정은 `/record`와 같은 함수 하나(`fetchMyLiveMatch` → `pickLiveMatch`)다. 헤더·탭에 쓰는 다른 조회와 나란히 한 번에 던진다.
+ * `/terms`·`/privacy`·`/guide`는 여기 없다(`(legal)` 그룹 — 쿠키를 읽지 않아 정적 프리렌더·CDN 캐시가 된다).
+ * 12-17에 `/guide`가 이 레이아웃에서 빠졌다: 비로그인도 열리는 유일한 화면이었지만, 그 하나 때문에 가이드가
+ * 매 요청 서버 렌더(미들웨어 + 함수)를 타고 콜드 스타트에 2.4초가 걸렸다(`docs/perf/navigation-latency.md`).
  *
+ * **지금 치는 매칭**의 판정은 `/record`와 같은 함수 하나(`fetchMyLiveMatch` → `pickLiveMatch`) — 하단 탭 가운데
+ * 시트가 「현재 진행 중인 매칭 기록」을 띄울지 정하는 값이다(12-15).
  * 뒤로가기 가드(`ExitBackGuard`, 12-15)도 여기 산다 — 로그인한 사람의 화면에서만, 탭의 뿌리에서만 뒤로가기를 붙잡는다.
  */
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
     const user = await getViewer()
-    // 헤더용 내 행도 같은 묶음에 — 따로 기다리면 왕복이 한 단계 늘어난다(12-17)
-    const [inbox, unreadMessages, pushDevice, liveMatch, profile] = user
-        ? await Promise.all([fetchNotificationInbox(user.id), fetchHasUnreadMessages(), readPushDevice(user.id), fetchMyLiveMatch(user.id), fetchShellProfile(user.id)])
-        : [null, false, null, null, null]
+    // 게이트·아바타가 이 한 행으로 정해진다 — 헤더 신원과 함께 읽어 왕복을 한 번으로 둔다
+    const profile = user ? await fetchShellProfile(user.id) : null
+    if (user && needsProfileOnboarding(profile)) redirect(PROFILE_ONBOARDING_PATH)
 
-    let userDisplay: { id: string; name: string; nickname: string; role: string; profileImage: string | null } | null = null
-    if (user) {
-        if (needsProfileOnboarding(profile)) redirect(PROFILE_ONBOARDING_PATH)
-        if (profile) {
-            userDisplay = { id: user.id, name: profile.name, nickname: profile.nickname, role: profile.role, profileImage: profile.profile_image }
-        }
-    }
+    const userDisplay = user && profile
+        ? { id: user.id, name: profile.name, nickname: profile.nickname, role: profile.role, profileImage: profile.profile_image }
+        : null
+    // 이 기기 알림 구독은 쿠키에서만 읽는다(네트워크 0) — 기다릴 것이 없다
+    const pushDevice = user ? await readPushDevice(user.id) : null
 
     return (
         <NavigationFeedbackProvider>
@@ -66,18 +70,21 @@ export default async function MainLayout({ children }: { children: React.ReactNo
                 <div className="flex h-dvh overflow-hidden bg-background">
                     <Sidebar userId={user?.id ?? null} />
                     <div className="flex flex-col flex-1 min-w-0">
-                        <Header userDisplay={userDisplay} userId={user?.id ?? null} inbox={inbox} unreadMessages={unreadMessages} />
+                        {user ? (
+                            <Suspense fallback={<Header userDisplay={userDisplay} userId={user.id} />}>
+                                <ShellHeader userId={user.id} userDisplay={userDisplay} />
+                            </Suspense>
+                        ) : (
+                            <Header userDisplay={null} userId={null} />
+                        )}
                         {/* 스크롤 막대 자리를 늘 비워 둔다 — 짧아서 스크롤이 없는 화면(매칭 리스트)만 15px 넓어져 페이지를 오갈 때 본문이 흔들렸다(12-10) */}
                         <main id="main-content" tabIndex={-1} className={user ? 'relative flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] p-4 pb-7 outline-none md:p-6' : 'relative flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] p-4 outline-none md:p-6'}>
                             {children}
                         </main>
                         {user && (
-                            <MobileTabBar
-                                userId={user.id}
-                                liveMatch={liveMatch
-                                    ? { title: displayMatchTitle(liveMatch), when: [formatMatchWhen(liveMatch), formatCourt(liveMatch.courtName, liveMatch.courtNo)].filter(Boolean).join(' · ') }
-                                    : null}
-                            />
+                            <Suspense fallback={<MobileTabBar userId={user.id} liveMatch={null} />}>
+                                <ShellTabBar userId={user.id} />
+                            </Suspense>
                         )}
                     </div>
                 </div>
