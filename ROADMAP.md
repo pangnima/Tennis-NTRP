@@ -181,7 +181,7 @@
 - [x] 2단계: `Link`(`app-link.tsx` — `useLinkStatus`) · `NavigationFeedback`(맨 위 진행 막대 · 탭·사이드바·서랍 강조가 먼저 · 가는 중인 링크 다시 누름 무시) · 코드 이동 `useNavigate`(알림 · 이름 메뉴 · 비밀번호 뒤 · 폼 취소) · 린트(`next/link` 직접 import 금지) · `design-system.md` §8. 로컬 측정: 탭 강조 16~18ms · 지연 600ms에서 3번 눌러도 요청 1번
 - [ ] 릴리스 뒤: prod 로그로 전후 비교(문서 3절 ② — 미들웨어 `auth/v1/user` ≈0이 목표)
 - [x] 3차(3단계 중복 렌더) · 4차(4단계 워터폴) — 아래 절(12-17 `dev`)
-- [ ] 5단계 인프라(3·4단계 측정값을 들고) · 릴리스 뒤 prod 로그 전후 비교
+- [ ] 5단계 인프라 — 아래 절(12-17 `dev` `922d3bf`, `docs/perf/navigation-latency.md` 4.3) · 릴리스 뒤 prod 로그 전후 비교
 
 ### 12-17 페이지 이동 지연 1순위 보완 — 셸 스트리밍 · 멈춘 이동의 탈출구 · 가이드 정적화 (12-17 밤 — **`0ba1253` 릴리스로 나갔다**, DB 변경 없음)
 > 정본은 `docs/perf/navigation-latency.md` 4.1. 세 가지 모두 코드만 바뀐다(DB·환경변수 없음).
@@ -190,6 +190,17 @@
 - [x] **`/guide` 정적화** — `(main)` → `(legal)`(쿠키 없음). 빌드 `○ /guide` · 주소·뒤로가기 그대로. 대가: `(main)` 헤더의 [회원가입]·[로그인]·앱 메뉴가 사라진다(로그 시 → `/`) — 오너 확인 대기
 - [x] 검증: `npm run check`(타입·린트·테스트 1029) · `npm run build`(`○ /guide` 정적) · dev 프리뷰 실측(문서 5절 — `/guide` PRERENDER→HIT · 셸 스트리밍 확인 · 탈출구는 배포 번들에 있음. **탈출구가 실제로 울리는 순간은 못 봤다** — 따뜻해진 프리뷰의 이동은 모되 5초 안이었다) · prod `test_qa` 계정 실측(5절)
 - [x] **오너 결정(12-17 밤)**: 가이드에 앱 입구를 둔다 → 본문 CTA(아래 절)
+
+### 12-17 페이지 이동 지연 5단계 — 인프라 (12-17 — **`dev`** `922d3bf`, DB·환경변수 없음)
+> 정본은 `docs/perf/navigation-latency.md` 4.3(무엇을·왜·프리뷰 실측) · 5절. 코드와 `vercel.json`뿐이다 — **`main` 병합·운영 배포는 오너 판단**.
+- [x] **프록시를 Node(서울)로** — `src/middleware.ts` → `src/proxy.ts`(Next 16 프록시 = 옛 미들웨어, Node 런타임 고정). Edge가 Hobby에서 싱가포르에서 돌던 것이 Vercel 함수가 되어 `regions: ["icn1"]`을 따른다. 프리뷰 응답 헤더 `x-ntrp-proxy-region: icn1`로 확인. `middleware` 폐기 경고도 사라짐
+- [x] **빈 `fetch` 핸들러 제거** — `public/sw.js`. 설치 조건은 fetch 핸들러와 무관(크롬 108/112에서 요구 철회, 현재 Chromium 설치 파이프라인에 SW 검사 없음) · `install`·`activate`·`push`·`notificationclick`은 그대로 · 프리뷰에서 워커 scope `/`·`activated`·`controller`·`pushManager` 확인
+- [x] **Fluid compute** — `vercel.json` `"fluid": true`(배포 단위, 무료 플랜 포함). 대시보드 스위치를 켤 필요 없음(함수 코드 > `vercel.json` > 대시보드 > Fluid 기본값)
+- [x] **깨우기 핑 자리** — `/api/health`(DB 0회 · `force-dynamic` · `no-store`, 응답에 리전). 정적 프리렌더가 되면 CDN이 응답해 뜻이 없다 — 지킴이가 동적임을 지킨다
+- [x] **지킴이**(`src/lib/guards/infra-rules.test.ts` 8건) — 빈 fetch 핸들러·`middleware.ts`·정적 health·icn1·Fluid가 조용히 되돌아가지 않게
+- [x] 검증: `npm run check`(1037건) · `npm run build`(`○ /guide`·`ƒ /api/health`, 프록시 폐기 경고 없음) · Vercel 프리뷰에서 `aaaa` 로그인(서버 액션 POST)·`/matches`·`/home`·`/community`·`/admin` 404·`/guide` CDN `HIT`·`/` → `/home`
+- [ ] **오너 결정 ①: 무료 깨우기 핑을 붙일지** — Hobby는 Vercel Cron이 하루 1회뿐. GitHub Actions 5분은 **`main` 병합 뒤에만** 도므로 병합 전에 정한다(정한 뒤 붙일 워크플로 문안은 문서 4.3에)
+- [ ] 릴리스 뒤 prod 로그 전후 비교(문서 3절 ②·⑥) — 목표: 미들웨어 `auth/v1/user`의 출발지가 SIN이 아닌 ICN · 2~3초 콜드 감소. 그 값을 들고 **오너 결정 ②: 유료(Pro) 전환 여부**(미리 데우기·바이트코드 캐시는 유료)
 
 ### 12-17 페이지 이동 지연 3·4단계 — 중복 렌더 · 워터폴 · 본문 스트리밍 (12-17 — **`dev`**, DB 변경 없음)
 > 정본은 `docs/perf/navigation-latency.md` 4.2(무엇을·왜) · 5절(실측). 코드만 바뀐다 — DB·환경변수 없음. **`main` 병합·운영 배포는 오너 판단**.

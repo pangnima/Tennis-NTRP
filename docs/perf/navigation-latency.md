@@ -19,7 +19,7 @@ prod 규모는 회원 5 · 매칭 6 · 게임 17(12-17)이고 앱 쿼리 실행 
 | 5 | 인증 왕복 중복 + 페이지 워터폴 | `getUser`가 요청당 3번(미들웨어·레이아웃·페이지). 순차 왕복 깊이: 매칭 상세 8 · 통계 6 · 홈 5 · 경기 결과 5 · 게임 수정 5 | 페이지 22곳 |
 | 6 | 한 번의 조작에 전체 렌더 2~3번 | `callRpc`의 `revalidatePath('/', 'layout')` + 클라이언트 `router.refresh()`. 알림 클릭 = 읽음 액션과 이동이 겹쳐 목적지 2~3번 렌더(로그 확인). 쪽지 열기는 안 읽은 것이 없어도 액션 + refresh | `src/lib/actions/call-rpc.ts` · `src/components/matches/use-action-run.ts` |
 | 7 | 무거운 데이터 | 전 게임 + 라벨(`fetchUserGames`)을 8개 화면이 부른다(개수 세기·코트 기본값용 포함) | `src/lib/queries/games.ts` |
-| 8 | 서비스 워커의 빈 fetch 핸들러 | 모든 요청이 워커를 거칠 수 있다(기기별 확인 필요) | `public/sw.js` |
+| 8 | 서비스 워커의 빈 fetch 핸들러 | 모든 요청이 워커를 거칠 수 있다(기기별 확인 필요) | `public/sw.js` → 5단계에 제거(4.3) |
 
 **하지 않는 것**: DB 인덱스·쿼리 튜닝(지금 규모에서 효과 0) · 클라이언트 번들 다이어트(원인 아님) · 프리패치 요청을 미들웨어에서 빼기(만료 토큰 갱신이 Server Component로 넘어가 쿠키를 못 써 세션이 끊긴다 — Supabase SSR 함정).
 
@@ -99,6 +99,13 @@ for i in 1 2 3; do curl -s -o /dev/null -D - https://ntrp.me/guide -w 'ttfb=%{ti
 for i in 1 2 3; do curl -s -o /dev/null -D - https://ntrp.me/home -w 'ttfb=%{time_starttransfer}s\n' | grep -iE '^HTTP|x-vercel-id|ttfb'; echo ---; done
 ```
 
+**⑥ 프록시가 어느 리전에서 도나**(5단계 — 리다이렉트 응답은 `x-vercel-id`에 리전이 안 붙는다)
+
+```bash
+curl -s -o /dev/null -D - https://ntrp.me/home | grep -i 'x-ntrp-proxy-region'   # icn1이면 서울
+curl -s https://ntrp.me/api/health                                               # 함수 자신의 리전·env
+```
+
 ## 4. 단계 (효과 · 위험 순서)
 
 | 단계 | 내용 | 상태 |
@@ -108,7 +115,7 @@ for i in 1 2 3; do curl -s -o /dev/null -D - https://ntrp.me/home -w 'ttfb=%{tim
 | 2 | **누르는 즉시 반응** — 앱의 링크를 `Link`(`src/components/common/app-link.tsx`) 하나로: Next `useLinkStatus`로 「가는 중」을 올리면 맨 위 진행 막대(120ms 뒤) · 하단 탭·사이드바·서랍의 강조가 먼저 옮겨 가고 · **가는 중인 링크를 다시 누르면 무시**(`src/components/common/navigation-feedback.tsx`). 프로그램 이동(알림 · 이름 메뉴 · 비밀번호 뒤 · 폼 취소)은 `useNavigate()` | 12-17 dev |
 | 3 | 중복 렌더 제거 — `revalidatePath('/', 'layout')` → `refresh()` · 액션 뒤 `router.refresh()` 걷기 · 알림 읽음을 라우터 밖으로 · 안 읽은 쪽지가 있을 때만 읽음 표시 · 레이팅 재계산을 `after()`로(조회 실패 때 null을 쓰는 구멍도) | 12-17 **운영**(`abbe487`) |
 | 4 | 워터폴 평탄화 — 매칭 목록 병렬 · 매칭 상세 5물결→3 · 통계 4물결→2 · 홈 4물결→3 + 본문 스트리밍 · 게임 수정 병렬 (+ 폼 기본값 경량화) | 12-17 **운영**(`abbe487`) |
-| 5 | 인프라(1~4 뒤 측정을 보고) — proxy.ts(Node) 이전 시도 · 깨우기 핑 · Fluid compute 확인 · 빈 fetch 핸들러 제거. 유료(Pro)는 측정값을 들고 오너에게 다시 묻는다 | 측정 뒤 |
+| 5 | 인프라(1~4 뒤 측정을 보고) — proxy.ts(Node) 이전 · 깨우기 핑 · Fluid compute 확인 · 빈 fetch 핸들러 제거. 유료(Pro)는 측정값을 들고 오너에게 다시 묻는다 | 12-17 **dev**(`922d3bf`) — 4.3 |
 | 6 | 검증 · 문서 · 지킴이 | 단계마다 |
 | 2-가 | **멈춘 이동의 탈출구**(12-17 2차) — 가는 중이 5초 그대로면 잠금을 풀고 `window.location.assign`(전체 문서 이동). 아래 4.1 | 12-17 **운영**(`0ba1253`) |
 | 4-가 | **셸 스트리밍**(12-17 2차) — 알림 · 안 읽은 쪽지 · 지금 치는 매칭을 `<Suspense>` 안으로. 첫 진입의 1~3초 하얀 화면을 없앤다. 아래 4.1 | 12-17 **운영**(`0ba1253`) |
@@ -158,7 +165,55 @@ for i in 1 2 3; do curl -s -o /dev/null -D - https://ntrp.me/home -w 'ttfb=%{tim
 | 경기 수정 `/games/[id]/edit` | 3 | **2** | 게임과 폼 기본값을 한꺼번에(전적 전체 대신 최근 코트만) |
 | 커뮤니티 `/community` · 내 정보 `/profile/settings` | 1~2 (첫 글자까지 막음) | **셸 0 → 본문 1** | 제목·탭·진입 카드가 먼저 나가고 본문만 물결 하나 |
 
-**하지 않은 것**: 인프라(5단계 — 미들웨어 리전·콜드 스타트) · 페이지 본문 전체의 정적화 · `Link`의 프리패치 방식 변경(동적 경로는 지금도 껍데기만 프리패치한다).
+**하지 않은 것**: 페이지 본문 전체의 정적화 · `Link`의 프리패치 방식 변경(동적 경로는 지금도 껍데기만 프리패치한다). 인프라(미들웨어 리전·콜드 스타트)는 다음 차수(4.3)로 넘겼다.
+
+### 4.3 5단계(12-17) — 인프라: 프록시를 서울로 · 깨끗한 워커 · Fluid · 깨우기 핑
+
+**12-17 `dev`(`922d3bf`)에 올렸다**(`main` 병합·운영 배포는 오너 판단). DB·환경변수 변경 없음 — 코드와 `vercel.json`뿐이다.
+3·4단계 뒤에도 남은 큰 지연은 **함수 콜드/대기**였다(4.2 끝 · 5절: 매칭 리스트 2,228ms · 커뮤니티 RSC 30초 · 배포 직후 첫 이동 7초). 5단계는 그중 **돈을 안 쓰고 코드로 되는 넷**이다.
+
+| | 무엇을 바꿨나 | 어디 | 왜 |
+|---|---|---|---|
+| ① | **프록시를 Node(서울)로** — `middleware.ts` → `proxy.ts`, 내보내는 함수도 `proxy`. Next 16은 프록시를 **Node 런타임으로 고정**한다(`runtime`을 적으면 빌드가 거부) | `src/proxy.ts`(옛 미들웨어 파일을 이 자리로 옮겼다 — 그 파일은 지금 없다) | Edge 미들웨어는 Hobby 플랜에서 함수 리전 설정(`vercel.json` `regions`)을 따르지 않는다 — prod 로그의 출발지가 **싱가포르**였고(1절 ①) Auth 서버 왕복이 p50 129ms·p90 353ms였다. Node 프록시는 **Vercel 함수**가 되어 `icn1`(서울)에서 돌고, Supabase(서울)와 같은 동네에서 세션을 본다. 부수 효과로 Next 16의 `middleware` 폐기 경고도 사라진다 |
+| ② | **빈 `fetch` 핸들러 제거** — `self.addEventListener('fetch', () => {})`를 걷었다. `install`·`activate`·`push`·`notificationclick`은 그대로 | `public/sw.js` | 설치 조건은 **fetch 핸들러와 무관**해졌다(크롬 메뉴 설치 108 안드로이드·112 데스크톱에서 요구 철회, 현재 Chromium 설치 파이프라인에 서비스 워커 검사 자체가 없다 — `components/webapps/browser/installable/installable_evaluator.cc` · `app_banner_manager.cc`에 service worker 언급 없음). 크롬은 빈 핸들러를 무시하는 최적화를 이미 넣어(Chrome for Developers 「Revisiting Chrome's installability criteria」) 체감 이득은 작고, 남는 것은 **워커를 거치는 다른 엔진·옛 크롬의 비용**과 "가로채는 코드"라는 오해다. 푸시는 리스너와 무관 |
+| ③ | **Fluid compute** — `vercel.json`에 `"fluid": true` | `vercel.json` | 대시보드 스위치 없이 **배포 단위로** 켜진다(무료 플랜 포함). 우선순위는 함수 코드 > `vercel.json` > 대시보드 > Fluid 기본값이라, 대시보드에서 따로 켤 필요가 없다(켜져 있어도 이 값이 이긴다) |
+| ④ | **깨우기 핑 자리** — `/api/health`. DB 0회 · `force-dynamic` · `no-store`, 응답에 그 함수의 리전·env | `src/app/api/health/route.ts` | Hobby는 함수를 미리 데워 두지 않는다(pre-warm은 유료). 무료 외부 스케줄이 몇 분마다 부를 자리가 필요했다. **정적 프리렌더가 되면 CDN이 응답해 뜻이 없으므로** `force-dynamic`이다. Supabase 무활동 정지는 `/api/keepalive`(Vercel Cron) 몫 그대로 — 핑은 DB에 닿지 않는다 |
+| ⑤ | **지킴이** — 위 셋이 조용히 되돌아가지 않게 | `src/lib/guards/infra-rules.test.ts` | 빈 fetch 핸들러는 "설치 조건"이라는 옛 이유로 다시 붙기 쉽고, `middleware.ts`로 되돌리면 조용히 Edge(싱가포르)로 돌아가며 경고 한 줄만 남고, health가 정적이 되면 핑이 조용히 무효가 된다 |
+
+**프리뷰 실측(12-17, `922d3bf` · 이 PC의 엣지 pdx1 → 함수 icn1)**
+
+| 무엇 | 값 |
+|---|---|
+| 프록시가 돈 리전 | `x-ntrp-proxy-region: **icn1**` — 비로그인 `/home` 307 · `/login` 200 · `/api/health` 200 · `/guide` 200 전부 |
+| `/api/health` | `{"ok":true,"region":"icn1","env":"preview"}` · TTFB 처음 0.71~1.06s → 웜 **0.33~0.37s** |
+| `/home` 307(프록시만 지나는 응답) | 웜 **0.173~0.232s** (전 Edge 프리뷰 `9294de2` 0.184~0.194s) — 리다이렉트는 원래 짧아 차이가 없다 |
+| `/login`(프록시 + 페이지 함수) | 콜드 **1.49s** (전 `9294de2` 1.71s) · 웜 0.36~0.46s (전 0.35~0.46s) — **프록시를 함수로 바꾼 대가가 보이지 않는다** |
+| `/guide` | CDN `HIT`(age 345초) · TTFB 0.17~0.32s — 정적 유지 |
+| 서비스 워커 | 배포된 `/sw.js`에 `fetch` 리스너 없음(`install`·`activate`·`push`·`notificationclick`만) · 브라우저에서 scope `/` · `activated` · `controller` 있음 · `pushManager` 있음 |
+| 로그인·화면 | `aaaa`로 로그인(서버 액션 POST 통과) → `/matches`·`/home`·`/community`·`/profile/settings` 본문까지 렌더 · `/` → `/home` · `/admin/reports` → 진짜 404 · 내 정보의 비밀번호 폼·「이 기기 알림」 그대로 |
+| 검사 | `npm run check` **1037건**(infra-rules 8건 포함) · `npm run build`(`○ /guide` · `ƒ /api/health` · 프록시 폐기 경고 없음) · Vercel 프리뷰 빌드 성공 |
+
+⚠ **이 자리 수치로 전후를 판정하지 않는다** — 프리뷰는 콜드가 지배했다(커뮤니티 첫 진입이 40초대까지 정체해 5초 탈출구가 울렸다 — 3·4단계 때와 같은 프리뷰 병). 판정은 **릴리스 뒤 prod 로그(3절 ②)와 `x-ntrp-proxy-region`**으로 한다: 목표는 미들웨어 `auth/v1/user`의 출발지가 SIN이 아니라 ICN이 되는 것, 그리고 2~3초 콜드가 줄어드는 것.
+
+**남은 판단(오너)**
+
+- **무료 깨우기 핑을 붙일지** — Hobby는 Vercel Cron이 하루 1회뿐이라 몇 분 간격을 만들 수 없다. GitHub Actions 5분 스케줄은 **기본 브랜치(`main`)에 병합된 뒤에야** 돌기 때문에, 지금 `dev`에 넣어도 당장은 아무 일도 없고 병합되면 운영에 5분마다 요청이 간다(하루 288회 — 함수 호출 수는 미미하다). 오너가 정한 "GitHub Actions는 두지 않는다"는 **규칙 검사를 두 번 돌리지 않는다**는 뜻이라(오너 결정 12-17 규칙 지킴이) 이 핑은 다른 목적이지만, 운영에 도는 일이므로 병합 전에 오너가 정한다.
+
+```yaml
+# .github/workflows/wake.yml — 붙이기로 정하면 이 파일 하나다(브랜치 필터 없음 = main에서만 돈다)
+name: wake
+on:
+  schedule: [{ cron: '*/5 * * * *' }]
+  workflow_dispatch: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 20 https://ntrp.me/api/health
+```
+
+- **유료(Pro)** — 미리 데우기(pre-warm)와 바이트코드 캐시는 유료다(`vercel.com/docs/fluid-compute` · "pre-warms instances on paid plans"). 5절의 릴리스 뒤 실측을 들고 다시 묻는다(오너 결정 12-17 인프라).
+
 
 ## 5. 측정 기록
 
@@ -206,3 +261,9 @@ for i in 1 2 3; do curl -s -o /dev/null -D - https://ntrp.me/home -w 'ttfb=%{tim
 | 같은 자리 | 같은 자리 | 서버 응답(RSC) 시간의 갈림 | 웜 **138~290ms**(매칭 234 · 244 · 1,284 / 커뮤니티 166 · 232 / 내 정보 138 · 228 · 4,326 / 홈 200 · 225 / 통계 200 · 290) — 같은 화면이 회차마다 0.14~4.3초로 갈린다(함수 콜드·대기) |
 | 같은 자리 | 같은 자리 | 멈춤은 남아 있나 | 커뮤니티 RSC가 **ttfb 30,241ms · 총 30.3초**(그동안 본문은 「불러오는 중입니다」 — 셸·탭은 그대로) · 홈 복귀 때 RSC 요청 자체가 **22,922ms에야 시작**(브라우저 쪽 정체) · `/community` 문서 TTFB 16,856ms · 내 정보 RSC 4,326ms — 전(`71a06d7`·`0ba1253`)에도 8,670 · 20,613ms가 나온 자리 |
 | 같은 자리 | 같은 자리 | 결론 | **웜 구간은 전과 같은 대역**(±100ms, 표본 2~3회)이고, 이번 단계의 값은 **즉시 반응(≤200ms) · 클릭당 렌더 1회**로 나타났다. 남은 큰 지연은 함수 콜드/대기 = **5단계(인프라) 몫**이다 |
+| **12-17 5단계 dev** | dev 프리뷰(`922d3bf`) · curl · 원격 크롬(pdx1 엣지 → 함수 icn1) | 프록시 리전(5단계의 핵심) | `/home` 307 · `/login` · `/api/health` · `/guide` 모두 `x-ntrp-proxy-region: **icn1**` — 전에는 응답에 리전이 안 붙었고 로그상 Edge가 싱가포르에서 돌았다 |
+| 같은 자리 | 같은 자리 | `/api/health`(새 라우트) | `{"ok":true,"region":"icn1","env":"preview"}` · `cache-control: no-store` · TTFB 처음 0.71~1.06s → 웜 **0.33~0.37s** |
+| 같은 자리 | 같은 자리 | 프록시를 함수로 바꾼 대가가 있나(같은 날 둘을 번갈아) | `/home` 307 웜 **0.173~0.232s**(전 `9294de2` 0.184~0.194s) · `/login` 콜드 **1.49s**(전 1.71s)·웜 0.36~0.46s(전 0.35~0.46s) — 차이 없음 |
+| 같은 자리 | 같은 자리 | 워커에서 `fetch` 리스너를 걷었다 — 설치·푸시는? | 배포된 `/sw.js`에 `install`·`activate`·`push`·`notificationclick`만 · 브라우저: scope `/` · `activated` · `controller` 있음 · `pushManager` 있음 · 알림 권한 `default` · 구독 없음 |
+| 같은 자리 | 같은 자리 | 인증·리다이렉트·정적 가이드 | `aaaa` 로그인(서버 액션 POST) → `/matches`·`/home`·`/community` 본문 렌더 · `/` → `/home` · `/admin/reports` → 404 · `/guide` CDN `HIT`(age 345초) TTFB 0.17~0.32s · 내 정보의 비밀번호 폼·「이 기기 알림」 그대로 |
+| 같은 자리 | 같은 자리 | 5단계 프리뷰의 한계 | 커뮤니티 첫 진입이 **40초대**까지 정체(5초 탈출구가 울려 문서째 다시 엲) · 빌드 뒤 첫 요청은 1~1.5s — **프리뷰 판정 금지**, 릴리스 뒤 prod 로그로 |

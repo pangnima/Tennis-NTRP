@@ -789,6 +789,7 @@ git checkout dev
 <ul>
 <li><strong>Production 브랜치 = <code>main</code></strong> (Settings → <strong>Environments → Production</strong>의 Branch Tracking, 예전 화면에서는 Settings → Git). 다른 브랜치(<code>dev</code>) push는 Preview가 된다.</li>
 <li><strong>Cron</strong>(코드 <code>vercel.json</code>): 매일 <code>/api/keepalive</code>를 불러 prod DB가 7일 무활동으로 멈추지 않게 한다. Vercel → 프로젝트 → Settings → <strong>Cron Jobs</strong>에서 실행 기록을 볼 수 있다.</li>
+<li><strong>함수 리전·Fluid compute도 코드</strong>(<code>vercel.json</code>의 <code>regions: [&quot;icn1&quot;]</code>·<code>fluid: true</code>) — 대시보드에서 켜지 않아도 된다(12-17 5단계). 프록시(옛 미들웨어)도 Node 런타임이라 이 리전을 따른다 — 배포 뒤 <code>curl -sD - -o /dev/null https://ntrp.me/home | grep -i x-ntrp-proxy-region</code>이 <code>icn1</code>이면 맞다(<code>docs/perf/navigation-latency.md</code> 4.3). 대시보드의 Fluid 스위치는 Settings → <strong>Functions</strong>.</li>
 </ul>
 <h3 id="72-supabase--두-프로젝트-각각"><a class="anchor" href="#72-supabase--두-프로젝트-각각">#</a>7.2 Supabase — 두 프로젝트 각각</h3>
 <div class="table-wrap"><table>

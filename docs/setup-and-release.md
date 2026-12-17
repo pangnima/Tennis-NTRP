@@ -556,6 +556,7 @@ https://ntrp.me 에서:
 그 밖에:
 - **Production 브랜치 = `main`** (Settings → **Environments → Production**의 Branch Tracking, 예전 화면에서는 Settings → Git). 다른 브랜치(`dev`) push는 Preview가 된다.
 - **Cron**(코드 `vercel.json`): 매일 `/api/keepalive`를 불러 prod DB가 7일 무활동으로 멈추지 않게 한다. Vercel → 프로젝트 → Settings → **Cron Jobs**에서 실행 기록을 볼 수 있다.
+- **함수 리전·Fluid compute도 코드**(`vercel.json`의 `regions: ["icn1"]`·`fluid: true`) — 대시보드에서 켜지 않아도 된다(12-17 5단계). 프록시(옛 미들웨어)도 Node 런타임이라 이 리전을 따른다 — 배포 뒤 `curl -sD - -o /dev/null https://ntrp.me/home | grep -i x-ntrp-proxy-region`이 `icn1`이면 맞다(`docs/perf/navigation-latency.md` 4.3). 대시보드의 Fluid 스위치는 Settings → **Functions**.
 
 ### 7.2 Supabase — 두 프로젝트 각각
 
