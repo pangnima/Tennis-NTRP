@@ -185,9 +185,9 @@
 ### 12-17 페이지 이동 지연 1순위 보완 — 셸 스트리밍 · 멈춘 이동의 탈출구 · 가이드 정적화 (dev — **다음 릴리스에 나간다**, DB 변경 없음)
 > 정본은 `docs/perf/navigation-latency.md` 4.1. 세 가지 모두 코드만 바뀐다(DB·환경변수 없음).
 - [x] **셸 스트리밍** — `(main)/layout.tsx`가 기다리는 것은 `getViewer` + 프로필 한 행(게이트·아바타)뿐. 알림 받은편지함·안 읽은 쪽지(`shell-header.tsx`)·지금 치는 매칭(`shell-tab-bar.tsx`)은 `<Suspense>` 안에서 채운다 → 첫 진입 하얀 화면 제거
-- [x] **멈춘 이동의 탈출구** — `navigation-feedback.tsx` `FALLBACK_MS`(5초)가 지나도 가는 중이면 잠금을 풀고 `window.location.assign`(전체 문서 이동). 간헐적 2~18초 먹통 차단
+- [x] **멈춘 이동의 탈출구** — `navigation-feedback.tsx`+`navigation-watchdog.ts` `FALLBACK_MS`(5초). 시계 둘: pending이 올라온 뒤 · **누른 순간부터**(프리패치된 링크는 pending이 안 올라와 5~11초 이동에 막대가 안 떴다). 잠금을 풀고 `window.location.assign`(전체 문서 이동)
 - [x] **`/guide` 정적화** — `(main)` → `(legal)`(쿠키 없음). 빌드 `○ /guide` · 주소·뒤로가기 그대로. 대가: `(main)` 헤더의 [회원가입]·[로그인]·앱 메뉴가 사라진다(로그 시 → `/`) — 오너 확인 대기
-- [x] 검증: `npm run check`(타입·린트·테스트 1029) · `npm run build`(`○ /guide` 정적) · dev 프리뷰 실측(문서 5절)
+- [x] 검증: `npm run check`(타입·린트·테스트 1029) · `npm run build`(`○ /guide` 정적) · dev 프리뷰 실측(문서 5절 — `/guide` PRERENDER→HIT · 셸 스트리밍 확인 · 탈출구는 배포 번들에 있음. **탈출구가 실제로 울리는 순간은 못 봤다** — 따뜻해진 프리뷰의 이동은 모되 5초 안이었다) · prod `test_qa` 계정 실측(5절)
 - [ ] **오너 결정**: 가이드에 앱 입구를 둘지(정적이라 로그인 상태에 따라 달라지는 버튼은 불가 — CTA를 본문에 고정으로 둔다면 가능)
 
 ### 12-17 규칙 지킴이 — 누가 고쳐도 규칙을 따르게 (dev — **다음 릴리스에 나간다**, DB 변경 없음)
