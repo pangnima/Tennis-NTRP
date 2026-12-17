@@ -189,7 +189,7 @@ curl -s https://ntrp.me/api/health                                              
 | `/home` 307(프록시만 지나는 응답) | 웜 **0.173~0.232s** (전 Edge 프리뷰 `9294de2` 0.184~0.194s) — 리다이렉트는 원래 짧아 차이가 없다 |
 | `/login`(프록시 + 페이지 함수) | 콜드 **1.49s** (전 `9294de2` 1.71s) · 웜 0.36~0.46s (전 0.35~0.46s) — **프록시를 함수로 바꾼 대가가 보이지 않는다** |
 | `/guide` | CDN `HIT`(age 345초) · TTFB 0.17~0.32s — 정적 유지 |
-| 서비스 워커 | 배포된 `/sw.js`에 `fetch` 리스너 없음(`install`·`activate`·`push`·`notificationclick`만) · 브라우저에서 scope `/` · `activated` · `controller` 있음 · `pushManager` 있음 |
+| 서비스 워커 · 설치 조건 | 배포된 `/sw.js`에 `fetch` 리스너 없음(`install`·`activate`·`push`·`notificationclick`만) · 브라우저에서 scope `/` · `activated` · `controller` 있음 · `pushManager` 있음 · 내 정보의 **[앱 설치] 버튼이 그대로 서고 눌리는 상태**(`beforeinstallprompt`가 잡혔다 = 설치 조건 통과). **같은 브라우저에서 전 프리뷰(`9294de2`, 빈 핸들러)와 새 프리뷰 둘 다 버튼이 서서 A/B로 확인** — 핸들러 제거가 설치를 깨지 않았다 |
 | 로그인·화면 | `aaaa`로 로그인(서버 액션 POST 통과) → `/matches`·`/home`·`/community`·`/profile/settings` 본문까지 렌더 · `/` → `/home` · `/admin/reports` → 진짜 404 · 내 정보의 비밀번호 폼·「이 기기 알림」 그대로 |
 | 검사 | `npm run check` **1037건**(infra-rules 8건 포함) · `npm run build`(`○ /guide` · `ƒ /api/health` · 프록시 폐기 경고 없음) · Vercel 프리뷰 빌드 성공 |
 
@@ -264,6 +264,6 @@ jobs:
 | **12-17 5단계 dev** | dev 프리뷰(`922d3bf`) · curl · 원격 크롬(pdx1 엣지 → 함수 icn1) | 프록시 리전(5단계의 핵심) | `/home` 307 · `/login` · `/api/health` · `/guide` 모두 `x-ntrp-proxy-region: **icn1**` — 전에는 응답에 리전이 안 붙었고 로그상 Edge가 싱가포르에서 돌았다 |
 | 같은 자리 | 같은 자리 | `/api/health`(새 라우트) | `{"ok":true,"region":"icn1","env":"preview"}` · `cache-control: no-store` · TTFB 처음 0.71~1.06s → 웜 **0.33~0.37s** |
 | 같은 자리 | 같은 자리 | 프록시를 함수로 바꾼 대가가 있나(같은 날 둘을 번갈아) | `/home` 307 웜 **0.173~0.232s**(전 `9294de2` 0.184~0.194s) · `/login` 콜드 **1.49s**(전 1.71s)·웜 0.36~0.46s(전 0.35~0.46s) — 차이 없음 |
-| 같은 자리 | 같은 자리 | 워커에서 `fetch` 리스너를 걷었다 — 설치·푸시는? | 배포된 `/sw.js`에 `install`·`activate`·`push`·`notificationclick`만 · 브라우저: scope `/` · `activated` · `controller` 있음 · `pushManager` 있음 · 알림 권한 `default` · 구독 없음 |
+| 같은 자리 | 같은 자리 | 워커에서 `fetch` 리스너를 걷었다 — 설치·푸시는? | 배포된 `/sw.js`에 `install`·`activate`·`push`·`notificationclick`만 · 브라우저: scope `/` · `activated` · `controller` 있음 · `pushManager` 있음 · 알림 권한 `default` · 구독 없음 · 내 정보 **[앱 설치] 버튼 섬**(`beforeinstallprompt` 잡힘 — 전 프리뷰와 같은 브라우저에서 둘 다 서서 설치 조건 그대로) |
 | 같은 자리 | 같은 자리 | 인증·리다이렉트·정적 가이드 | `aaaa` 로그인(서버 액션 POST) → `/matches`·`/home`·`/community` 본문 렌더 · `/` → `/home` · `/admin/reports` → 404 · `/guide` CDN `HIT`(age 345초) TTFB 0.17~0.32s · 내 정보의 비밀번호 폼·「이 기기 알림」 그대로 |
 | 같은 자리 | 같은 자리 | 5단계 프리뷰의 한계 | 커뮤니티 첫 진입이 **40초대**까지 정체(5초 탈출구가 울려 문서째 다시 엲) · 빌드 뒤 첫 요청은 1~1.5s — **프리뷰 판정 금지**, 릴리스 뒤 prod 로그로 |
