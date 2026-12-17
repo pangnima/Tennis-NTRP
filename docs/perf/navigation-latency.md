@@ -1,0 +1,126 @@
+# 페이지 이동 지연 — 원인 · 기준선 · 개선 기록 (12-17~)
+
+> 실사용자 테스트에서 「페이지 이동이 너무 오래 걸린다 · 멈춘 것 같아 여러 번 눌러야 이동된다」는 지적이 이어졌다(12-16).
+> 이 문서는 **어디서 시간이 새는지(근거)** · **같은 방법으로 다시 재는 법** · **단계마다 무엇이 바뀌었는지**를 한곳에 둔다.
+> 단계 계획의 정본은 이 문서의 「단계」 절이고, 오너 결정은 `ROADMAP.md` 「오너 결정」 표(12-17 두 건)에 있다.
+
+## 1. 결론 — DB가 아니라 요청 앞단 · 왕복 횟수 · 무반응
+
+prod 규모는 회원 5 · 매칭 6 · 게임 17(12-17)이고 앱 쿼리 실행 시간은 1~15ms(`pg_stat_statements`)다. **DB 튜닝은 효과가 없다.**
+시간은 ① 미들웨어가 싱가포르에서 매 요청 Auth 서버를 부르는 왕복 ② 페이지마다 순차 왕복(깊이 최대 8) ③ 콜드 스타트 ④ 한 번의 조작에 전체 렌더 2~3번에서 새고,
+그동안 **화면이 아무 반응을 하지 않아** 사용자가 다시 누르고 → 다시 누름이 이동을 처음부터 다시 시작해 더 느려지는 악순환이었다.
+
+| # | 원인 | 근거(측정값) | 위치 |
+|---|---|---|---|
+| 1 | 미들웨어가 싱가포르(SIN)에서 돌고 매 요청 `auth.getUser()`로 Auth 서버 왕복 | 12-16 하루 **855회**, p50 129ms · p90 353ms · 최대 1,568ms. 토큰 갱신 29회 p50 795ms. dev 프리뷰는 같은 호출이 서울(ICN) p50 14ms — Hobby 플랜의 미들웨어 리전 차이 | `src/lib/supabase/middleware.ts` |
+| 2 | 미들웨어 경유 자체 | Supabase 호출 없는 비로그인 리다이렉트도 TTFB 0.21~0.50초(미들웨어 밖 `/sw.js` 0.12초) | `src/middleware.ts` |
+| 3 | 콜드 스타트 | `/guide` 첫 요청 2.44초 → 이후 0.51초. 사용자가 적어 함수가 자주 식는다 | Vercel 함수 |
+| 4 | 누른 뒤 피드백 없음 · 다시 누르면 재시작 | 진행 표시 0곳, 탭 강조는 도착해야 바뀜. 로그에 같은 목록 렌더가 0.2초 안에 6번(04:49) | 하단 탭 · 링크 전부 |
+| 5 | 인증 왕복 중복 + 페이지 워터폴 | `getUser`가 요청당 3번(미들웨어·레이아웃·페이지). 순차 왕복 깊이: 매칭 상세 8 · 통계 6 · 홈 5 · 경기 결과 5 · 게임 수정 5 | 페이지 22곳 |
+| 6 | 한 번의 조작에 전체 렌더 2~3번 | `callRpc`의 `revalidatePath('/', 'layout')` + 클라이언트 `router.refresh()`. 알림 클릭 = 읽음 액션과 이동이 겹쳐 목적지 2~3번 렌더(로그 확인). 쪽지 열기는 안 읽은 것이 없어도 액션 + refresh | `src/lib/actions/call-rpc.ts` · `src/components/matches/use-action-run.ts` |
+| 7 | 무거운 데이터 | 전 게임 + 라벨(`fetchUserGames`)을 8개 화면이 부른다(개수 세기·코트 기본값용 포함) | `src/lib/queries/games.ts` |
+| 8 | 서비스 워커의 빈 fetch 핸들러 | 모든 요청이 워커를 거칠 수 있다(기기별 확인 필요) | `public/sw.js` |
+
+**하지 않는 것**: DB 인덱스·쿼리 튜닝(지금 규모에서 효과 0) · 클라이언트 번들 다이어트(원인 아님) · 프리패치 요청을 미들웨어에서 빼기(만료 토큰 갱신이 Server Component로 넘어가 쿠키를 못 써 세션이 끊긴다 — Supabase SSR 함정).
+
+## 2. 기준선 (prod, 12-16 하루 · 12-17 측정)
+
+| 항목 | 값 |
+|---|---|
+| 미들웨어 `auth/v1/user` | 855회/일 · p50 129ms · p90 353ms · 최대 1,568ms(출발지 SIN, Amazon Singapore) |
+| 미들웨어 토큰 갱신 `auth/v1/token` | 29회/일 · p50 795ms · p90 1,191ms |
+| 서버 함수(ICN)의 `rest` | 1,004회/일 · p50 20ms · p90 235ms |
+| 서버 함수(ICN)의 `auth/v1/user` | 139회/일 · p50 18ms |
+| TTFB(이 PC → kix1 → icn1) | `/sw.js` 캐시 0.12초 · `/home` 비로그인 307 0.21~0.50초 · `/guide` 콜드 2.44초 / 따뜻 0.51초 |
+| 한 사용자 타임라인(12-16 04:49) | 2초 안에 미들웨어 인증 14번(프리패치) · 같은 목록 렌더 0.2초 안에 6번 · 알림 클릭 뒤 매칭 상세 2번 렌더 · 토큰 갱신 동시 발생 |
+
+⚠ **dev 프리뷰에서는 1·2번이 재현되지 않는다**(미들웨어가 서울에서 돈다). 전후 판정은 prod 로그로 한다.
+
+## 3. 다시 재는 법
+
+Supabase MCP `query_logs`(prod ref `rjuhydxaoizgfiatyfpo`, 원본 `edge_logs` — 최근 24시간). 읽기 조회만이라 prod 규칙(쓰기 금지)에 걸리지 않는다.
+
+**① 누가 · 어디서 · 무엇을 부르나(호출 수 · 지연)** — 미들웨어 = UA `Vercel Edge Functions`, 서버 함수 = UA `node`
+
+```sql
+select
+  log_attributes['request.headers.user_agent'] as ua,
+  log_attributes['request.cf.colo'] as colo,
+  multiIf(log_attributes['request.path'] like '/auth/v1/user%', 'auth/user',
+          log_attributes['request.path'] like '/auth/v1/token%', 'auth/token',
+          log_attributes['request.path'] like '/rest/v1/rpc/%', 'rest/rpc',
+          log_attributes['request.path'] like '/rest/v1/%', 'rest/table', 'other') as kind,
+  count() as n,
+  round(quantile(0.5)(toFloat64OrZero(log_attributes['response.origin_time']))) as p50,
+  round(quantile(0.9)(toFloat64OrZero(log_attributes['response.origin_time']))) as p90,
+  round(max(toFloat64OrZero(log_attributes['response.origin_time']))) as mx
+from logs where source = 'edge_logs'
+group by ua, colo, kind order by n desc limit 30
+```
+
+**② 날짜별 추이(전후 비교의 한 줄)**
+
+```sql
+select toDate(timestamp) d,
+ countIf(log_attributes['request.headers.user_agent'] = 'Vercel Edge Functions' and log_attributes['request.path'] like '/auth/v1/user%') mw_user,
+ countIf(log_attributes['request.headers.user_agent'] = 'Vercel Edge Functions' and log_attributes['request.path'] like '/auth/v1/token%') mw_refresh,
+ round(quantileIf(0.5)(toFloat64OrZero(log_attributes['response.origin_time']), log_attributes['request.headers.user_agent'] = 'Vercel Edge Functions' and log_attributes['request.path'] like '/auth/v1/user%')) mw_p50,
+ countIf(log_attributes['request.headers.user_agent'] = 'node' and log_attributes['request.path'] like '/rest/%') node_rest,
+ round(quantileIf(0.9)(toFloat64OrZero(log_attributes['response.origin_time']), log_attributes['request.headers.user_agent'] = 'node' and log_attributes['request.path'] like '/rest/%')) node_rest_p90
+from logs where source = 'edge_logs' group by d order by d
+```
+
+**③ 분당 몰림(연타·프리패치 폭주 찾기)**
+
+```sql
+select toStartOfMinute(timestamp) as minute,
+  countIf(log_attributes['request.headers.user_agent'] = 'Vercel Edge Functions') as mw_calls,
+  countIf(log_attributes['request.headers.user_agent'] = 'node' and log_attributes['request.path'] like '/rest/%') as page_rest,
+  uniqExact(log_attributes['request.sb.auth_user']) as users
+from logs where source = 'edge_logs'
+group by minute order by mw_calls desc limit 15
+```
+
+**④ 한 사용자의 타임라인(중복 렌더 찾기)** — `auth_user`에 회원 id(로그에서 본 값만 쓴다, 문서에 남기지 않는다)
+
+```sql
+select formatDateTime(timestamp, '%H:%i:%S') as t, toUnixTimestamp64Milli(timestamp) % 100000 as ms,
+  if(log_attributes['request.headers.user_agent'] = 'Vercel Edge Functions', 'MW', if(log_attributes['request.headers.user_agent'] = 'node', 'NODE', 'BROWSER')) as src,
+  replaceRegexpOne(log_attributes['request.path'], '^/(rest|auth)/v1/', '') as path,
+  log_attributes['response.origin_time'] as origin
+from logs where source = 'edge_logs' and log_attributes['request.sb.auth_user'] = '<회원 id>'
+order by timestamp asc limit 200
+```
+
+**⑤ TTFB(콜드 · 미들웨어 경유)** — 같은 주소를 세 번(첫 번째가 콜드일 수 있다), `x-vercel-id`의 앞이 엣지 PoP · 뒤가 함수 리전
+
+```bash
+for i in 1 2 3; do curl -s -o /dev/null -D - https://ntrp.me/guide -w 'ttfb=%{time_starttransfer}s total=%{time_total}s\n' | grep -iE 'x-vercel-id|x-vercel-cache|ttfb'; echo ---; done
+for i in 1 2 3; do curl -s -o /dev/null -D - https://ntrp.me/home -w 'ttfb=%{time_starttransfer}s\n' | grep -iE '^HTTP|x-vercel-id|ttfb'; echo ---; done
+```
+
+## 4. 단계 (효과 · 위험 순서)
+
+| 단계 | 내용 | 상태 |
+|---|---|---|
+| 0 | 기준선 고정(이 문서) | 12-17 |
+| 1 | **인증 왕복 제거** — 미들웨어 `getUser()` → `getClaims()`(ES256 서명을 캐시된 공개키로 로컬 검증 = 네트워크 0회), 요청 단위 뷰어 `getViewer`(`src/lib/auth/viewer.ts`) · `createClient`도 요청당 하나(`cache()`). 페이지·레이아웃 22곳이 `getViewer`. **쓰기(서버 액션)는 `getUser()` 그대로** — 오너 결정 12-17 | 12-17 dev |
+| 2 | **누르는 즉시 반응** — 앱의 링크를 `Link`(`src/components/common/app-link.tsx`) 하나로: Next `useLinkStatus`로 「가는 중」을 올리면 맨 위 진행 막대(120ms 뒤) · 하단 탭·사이드바·서랍의 강조가 먼저 옮겨 가고 · **가는 중인 링크를 다시 누르면 무시**(`src/components/common/navigation-feedback.tsx`). 프로그램 이동(알림 · 이름 메뉴 · 비밀번호 뒤 · 폼 취소)은 `useNavigate()` | 12-17 dev |
+| 3 | 중복 렌더 제거 — `revalidatePath('/', 'layout')` → `refresh()` · 액션 뒤 `router.refresh()` 걷기 · 알림 읽음을 라우터 밖으로 · 안 읽은 쪽지가 있을 때만 읽음 표시 · 레이팅 재계산을 `after()`로(조회 실패 때 null을 쓰는 구멍도) | 다음 |
+| 4 | 워터폴 평탄화 — 매칭 목록 병렬 · 매칭 상세 깊이 8→3 · 통계 6→3 · 홈 5→3 + 스트리밍 · 게임 수정 병렬 | 다음 |
+| 5 | 인프라(1~4 뒤 측정을 보고) — proxy.ts(Node) 이전 시도 · 깨우기 핑 · Fluid compute 확인 · 빈 fetch 핸들러 제거. 유료(Pro)는 측정값을 들고 오너에게 다시 묻는다 | 측정 뒤 |
+| 6 | 검증 · 문서 · 지킴이 | 단계마다 |
+
+**1단계의 대가(오너 결정 12-17)**: 비밀번호 변경·탈퇴로 끊긴 **다른 기기**는 토큰 만료(1시간)까지 화면을 볼 수 있다. 쓰기는 서버 액션의 `getUser()`가 막는다. DB는 원래 JWT 서명만 보므로 데이터에 닿는 범위는 그대로다.
+
+**지킴이**: 화면 쪽(`page.tsx`·`layout.tsx`·`components/`·`lib/queries/`)의 `auth.getUser(` → `src/lib/guards/code-rules.test.ts` · `next/link` 직접 import → `eslint.config.mjs`.
+
+## 5. 측정 기록
+
+| 날짜 | 어디서 | 무엇 | 결과 |
+|---|---|---|---|
+| 12-17 | 로컬 dev(390×844, 테스트 계정) | 하단 탭 [매칭리스트] 누름 | 탭 강조 **18ms** · 주소 변경 101ms · 막대 안 뜸(120ms 전에 도착 — 의도) |
+| 12-17 | 로컬 dev + 지연 600ms · 1.6Mbps | 하단 탭 [커뮤니티]를 300ms 간격 3번 | 탭 강조 16ms · 막대 145ms~도착 640ms · 끝까지 차며 사라짐 · **서버 요청 1번**(다시 누름 무시) |
+| 12-17 | 로컬 dev + 같은 지연 | 검색어 탭 「내 매칭」(`?tab=mine` — 스켈레톤이 없는 자리) | 막대 186ms~1,338ms 내내 표시(전에는 이 1.3초 동안 화면 변화 없음) |
+| 12-17 | 로컬 dev(1440×900) | 사이드바 [랭킹] | 강조 48ms · 주소 변경 123ms |
+| (릴리스 뒤) | prod 로그 ②번 SQL | 미들웨어 `auth/v1/user` | 목표 ≈0(갱신만) |

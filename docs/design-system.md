@@ -275,6 +275,7 @@
 | 페이지 이동이 따르는 성공(저장 → 상세로) | 이동한 화면이 결과다 — 토스트 없음 |
 | 서버가 터짐 | `error.tsx` 경계 |
 | 키보드 포커스 | 어디서나 2px 링(`globals.css`의 `:focus-visible` — 컴포넌트에서 `outline-none`으로 지우지 않는다). 셸 맨 앞에 「본문으로 건너뛰기」 |
+| **페이지 이동 중**(12-17) | 누른 순간 **화면 맨 위 2px 진행 막대**(`primary`, 120ms가 지나도 가는 중일 때만 — 빠른 이동은 깜빡이지 않는다) · 하단 탭·사이드바·서랍 메뉴의 **강조가 누른 곳으로 먼저 옮겨 간다** · **가는 중인 링크를 다시 누르면 무시**(이동을 처음부터 다시 시작하지 않게). 링크는 `Link`(`src/components/common/app-link.tsx` — `next/link`를 직접 쓰지 않는다), 코드로 옮기는 이동(`router.push`)은 `useNavigate()`(`navigation-feedback.tsx`)가 같은 막대를 켠다. 움직임을 줄인 사람에게는 늘어나는 움직임 없이 보였다 사라진다. 막대는 낭독하지 않는다(다음 화면의 스켈레톤이 말한다). 도착한 화면의 스켈레톤(`loading.tsx`)과 함께 쓴다 — 막대는 「주소가 바뀌기 전」, 스켈레톤은 「바뀐 뒤 내용을 기다리는 동안」 |
 | 진행 중 | 버튼 글자를 「저장 중...」처럼 바꾸고 비활성(스피너 없음). 마침표 셋(`...`, 말줄임표 문자 `…` 금지 — `notation.test.ts`), 버튼의 뜻대로(「확인 메일 보내기」 → 「보내는 중...」 — `FormActions`의 기본값 「저장 중...」을 뜻이 다른 버튼에 그대로 두지 않는다). 상태 칩과 같은 말이 되면 동사형(「신청 중」 칩이 있어 [참가 신청]은 「신청하는 중...」) |
 | 빈 목록 | `EmptyState`(그림 + 한 문장 + 행동 하나) |
 
@@ -324,6 +325,6 @@
 | `src/lib/design/no-emoji.test.ts` | 앱 소스의 이모지(§6.4 — 그림은 `EventIcon`과 색 토큰이 맡는다) |
 | `src/components/common/table-cols.test.ts` | 표 열 최소 폭의 합 + 칸 사이 + 좌우 여백이 896px를 넘기 · 열 폭의 `auto`(§목록) |
 | `src/lib/guards/code-rules.test.ts` | 150줄 넘는 컴포넌트 · 밑줄 링크 클래스를 손으로 적기(`UNDERLINE_LINK`·`NOTICE_LINK` 밖의 `underline-offset-*`) · HTML 요소의 정적 `title="…"` · `relative` 없는 스크롤 그릇과 그 위의 `items-center`·`justify-center` |
-| `eslint.config.mjs`(`no-restricted-imports` — 에디터에서 바로 보인다) | `ui/button`·`ui/badge`·`sonner` import |
+| `eslint.config.mjs`(`no-restricted-imports` — 에디터에서 바로 보인다) | `ui/button`·`ui/badge`·`sonner` import · `next/link`의 `Link` 직접 import(§8 「페이지 이동 중」 — `app-link.tsx`의 `Link`만) |
 
 화면 밖 규칙(문서 동기화 · DB · 비밀값 · 「님」)의 지킴이와 그것들을 저절로 돌리는 문(push 전 훅 · Vercel 빌드)은 `CLAUDE.md` 「규칙 지킴이」 한 표에 있다.
