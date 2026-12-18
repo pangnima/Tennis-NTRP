@@ -76,7 +76,9 @@ function FallbackCard() {
             <TopRow />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
                 <div style={{ display: 'flex', fontSize: 66, lineHeight: 1.24, letterSpacing: -1.5, color: OG.foreground }}>테니스 매칭에 초대받았습니다</div>
-                <div style={{ display: 'flex', fontSize: 30, lineHeight: 1.5, color: OG.muted }}>{INVITE_SHARE_FALLBACK.reason}</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 30, lineHeight: 1.5, color: OG.muted }}>
+                    {INVITE_SHARE_FALLBACK.reasonLines.map((line) => <div key={line} style={{ display: 'flex' }}>{line}</div>)}
+                </div>
             </div>
             <Foot>ntrp.me — 테니스 매칭 · 경기 기록</Foot>
         </div>

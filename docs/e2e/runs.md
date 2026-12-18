@@ -707,3 +707,10 @@ Playwright MCP(스크립트 실행 — 계정마다 새 브라우저 컨텍스�
   **다시 그리기 확인**(3단계 뒤 의심 자리): 비로그인 초대 화면(「E2E-M24 님 한 번」)에서 [E2E코치님] 고르기 → 같은 문서에서 「E2E코치님으로 보고 있습니다」로 바로 바뀜 ✅ · 목록 → 공개 매칭(「E2E-M1j 코트5」) → [참가 신청] → 앱 안 뒤로가기 → 목록 줄에 「신청 중」(낡은 캐시 아님) ✅ · 매칭 [나가기]는 목록으로 이동하므로 뒤로가기 낡음 자리가 아니다.
   **도구 메모**: dev 오버레이(`nextjs-portal`)가 하단 탭을 가려 클릭이 막혔다 — 지우고 눌렀다. 로그인 직후 클릭 0건 → 브라우저를 닫고 다시 열었다.
   **남긴 시험 데이터**(dev): `ffff`가 「E2E 스코어 없는 매칭」에서 나감 · 「E2E-M1j 코트5」에 `ffff`의 참가 신청 1건 · 비로그인 브라우저의 초대 쿠키(이름 「E2E코치님」 고름 — DB 아님).
+
+- **12-18 초대 링크 OG 미리보기**(12-18, `dev` `efe12b5` → Vercel 프리뷰 `ntrp-qetjsgni1-pangnima1s-projects.vercel.app`, DB 변경 없음):
+  **태그**: `/matches/join/<유효토큰>` → 307 `location: …/invite/<토큰>`(프록시 통과 `x-ntrp-proxy-region: icn1`) · `/invite/<유효토큰>` = `<title>라이브 탭 확인용 매칭 · 초대 · ntrp.me</title>` · `og:title` 「라이브 탭 확인용 매칭 · 테니스 매칭 초대」 · `og:description` 「12월 16일 (수) 14:00~16:00 · E2E-N 코트 · 남복 2/4명」 · `og:image` 1200×630 png · `twitter:*` 같은 값 · `robots` noindex,nofollow 그대로. 없는 토큰(`/invite/invalid-token-test`)은 「ntrp.me 초대 링크」 + 「테니스 매칭에 초대받았습니다 / 주소가 잘못됐거나 기간이 지난 링크일 수 있습니다. 호스트에게 링크를 다시 받아 주세요.」.
+  **그림**: `/invite/<토큰>/opengraph-image-1u5xci` = 200 `content-type: image/png`, 47KB, `x-robots-tag: noindex`, **`x-ntrp-proxy-region` 없음**(공개 정적 경로 — 같은 페이지 요청에는 있다). 눈으로 확인한 카드 = 노란 「모집 중」 배지 · 방 제목 · 「12월 16일 (수) 14:00~16:00」 · 「E2E-N 코트 · 남복 · 2/4명」 · 아래 「초대 링크를 열면 참가자와 대진을 볼 수 있습니다」. 한글 깨짐·겹침·잘림 0. 40자 제목은 54px 두 줄 + 「…」, 확정된 매칭은 회색 「확정됨」 배지(로컬 픽스처로 1200×630 렌더해 확인).
+  **정적 검사**: `npm run check` — 타입 0 · 린트 0 · vitest 95파일 1053건(`invite-share` 7건 · 지킴이에 프록시 밖 `/invite/<토큰>/opengraph-image` · 폰트 추적 설정 2건) · `npm run build`(`ƒ /invite/[token]/opengraph-image-1u5xci`, 라우트 이름에 해시가 붙어 `outputFileTracingIncludes` 키를 `/invite/*/opengraph-image*` glob으로 두고 `.nft.json`에 폰트가 실린 것을 확인).
+  **못 본 것**: 카카오톡 실물 미리보기(크롤러 캐시 — 운영 배포 뒤 카톡에 붙여 봐야 한다) · 캐러셀형 여러 장.
+  **남긴 시험 데이터**: 없음(읽기만 — 토큰은 기존 dev 매칭 `fdfe4f03-9425-4629-bc8d-8fb4f88d3b63`의 것).
