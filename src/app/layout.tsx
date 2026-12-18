@@ -3,6 +3,7 @@ import './globals.css'
 // Pretendard dynamic subset(12-16) — 통짜 2,010KB를 unicode-range 92조각으로 나눈 공식 배포본.
 // 화면에 나온 글자에 걸린 조각만 받는다. `--font-pretendard`는 globals.css가 'Pretendard Variable'로 잇는다.
 import './fonts/pretendard-dynamic-subset.css'
+import { AppSplash } from '@/components/pwa/app-splash'
 import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register'
 import { ThemeColorSync } from '@/components/theme/theme-color-sync'
 import { ThemeProvider } from '@/components/theme/theme-provider'
@@ -73,6 +74,7 @@ export default function RootLayout({
                     {children}
                     <ThemeColorSync />
                     <ServiceWorkerRegister />
+                    <AppSplash />
                 </ThemeProvider>
             </body>
         </html>

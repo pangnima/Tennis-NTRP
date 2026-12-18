@@ -446,3 +446,103 @@ select {
     --offset-bottom: calc(4.5rem + env(safe-area-inset-bottom)) !important;
   }
 }
+
+/* ── PWA 브랜드 스플래시 (components/pwa/app-splash.tsx) ──────────────────
+   루트 레이아웃 HTML에 들어가 하이드레이션 전부터 CSS만으로 그려진다. 항상 어두운 브랜드 바탕이라
+   현재 테마의 --background가 아니라 L1 팔레트를 직접 읽는다. 첫 진입·백그라운드 복귀 모두 `data-leaving`으로
+   페이드아웃한다(전환 시간은 lib/pwa/splash.ts의 SPLASH_FADE_MS와 같다 — 320ms). */
+.ntrp-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background-color: var(--palette-ink-950);
+  color: var(--palette-ink-50);
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 첫 진입 동안에는 뒤 화면을 누르지 못하게 막는다 — 페이드가 시작되면 통과 */
+.ntrp-splash[data-mode="initial"] {
+  pointer-events: auto;
+}
+.ntrp-splash[data-leaving="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.ntrp-splash-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.125rem;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.ntrp-splash-icon {
+  width: 88px;
+  height: 88px;
+  border-radius: 20px;
+  background: url("/icons/icon-192x192.png") center / cover no-repeat;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--palette-ink-0) 14%, transparent),
+    0 18px 44px color-mix(in srgb, var(--palette-ink-950) 85%, transparent);
+  animation: ntrp-splash-icon-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.ntrp-splash-word {
+  margin: 0;
+  font-size: var(--text-h2);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--palette-ink-50);
+}
+.ntrp-splash-word-accent {
+  color: var(--palette-yellow-300);
+}
+.ntrp-splash-bar {
+  width: 112px;
+  height: 3px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background-color: color-mix(in srgb, var(--palette-ink-0) 12%, transparent);
+}
+.ntrp-splash-bar-fill {
+  display: block;
+  width: 42%;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--palette-yellow-300);
+  animation: ntrp-splash-bar 1.15s ease-in-out infinite;
+}
+@keyframes ntrp-splash-icon-in {
+  from {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes ntrp-splash-bar {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntrp-splash {
+    transition-duration: 120ms;
+  }
+  .ntrp-splash-icon,
+  .ntrp-splash-bar-fill {
+    animation: none;
+  }
+  .ntrp-splash-bar-fill {
+    width: 55%;
+    transform: none;
+  }
+}
