@@ -27,3 +27,25 @@ export function addOutcome(wl: WinLoss, o: Outcome) {
     else if (o === 'loss') wl.losses++
     else wl.draws++
 }
+
+// ── 같은 날 경기의 순서 ──────────────────────────────────
+// 하루에 여러 게임을 치면 `played_at`(날짜)만으로는 순서를 못 가른다. 시각(`played_time`, 없으면 ''),
+// 저장 순서(`created_at`), 마지막으로 `id`까지 보는 한 벌로 정한다(form · 파트너 케미 · 맞대결 · 레이팅 재생 공용).
+// ⚠ `id`는 랜덤 UUID라 **마지막** 키여야 한다 — 날짜가 같다는 이유로 id를 먼저 보면 그날 친 순서가 뒤집힌다.
+
+type TimeOrder = Pick<PersonalMatch, 'playedAt' | 'playedTime' | 'createdAt' | 'id'>
+
+/** 과거 → 최신(레이팅 재생처럼 시간을 따라가는 자리) */
+export function byPlayedOrder(a: TimeOrder, b: TimeOrder): number {
+    return (
+        a.playedAt.localeCompare(b.playedAt) ||
+        (a.playedTime ?? '').localeCompare(b.playedTime ?? '') ||
+        (a.createdAt ?? '').localeCompare(b.createdAt ?? '') ||
+        a.id.localeCompare(b.id)
+    )
+}
+
+/** 최신 → 과거(최근 폼·전적처럼 거꾸로 읽는 자리) — 같은 규칙의 부호만 뒤집는다 */
+export function byPlayedOrderDesc(a: TimeOrder, b: TimeOrder): number {
+    return byPlayedOrder(b, a)
+}

@@ -1,4 +1,4 @@
-import type { BundleWithPersonal } from '@/lib/analytics/shared'
+import { type BundleWithPersonal, byPlayedOrderDesc } from '@/lib/analytics/shared'
 
 // ── 최근 폼 ──────────────────────────────────────────────
 
@@ -11,23 +11,14 @@ export type RecentFormResult = {
 }
 
 export function aggregateRecentForm(bundle: BundleWithPersonal, n = 10): RecentFormResult {
-    // id: 날짜 동률 시 결정적 정렬을 위한 2차 키
-    const outcomes: { date: string; id: string; outcome: 'W' | 'L' | 'D' }[] = []
+    // 최신순(최신=index 0) 정렬 후 최근 N경기 slice — streak은 최신 기준으로 계산.
+    // 같은 날 경기의 순서는 `byPlayedOrderDesc`(날짜 → 시각 → 저장 순서 → id) 하나가 정한다 —
+    // 예전에는 날짜가 같으면 id(UUID)를 먼저 봐서 그날의 「무 → 패」가 뒤집혔다.
+    const newestFirst = [...bundle.personalMatches]
+        .sort(byPlayedOrderDesc)
+        .slice(0, n)
+        .map((pm): 'W' | 'L' | 'D' => (pm.winner === 'me' ? 'W' : pm.winner === 'opponent' ? 'L' : 'D'))
 
-    for (const pm of bundle.personalMatches) {
-        const o = pm.winner === 'me' ? 'W' : pm.winner === 'opponent' ? 'L' : 'D'
-        outcomes.push({ date: pm.playedAt, id: pm.id, outcome: o })
-    }
-
-    // 내림차순(최신=index 0) 정렬 후 최근 N경기 slice — streak은 최신 기준으로 계산.
-    // 날짜 동률 시 id를 2차 키로 사용해 정렬을 결정적으로 만든다.
-    outcomes.sort((a, b) => {
-        const dateComp = b.date.localeCompare(a.date)
-        return dateComp !== 0 ? dateComp : b.id.localeCompare(a.id)
-    })
-    const recent = outcomes.slice(0, n)
-
-    const newestFirst = recent.map((r) => r.outcome)
     const recentWins = newestFirst.filter((o) => o === 'W').length
     const recentLosses = newestFirst.filter((o) => o === 'L').length
     const recentDraws = newestFirst.filter((o) => o === 'D').length
@@ -49,4 +40,3 @@ export function aggregateRecentForm(bundle: BundleWithPersonal, n = 10): RecentF
 
     return { last10, currentStreak, recentWins, recentLosses, recentDraws }
 }
-

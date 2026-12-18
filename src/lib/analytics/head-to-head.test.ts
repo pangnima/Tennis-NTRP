@@ -72,6 +72,21 @@ describe('aggregateHeadToHeadUnified — 확장 필드', () => {
         expect(d.opponentNtrp).toBe(4.0)
     })
 
+    it('같은 날 경기도 시각 순서를 지킨다 — 최근 5게임·머리의 값이 11시 경기를 최신으로 본다', () => {
+        // 예전에는 날짜만 보고 정렬해 같은 날 순서가 입력 순서에 맡겨졌다(id는 무작위 UUID)
+        const d = aggregateHeadToHeadUnified(
+            {
+                personalMatches: [
+                    vsOpp('z-draw', '2026-06-10', 'draw', { playedTime: '09:00', createdAt: '2026-06-10T09:00:01Z' }),
+                    vsOpp('a-loss', '2026-06-10', 'opponent', { playedTime: '11:00', createdAt: '2026-06-10T11:00:01Z' }),
+                ],
+            },
+            { userId: OPP, name: null }, userMap,
+        )
+        expect(d.matches.map((m) => m.playedTime)).toEqual(['11:00', '09:00'])
+        expect(d.last5).toEqual(['L', 'D'])
+    })
+
     it('개인 복식: 상대 슬롯2 선택 시 파트너=슬롯1, 손잡이/NTRP/시간/메모 채택', () => {
         const pm: PersonalMatch = {
             id: 'p1', opponentName: '상대A', partnerName: '내짝B',

@@ -9,12 +9,14 @@ function dbl(
     winner: PersonalMatchWinner,
     playedAt: string,
     matchType: MatchType = 'men_doubles',
+    extra: { playedTime?: string; createdAt?: string } = {},
 ): PersonalMatch {
     return {
         id, opponentName: 'x', opponent2Name: 'y',
         partnerUserId: partner, partnerName: partner,
         playedAt, matchType,
-        setScores: [{ me: 6, opp: 4 }], winner, createdAt: playedAt,
+        playedTime: extra.playedTime,
+        setScores: [{ me: 6, opp: 4 }], winner, createdAt: extra.createdAt ?? playedAt,
     }
 }
 
@@ -72,5 +74,19 @@ describe('aggregatePartnerChemistry', () => {
         expect(r).toHaveLength(1)
         expect(r[0].partnerId).toBe('name:김파트너')
         expect(r[0].partnerName).toBe('김파트너')
+    })
+
+    it('같은 날 경기도 시각 순서를 지킨다 — 09시 무 → 11시 패면 연속은 패 1, 최근 승률 0%', () => {
+        // 예전에는 날짜가 같으면 id(UUID) 내림차순이라 이 두 게임의 순서가 뒤집혔다
+        const personalMatches = [
+            dbl('z-draw', 'P', 'draw', '2026-06-10', 'men_doubles',
+                { playedTime: '09:00', createdAt: '2026-06-10T09:00:01Z' }),
+            dbl('a-loss', 'P', 'opponent', '2026-06-10', 'men_doubles',
+                { playedTime: '11:00', createdAt: '2026-06-10T11:00:01Z' }),
+        ]
+        const r = aggregatePartnerChemistry({ personalMatches }, 'male', 1)
+        expect(r[0].streakType).toBe('L')
+        expect(r[0].currentStreak).toBe(1)
+        expect(r[0].recentWinRate).toBe(0)
     })
 })

@@ -1,6 +1,6 @@
 import { winRateOf } from '@/lib/stats'
 import type { MatchType, User } from '@/types'
-import { type BundleWithPersonal } from '@/lib/analytics/shared'
+import { type BundleWithPersonal, byPlayedOrderDesc } from '@/lib/analytics/shared'
 
 // ── 파트너 케미 (복식 파트너별 승률·연승·케미지수·추세) ───────────────────
 // aggregatePartnerRecommendations는 5경기 하드필터·연승 미지원이라
@@ -25,7 +25,7 @@ export type PartnerChemistry = {
 type DoubleMatchType = 'men_doubles' | 'women_doubles' | 'mixed_doubles'
 const DOUBLES_TYPES: DoubleMatchType[] = ['men_doubles', 'women_doubles', 'mixed_doubles']
 
-type Game = { date: string; id: string; outcome: 'W' | 'L' | 'D' }
+type Game = { outcome: 'W' | 'L' | 'D' }
 type Group = { partnerId: string; partnerName?: string; matchType: DoubleMatchType; games: Game[] }
 
 const RECENT_N = 5
@@ -46,8 +46,9 @@ export function aggregatePartnerChemistry(
         groups.set(key, grp)
     }
 
-    // 복식만 — 파트너는 회원이면 id, 비회원이면 이름이 정체성
-    for (const pm of bundle.personalMatches) {
+    // 복식만 — 파트너는 회원이면 id, 비회원이면 이름이 정체성.
+    // **최신순으로 먼저 세운다** — 연승·최근 5게임·추세가 시퀀스를 읽는다(같은 날 순서는 `byPlayedOrderDesc` 하나가 정한다)
+    for (const pm of [...bundle.personalMatches].sort(byPlayedOrderDesc)) {
         if (!DOUBLES_TYPES.includes(pm.matchType as DoubleMatchType)) continue
         const partnerKey = pm.partnerUserId ?? (pm.partnerName ? `name:${pm.partnerName}` : null)
         if (!partnerKey) continue
@@ -55,7 +56,7 @@ export function aggregatePartnerChemistry(
         push(
             partnerKey,
             pm.matchType as DoubleMatchType,
-            { date: pm.playedAt, id: pm.id, outcome: o },
+            { outcome: o },
             pm.partnerUserId ? undefined : pm.partnerName,
         )
     }
@@ -66,11 +67,8 @@ export function aggregatePartnerChemistry(
 }
 
 function toChemistry(grp: Group): PartnerChemistry {
-    // 최신순 정렬(form.ts 규약: 날짜 desc, 동률 시 id desc)
-    const games = [...grp.games].sort((a, b) => {
-        const c = b.date.localeCompare(a.date)
-        return c !== 0 ? c : b.id.localeCompare(a.id)
-    })
+    // 게임은 이미 최신순으로 쌓였다(`aggregatePartnerChemistry` — 파트너별로 같은 순서가 유지된다)
+    const games = grp.games
     const wins = games.filter((g) => g.outcome === 'W').length
     const losses = games.filter((g) => g.outcome === 'L').length
     const draws = games.filter((g) => g.outcome === 'D').length

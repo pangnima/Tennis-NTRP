@@ -1,5 +1,5 @@
 import { winRateOf } from '@/lib/stats'
-import { type BundleWithPersonal, outcomeOf } from '@/lib/analytics/shared'
+import { type BundleWithPersonal, byPlayedOrderDesc, outcomeOf } from '@/lib/analytics/shared'
 import { effectiveNtrp } from '@/lib/rating/display'
 import { formatRecord, formatScore } from '@/lib/design/outcome'
 import { MATCH_TYPE_LABELS } from '@/lib/design/match-type-style'
@@ -119,8 +119,9 @@ export function aggregateHeadToHeadUnified(
     let handCand: { date: string; hand: 'right' | 'left' } | null = null
     let ntrpCand: { date: string; ntrp: number } | null = null
 
-    // 복식이면 상대 #1·#2 중 하나라도 일치하면 집계
-    for (const pm of bundle.personalMatches) {
+    // 복식이면 상대 #1·#2 중 하나라도 일치하면 집계.
+    // **최신순으로 먼저 세운다** — 마지막 5게임·연승·머리의 손잡이/NTRP가 모두 이 순서를 읽는다
+    for (const pm of [...bundle.personalMatches].sort(byPlayedOrderDesc)) {
         const matchedSlot1 = opponentKey.userId
             ? pm.opponentUserId === opponentKey.userId
             : (!pm.opponentUserId && pm.opponentName === opponentKey.name)
@@ -164,7 +165,7 @@ export function aggregateHeadToHeadUnified(
         })
     }
 
-    entries.sort((a, b) => b.date.localeCompare(a.date))
+    // entries는 위에서 최신순(`byPlayedOrderDesc`)으로 쌓았다 — 따로 다시 정렬하지 않는다
 
     let myWins = 0; let myLosses = 0; let draws = 0
     for (const e of entries) {

@@ -4,6 +4,7 @@
 //   - 상대(팀) 레이팅 = 스냅샷 → 상대 회원 자가선언 ntrp → 본인 ntrp → 기본 2.5 순서로 결정.
 
 import type { PersonalMatch, PersonalMatchWinner } from '@/types'
+import { byPlayedOrder } from '@/lib/analytics/shared'
 import {
     expectedScore,
     pickK,
@@ -125,17 +126,9 @@ export function replayPersonalRatings(
 ): PersonalRatingSnapshot {
     const start = usableNtrp(selfNtrp) ?? DEFAULT_RATING
 
-    // 시간순(과거→최신) 정렬. 같은 일시의 게임(한 번에 저장한 여러 게임)은 저장 순서(createdAt — 0106의
-    // clock_timestamp라 한 트랜잭션 안에서도 줄 순서대로 다르다)로, 그래도 같으면 id로 안정 정렬해 결정성을 보장한다.
-    const sorted = [...matches].sort((a, b) => {
-        const d = a.playedAt.localeCompare(b.playedAt)
-        if (d !== 0) return d
-        const t = (a.playedTime ?? '').localeCompare(b.playedTime ?? '')
-        if (t !== 0) return t
-        const c = (a.createdAt ?? '').localeCompare(b.createdAt ?? '')
-        if (c !== 0) return c
-        return a.id.localeCompare(b.id)
-    })
+    // 시간순(과거→최신) 정렬 — 같은 날 경기의 순서는 통계와 같은 규칙(`byPlayedOrder`: 날짜 → 시각 → 저장 순서 → id)이 정한다.
+    // 저장 순서(createdAt — 0106의 clock_timestamp)는 한 번에 저장한 여러 게임도 줄 순서대로 가른다.
+    const sorted = [...matches].sort(byPlayedOrder)
 
     let rating = start
     let rung = rungOf(start)
