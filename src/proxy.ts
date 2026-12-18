@@ -32,9 +32,9 @@ export const config = {
     // 프리패치 요청은 빼지 않는다 — 빠진 요청이 만료 토큰으로 Server Component에 닿으면 거기서 갱신이 일어나는데 쿠키를 쓸 수 없어 세션이 끊길 수 있다.
     // PWA의 서비스 워커(`/sw.js`)와 매니페스트도 로그인과 상관없다.
     // **공개 정적 경로도 뺀다**(12-17 밤): `/guide`·`/terms`·`/privacy`(쿠키를 읽지 않는 정적 화면 — 로그인 회원도 리다이렉트할 일이 없다)
-    // · `robots.txt`·`sitemap.xml`·`opengraph-image` · `/api/health`(깨우기 핑)·`/api/keepalive`(Cron)·`/api/push/dispatch`(DB가 부르는 POST).
+    // · `robots.txt`·`sitemap.xml`·`opengraph-image`(루트·초대 링크의 카드 둘 다 — 12-18) · `/api/health`(깨우기 핑)·`/api/keepalive`(Cron)·`/api/push/dispatch`(DB가 부르는 POST).
     // 프록시는 싱가포르에서 돌아 CDN HIT도 0.1~0.25초가 붙었다(프록시 밖 `/sw.js`는 약 40ms). `/`(로그인 회원 → /home)와 인증 화면은 남긴다.
     matcher: [
-        '/((?!_next/static|_next/image|favicon.ico|sw\\.js$|manifest\\.webmanifest$|guide$|terms$|privacy$|robots\\.txt$|sitemap\\.xml$|opengraph-image|api/(?:health|keepalive|push/dispatch)$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+        '/((?!_next/static|_next/image|favicon.ico|sw\\.js$|manifest\\.webmanifest$|guide$|terms$|privacy$|robots\\.txt$|sitemap\\.xml$|.*opengraph-image|api/(?:health|keepalive|push/dispatch)$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
     ],
 }

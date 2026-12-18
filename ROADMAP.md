@@ -182,6 +182,14 @@
 
 ## 지금 할 일
 
+### 12-18 초대 링크 OG 미리보기 — 카톡에 매칭 정보가 뜨게 (12-18 — `dev` · DB 변경 없음 · **운영 반영은 오너 결정**)
+> 계기: 초대 링크를 카톡으로 받은 사람에게 늘 `ntrp.me` 기본 카드만 떴다(방 제목조차 없었다). 초대 링크는 「많이 쓰일」 문이라 예전에 후보로 적어 둔 건이다.
+- [x] `lib/matches/invite-share.ts` — 제목(방 제목 + 「테니스 매칭 초대」) · 설명(일시 · 코트 · 종목 인원/정원 · 모집 마감/확정) · 상태 셋 · 긴 제목 두 줄 자르기 · `inviteShareMetadata`(noindex 유지 · `openGraph.images`는 적지 않는다 — 파일 컨벤션이 채운다)
+- [x] `src/app/(main)/invite/[token]/opengraph-image.tsx` — 1200×630, 랜딩·루트 OG와 같은 다크 톤·노랑 포인트·Pretendard. 열리는 링크 = 배지·방 제목·일시·코트/종목, 없는 토큰 = 기본 카드
+- [x] 프록시 matcher — `.*opengraph-image`로 넓혔다(기존 `opengraph-image`는 **맨 앞에 올 때만** 걸러 `/invite/<token>/opengraph-image`가 프록시를 탔다) · 지킴이에 그 경로를 더했다
+- [x] `next.config.ts` `outputFileTracingIncludes`에 `/invite/*/opengraph-image*`(라우트 이름에 해시가 붙어 glob으로 적는다 — `[token]`는 glob의 문자 클래스)
+- [x] 확인: `npm run check`(타입·린트·테스트 1053) · `npm run build` · 프리뷰에서 `og:*` 태그와 PNG 실물
+
 ### 12-17 페이지 이동 지연 1차 — 왕복 줄이기 · 누르는 즉시 반응 (12-17 밤 — **`0ba1253` 릴리스로 나갔다**, DB 변경 없음)
 > 원인 · 측정법 · 단계 정본은 `docs/perf/navigation-latency.md`. prod 미들웨어가 싱가포르에서 매 요청 Auth 서버를 불렀다(12-16 하루 855회, p50 129ms · p90 353ms).
 - [x] 0단계 기준선 문서(측정 SQL 넷 · curl · 12-16 값)

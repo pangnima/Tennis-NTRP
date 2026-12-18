@@ -10,9 +10,12 @@ const nextConfig: NextConfig = {
     experimental: {
         serverActions: { bodySizeLimit: '2mb' },
     },
-    // OG 이미지 라우트가 런타임에 읽는 정적 폰트를 배포 번들에 포함시킨다.
+    // OG 이미지 라우트가 런타임에 읽는 정적 폰트를 배포 번들에 포함시킨다 — 두 이미지 라우트가 같은 폰트를 읽는다
+    // (초대 링크의 카드도 같은 글꼴, 12-18). 키는 **glob**(picomatch)이고 라우트 이름에는 해시가 붙는다
+    // (`/invite/[token]/opengraph-image-1u5xci` — `[token]`는 glob에서는 문자 클래스라 `*`로 적는다).
     outputFileTracingIncludes: {
         '/opengraph-image': ['./src/lib/og/Pretendard-SemiBold.otf', './src/assets/landing/og-*.jpg'],
+        '/invite/*/opengraph-image*': ['./src/lib/og/Pretendard-SemiBold.otf'],
     },
     /**
      * 보안 헤더 — 브라우저가 이 사이트를 다루는 기본 자세를 좁힌다(12-16).

@@ -13,17 +13,20 @@ import { MatchHeadline } from '@/components/matches/match-headline'
 import { TYPO } from '@/lib/design/tokens'
 import { guestLinkPath } from '@/lib/matches/guest-link'
 import { claimDeadlineText, INVITE_JOIN_BLOCKED, inviteBlockedReason, inviteClaimOpen, inviteJoinBlocked } from '@/lib/matches/invite'
-import { displayMatchTitle } from '@/lib/matches/title'
+import { inviteShareMetadata } from '@/lib/matches/invite-share'
 import { fetchInvitedMatch } from '@/lib/queries/invite'
 import { getViewer } from '@/lib/auth/viewer'
 
 type Props = { params: Promise<{ token: string }>; searchParams: Promise<{ join?: string }> }
 
-/** 메신저에 붙였을 때 방 제목이 보이게 — 링크를 가진 사람만 여는 화면이라 검색에는 올리지 않는다 */
+/**
+ * 메신저에 붙였을 때 뜨는 미리보기(12-18) — 제목·설명은 `inviteShareMetadata`, 그림은 같은 폴더의 `opengraph-image.tsx`.
+ * 링크를 가진 사람만 여는 화면이라 검색에는 올리지 않는다(noindex). 로그인하지 않은 사람의 메신저에 남는 글자라
+ * 방 제목·일시·코트·종목·인원만 싣는다(비밀번호·실명·연락처 없음).
+ */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { token } = await params
-    const view = await fetchInvitedMatch(token)
-    return { title: view ? `${displayMatchTitle(view.match)} · 초대` : '초대 링크', robots: { index: false, follow: false } }
+    return inviteShareMetadata(await fetchInvitedMatch(token))
 }
 
 /**

@@ -355,6 +355,7 @@ describe('OG 이미지 미러 값 (Satori는 CSS 변수 미지원)', () => {
     const MIRROR = [
         ['background', 'background'],
         ['foreground', 'foreground'],
+        ['muted', 'muted-foreground'],
         ['tile', 'secondary'],
         ['spot', 'spot-solid'],
         ['spotForeground', 'spot-foreground'],

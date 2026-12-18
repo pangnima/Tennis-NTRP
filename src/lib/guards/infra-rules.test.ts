@@ -45,15 +45,26 @@ describe('프록시 — Next 16 규약 · 필요한 요청만', () => {
         expect(proxy).toContain('manifest\\\\.webmanifest$')
     })
 
-    it('공개 정적 경로는 프록시 밖 — 가이드·약관·방침·검색 파일·API(12-17 밤, 싱가포르 왕복 0.1~0.25초를 물지 않게)', () => {
+    it('공개 정적 경로는 프록시 밖 — 가이드·약관·방침·검색 파일·OG·API(12-17 밤, 싱가포르 왕복 0.1~0.25초를 물지 않게)', () => {
         const matcher = readRepo('src/proxy.ts').match(/matcher: \[\s*'([^']+)'/)?.[1] ?? ''
         const pattern = new RegExp(`^${matcher.replace(/\\\\/g, '\\')}$`)
-        for (const path of ['/guide', '/terms', '/privacy', '/robots.txt', '/sitemap.xml', '/opengraph-image', '/api/health', '/api/keepalive', '/api/push/dispatch']) {
+        // `/invite/[token]/opengraph-image`(12-18) — 미리보기 그림은 세션과 상관없다(카카오·슬랙의 크롤러가 직접 부른다)
+        for (const path of ['/guide', '/terms', '/privacy', '/robots.txt', '/sitemap.xml', '/opengraph-image', '/invite/abc123/opengraph-image', '/api/health', '/api/keepalive', '/api/push/dispatch']) {
             expect(pattern.test(path), `${path}는 프록시 밖이어야 한다`).toBe(false)
         }
-        for (const path of ['/', '/login', '/home', '/matches', '/matches/abc', '/community', '/guide-x', '/api/other']) {
+        for (const path of ['/', '/login', '/home', '/matches', '/matches/abc', '/invite/abc123', '/community', '/guide-x', '/api/other']) {
             expect(pattern.test(path), `${path}는 프록시를 지나야 한다(세션 갱신·리다이렉트)`).toBe(true)
         }
+    })
+
+    it('초대 링크의 OG 이미지도 배포 번들에 폰트를 싣는다 — 없으면 운영에서 글자가 빈 카드가 된다', () => {
+        const config = readRepo('next.config.ts')
+        const includes = config.match(/outputFileTracingIncludes: \{[\s\S]*?\n    \}/)?.[0] ?? ''
+        // 키는 glob이다 — 초대 라우트 이름에 해시가 붙고(`opengraph-image-1u5xci`) `[token]`는 glob의 문자 클래스다
+        for (const route of ["'/opengraph-image'", "'/invite/*/opengraph-image*'"]) {
+            expect(includes, `${route} 라우트의 폰트 추적 설정이 없다`).toContain(route)
+        }
+        expect(includes.match(/Pretendard-SemiBold\.otf/g)).toHaveLength(2)
     })
 
     it('프록시가 돈 리전을 응답 헤더로 알린다 — 리다이렉트는 x-vercel-id에 리전이 없다', () => {

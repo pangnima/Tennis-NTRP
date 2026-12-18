@@ -13,6 +13,7 @@ export const OG = {
     size: { width: 1200, height: 630 },
     background: '#0b1319',      // --background
     foreground: '#e6edf2',      // --foreground
+    muted: '#a9b9c1',           // --muted-foreground — 값이 아닌 글자(보조 줄)
     tile: '#1d2d35',            // --secondary — 회색 타일
     spot: '#ffd166',            // --spot-solid — 노랑 타일·공
     spotForeground: '#0b1319',  // --spot-foreground — 노랑 위 글자·로고
