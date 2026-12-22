@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { navigationKey, samePageKeyAt } from '@/components/common/navigation-key'
+import { FALLBACK_MS, navigationKey, samePageKeyAt } from '@/components/common/navigation-key'
 
 const ORIGIN = 'https://ntrp.me'
 
@@ -24,5 +24,12 @@ describe('samePageKeyAt — 다시 누름 비교', () => {
     it('같은 출처는 경로 + 검색어, 다른 출처는 전체 주소', () => {
         expect(samePageKeyAt('/home', ORIGIN)).toBe('/home')
         expect(samePageKeyAt('https://example.com/x?y=1', ORIGIN)).toBe('https://example.com/x?y=1')
+    })
+})
+
+describe('FALLBACK_MS — 멈춘 이동과 느린 이동을 가른다', () => {
+    it('쉬었다 온 첫 이동(서버 구간만 4.4초 — 운영 로그 12-22)을 끊지 않을 만큼 길고, 멈춘 화면에 오래 붙잡지 않을 만큼 짧다', () => {
+        expect(FALLBACK_MS).toBeGreaterThanOrEqual(7_000)
+        expect(FALLBACK_MS).toBeLessThanOrEqual(10_000)
     })
 })

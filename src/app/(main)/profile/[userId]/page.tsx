@@ -1,5 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 
+import { FreshOnArrival } from '@/components/common/freshness'
 import { LinkTabs } from '@/components/common/link-tabs'
 import { PageContainer } from '@/components/common/page-container'
 import { MemberProfileHeader } from '@/components/profile/member-profile-header'
@@ -14,6 +15,7 @@ import { WEAK_PASSWORD_NOTICE } from '@/lib/auth/password-policy'
 import { TYPO } from '@/lib/design/tokens'
 import { milestoneText, nextMilestone } from '@/lib/games/milestones'
 import { NAV_LABEL, statsHref } from '@/lib/nav-items'
+import { requestNow } from '@/lib/navigation/request-now'
 import { memberLabel } from '@/lib/profile/mask-name'
 import { fetchAnalyticsBundle } from '@/lib/queries/analytics'
 import { fetchIsBlockedByMe } from '@/lib/queries/blocks'
@@ -111,6 +113,8 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
 
     return (
         <PageContainer>
+            {/* 받아 둔 화면이면 보인 뒤에 뒤에서 다시 받는다(12-23 — `lib/navigation/freshness.ts`) */}
+            <FreshOnArrival renderedAt={requestNow()} />
             {isSelf && (
                 <LinkTabs
                     ariaLabel="통계 범위"

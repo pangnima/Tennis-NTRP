@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { ActionButton } from '@/components/common/action-button'
 import { DataList } from '@/components/common/data-list'
 import { EmptyState } from '@/components/common/empty-state'
+import { FreshOnArrival } from '@/components/common/freshness'
 import { LinkTabs } from '@/components/common/link-tabs'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
@@ -10,6 +11,7 @@ import { MATCH_HEAD, MatchCard } from '@/components/matches/match-card'
 import { TYPO } from '@/lib/design/tokens'
 import { splitMatchesByEnd } from '@/lib/matches/when'
 import { NAV_LABEL } from '@/lib/nav-items'
+import { requestNow } from '@/lib/navigation/request-now'
 import { fetchMatchList, type MatchListItem } from '@/lib/queries/matches'
 import { getViewer } from '@/lib/auth/viewer'
 import { cn } from '@/lib/utils'
@@ -41,6 +43,8 @@ export default async function MatchesPage({ searchParams }: Props) {
 
     return (
         <PageContainer>
+            {/* 받아 둔 화면이면 보인 뒤에 뒤에서 다시 받는다(12-23 — `lib/navigation/freshness.ts`) */}
+            <FreshOnArrival renderedAt={requestNow()} />
             <PageHeader
                 title={NAV_LABEL.matches}
                 description="함께 칠 사람을 모으는 곳입니다. 참가한 뒤 그 안에서 게임을 기록합니다"

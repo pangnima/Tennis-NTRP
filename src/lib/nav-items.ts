@@ -60,14 +60,20 @@ export type NavItem = {
     exclude?: string[]
     /** 이 칸은 페이지로 가지 않고 **시트를 연다** — 하단 탭 가운데 하나(`MobileTabBar`) */
     opensSheet?: boolean
+    /**
+     * **통째로 미리 받아 둔다**(12-23 — 하단 탭의 뿌리 넷: 홈 · 매칭 리스트 · 커뮤니티 · 내 통계). 셸이 뜨면 뒤에서 받아 두어
+     * 누르면 서버를 기다리지 않고 바로 선다. 받아 둔 값이 낡았으면 보인 뒤에 다시 받는다(`lib/navigation/freshness.ts`).
+     * 지금 서 있는 뿌리는 받지 않는다(`navPrefetch`) — 이미 보고 있는 화면이다.
+     */
+    prefetchFull?: boolean
 }
 
 export function statsHref(userId: string): string {
     return `/profile/${userId}`
 }
 
-const home: NavItem = { href: HOME_PATH, label: NAV_LABEL.home, icon: Home, prefixes: [HOME_PATH] }
-const matches: NavItem = { href: '/matches', label: NAV_LABEL.matches, tabLabel: '매칭리스트', icon: CalendarDays, prefixes: ['/matches'] }
+const home: NavItem = { href: HOME_PATH, label: NAV_LABEL.home, icon: Home, prefixes: [HOME_PATH], prefetchFull: true }
+const matches: NavItem = { href: '/matches', label: NAV_LABEL.matches, tabLabel: '매칭리스트', icon: CalendarDays, prefixes: ['/matches'], prefetchFull: true }
 /**
  * 가운데 칸 — **시트를 여는 버튼**이라 접두사가 비어 있다(어느 화면에서도 켜지지 않는다).
  * 아이콘은 이 칸만의 테니스공(`TennisBallMark`) — 노란 원 자체가 공이라 `+`를 얹지 않는다.
@@ -75,9 +81,9 @@ const matches: NavItem = { href: '/matches', label: NAV_LABEL.matches, tabLabel:
 const recordAction: NavItem = { href: RECORD_PATH, label: NAV_LABEL.record, tabLabel: '기록', icon: TennisBallMark, opensSheet: true, prefixes: [] }
 const games: NavItem = { href: '/games', label: NAV_LABEL.games, icon: ClipboardList, prefixes: ['/games'] }
 const ranking: NavItem = { href: '/ranking', label: NAV_LABEL.ranking, icon: Trophy, prefixes: ['/ranking'] }
-const community: NavItem = { href: COMMUNITY_PATH, label: NAV_LABEL.community, icon: MessagesSquare, prefixes: [COMMUNITY_PATH] }
+const community: NavItem = { href: COMMUNITY_PATH, label: NAV_LABEL.community, icon: MessagesSquare, prefixes: [COMMUNITY_PATH], prefetchFull: true }
 const stats = (userId: string): NavItem =>
-    ({ href: statsHref(userId), label: NAV_LABEL.stats, icon: BarChart3, prefixes: ['/profile/'], exclude: [SETTINGS_PATH] })
+    ({ href: statsHref(userId), label: NAV_LABEL.stats, icon: BarChart3, prefixes: ['/profile/'], exclude: [SETTINGS_PATH], prefetchFull: true })
 
 export const guideNavItem: NavItem = { href: '/guide', label: NAV_LABEL.guide, icon: BookOpen, prefixes: ['/guide'] }
 
@@ -108,4 +114,12 @@ export function isNavItemRoot(item: NavItem, pathname: string): boolean {
     if (item.opensSheet) return false
     const trim = (path: string) => path.replace(/\/+$/, '') || '/'
     return trim(pathname) === trim(item.href)
+}
+
+/**
+ * 이 메뉴 링크의 `prefetch` 값 — 통째로 받아 둘 칸이고 **지금 그 뿌리에 서 있지 않으면** `true`, 아니면 기본(`undefined` = 로딩 틀까지만).
+ * 서 있는 화면까지 받으면 문서를 열 때마다 같은 화면을 한 번 더 그리게 된다.
+ */
+export function navPrefetch(item: NavItem, pathname: string): true | undefined {
+    return item.prefetchFull && !isNavItemRoot(item, pathname) ? true : undefined
 }

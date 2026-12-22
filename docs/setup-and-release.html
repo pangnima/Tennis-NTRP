@@ -301,6 +301,13 @@ li:has(> input[type=checkbox]){list-style:none;margin-left:-20px}
 <td><strong>비밀</strong></td>
 </tr>
 <tr>
+<td><code>SUPABASE_JWKS</code></td>
+<td>로그인 확인에 쓰는 <strong>공개 키</strong> 묶음. 넣어 두면 서버가 쉬었다 깰 때마다 이 키를 받으러 가지 않는다(첫 화면이 0.3~0.6초 빨라진다). <strong>없어도 동작한다</strong></td>
+<td>터미널에서 <code>curl https://&lt;프로젝트ID&gt;.supabase.co/auth/v1/.well-known/jwks.json</code> — 나온 한 줄(<code>{&quot;keys&quot;:[…]}</code>)을 그대로</td>
+<td>로컬 = dev · Vercel Preview = dev · Vercel Production = prod</td>
+<td>공개(비밀 아님)</td>
+</tr>
+<tr>
 <td><code>NEXT_PUBLIC_SITE_URL</code></td>
 <td>링크 미리보기(OG)·로그인 복귀에 쓰는 사이트 주소</td>
 <td>값은 <code>https://ntrp.me</code></td>
@@ -820,7 +827,14 @@ git checkout dev
 <td>Confirm email 끔 · 최소 비밀번호 8</td>
 <td>같음</td>
 </tr>
+<tr>
+<td>Authentication → <strong>Sessions</strong>(또는 JWT 설정) → <strong>Access token (JWT) expiry</strong></td>
+<td><code>28800</code>(8시간 — 12-23 오너 결정. 기본 3600이면 1시간 넘게 쉰 앱이 열 때마다 출입증을 다시 받느라 1초 넘게 늦는다)</td>
+<td>같음</td>
+</tr>
 </tbody></table></div>
+<blockquote class="warn"><p>⚠ <strong>서명 키(JWT Signing Keys)를 교체 · 폐기하면 <code>SUPABASE_JWKS</code>도 새로 받아 넣고 다시 배포한다.</strong> 새 키가 더해지기만 했으면 앱이 스스로 받아 오지만, <strong>폐기한 키가 환경변수에 남아 있으면 앱은 그 키를 계속 믿는다.</strong> 출입증 수명을 늘린 대가도 있다 — 비밀번호 변경 · 탈퇴로 끊긴 다른 기기가 최대 8시간 동안 화면을 볼 수 있다(쓰기는 바로 막힌다).</p>
+</blockquote>
 <blockquote>
 <p>Redirect URLs는 「로그인이 끝난 뒤 <strong>우리 앱</strong>으로 돌아올 주소」의 허용 목록이다. 여기에 없는 주소로는 조용히 Site URL로 보내 버린다(에러가 안 나서 엉뚱한 404로 보인다 — §8).</p>
 </blockquote>

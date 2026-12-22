@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { PRESS_HEIGHT } from '@/components/common/action-button-class'
 import { useNavPath } from '@/components/common/navigation-feedback'
 import { RecordTabButton, type LiveMatchSummary } from '@/components/common/record-tab'
-import { buildTabItems, isNavItemActive, isNavItemRoot, type NavItem } from '@/lib/nav-items'
+import { buildTabItems, isNavItemActive, isNavItemRoot, navPrefetch, type NavItem } from '@/lib/nav-items'
 import { cn } from '@/lib/utils'
 
 /**
@@ -42,6 +42,7 @@ export function MobileTabBar({ userId, liveMatch }: { userId: string; liveMatch:
                         key={item.href}
                         href={item.href}
                         replace
+                        prefetch={navPrefetch(item, pathname)}
                         aria-current={active ? 'page' : undefined}
                         onClick={(event) => onTabClick(event, item, pathname)}
                         className={cn(

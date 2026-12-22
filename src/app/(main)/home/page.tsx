@@ -2,11 +2,13 @@ import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
 import { CalendarPlus, PlusCircle } from 'lucide-react'
 
+import { FreshOnArrival } from '@/components/common/freshness'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { HomeBody, HomeBodySkeleton } from '@/components/home/home-body'
 import { HomeEntryCard } from '@/components/home/home-entry-card'
 import { MATCH_NEW_PATH, NAV_LABEL, RECORD_PATH } from '@/lib/nav-items'
+import { requestNow } from '@/lib/navigation/request-now'
 import { withHonorific } from '@/lib/profile/nickname'
 import { fetchViewerProfile } from '@/lib/queries/users'
 import { getViewer } from '@/lib/auth/viewer'
@@ -28,6 +30,8 @@ export default async function HomePage() {
 
     return (
         <PageContainer>
+            {/* 받아 둔 화면이면 보인 뒤에 뒤에서 다시 받는다(12-23 — `lib/navigation/freshness.ts`) */}
+            <FreshOnArrival renderedAt={requestNow()} />
             {/* 인사말은 이름 한 행에 달려 있다 — 제목 자리만 회색으로 두고 도착하면 채운다(높이는 h1 그대로) */}
             <Suspense fallback={<div className="h-[34px] w-72 max-w-full animate-pulse rounded-md bg-muted" aria-hidden />}>
                 <HomeGreeting userId={user.id} />

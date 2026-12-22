@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { readRepo, repoHas } from '@/lib/design/testing/repo-files'
+import { isCommentLine, SOURCE_FILES } from '@/lib/design/testing/source-files'
+import { buildTabItems, HOME_PATH } from '@/lib/nav-items'
 
 /**
  * 인프라 지킴이(5단계, 12-17) — `docs/perf/navigation-latency.md` 4.3의 결정이 조용히 되돌아가지 않게.
@@ -87,5 +89,51 @@ describe('깨우기 핑 — /api/health는 DB를 건드리지 않는다', () => 
 
     it('세션·DB·Supabase를 읽지 않는다(부하 0) — 무활동 정지는 /api/keepalive 몫', () => {
         expect(health).not.toMatch(/supabase|createClient|getUser|getClaims|cookies\(/)
+    })
+})
+
+/**
+ * 콜드 경로 지킴이(12-23) — `docs/perf/navigation-latency.md` 4.5. 회원이 적어 거의 모든 진입이 식은 채 시작하는 서비스라,
+ * 아래 넷은 **따뜻할 때는 차이가 안 보여** 조용히 되돌아가기 쉽다(되돌아가도 테스트·화면은 멀쩡하다).
+ */
+describe('콜드 경로 — 쉬었다 온 첫 화면이 기다리지 않아도 되는 것', () => {
+    it('getClaims는 공개 키를 쥐고 부른다 — 새로 뜬 인스턴스마다 JWKS를 받아 오지 않게(lib/supabase/jwks.ts)', () => {
+        const bare = SOURCE_FILES.flatMap((f) => f.text.split('\n').flatMap((line, i) =>
+            !isCommentLine(line) && /auth\.getClaims\(/.test(line) && !line.includes('{ jwks: pinnedJwks() }') ? [`${f.rel}:${i + 1}`] : []))
+        expect(bare, 'supabase.auth.getClaims(undefined, { jwks: pinnedJwks() })로 부른다').toEqual([])
+        // 프록시와 화면의 로그인 확인 — 두 길 모두 있어야 한다
+        expect(readRepo('src/lib/supabase/middleware.ts')).toContain('{ jwks: pinnedJwks() }')
+        expect(readRepo('src/lib/auth/viewer.ts')).toContain('{ jwks: pinnedJwks() }')
+    })
+
+    it('설치한 앱은 홈에서 연다 — 정체(id)는 그대로 두고 시작 주소만(진입마다 `/` → `/home` 307 한 번을 물지 않게)', () => {
+        const manifest = code(readRepo('src/app/manifest.ts'))
+        expect(manifest).toMatch(/id: '\/',/)
+        expect(manifest).toContain(`start_url: '${HOME_PATH}'`)
+    })
+
+    it('셸 레이아웃의 첫 글자는 DB를 기다리지 않는다 — 프로필 조회는 <Suspense> 안의 MainShell이 한다', () => {
+        const layout = code(readRepo('src/app/(main)/layout.tsx'))
+        const entry = layout.slice(layout.indexOf('export default async function MainLayout'), layout.indexOf('async function MainShell'))
+        expect(entry).toContain('<Suspense fallback={<ShellSkeleton')
+        expect(entry, 'MainLayout이 기다리는 것은 getViewer(서명 검증) 하나다').not.toMatch(/fetch[A-Z]\w*\(|\.from\(|\.rpc\(/)
+        expect(entry.match(/await /g)).toHaveLength(1)
+    })
+
+    it('빈 틀(ShellSkeleton)은 서버에서 그대로 나가는 그림이다 — 누를 것도 클라이언트 코드도 없다', () => {
+        const skeleton = code(readRepo('src/components/common/shell-skeleton.tsx'))
+        expect(skeleton).not.toMatch(/'use client'|<Link|<a |<button|href=/)
+    })
+
+    it('하단 탭의 뿌리 넷은 통째로 받아 두고, 그 페이지는 낡은 값을 뒤에서 다시 받는다(lib/navigation/freshness.ts)', () => {
+        const roots = buildTabItems('me').filter((item) => !item.opensSheet)
+        expect(roots.map((item) => item.prefetchFull)).toEqual([true, true, true, true])
+        expect(readRepo('src/components/common/mobile-tab-bar.tsx')).toContain('prefetch={navPrefetch(item, pathname)}')
+        expect(readRepo('src/components/common/sidebar-nav-row.tsx')).toContain('prefetch={navPrefetch(item, pathname)}')
+        // 받아 둔 화면은 낡을 수 있다 — 통째로 받는 페이지에는 다시 받는 조각이 꼭 있어야 한다
+        for (const page of ['home', 'matches', 'community', 'profile/[userId]']) {
+            expect(readRepo(`src/app/(main)/${page}/page.tsx`), page).toContain('<FreshOnArrival renderedAt={requestNow()} />')
+        }
+        expect(readRepo('src/app/(main)/layout.tsx')).toContain('<FreshnessRoot serverNow={requestNow()} />')
     })
 })

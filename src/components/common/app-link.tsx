@@ -13,7 +13,7 @@ type LinkProps = ComponentProps<typeof NextLink>
  * 같은 링크를 다시 누르면 무시된다. 피드백 자리(`NavigationFeedbackProvider`) 밖(랜딩·인증 화면)에서는 아무것도 하지 않는다.
  * `next/link`를 직접 import하지 않는다(eslint `no-restricted-imports`).
  *
- * 멈춘 이동의 탈출구(5초) 시계는 **`onNavigate`에서** 건다(12-17 밤) — Next가 실제로 클라이언트 이동을 시작할 때만 부르므로,
+ * 멈춘 이동의 탈출구(8초) 시계는 **`onNavigate`에서** 건다(12-17 밤) — Next가 실제로 클라이언트 이동을 시작할 때만 부르므로,
  * `onClick`에서 이동을 막은 링크(비공개 매칭 줄의 비밀번호 팝업 · 하단 탭 뿌리 다시 누름)에는 시계가 걸리지 않는다.
  */
 export function Link({ children, onNavigate, ...props }: LinkProps) {

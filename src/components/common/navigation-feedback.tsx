@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
  *   프로그램 이동(`router.push`)은 `useNavigate()`가 같은 자리로 올린다.
  * - 그동안: 화면 맨 위 얇은 진행 막대(`NavigationProgress`) · 하단 탭·사이드바·서랍 메뉴는 **누른 곳으로 강조가 먼저 옮겨 간다**(`useNavPath`).
  * - **가는 중인 링크를 다시 누르면 무시한다** — 같은 이동을 다시 시작하지 않게(창 단위 click 가로채기, React보다 먼저).
- * - **5초가 지나도 닿지 못하면 잠금을 풀고 문서째 다시 연다**(12-17 2차) — `navigation-watchdog.ts`가 pending과
+ * - **8초(`FALLBACK_MS` — 12-23에 5초에서)가 지나도 닿지 못하면 잠금을 풀고 문서째 다시 연다**(12-17 2차) — `navigation-watchdog.ts`가 pending과
  *   「이동을 시작한 순간」(`Link`의 `onNavigate` · `useNavigate`) 두 곳에 시계를 건다. 막대·잠금은 앱이 산 채로 도는 장치라, 라우터가 응답을 잃으면 영원히 「가는 중」이
  *   되어 아무것도 누를 수 없었다(간헐적 2~18초 먹통). 브라우저의 문서 이동은 앱과 무관하게 늘 동작한다.
  */

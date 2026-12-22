@@ -4,6 +4,7 @@ import './globals.css'
 // 화면에 나온 글자에 걸린 조각만 받는다. `--font-pretendard`는 globals.css가 'Pretendard Variable'로 잇는다.
 import './fonts/pretendard-dynamic-subset.css'
 import { AppSplash } from '@/components/pwa/app-splash'
+import { PerfProbe } from '@/components/pwa/perf-probe'
 import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register'
 import { ThemeColorSync } from '@/components/theme/theme-color-sync'
 import { ThemeProvider } from '@/components/theme/theme-provider'
@@ -70,11 +71,14 @@ export default function RootLayout({
             className="h-full antialiased"
         >
             <body className="min-h-full bg-background">
+                {/* 맨 앞 — 본문보다 먼저 파싱돼 첫 그림부터 덮고, CSS만으로 걷힌다(12-23, lib/pwa/splash.ts) */}
+                <AppSplash />
                 <ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange>
                     {children}
                     <ThemeColorSync />
                     <ServiceWorkerRegister />
-                    <AppSplash />
+                    {/* 실기기 속도 진단 — 주소에 `?perf=1`을 붙여 연 기기에서만 숫자 판을 띄운다(그 밖에는 아무것도 하지 않는다) */}
+                    <PerfProbe />
                 </ThemeProvider>
             </body>
         </html>

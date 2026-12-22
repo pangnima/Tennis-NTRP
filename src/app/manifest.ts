@@ -19,8 +19,12 @@ export default function manifest(): MetadataRoute.Manifest {
         short_name: 'ntrp.me',
         description: '친 게임의 스코어를 적으면 상대와 결과에 맞춰 내 NTRP가 게임마다 조정되고, 승률·강약점·랭킹이 쌓이는 테니스 기록 서비스',
         lang: 'ko',
-        // 로그인 상태면 미들웨어가 `/home`으로 보낸다 — 착지는 평소 진입과 같다.
-        start_url: '/',
+        // 앱의 정체(12-23) — `id`를 적지 않으면 `start_url`이 곧 정체라, 아래 주소를 바꾸는 순간 이미 설치한 앱과 다른 앱으로 갈린다.
+        // 예전 `start_url: '/'`의 정체와 같은 값을 못 박아 둔다.
+        id: '/',
+        // 앱은 홈에서 연다(12-23) — 예전 `/`는 로그인 회원에게 프록시의 307(`/` → `/home`)을 진입마다 한 번 더 물렸다(싱가포르 왕복 0.16~0.5초).
+        // 로그인하지 않은 기기면 프록시가 `/login?next=/home`으로 보낸다(설치한 앱의 첫 화면은 소개가 아니라 로그인).
+        start_url: '/home',
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',

@@ -1,40 +1,28 @@
 /**
- * PWA 브랜드 스플래시의 순수 규칙 — 첫 문서 로드와 백그라운드 복귀에 언제·얼마나 보여 줄 것인가.
+ * PWA 브랜드 스플래시의 규칙 — **앱을 새로 열 때 한 번, 스크립트 없이 걷힌다**(12-23 오너 결정).
  *
- * - **첫 진입**: 루트 레이아웃 HTML에 이미 그려진 스플래시를 하이드레이션 뒤 페이드아웃한다.
- *   SSR HTML이 보이기 시작한 시간(`performance.now()` = 문서 시작 기준)을 빼서 최소 노출 시간만 채운다.
- * - **백그라운드 복귀**: 홈 화면 앱(standalone)이나 손가락 기기(모바일)가 `HIDDEN_MS` 이상 숨었다가
- *   돌아오면 OS가 탭을 깨우는 찰나의 까만 공백을 짧은 브랜드 전환으로 덮는다. PC 브라우저 탭 전환에는 뜨지 않는다.
+ * 12-18의 첫 판은 하이드레이션이 끝난 뒤 자바스크립트가 걷었다. 그래서 ① 본문이 이미 와 있어도 스크립트가 다 실릴 때까지
+ * 화면 전체를 가렸고(쉬었다 연 앱에서 가장 길다) ② 스크립트가 한 조각이라도 실패하면 영영 가려졌으며 ③ 20초 넘게 숨었다
+ * 돌아올 때마다 0.5초를 다시 가렸다. 지금은:
+ *
+ * - **걷는 것은 CSS 애니메이션**(`globals.css` `.ntrp-splash` — 아래 두 시간의 거울)이다. `SPLASH_HOLD_MS` 동안 보이고
+ *   `SPLASH_FADE_MS` 동안 흐려진 뒤 `visibility: hidden`으로 끝난다 — 자바스크립트와 무관하다.
+ * - **한 번만**: 문서 맨 앞의 한 줄 스크립트(`SPLASH_ONCE_SCRIPT`)가 이 탭(sessionStorage)에서 이미 보였으면 `<html data-splash="off">`를 달아
+ *   아예 그리지 않는다 — 새로고침 · 멈춘 이동의 탈출구(문서째 다시 열기) · 소셜 로그인 뒤 착지 · 안드로이드가 버린 탭을 다시 받을 때.
+ *   앱을 닫았다 열면 새 탭이라 다시 한 번 보인다.
+ * - **백그라운드 복귀 스플래시는 없다** — 보던 화면이 바로 보인다.
  */
-export const INITIAL_SPLASH_MIN_MS = 320
+export const SPLASH_HOLD_MS = 320
 export const SPLASH_FADE_MS = 320
-export const RETURN_SPLASH_HOLD_MS = 140
-/** 백그라운드에 이만큼(20초) 이상 있다 돌아오면 다시 보여 준다 — 15~30초 사이 */
-export const RETURN_SPLASH_HIDDEN_MS = 20_000
+/** 첫 그림부터 걷히기까지 */
+export const SPLASH_TOTAL_MS = SPLASH_HOLD_MS + SPLASH_FADE_MS
 
-export type SplashEnvironment = {
-    /** 홈 화면에 추가한 앱으로 열려 있는가(`display-mode: standalone` · iOS `navigator.standalone`) */
-    standalone: boolean
-    /** 손가락으로 누르는 기기인가(`pointer: coarse`) */
-    touch: boolean
-}
+/** 이 탭에서 스플래시를 이미 보였다는 표시(sessionStorage) */
+export const SPLASH_SEEN_KEY = 'ntrp-splash-seen'
 
-/** 백그라운드 복귀 스플래시를 쓰는 기기인가 — PWA(standalone) 또는 모바일 */
-export function isSplashDevice(env: SplashEnvironment): boolean {
-    return env.standalone || env.touch
-}
-
-/** 이만큼 오래 백그라운드에 있다 돌아오면 짧은 브랜드 스플래시를 다시 보여 준다 */
-export function shouldShowReturnSplash(hiddenMs: number, env: SplashEnvironment): boolean {
-    return hiddenMs >= RETURN_SPLASH_HIDDEN_MS && isSplashDevice(env)
-}
-
-/** 첫 진입 스플래시가 페이드아웃을 시작하기까지 기다릴 시간 — 최소 노출 시간을 채운다 */
-export function initialSplashWaitMs(elapsedMs: number): number {
-    return Math.max(0, INITIAL_SPLASH_MIN_MS - Math.max(0, elapsedMs))
-}
-
-/** 백그라운드 체류 시간 — 기기 시계가 뒤로 가도 음수가 되지 않는다 */
-export function hiddenDurationMs(hiddenAt: number, now: number): number {
-    return Math.max(0, now - hiddenAt)
-}
+/**
+ * 스플래시 마크업 바로 앞에 **인라인으로** 들어가는 한 줄 — 번들을 기다리지 않고 첫 그림 전에 돈다.
+ * 저장소를 못 쓰는 브라우저(차단·사생활 보호)면 아무것도 하지 않는다 = 스플래시가 보이고 CSS가 걷는다.
+ */
+export const SPLASH_ONCE_SCRIPT =
+    `(function(){try{var s=sessionStorage;if(s.getItem('${SPLASH_SEEN_KEY}')){document.documentElement.setAttribute('data-splash','off')}else{s.setItem('${SPLASH_SEEN_KEY}','1')}}catch(e){}})()`

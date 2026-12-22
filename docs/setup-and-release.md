@@ -116,6 +116,7 @@
 | `NEXT_PUBLIC_SUPABASE_URL` | DB·로그인 서버 주소 | 프로젝트 화면 위쪽 **[Connect]** 버튼, 또는 **Project Settings → Data API**의 Project URL. 모양: `https://<프로젝트ID>.supabase.co` | 로컬 = dev · Vercel Preview = dev · Vercel Production = prod | 공개 |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 브라우저가 쓰는 공개 키(권한은 DB의 RLS가 막는다) | **Project Settings → API Keys** → 「Publishable and secret API keys」 탭의 **Publishable key**(`sb_publishable_…`). 옛 「Legacy API Keys」 탭의 `anon`(`eyJ…`)도 동작한다 | 위와 같음 | 공개 |
 | `SUPABASE_SERVICE_ROLE_KEY` | 서버 전용 만능 열쇠. ① 아이디로 로그인할 때 가입 이메일을 찾는다(아이디 찾기도) ② 게임을 기록할 때 레이팅을 다시 계산한다. **없으면 아이디 로그인이 안 되고 랭킹·레이팅이 멈춘다** | **Project Settings → API Keys** → 「Legacy API Keys」 탭의 `service_role`[Reveal](`eyJ…`) — 또는 같은 화면 「Secret keys」의 `sb_secret_…`(Legacy가 폐지되면 이쪽으로 바꾼다, Supabase 예고는 2026년 말·미확정) | 위와 같음 | **비밀** |
+| `SUPABASE_JWKS` | 로그인 확인에 쓰는 **공개 키** 묶음. 넣어 두면 서버가 쉬었다 깰 때마다 이 키를 받으러 가지 않는다(첫 화면이 0.3~0.6초 빨라진다). **없어도 동작한다** | 터미널에서 `curl https://<프로젝트ID>.supabase.co/auth/v1/.well-known/jwks.json` — 나온 한 줄(`{"keys":[…]}`)을 그대로 | 로컬 = dev · Vercel Preview = dev · Vercel Production = prod | 공개(비밀 아님) |
 | `NEXT_PUBLIC_SITE_URL` | 링크 미리보기(OG)·로그인 복귀에 쓰는 사이트 주소 | 값은 `https://ntrp.me` | **Vercel Production에만**. 로컬·Preview는 비워 둔다 | 공개 |
 | `CRON_SECRET` | 매일 1회 prod DB를 깨우는 예약 작업(`/api/keepalive`)의 열쇠. 없어도 동작한다 | 아무 긴 무작위 문자열(직접 만든다) | Vercel Production에만(선택) | 비밀 |
 | `DATABASE_URL` | DB 직접 연결 문자열 — `scripts/db-history.ts` 같은 도구 전용. 앱은 쓰지 않는다 | 프로젝트 **[Connect]** → Direct connection. `[YOUR-PASSWORD]`는 DB 비밀번호(모르면 Project Settings → Database → Reset database password) | 로컬 `.env.local`(선택, dev 것만) | 비밀 |
@@ -566,6 +567,9 @@ https://ntrp.me 에서:
 | Authentication → URL Configuration → **Redirect URLs** | `http://localhost:3000/**` | `https://ntrp.me/**` |
 | Authentication → **Sign In / Providers → Google** | 켬 · Client ID/Secret(아래 Google 클라이언트) | 켬 · 같은 Client ID/Secret |
 | Authentication → Providers → **Email** | Confirm email 끔 · 최소 비밀번호 8 | 같음 |
+| Authentication → **Sessions**(또는 JWT 설정) → **Access token (JWT) expiry** | `28800`(8시간 — 12-23 오너 결정. 기본 3600이면 1시간 넘게 쉰 앱이 열 때마다 출입증을 다시 받느라 1초 넘게 늦는다) | 같음 |
+
+> ⚠ **서명 키(JWT Signing Keys)를 교체 · 폐기하면 `SUPABASE_JWKS`도 새로 받아 넣고 다시 배포한다.** 새 키가 더해지기만 했으면 앱이 스스로 받아 오지만, **폐기한 키가 환경변수에 남아 있으면 앱은 그 키를 계속 믿는다.** 출입증 수명을 늘린 대가도 있다 — 비밀번호 변경 · 탈퇴로 끊긴 다른 기기가 최대 8시간 동안 화면을 볼 수 있다(쓰기는 바로 막힌다).
 
 > Redirect URLs는 「로그인이 끝난 뒤 **우리 앱**으로 돌아올 주소」의 허용 목록이다. 여기에 없는 주소로는 조용히 Site URL로 보내 버린다(에러가 안 나서 엉뚱한 404로 보인다 — §8).
 

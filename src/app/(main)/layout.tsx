@@ -4,45 +4,64 @@ import { Toaster } from '@/components/common/toaster'
 import { redirect } from 'next/navigation'
 
 import { ExitBackGuard } from '@/components/common/exit-back-guard'
+import { FreshnessRoot } from '@/components/common/freshness'
 import { Header } from '@/components/common/header'
 import { MobileTabBar } from '@/components/common/mobile-tab-bar'
 import { Sidebar } from '@/components/common/sidebar'
 import { NavigationFeedbackProvider, NavigationProgress } from '@/components/common/navigation-feedback'
 import { ShellHeader } from '@/components/common/shell-header'
+import { ShellSkeleton } from '@/components/common/shell-skeleton'
 import { ShellTabBar } from '@/components/common/shell-tab-bar'
 import { SidebarProvider } from '@/components/common/sidebar-context'
 import { needsProfileOnboarding, PROFILE_ONBOARDING_PATH } from '@/lib/profile/onboarding-gate'
 import { readPushDevice } from '@/lib/notifications/push-device'
 import { PushSync } from '@/components/pwa/push-sync'
-import { getViewer } from '@/lib/auth/viewer'
+import { getViewer, type Viewer } from '@/lib/auth/viewer'
+import { requestNow } from '@/lib/navigation/request-now'
 import { fetchViewerProfile } from '@/lib/queries/users'
 
 /**
  * 로그인 후 셸 — PC는 사이드바, 모바일은 하단 탭(같은 메뉴, `lib/nav-items.ts`).
  *
- * **셸은 먼저 뜨고, 늦게 오는 것들은 `<Suspense>` 안에서 채운다**(12-17 2차 — 첫 진입 하얀 화면 제거).
- * 예전에는 로그인 확인 뒤 다섯 조회(알림 받은편지함 · 안 읽은 쪽지 · 이 기기 알림 · 지금 치는 매칭 · 내 프로필)를
- * 한꺼번에 기다린 뒤에야 첫 글자를 보냈다 — 서버가 1~3초 멈춘 것처럼 보였고, 그 시간은 다음 화면을 그리는
- * 일과 무관한 조회들이 앞을 막은 것이었다. 지금 이 렌더이 기다리는 것은 둘뿐이다:
- *   ① `getViewer` — 서명 검증이라 네트워크가 없다(`lib/auth/viewer.ts`)
- *   ② 프로필 한 행 — 아바타·이름과 **프로필 완성 게이트**(`ntrp`)가 이 값으로 정해진다. 게이트를 스트리밍 뒤로
- *      미루면 소셜 가입자에게 셸이 먼저 보였다가 화면이 통째로 바뀐다(리다이렉트는 스트리밍이 시작된 뒤에 못 한다).
- * 그 뒤 헤더의 종·쪽지 점(`ShellHeader`), 하단 탭의 「지금 치는 매칭」(`ShellTabBar`)은 도착하는 대로 채워진다.
- * 본문(`children`)은 원래 `loading.tsx` 경계 안이라 셸이 뜨는 즉시 스켈레톤이 함께 나간다.
- *
- * 프로필 완성 게이트가 여기 사는 까닭: 소셜 가입자는 테니스 정보(성별·주력손·NTRP) 없이 계정이 생기므로 (main)의
- * 어느 화면이든 들어오면 `/onboarding/profile`로 보낸다(그 페이지는 (main) 밖이라 루프가 없다).
+ * **첫 글자는 DB를 기다리지 않는다**(12-23 — `docs/perf/navigation-latency.md` 4.5). 이 레이아웃이 기다리는 것은
+ * `getViewer` 하나다(서명 검증 — 공개 키를 환경변수로 쥐고 있어 네트워크가 없다, `lib/supabase/jwks.ts`). 그 값으로
+ * **빈 틀**(`ShellSkeleton` — 메뉴 없는 셸 모양)을 먼저 내보내고, 진짜 셸(`MainShell`)은 `<Suspense>` 안에서 뒤따라온다.
+ * 12-17 2차에는 프로필 한 행까지 기다린 뒤에 첫 글자를 보냈는데, 그 한 행이 쉬었다 온 첫 요청에서는 0.7~0.8초였다(식은 DB)
+ * — 그동안 브라우저는 CSS·스크립트·글꼴을 받기 시작하지도 못했다.
  *
  * `/terms`·`/privacy`·`/guide`는 여기 없다(`(legal)` 그룹 — 쿠키를 읽지 않아 정적 프리렌더·CDN 캐시가 된다).
  * 12-17에 `/guide`가 이 레이아웃에서 빠졌다: 비로그인도 열리는 유일한 화면이었지만, 그 하나 때문에 가이드가
- * 매 요청 서버 렌더(미들웨어 + 함수)를 타고 콜드 스타트에 2.4초가 걸렸다(`docs/perf/navigation-latency.md`).
+ * 매 요청 서버 렌더(미들웨어 + 함수)를 타고 콜드 스타트에 2.4초가 걸렸다.
+ */
+export default async function MainLayout({ children }: { children: React.ReactNode }) {
+    const user = await getViewer()
+    return (
+        <>
+            {/* 받아 둔 화면을 뒤에서 다시 받는 자리(12-23) — 셸이 새로 그려진 시각을 받는다. 탭 사이 이동에서는 다시 그려지지 않는다 */}
+            {user && <FreshnessRoot serverNow={requestNow()} />}
+            <Suspense fallback={<ShellSkeleton signedIn={user !== null} />}>
+                <MainShell user={user}>{children}</MainShell>
+            </Suspense>
+        </>
+    )
+}
+
+/**
+ * 진짜 셸 — 프로필 한 행(아바타·이름 · **프로필 완성 게이트**의 `ntrp`)을 읽은 뒤에 선다.
+ *
+ * 게이트가 여기 사는 까닭: 소셜 가입자는 테니스 정보(성별·주력손·NTRP) 없이 계정이 생기므로 (main)의 어느 화면이든
+ * 들어오면 `/onboarding/profile`로 보낸다(그 페이지는 (main) 밖이라 루프가 없다). 스트리밍이 시작된 뒤의 `redirect()`라
+ * 브라우저가 옮겨 가지만(상태 코드 200), 그 전에 보이는 것은 메뉴 없는 빈 틀뿐이다 — 셸이 보였다 통째로 바뀌지 않는다.
+ * 소셜 가입 직후의 보통 길은 콜백이 온보딩으로 직접 보낸다(`auth/callback`) — 이 게이트는 그 뒤의 뒷문이다.
+ *
+ * 그 뒤 헤더의 종·쪽지 점(`ShellHeader`), 하단 탭의 「지금 치는 매칭」(`ShellTabBar`)은 도착하는 대로 채워진다(12-17 2차).
+ * 본문(`children`)은 `loading.tsx` 경계 안이라 셸이 서는 즉시 스켈레톤이 함께 나간다(빈 틀과 같은 그림 `PageSkeleton`).
  *
  * **지금 치는 매칭**의 판정은 `/record`와 같은 함수 하나(`fetchMyLiveMatch` → `pickLiveMatch`) — 하단 탭 가운데
  * 시트가 「현재 진행 중인 매칭 기록」을 띄울지 정하는 값이다(12-15).
  * 뒤로가기 가드(`ExitBackGuard`, 12-15)도 여기 산다 — 로그인한 사람의 화면에서만, 탭의 뿌리에서만 뒤로가기를 붙잡는다.
  */
-export default async function MainLayout({ children }: { children: React.ReactNode }) {
-    const user = await getViewer()
+async function MainShell({ user, children }: { user: Viewer | null; children: React.ReactNode }) {
     // 게이트·아바타가 이 한 행으로 정해진다 — 헤더 신원과 함께 읽어 왕복을 한 번으로 둔다
     const profile = user ? await fetchViewerProfile(user.id) : null
     if (user && needsProfileOnboarding(profile)) redirect(PROFILE_ONBOARDING_PATH)

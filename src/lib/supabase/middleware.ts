@@ -8,6 +8,7 @@ import { HOME_PATH } from '@/lib/nav-items'
 import { isProtectedPath } from '@/lib/auth/protected-paths'
 import { isSafeNext } from '@/lib/auth/safe-next'
 import { supabaseEnv } from '@/lib/supabase/env'
+import { pinnedJwks } from '@/lib/supabase/jwks'
 
 /**
  * 프록시가 Supabase에 보내는 요청의 표식 — `User-Agent: ntrp-proxy`(12-17 밤).
@@ -58,7 +59,8 @@ export async function updateSession(request: NextRequest) {
     // getUser()가 아니라 getClaims()다(12-17): JWT 서명을 여기서 직접 검증해(비대칭 키 ES256 + 캐시된 JWKS) Auth 서버에 묻지 않는다.
     // getUser()일 때는 모든 요청(화면·프리패치·서버 액션)이 Auth 서버를 한 번씩 불렀고, prod 미들웨어는 싱가포르에서 돌아 p50 129ms · p90 353ms였다
     // (하루 855회 — docs/perf/navigation-latency.md). 끊긴 세션의 읽기 여유(토큰 만료까지)는 오너 결정 12-17 — lib/auth/viewer.ts.
-    const { data } = await supabase.auth.getClaims()
+    // 공개 키(JWKS)는 환경변수로 미리 쥔다(12-23, lib/supabase/jwks.ts) — 새로 뜬 프록시 인스턴스마다 나가던 조회(0.18~0.38초)가 없다.
+    const { data } = await supabase.auth.getClaims(undefined, { jwks: pinnedJwks() })
     const user = data?.claims.sub ? { id: data.claims.sub } : null
 
     const path = request.nextUrl.pathname

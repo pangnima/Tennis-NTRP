@@ -448,9 +448,11 @@ select {
 }
 
 /* ── PWA 브랜드 스플래시 (components/pwa/app-splash.tsx) ──────────────────
-   루트 레이아웃 HTML에 들어가 하이드레이션 전부터 CSS만으로 그려진다. 항상 어두운 브랜드 바탕이라
-   현재 테마의 --background가 아니라 L1 팔레트를 직접 읽는다. 첫 진입·백그라운드 복귀 모두 `data-leaving`으로
-   페이드아웃한다(전환 시간은 lib/pwa/splash.ts의 SPLASH_FADE_MS와 같다 — 320ms). */
+   루트 레이아웃 HTML의 맨 앞에 들어가 첫 그림부터 보이고, **이 애니메이션만으로 걷힌다**(12-23 — 자바스크립트가 걷던 12-18 판은
+   하이드레이션까지 화면을 가렸고 스크립트가 실패하면 영영 가렸다). 320ms 보이고 320ms 흐려진 뒤 `visibility: hidden`으로 끝난다 —
+   두 시간은 lib/pwa/splash.ts의 SPLASH_HOLD_MS · SPLASH_FADE_MS와 같다(splash.test.ts가 견준다). 보이는 동안에는 뒤 화면을
+   누르지 못하고(고정 판이 받는다), 걷히면 `visibility: hidden`이라 누름을 받지 않는다.
+   항상 어두운 브랜드 바탕이라 현재 테마의 --background가 아니라 L1 팔레트를 직접 읽는다. */
 .ntrp-splash {
   position: fixed;
   inset: 0;
@@ -459,18 +461,22 @@ select {
   place-items: center;
   background-color: var(--palette-ink-950);
   color: var(--palette-ink-50);
-  opacity: 1;
-  pointer-events: none;
-  transition: opacity 320ms ease;
+  animation: ntrp-splash-out 320ms ease 320ms forwards;
   -webkit-tap-highlight-color: transparent;
 }
-/* 첫 진입 동안에는 뒤 화면을 누르지 못하게 막는다 — 페이드가 시작되면 통과 */
-.ntrp-splash[data-mode="initial"] {
-  pointer-events: auto;
+/* 이 탭에서 이미 보였으면 그리지 않는다 — 문서 맨 앞의 한 줄 스크립트(SPLASH_ONCE_SCRIPT)가 단다: 새로고침 · 문서째 다시 열기 */
+html[data-splash="off"] .ntrp-splash {
+  display: none;
 }
-.ntrp-splash[data-leaving="true"] {
-  opacity: 0;
-  pointer-events: none;
+@keyframes ntrp-splash-out {
+  from {
+    opacity: 1;
+    visibility: visible;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 .ntrp-splash-inner {
   display: flex;
@@ -513,7 +519,8 @@ select {
   height: 100%;
   border-radius: inherit;
   background-color: var(--palette-yellow-300);
-  animation: ntrp-splash-bar 1.15s ease-in-out infinite;
+  /* 한 번만 — 판이 0.64초 뒤 걷히므로 끝없이 돌릴 까닭이 없다(가려진 채 도는 애니메이션을 남기지 않는다) */
+  animation: ntrp-splash-bar 1.15s ease-in-out 1 both;
 }
 @keyframes ntrp-splash-icon-in {
   from {
@@ -535,7 +542,7 @@ select {
 }
 @media (prefers-reduced-motion: reduce) {
   .ntrp-splash {
-    transition-duration: 120ms;
+    animation-duration: 120ms;
   }
   .ntrp-splash-icon,
   .ntrp-splash-bar-fill {
