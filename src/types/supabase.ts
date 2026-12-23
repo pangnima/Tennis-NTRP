@@ -43,6 +43,8 @@ type FunctionOverrides = {
     create_post: Fix<'create_post', 'p_match_id' | 'p_password'>
     update_post: Fix<'update_post', 'p_match_id' | 'p_password'>
     report_content: Fix<'report_content', 'p_note'>
+    // 라켓(0143) — id가 null이면 새 라켓, 줄 이름 · 텐션은 선택
+    save_racket: Fix<'save_racket', 'p_racket_id' | 'p_string_name' | 'p_tension'>
     get_message_threads: Fix<'get_message_threads', never, 'peer_image' | 'last_body' | 'last_at'>
     clear_my_push_subscriptions: Fix<'clear_my_push_subscriptions', 'p_keep_endpoint'>
     get_push_jobs: Fix<'get_push_jobs', never, 'match_id' | 'game_id' | 'actor_user_id'>

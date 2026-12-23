@@ -9,6 +9,7 @@ import { HomeFitMatches } from '@/components/home/home-fit-matches'
 import { HomeLiveMatchCard } from '@/components/home/home-live-match-card'
 import { HomePushCard } from '@/components/home/home-push-card'
 import { HomeStat } from '@/components/home/home-stat'
+import { HomeStringCard } from '@/components/home/home-string-card'
 import { NtrpLastChange } from '@/components/home/ntrp-last-change'
 import { MATCH_HEAD, MatchCard } from '@/components/matches/match-card'
 import { CARD_BASE, CARD_HOVER, LINK_HIT, TEXT_LINK, TYPO } from '@/lib/design/tokens'
@@ -23,6 +24,8 @@ import { splitHomeMatches } from '@/lib/matches/home'
 import { COMMUNITY_PATH, NAV_LABEL, statsHref } from '@/lib/nav-items'
 import { readPushDevice } from '@/lib/notifications/push-device'
 import { fetchRecentPosts } from '@/lib/queries/community'
+import { fetchRackets, toUsageGames } from '@/lib/queries/rackets'
+import { buildRacketViews, primaryView } from '@/lib/rackets/view'
 import { fetchMatchFits, fitNtrp } from '@/lib/queries/fit'
 import { fetchUserGames } from '@/lib/queries/games'
 import { fetchMatchesByIds, fetchMatchHeadcounts, fetchMatchList } from '@/lib/queries/matches'
@@ -32,7 +35,7 @@ import { cn } from '@/lib/utils'
 import { formatNtrp } from '@/lib/rating/display'
 
 /**
- * 홈의 본문 — 진입 카드 아래 전부(지금 치는 매칭 · 휴대폰 알림 안내 · 숫자 셋 · 다가오는 매칭 · 달력 · 맞는 매칭 · 커뮤니티 최근 글 · 최근 경기).
+ * 홈의 본문 — 진입 카드 아래 전부(지금 치는 매칭 · 휴대폰 알림 안내 · 스트링 교체 한 줄(임박 · 권장일 때만, 0143) · 숫자 셋 · 다가오는 매칭 · 달력 · 맞는 매칭 · 커뮤니티 최근 글 · 최근 경기).
  *
  * **페이지가 기다리지 않는다**(12-17 4단계 — `docs/perf/navigation-latency.md`): `home/page.tsx`는 인사말에 쓰는
  * 이름 한 행만 받고 이 조각을 `<Suspense>`로 넘긴다. 예전에는 첫 글자를 보내기 전에 게임 전부 · 내 매칭 · 최근 글 ·
@@ -43,11 +46,13 @@ import { formatNtrp } from '@/lib/rating/display'
  * 「나에게 맞는 매칭」의 내 프로필은 ①의 전적으로 그 자리에서 만든다(따로 조회하지 않는다). 목록 둘은 내 참가 · 신청 조회를 함께 쓴다.
  */
 export async function HomeBody({ userId }: { userId: string }) {
-    const [me, games, myMatches, openMatches, recentPosts, pushDevice] = await Promise.all([
+    const [me, games, myMatches, openMatches, recentPosts, pushDevice, { rackets, logs }] = await Promise.all([
         fetchViewerProfile(userId), fetchUserGames(userId, userId), fetchMatchList(userId, 'mine'), fetchMatchList(userId, 'all'),
-        fetchRecentPosts(userId, 3), readPushDevice(userId),
+        fetchRecentPosts(userId, 3), readPushDevice(userId), fetchRackets(),
     ])
     const today = todayIsoKst()
+    // 주력 라켓의 줄 상태(0143) — 게임은 이미 받았다. 임박 · 권장일 때만 한 줄이 선다
+    const stringView = primaryView(buildRacketViews(rackets, toUsageGames(games), logs, today))
     // 최근 경기 = 최근 묶음 셋(같은 자리에서 친 게임은 한 덩어리) — 경기 결과와 같은 컴포넌트
     const recent = games.slice(0, 12)
     const recentIds = [...new Set(recent.flatMap((g) => (g.matchId ? [g.matchId] : [])))]
@@ -76,6 +81,8 @@ export async function HomeBody({ userId }: { userId: string }) {
 
             {/* 휴대폰 알림(PWA 2단계) — 공개 키가 없는 배포(출시 전 운영)에는 카드가 없다 */}
             {process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <HomePushCard deviceOn={pushDevice !== null} />}
+
+            {stringView && stringView.health.status !== 'ok' && <HomeStringCard view={stringView} />}
 
             {summary.games > 0 && (
                 <div className="space-y-2">
