@@ -267,3 +267,18 @@ describe('[다시 뽑기] — 실제로 다른 대진이 나오는 시드를 찾
         expect(rerollSeed(setup({ mode: 'ntrp', event: 'mixed_doubles', players: four }))).toEqual({ seed: 2, changed: false })
     })
 })
+
+describe('교류전 — 두 팀의 인원이 크게 다르면 말한다(12-24)', () => {
+    const interclub = (a: number, b: number) => setup({ mode: 'interclub', basis: 'random', players: roster(a + b, (i) => ({ side: i < a ? 0 : 1 })) })
+    const uneven = (result: BracketResult) => result.warnings.filter((line) => line.includes('인원이 달라'))
+
+    it('2명 대 10명 — 적은 팀이 더 많이 뛴다고 알린다', () => {
+        expect(uneven(buildBracket(interclub(2, 10)))).toEqual(['두 팀의 인원이 달라(2명 · 10명) 인원이 적은 팀이 더 많이 뜁니다. 팀마다의 게임 수는 위의 줄에서 확인해 주세요.'])
+    })
+
+    it('비슷하면(5 대 7) · 한 팀이 모자라면(1 대 6) 말하지 않는다 — 모자란 까닭은 따로 선다', () => {
+        expect(uneven(buildBracket(interclub(5, 7)))).toEqual([])
+        expect(uneven(buildBracket(interclub(1, 6)))).toEqual([])
+        expect(uneven(buildBracket(setup({ players: roster(12, (i) => ({ side: i < 2 ? 0 : 1 })) })))).toEqual([])
+    })
+})

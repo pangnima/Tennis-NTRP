@@ -105,5 +105,12 @@ export function bracketNotes(setup: BracketSetup): string[] {
             if (list.length > 0 && list.length < seats) notes.push(`「${setup.sideNames[i]}」 — ${seats}명이 안 돼 대진에서 빠집니다(지금 ${list.length}명).`)
         })
     }
+    if (setup.mode === 'interclub') {
+        // 교류전은 게임마다 두 팀이 같은 수로 선다 — 인원이 크게 다르면 적은 팀이 그만큼 더 뛴다(2명 대 10명이면 12게임 대 2~3게임)
+        const [a, b] = playersBySide(players, setup.sideNames.length).map((list) => list.length)
+        if (Math.min(a, b) >= teamSize(setup.event) && Math.max(a, b) >= Math.min(a, b) * 1.5) {
+            notes.push(`두 팀의 인원이 달라(${a}명 · ${b}명) 인원이 적은 팀이 더 많이 뜁니다. 팀마다의 게임 수는 위의 줄에서 확인해 주세요.`)
+        }
+    }
     return notes
 }
