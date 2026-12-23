@@ -50,7 +50,7 @@ export function LoginIdField({ onTakenChange }: Props) {
             autoComplete="username" autoCapitalize="none" spellCheck={false}
             value={value} onChange={(e) => setValue(e.target.value.toLowerCase())}
             aria-invalid={bad}
-            message={message}
+            message={message} messageLive
             messageTone={bad && !checking ? 'destructive' : 'muted'}
         />
     )

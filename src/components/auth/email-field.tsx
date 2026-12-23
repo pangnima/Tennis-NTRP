@@ -56,7 +56,7 @@ export function EmailField({ onTakenChange }: Props) {
             required autoComplete="email"
             value={value} onChange={(e) => setValue(e.target.value)}
             aria-invalid={taken}
-            message={message}
+            message={message} messageLive
             messageTone={taken ? 'destructive' : 'muted'}
         />
     )

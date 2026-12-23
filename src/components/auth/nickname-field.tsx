@@ -61,7 +61,7 @@ export function NicknameField({ defaultValue = '', excludeUserId, onTakenChange,
             maxLength={NICKNAME_MAX_LEN} autoComplete="nickname"
             value={value} onChange={(e) => { setValue(e.target.value); setDismissedServerError(serverError) }}
             aria-invalid={bad}
-            message={message}
+            message={message} messageLive
             messageTone={bad && !checking ? 'destructive' : 'muted'}
         />
     )
