@@ -19,13 +19,16 @@ export type CourtCluster = {
  * 코트명에 흔히 붙는 말 — 묶음을 볼 때는 뗀다(「목동테니스장」≈「목동」, 「서남물 하드」≈「서남물」, 「올림픽공원 3번 코트」≈「올림픽공원」).
  * 숫자는 **코트 번호일 때만** 뗀다 — 영문·하이픈에 붙은 숫자(「E2E-M21」)는 이름의 일부다. 다 떼면 「E2E-M21 …」「E2E-R8」이 모두
  * 「ee-…」가 되어 앞머리 하나로 전부 묶였다(12-15).
+ * 표면 · 실내외 낱말은 **이름 끝에 붙었을 때만** 뗀다(12-24) — 어디서나 떼면 「잔디마을」이 「마을」, 「하드락」이 「락」이 되어
+ * 「마을회관」 같은 무관한 코트와 묶였다. 꼬리표는 이름 뒤에 붙는다(「서남물 하드」 · 「목동 실내 테니스장」).
  */
-const GENERIC = /테니스장|테니스코트|테니스|실내|실외|코트|하드|클레이|인조잔디|잔디|(?<![a-z0-9-])\d+번?/g
+const GENERIC = /테니스장|테니스코트|테니스|코트|(?<![a-z0-9-])\d+번?/g
+const SURFACE_TAIL = /(?:실내|실외|하드|클레이|인조잔디|잔디)+$/
 const HANGUL_ONLY = /^[가-힣]+$/
 
 /** 묶음 판정용 알맹이 — 키에서 흔한 말을 뗀 것. 2자 미만이면(「내코트」「2222」) 무엇과도 묶지 않는다 */
 export function courtCore(name: string): string {
-    return courtKey(name).replace(GENERIC, '')
+    return courtKey(name).replace(GENERIC, '').replace(SURFACE_TAIL, '')
 }
 
 function isSubsequence(short: string, long: string): boolean {

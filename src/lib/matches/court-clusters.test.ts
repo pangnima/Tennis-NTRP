@@ -11,6 +11,13 @@ describe('코트명 정리 — 합칠 만한 묶음 제안', () => {
         expect(courtCore('올림픽공원 3번 코트')).toBe('올림픽공원')
         expect(courtCore('내코트')).toBe('내')
         expect(courtCore('2222')).toBe('')
+        // 표면 · 실내외 낱말은 이름 끝에 붙었을 때만 뗀다(12-24) — 이름 한가운데의 「잔디 · 하드」는 고유명사다
+        expect(courtCore('목동 실내 테니스장')).toBe('목동')
+        expect(courtCore('양재 인조잔디 2번')).toBe('양재')
+        expect(courtCore('잔디마을')).toBe('잔디마을')
+        expect(courtCore('하드락')).toBe('하드락')
+        expect(relatedCourts('잔디마을', '마을회관')).toBe(false)
+        expect(relatedCourts('서남물 하드', '서남물')).toBe(true)
     })
 
     it('같은 코트일 법한 이름', () => {
