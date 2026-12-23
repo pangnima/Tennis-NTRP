@@ -30,7 +30,7 @@ export default function BracketPage() {
         <PageContainer>
             {/* 종이에는 대진표만 — 화면의 제목 · 안내 · 설정은 싣지 않는다(`print:hidden`, 인쇄 동안 밝은 테마는 `BracketApp`) */}
             <div className="print:hidden">
-                <PageHeader title={TITLE} description="가입 없이 명단만 넣으면 됩니다. 만든 대진표는 문구 · 이미지 · 링크로 단톡방에 보낼 수 있습니다." />
+                <PageHeader title={TITLE} description="가입 없이 명단만 넣으면 됩니다. 만든 대진표는 문구 · 이미지 · 링크로 단톡방에 보낼 수 있습니다" />
             </div>
             <BracketApp />
             <BracketAbout />

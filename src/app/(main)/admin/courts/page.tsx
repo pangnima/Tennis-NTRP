@@ -26,7 +26,7 @@ export default async function AdminCourtsPage() {
         <PageContainer>
             <PageHeader
                 title="코트명 정리"
-                description="사람들이 쓴 코트명을 정식 명칭 하나로 합칩니다. 합치면 매칭·경기의 코트명이 함께 바뀌고, 그 뒤로는 옛 이름으로 적어도 공식 명칭으로 저장됩니다."
+                description="사람들이 쓴 코트명을 정식 명칭 하나로 합칩니다. 합치면 매칭·경기의 코트명이 함께 바뀌고, 그 뒤로는 옛 이름으로 적어도 공식 명칭으로 저장됩니다"
             />
 
             <section className="space-y-3">
