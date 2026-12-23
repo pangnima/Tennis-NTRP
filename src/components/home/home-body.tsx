@@ -5,6 +5,7 @@ import { RecentPostLinks } from '@/components/community/recent-post-links'
 import { GameSessionBlock } from '@/components/games/game-session'
 import { HomeCalendar } from '@/components/home/home-calendar'
 import { HomeExample } from '@/components/home/home-example'
+import { HomeFitMatches } from '@/components/home/home-fit-matches'
 import { HomeLiveMatchCard } from '@/components/home/home-live-match-card'
 import { HomePushCard } from '@/components/home/home-push-card'
 import { HomeStat } from '@/components/home/home-stat'
@@ -17,10 +18,12 @@ import { milestoneText, nextMilestone } from '@/lib/games/milestones'
 import { toPersonalMatches } from '@/lib/games/perspective'
 import { summarizeGames } from '@/lib/games/summary'
 import { buildCalendarDays } from '@/lib/matches/calendar'
+import { buildFitProfile } from '@/lib/matches/fit'
 import { splitHomeMatches } from '@/lib/matches/home'
 import { COMMUNITY_PATH, NAV_LABEL, statsHref } from '@/lib/nav-items'
 import { readPushDevice } from '@/lib/notifications/push-device'
 import { fetchRecentPosts } from '@/lib/queries/community'
+import { fetchMatchFits, fitNtrp } from '@/lib/queries/fit'
 import { fetchUserGames } from '@/lib/queries/games'
 import { fetchMatchesByIds, fetchMatchHeadcounts, fetchMatchList } from '@/lib/queries/matches'
 import { fetchViewerProfile } from '@/lib/queries/users'
@@ -35,18 +38,23 @@ import { formatNtrp } from '@/lib/rating/display'
  * 이름 한 행만 받고 이 조각을 `<Suspense>`로 넘긴다. 예전에는 첫 글자를 보내기 전에 게임 전부 · 내 매칭 · 최근 글 ·
  * 이 기기 알림을 다 기다렸다(순차 왕복 다섯). 지금은 제목과 진입 카드가 먼저 나가고 이 조각이 도착하는 대로 채운다.
  *
- * 조회 셋(예전엔 다섯): ① 내 프로필(셸과 같은 함수 — 요청당 한 번) · 게임 · 내 매칭 · 최근 글 · 이 기기 알림을 한 물결에
- * ② 게임 이름표와 매칭 목록 ③ 최근 게임이 붙은 매칭(제목·인원).
+ * 조회 셋(예전엔 다섯): ① 내 프로필(셸과 같은 함수 — 요청당 한 번) · 게임 · 내 매칭 · **열려 있는 매칭 전체** · 최근 글 · 이 기기 알림을 한 물결에
+ * ② 게임 이름표와 매칭 목록 ③ 최근 게임이 붙은 매칭(제목·인원) + **맞는 매칭 후보의 참가자 NTRP**(12-23 — 같은 물결에 얹는다).
+ * 「나에게 맞는 매칭」의 내 프로필은 ①의 전적으로 그 자리에서 만든다(따로 조회하지 않는다). 목록 둘은 내 참가 · 신청 조회를 함께 쓴다.
  */
 export async function HomeBody({ userId }: { userId: string }) {
-    const [me, games, myMatches, recentPosts, pushDevice] = await Promise.all([
-        fetchViewerProfile(userId), fetchUserGames(userId, userId), fetchMatchList(userId, 'mine'),
+    const [me, games, myMatches, openMatches, recentPosts, pushDevice] = await Promise.all([
+        fetchViewerProfile(userId), fetchUserGames(userId, userId), fetchMatchList(userId, 'mine'), fetchMatchList(userId, 'all'),
         fetchRecentPosts(userId, 3), readPushDevice(userId),
     ])
+    const today = todayIsoKst()
     // 최근 경기 = 최근 묶음 셋(같은 자리에서 친 게임은 한 덩어리) — 경기 결과와 같은 컴포넌트
     const recent = games.slice(0, 12)
     const recentIds = [...new Set(recent.flatMap((g) => (g.matchId ? [g.matchId] : [])))]
-    const [recentMatches, headcounts] = await Promise.all([fetchMatchesByIds(recentIds), fetchMatchHeadcounts(recentIds)])
+    const [recentMatches, headcounts, fits] = await Promise.all([
+        fetchMatchesByIds(recentIds), fetchMatchHeadcounts(recentIds),
+        fetchMatchFits(buildFitProfile(games, fitNtrp(me), today), openMatches),
+    ])
     const hosted = new Set([...recentMatches.values()].filter((m) => m.hostId === userId).map((m) => m.id))
     const sessions = groupGamesIntoSessions(recent, recentMatches, hosted, headcounts).slice(0, 3)
     const summary = summarizeGames(games, userId)
@@ -58,7 +66,6 @@ export async function HomeBody({ userId }: { userId: string }) {
     // 마지막 게임이 움직인 만큼 — 「NTRP가 경기로 조정된다」를 홈에서 체감하는 한 줄
     const lastDelta = snapshot.history.at(-1)?.delta
     const milestone = nextMilestone(summary.games)
-    const today = todayIsoKst()
     const calendarDays = myMatches.length > 0 || games.length > 0 ? buildCalendarDays(myMatches, games, userId) : null
 
     return (
@@ -98,6 +105,8 @@ export async function HomeBody({ userId }: { userId: string }) {
                 )}
             </section>
 
+            <HomeFitMatches matches={openMatches} fits={fits} />
+
             {recentPosts.length > 0 && (
                 <section className="space-y-3">
                     <div className="flex items-baseline justify-between">
@@ -125,23 +134,6 @@ export async function HomeBody({ userId }: { userId: string }) {
                     </DataList>
                 </section>
             )}
-        </div>
-    )
-}
-
-/** 본문이 도착하기 전의 자리 — 제목·진입 카드는 이미 나가 있고, 그 아래 숫자·목록 자리만 회색으로 둔다 */
-export function HomeBodySkeleton() {
-    return (
-        <div className="animate-pulse space-y-6" aria-hidden>
-            <div className="grid grid-cols-3 gap-3">
-                {[0, 1, 2].map((i) => <div key={i} className="h-[72px] rounded-xl bg-muted" />)}
-            </div>
-            <div className="h-28 rounded-xl bg-muted" />
-            <div className="space-y-3">
-                <div className="h-5 w-32 rounded-md bg-muted" />
-                <div className="h-16 rounded-xl bg-muted" />
-                <div className="h-16 rounded-xl bg-muted" />
-            </div>
         </div>
     )
 }

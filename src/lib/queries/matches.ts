@@ -1,5 +1,7 @@
 import 'server-only'
 
+import { cache } from 'react'
+
 import { todayIsoKst } from '@/lib/format'
 import { memberLabel } from '@/lib/profile/mask-name'
 import { gameMemberIds, labelGamePlayers } from '@/lib/games/labels'
@@ -174,6 +176,19 @@ export async function fetchMyLiveMatch(viewerId: string): Promise<TennisMatch | 
 }
 
 /**
+ * 내가 참가한 매칭 · 내가 신청한 매칭의 id — **요청당 한 번**(`cache`). 홈은 한 요청에서 목록을 두 번 받는다
+ * (내 매칭 + 전체 — 「나에게 맞는 매칭」, 12-23). 둘이 이 조회를 따로 하지 않게 묶었다. 둘은 서로를 기다리지 않는다(12-17 4단계).
+ */
+const fetchMyMatchIds = cache(async (viewerId: string) => {
+    const supabase = await createClient()
+    const [{ data: mine }, { data: applied }] = await Promise.all([
+        supabase.from('match_members').select('match_id').eq('user_id', viewerId),
+        supabase.from('match_applications').select('match_id').eq('user_id', viewerId),
+    ])
+    return { myIds: new Set((mine ?? []).map((r) => r.match_id)), appliedIds: new Set((applied ?? []).map((r) => r.match_id)) }
+})
+
+/**
  * 매칭 목록.
  *   · `all` — 목록: **일정이 끝나지 않은 매칭만, 임박한 순서로**(끝났는지는 화면이 `splitMatchesByEnd`로 가른다 — DB는 자정을 넘기는
  *     경기를 놓치지 않게 어제부터 받는다). 비공개 매칭도 자물쇠로 나온다(비밀번호로 들어온다, 0099). DB에서 걸러 정렬한다 —
@@ -183,14 +198,8 @@ export async function fetchMyLiveMatch(viewerId: string): Promise<TennisMatch | 
  */
 export async function fetchMatchList(viewerId: string, filter: 'all' | 'mine'): Promise<MatchListItem[]> {
     const supabase = await createClient()
-    // 내 참가·내 신청은 서로를 기다릴 이유가 없다 — 한 물결에(12-17 4단계)
-    const [{ data: mine }, { data: applied }] = await Promise.all([
-        supabase.from('match_members').select('match_id').eq('user_id', viewerId),
-        supabase.from('match_applications').select('match_id').eq('user_id', viewerId),
-    ])
-    const myIds = new Set((mine ?? []).map((r) => r.match_id))
+    const { myIds, appliedIds } = await fetchMyMatchIds(viewerId)
     if (filter === 'mine' && myIds.size === 0) return []
-    const appliedIds = new Set((applied ?? []).map((r) => r.match_id))
 
     const base = supabase.from('matches').select(MATCH_LIST_COLUMNS)
     const query = filter === 'mine'

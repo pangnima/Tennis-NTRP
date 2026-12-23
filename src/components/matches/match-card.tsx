@@ -12,6 +12,7 @@ import { TYPO } from '@/lib/design/tokens'
 import { formatDayWithWeekday } from '@/lib/format'
 import { formatCourt } from '@/lib/matches/court'
 import { formatHeadcount, formatPerPerson } from '@/lib/matches/fee'
+import type { MatchFit } from '@/lib/matches/fit'
 import { displayMatchTitle } from '@/lib/matches/title'
 import { formatMatchHours } from '@/lib/matches/when'
 import type { MatchListItem } from '@/lib/queries/matches'
@@ -64,6 +65,8 @@ type Props = {
      * `ExampleFrame`의 `inert` 밖(스타일 가이드)에서는 그 죽은 링크가 눌리기까지 한다.
      */
     preview?: boolean
+    /** 나에게 맞는 정도(12-23) — 신호가 둘 이상 맞으면 제목 뒤 칩이 까닭을 말한다. 열을 더하지 않는다 */
+    fit?: MatchFit
 }
 
 /**
@@ -76,7 +79,7 @@ type Props = {
  * 비밀번호를 넣을 수 있는 비공개 줄(참가 전·확정 전·마감 아님)은 누르면 비밀번호 팝업이 열린다(`PrivateMatchLink` — 링크에 팝업이 붙는다).
  * `preview`면 링크 없이 같은 모양만 그린다 — 예시 조각이 없는 매칭 주소로 보내지 않게.
  */
-export function MatchCard({ match, showJoined = true, preview = false }: Props) {
+export function MatchCard({ match, showJoined = true, preview = false, fit }: Props) {
     const court = formatCourt(match.courtName, match.courtNo)
     const surface = match.surface ? SURFACE_LABELS[match.surface] : null
     const place = [court, surface].filter(Boolean).join(' · ') || '장소 미정'
@@ -119,7 +122,7 @@ export function MatchCard({ match, showJoined = true, preview = false }: Props) 
             <div role={preview ? undefined : 'presentation'} className={cn(LINE, '@4xl:contents')}>
                 <div role={preview ? undefined : 'cell'} className={cn('flex min-w-0 items-center gap-x-2 @max-4xl:flex-1', COL.title, ROW1)}>
                     {titleAnchor}
-                    <MatchStatusChips match={match} showJoined={showJoined} />
+                    <MatchStatusChips match={match} showJoined={showJoined} fit={fit} />
                 </div>
                 {/* 호스트 — 표에서만(좁은 화면은 그리지 않는다) */}
                 <span role={preview ? undefined : 'cell'} className={cn(TYPO.body2, 'hidden min-w-0 max-w-full items-center @4xl:flex', COL.host, ROW1)} title={match.hostName}>

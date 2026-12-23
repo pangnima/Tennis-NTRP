@@ -4,30 +4,40 @@ import { ActionButton } from '@/components/common/action-button'
 import { DataList } from '@/components/common/data-list'
 import { EmptyState } from '@/components/common/empty-state'
 import { FreshOnArrival } from '@/components/common/freshness'
+import { LinkSegments } from '@/components/common/link-segments'
 import { LinkTabs } from '@/components/common/link-tabs'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { MATCH_HEAD, MatchCard } from '@/components/matches/match-card'
 import { TYPO } from '@/lib/design/tokens'
+import { sortByFit } from '@/lib/matches/fit'
 import { splitMatchesByEnd } from '@/lib/matches/when'
 import { NAV_LABEL } from '@/lib/nav-items'
 import { requestNow } from '@/lib/navigation/request-now'
+import { fetchFitProfile, fetchMatchFits } from '@/lib/queries/fit'
 import { fetchMatchList, type MatchListItem } from '@/lib/queries/matches'
 import { getViewer } from '@/lib/auth/viewer'
 import { cn } from '@/lib/utils'
 
 export const metadata = { title: NAV_LABEL.matches }
 
-type Props = { searchParams: Promise<{ tab?: string }> }
+type Props = { searchParams: Promise<{ tab?: string; sort?: string }> }
 
 const TABS = [
     { key: 'all', label: '전체', href: '/matches' },
     { key: 'mine', label: '내 매칭', href: '/matches?tab=mine' },
 ]
+/** [전체]의 순서 — 주소가 상태다(`?sort=fit`). 최근 90일에 친 게임이 없는 회원에게는 맞출 재료가 없어 토글을 그리지 않는다 */
+const SORTS = [
+    { key: 'soon', label: '임박순', href: '/matches' },
+    { key: 'fit', label: '적합순', href: '/matches?sort=fit' },
+]
 
 /**
  * 매칭 리스트 — **임박한 일정부터**.
- *   · [전체]: 일정이 끝나지 않은 매칭만, 제목 없는 한 목록(고르러 오는 곳이라 끝난 매칭은 사라진다 — 모집 마감된 매칭도 끝날 때까지 칩을 달고 보인다)
+ *   · [전체]: 일정이 끝나지 않은 매칭만, 제목 없는 한 목록(고르러 오는 곳이라 끝난 매칭은 사라진다 — 모집 마감된 매칭도 끝날 때까지 칩을 달고 보인다).
+ *     **내가 새로 들어갈 수 있는 공개 매칭이 내 실력 · 시간 · 코트와 둘 이상 맞으면 까닭 칩**(「실력·시간 맞음」, 12-23 — `lib/matches/fit.ts`),
+ *     탭 줄 오른쪽 [임박순 | 적합순]. 조회는 두 물결 — 목록 + 내 프로필 → 후보들의 참가자 NTRP 한 번
  *   · [내 매칭]: **섹션 둘**(12-10) — 「예정된 매칭」(임박순) / 「지난 매칭」(최근순, 기준은 종료 시각). 표를 따로 그려 확실히 가른다 —
  *     경기 뒤 게임 기록과 최종 확정이 남아 있어 지난 매칭도 흐리게 하지 않는다(읽어야 하는 값이다). 지난 것이 없으면 그 섹션은 없다.
  */
@@ -35,9 +45,13 @@ export default async function MatchesPage({ searchParams }: Props) {
     const user = await getViewer()
     if (!user) redirect('/login')
 
-    const { tab } = await searchParams
+    const { tab, sort } = await searchParams
     const mine = tab === 'mine'
-    const { upcoming, past: allPast } = splitMatchesByEnd(await fetchMatchList(user.id, mine ? 'mine' : 'all'))
+    const [list, profile] = await Promise.all([fetchMatchList(user.id, mine ? 'mine' : 'all'), mine ? null : fetchFitProfile(user.id)])
+    const { upcoming: soon, past: allPast } = splitMatchesByEnd(list)
+    const fits = await fetchMatchFits(profile, soon)
+    const byFit = !!profile && sort === 'fit'
+    const upcoming = byFit ? sortByFit(soon, fits) : soon
     const past = mine ? allPast : []
     const create = <ActionButton href="/matches/new" variant="solid" size="md">+ 매칭 만들기</ActionButton>
 
@@ -50,7 +64,10 @@ export default async function MatchesPage({ searchParams }: Props) {
                 description="함께 칠 사람을 모으는 곳입니다. 참가한 뒤 그 안에서 게임을 기록합니다"
                 actions={create}
             />
-            <LinkTabs items={TABS} activeKey={mine ? 'mine' : 'all'} ariaLabel="매칭 범위" />
+            <LinkTabs
+                items={TABS} activeKey={mine ? 'mine' : 'all'} ariaLabel="매칭 범위"
+                trailing={profile && <LinkSegments items={SORTS} activeKey={byFit ? 'fit' : 'soon'} ariaLabel="매칭 순서" />}
+            />
             {upcoming.length + past.length === 0 ? (
                 <EmptyState
                     size="md"
@@ -60,7 +77,7 @@ export default async function MatchesPage({ searchParams }: Props) {
                 />
             ) : !mine ? (
                 <DataList head={MATCH_HEAD} compact table label="매칭 목록">
-                    {upcoming.map((m) => <MatchCard key={m.id} match={m} />)}
+                    {upcoming.map((m) => <MatchCard key={m.id} match={m} fit={fits.get(m.id)} />)}
                 </DataList>
             ) : (
                 <div className="space-y-8">

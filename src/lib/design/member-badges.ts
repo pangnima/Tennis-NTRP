@@ -21,6 +21,12 @@ export function rolePillClass(role: RoleKind): string {
     return chipClass({ className: ROLE_TONE[role] })
 }
 
+/**
+ * 「맞음」 칩(12-23 — 매칭 리스트 · 홈 「나에게 맞는 매칭」의 「실력·시간 맞음」). **내가 볼 일**이라 「신청 중」과 같은 눈에 띄는 톤(`spot`)이다 —
+ * 둘은 한 줄에 함께 서지 않는다(맞음은 내가 아직 신청하지 않은 매칭에만 단다). 뜻이 달라 이름을 따로 둔다.
+ */
+export const FIT_CHIP = chipClass({ className: 'border-spot/50 text-spot' })
+
 // NTRP는 이름 옆에 붙는다 — 실력이 곧 그 사람을 고르는 기준이라 이름과 한 덩어리로 읽혀야 한다.
 // shrink-0이라 어떤 폭에서도 잘리지 않고, 잘리는 것은 언제나 이름 뒤의 메타(닉네임·라켓)다.
 export const NTRP_BADGE = chipClass({ size: 'micro', className: `${CHIP_NEUTRAL} tabular-nums` })

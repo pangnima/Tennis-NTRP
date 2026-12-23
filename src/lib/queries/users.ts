@@ -48,7 +48,7 @@ export function mapUserRow(row: UserRow): User {
  */
 export const fetchViewerProfile = cache(async (userId: string) => {
     const supabase = await createClient()
-    const { data } = await supabase.from('users').select('name, nickname, role, profile_image, ntrp').eq('id', userId).single()
+    const { data } = await supabase.from('users').select('name, nickname, role, profile_image, ntrp, personal_ntrp').eq('id', userId).single()
     return data
 })
 
