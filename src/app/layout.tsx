@@ -49,6 +49,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
     width: 'device-width',
     initialScale: 1,
+    // 화면은 기기 폭보다 넓어지지 않는다(12-24 실기기 — 확대는 그대로 된다, 막는 것은 축소뿐). 이 값이 없으면 휴대폰은 화면 밖으로 나간
+    // 요소에 맞춰 화면을 넓힌다: 셀렉트 팝업이 다시 열릴 때 한 프레임 밖으로 나가자 셸(`fixed inset-0`)이 360 → 818px로 넓어졌고,
+    // 팝업은 넓어진 칸 폭을 따라가 서로를 밀었다(라켓 폼의 「스트링 종류」를 다시 고르면 화면이 깨진다는 신고)
+    minimumScale: 1,
     // 노치/홈 인디케이터 영역까지 활용 + safe-area-inset env() 값 활성화
     viewportFit: 'cover',
     //
