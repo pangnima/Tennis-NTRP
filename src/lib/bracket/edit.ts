@@ -1,0 +1,58 @@
+import { usesGender } from './players'
+import { splitBalanced, splitByLevel } from './split'
+import { BRACKET_MAX_PLAYERS, defaultSideNames, isSided, type BracketGender, type BracketMode, type BracketPlayer, type BracketSetup } from './types'
+
+/** 명단을 고치는 순수 규칙 — 화면은 `setDraft((prev) => …)`에 이 함수들을 넣는다(상태 하나 · 함수형 갱신) */
+
+export type NewPlayer = { name: string; gender?: BracketGender; ntrp?: number }
+
+/** 더 넣을 수 있는 사람 수 */
+export const roomLeft = (setup: Pick<BracketSetup, 'players'>) => Math.max(0, BRACKET_MAX_PLAYERS - setup.players.length)
+
+/** 새 id의 번호 — 지금 명단의 가장 큰 번호 다음. id는 그 명단 안에서만 겹치지 않으면 된다 */
+function nextNumber(players: readonly BracketPlayer[]): number {
+    return players.reduce((max, p) => Math.max(max, Number(/^p(\d+)$/.exec(p.id)?.[1] ?? 0)), 0) + 1
+}
+
+/** 사람들을 명단 끝에 넣는다 — 상한을 넘는 사람은 버린다. `side` = 넣을 조 · 팀 */
+export function addPlayers(setup: BracketSetup, people: readonly NewPlayer[], side = 0): BracketSetup {
+    const first = nextNumber(setup.players)
+    const added = people.slice(0, roomLeft(setup)).map((person, i): BracketPlayer => ({ id: `p${first + i}`, name: person.name, gender: person.gender, ntrp: person.ntrp, side }))
+    return added.length === 0 ? setup : { ...setup, players: [...setup.players, ...added] }
+}
+
+export function patchPlayer(setup: BracketSetup, id: string, patch: Partial<Omit<BracketPlayer, 'id'>>): BracketSetup {
+    return { ...setup, players: setup.players.map((p) => (p.id === id ? { ...p, ...patch } : p)) }
+}
+
+export function removePlayer(setup: BracketSetup, id: string): BracketSetup {
+    return { ...setup, players: setup.players.filter((p) => p.id !== id) }
+}
+
+const sameNames = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((name, i) => name === b[i])
+
+/**
+ * 방식을 바꾼다. 조 · 팀 이름이 **손대지 않은 기본값**이면 새 방식의 기본값으로 바꾼다(「A조」 ↔ 「A팀」) —
+ * 고친 이름(「상급조」 · 「강서클럽」)은 그대로 둔다.
+ */
+export function withMode(setup: BracketSetup, mode: BracketMode): BracketSetup {
+    const untouched = sameNames(setup.sideNames, defaultSideNames('group')) || sameNames(setup.sideNames, defaultSideNames('interclub'))
+    return { ...setup, mode, sideNames: isSided(mode) && untouched ? defaultSideNames(mode) : setup.sideNames }
+}
+
+/**
+ * [자동으로 나누기] — 조별은 **실력 순으로 위 · 아래**(상급조 · 중급조), 교류전은 **실력이 비슷한 두 팀**(혼복이면 남녀 수도 맞춘다).
+ * 그 밖의 방식에서는 아무것도 하지 않는다.
+ */
+export function autoSplit(setup: BracketSetup): BracketSetup {
+    if (setup.mode === 'group') return { ...setup, players: splitByLevel(setup.players) }
+    if (setup.mode === 'interclub') return { ...setup, players: splitBalanced(setup.players, { byGender: usesGender(setup.event) }) }
+    return setup
+}
+
+/** [자동으로 나누기]가 무엇을 하는지 한 줄 */
+export function autoSplitHint(setup: Pick<BracketSetup, 'mode' | 'players'>): string {
+    const known = setup.players.some((p) => p.ntrp !== undefined)
+    if (setup.mode === 'group') return known ? 'NTRP가 높은 순으로 위 절반이 A가 됩니다.' : 'NTRP를 적지 않아 명단 순서대로 반씩 나눕니다.'
+    return known ? '두 팀의 NTRP 합이 비슷해지게 나눕니다.' : 'NTRP를 적지 않아 명단 순서대로 번갈아 나눕니다.'
+}

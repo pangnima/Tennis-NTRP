@@ -94,7 +94,14 @@ export type LineupResult = {
     warnings: string[]
 }
 
-export type BuildLineupOptions = { matchType: MatchType; games: number; seed: number; courts?: number }
+export type BuildLineupOptions = {
+    matchType: MatchType
+    games: number
+    seed: number
+    courts?: number
+    /** 한 번에 만들 게임 수의 상한 — 안 주면 `LINEUP_MAX_GAMES`(매칭 보드). 공개 대진표 작성기(`lib/bracket`)가 더 큰 값을 준다 */
+    maxGames?: number
+}
 
 /** mulberry32 — 작고 결정적인 PRNG. 비용이 같은 후보들의 순서를 흔드는 데만 쓴다 */
 export function mulberry32(seed: number): () => number {
@@ -107,7 +114,7 @@ export function mulberry32(seed: number): () => number {
     }
 }
 
-function shuffled<T>(arr: T[], rng: () => number): T[] {
+export function shuffled<T>(arr: T[], rng: () => number): T[] {
     const out = [...arr]
     for (let i = out.length - 1; i > 0; i--) {
         const j = Math.floor(rng() * (i + 1))
@@ -120,7 +127,7 @@ function shuffled<T>(arr: T[], rng: () => number): T[] {
  * 출전 계층 — 경계보다 덜 뛴 사람(mandatory)은 반드시 들어가고, 경계와 같은 사람(optional) 중에서 나머지를 고른다.
  * 더 많이 뛴 사람은 후보에서 빠지므로 출전 편차가 1을 넘지 않는다.
  */
-function fairnessTier(players: LineupPlayer[], playCount: Map<string, number>, size: number) {
+export function fairnessTier(players: LineupPlayer[], playCount: Map<string, number>, size: number) {
     const n = (p: LineupPlayer) => playCount.get(p.key) ?? 0
     if (players.length <= size) return { mandatory: players, optional: [] as LineupPlayer[] }
     const boundary = n([...players].sort((a, b) => n(a) - n(b))[size - 1])
@@ -169,8 +176,9 @@ export function buildLineup(players: LineupPlayer[], opts: BuildLineupOptions): 
         warnings.push('게임마다 회원이 한 명은 있어야 합니다.')
         return empty()
     }
-    const total = Math.min(opts.games, LINEUP_MAX_GAMES)
-    if (opts.games > LINEUP_MAX_GAMES) warnings.push(`한 번에 만들 수 있는 게임은 ${LINEUP_MAX_GAMES}개까지입니다.`)
+    const cap = opts.maxGames ?? LINEUP_MAX_GAMES
+    const total = Math.min(opts.games, cap)
+    if (opts.games > cap) warnings.push(`한 번에 만들 수 있는 게임은 ${cap}개까지입니다.`)
     const asked = opts.courts ?? 1
     const courts = effectiveCourtCount(players.length, opts.matchType, asked)
     if (courts < asked) warnings.push(`참가자 ${players.length}명으로는 한 번에 ${courts}면만 돌릴 수 있습니다.`)
