@@ -107,7 +107,7 @@ export default async function GamesPage({ searchParams }: Props) {
                                     <Fragment key={group.key}>
                                         <DataListGroupLabel count={formatTally(group.tally)}>{group.label}</DataListGroupLabel>
                                         {group.sessions.map((s) => (
-                                            <GameSessionBlock key={s.key === newestKey ? `${s.key}:top` : s.key} session={s} viewerId={user.id} edits={editsOf.get(s.key)} defaultOpen={s.key === newestKey} />
+                                            <GameSessionBlock key={s.key === newestKey ? `${s.key}:top` : s.key} session={s} viewerId={user.id} edits={editsOf.get(s.key)} defaultOpen={s.key === newestKey} share={filter.result === 'all'} />
                                         ))}
                                     </Fragment>
                                 ))}

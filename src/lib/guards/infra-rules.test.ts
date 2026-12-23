@@ -59,14 +59,14 @@ describe('프록시 — Next 16 규약 · 필요한 요청만', () => {
         }
     })
 
-    it('초대 링크의 OG 이미지도 배포 번들에 폰트를 싣는다 — 없으면 운영에서 글자가 빈 카드가 된다', () => {
+    it('초대 링크의 OG 이미지 · 경기 결과 공유 카드도 배포 번들에 폰트를 싣는다 — 없으면 운영에서 글자가 빈 카드가 된다', () => {
         const config = readRepo('next.config.ts')
         const includes = config.match(/outputFileTracingIncludes: \{[\s\S]*?\n    \}/)?.[0] ?? ''
         // 키는 glob이다 — 초대 라우트 이름에 해시가 붙고(`opengraph-image-1u5xci`) `[token]`는 glob의 문자 클래스다
-        for (const route of ["'/opengraph-image'", "'/invite/*/opengraph-image*'"]) {
+        for (const route of ["'/opengraph-image'", "'/invite/*/opengraph-image*'", "'/games/share/*'"]) {
             expect(includes, `${route} 라우트의 폰트 추적 설정이 없다`).toContain(route)
         }
-        expect(includes.match(/Pretendard-SemiBold\.otf/g)).toHaveLength(2)
+        expect(includes.match(/Pretendard-SemiBold\.otf/g)).toHaveLength(3)
     })
 
     it('프록시가 돈 리전을 응답 헤더로 알린다 — 리다이렉트는 x-vercel-id에 리전이 없다', () => {

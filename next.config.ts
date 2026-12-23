@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
     outputFileTracingIncludes: {
         '/opengraph-image': ['./src/lib/og/Pretendard-SemiBold.otf', './src/assets/landing/og-*.jpg'],
         '/invite/*/opengraph-image*': ['./src/lib/og/Pretendard-SemiBold.otf'],
+        // 경기 결과 공유 카드(12-23) — `[gameId]`도 glob에서는 문자 클래스라 `*`로 적는다
+        '/games/share/*': ['./src/lib/og/Pretendard-SemiBold.otf'],
     },
     /**
      * 보안 헤더 — 브라우저가 이 사이트를 다루는 기본 자세를 좁힌다(12-16).

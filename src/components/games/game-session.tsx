@@ -5,6 +5,7 @@ import { GameHistory } from '@/components/games/game-history'
 import { GameRow } from '@/components/games/game-row'
 import { GameSessionFold } from '@/components/games/game-session-fold'
 import { GameSessionMemo } from '@/components/games/game-session-memo'
+import { GameSessionShare } from '@/components/games/share-session-dialog'
 import { getMatchTypeBadgeClass, MATCH_TYPE_LABELS } from '@/lib/design/match-type-style'
 import { ROLE_LABEL, rolePillClass } from '@/lib/design/member-badges'
 import { SURFACE_LABELS } from '@/lib/design/surface'
@@ -12,6 +13,7 @@ import { TEXT_LINK, TYPO } from '@/lib/design/tokens'
 import type { GameEdit } from '@/lib/games/history'
 import { formatTally } from '@/lib/design/outcome'
 import { sessionTally, sessionWhen, type GameSession } from '@/lib/games/list'
+import { sessionShareText } from '@/lib/games/share-text'
 import { formatCourt } from '@/lib/matches/court'
 import { cn } from '@/lib/utils'
 
@@ -30,6 +32,8 @@ type Props = {
     edits?: GameEdit[]
     /** 처음부터 펼쳐 둘지 — 기본은 펼침(홈·예시 조각은 그대로). `/games`는 맨 위(가장 최근) 묶음만 펼친다 */
     defaultOpen?: boolean
+    /** 머리 줄에 [공유](공유 카드 팝업)를 둔다 — `/games`만 켠다. 홈 · 예시 · 랜딩 · 가이드의 묶음에는 없다 */
+    share?: boolean
 }
 
 /**
@@ -37,11 +41,12 @@ type Props = {
  * `DataList grouped` 안에서 그린다.
  *   · 머리 줄(진한 바탕 · **누르면 아래가 접히고 펴진다** — `GameSessionFold`): 일시(「11.26 (목) 20:00~22:00」) · 경기장 · [종목][구분] · 매칭 제목(누르면 그 매칭) · 내 전적(「4게임 3승 1패」)
  *     + 칩 뒤 「4명」(함께 친 인원 — 매칭은 명단, 직접 기록은 그 묶음의 선수) + 오른쪽 끝 펼침/접힘 화살표
+ *     + `share`면 전적 뒤 **[공유]**(좁은 자리는 맨 아랫줄 오른쪽 — 첫 줄은 일시 · 전적 · 화살표로 꽉 찬다)
  *   · 메모 줄(`GameSessionMemo`): 매칭 메모·게임 메모를 한 번만 — 있을 때만
  *   · 게임 줄(`GameRow`): 1게임부터 · 맨 아래 「수정 기록 N」 아코디언
  * 공통 정보는 머리 줄이 한 번만 말한다. 넓든 좁든 묶음 하나가 카드 한 장이고, 넓은 자리에서는 그 안의 게임 줄이 표의 줄이다.
  */
-export function GameSessionBlock({ session, viewerId, edits = [], defaultOpen = true }: Props) {
+export function GameSessionBlock({ session, viewerId, edits = [], defaultOpen = true, share = false }: Props) {
     const place = [formatCourt(session.courtName, session.courtNo), session.surface && SURFACE_LABELS[session.surface]].filter(Boolean).join(' · ')
     return (
         <section className={CARD}>
@@ -62,6 +67,12 @@ export function GameSessionBlock({ session, viewerId, edits = [], defaultOpen = 
                         </Link>
                     )}
                     <span className={cn(TYPO.body2, 'ml-auto shrink-0 tabular-nums @max-4xl:order-2')}>{formatTally(sessionTally(session, viewerId))}</span>
+                    {share && session.games[0] && (
+                        <GameSessionShare
+                            gameId={session.games[0].id} text={sessionShareText(session, viewerId)} fileName={`ntrp-${session.playedAt}.png`}
+                            label={sessionWhen(session)} className="@max-4xl:order-6 @max-4xl:ml-auto"
+                        />
+                    )}
                 </>
             }>
                 <GameSessionMemo memos={session.memos} />
