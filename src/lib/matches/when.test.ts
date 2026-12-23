@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-    confirmGuide, endTimeOptions, formatDeadline, formatDurationLabel, formatMatchHours, formatMatchWhen, hasStarted, isRecruitmentClosed, MATCH_STATUS_LABEL,
+    confirmGuide, endTimeOptions, formatDeadline, formatDurationLabel, formatMatchHours, formatMatchWhen, hasStarted, isRecruitmentClosed, MATCH_STATUS_LABEL, showsClosedChip,
     matchAutoConfirmAt, matchEndAt, matchStartAt, matchStatus, matchTitle, nextMatchStart, splitMatchesByEnd,
 } from './when'
 
@@ -153,5 +153,23 @@ describe('자동 확정 시각 — 경기 종료 + 24시간(0133, DB match_auto_
         expect(confirmGuide(match, { hasScore: false, isHost: true }, after)).toMatchObject({ overdue: true, canConfirm: false })
         expect(confirmGuide(match, { hasScore: true, isHost: true }, after)).toMatchObject({ overdue: true, canConfirm: true })
         expect(confirmGuide(match, { hasScore: true, isHost: false }, after)?.text).toContain('30분 안에 확정')
+    })
+})
+
+describe('showsClosedChip — 「모집 마감」 칩(12-24)', () => {
+    const base = { playedAt: '2026-12-24', playedTime: '10:00', confirmedAt: undefined, closedAt: undefined, capacity: 4 }
+    const before = new Date('2026-12-24T00:00:00Z') // KST 09:00
+    const after = new Date('2026-12-24T02:00:00Z') // KST 11:00 — 시작 뒤
+    it('공개 매칭은 경기가 시작하면 칩이 선다([참가 신청] 자리와 같은 판정)', () => {
+        expect(showsClosedChip({ ...base, isListed: true }, before, 2)).toBe(false)
+        expect(showsClosedChip({ ...base, isListed: true }, after, 2)).toBe(true)
+    })
+    it('비공개는 시작 시각을 보지 않는다 — 호스트 마감 · 정원만', () => {
+        expect(showsClosedChip({ ...base, isListed: false }, after, 2)).toBe(false)
+        expect(showsClosedChip({ ...base, isListed: false }, after, 4)).toBe(true)
+        expect(showsClosedChip({ ...base, isListed: false, closedAt: '2026-12-23T00:00:00Z' }, before, 2)).toBe(true)
+    })
+    it('확정된 매칭에는 달지 않는다(「확정됨」이 말한다)', () => {
+        expect(showsClosedChip({ ...base, isListed: true, confirmedAt: '2026-12-24T05:00:00Z' }, after, 4)).toBe(false)
     })
 })

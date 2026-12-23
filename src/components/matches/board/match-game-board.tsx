@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { DataList } from '@/components/common/data-list'
@@ -12,6 +13,7 @@ import { MatchConfirmBar } from '@/components/matches/board/match-confirm-bar'
 import { useCourtFocus } from '@/components/matches/board/use-court-focus'
 import { useMatchBoard } from '@/components/matches/board/use-match-board'
 import { addMatchGuestAction } from '@/lib/actions/matches'
+import { reachable } from '@/lib/feedback/reachable'
 import type { PoolPlayer } from '@/lib/games/board'
 import { countMine, isPlanned } from '@/lib/games/board'
 import { TYPO } from '@/lib/design/tokens'
@@ -57,6 +59,12 @@ export function MatchGameBoard({ matchId, matchType, durationMinutes, games, ros
     const { sectionRef, saveOnEnter } = useCourtFocus(board, meKey, focusNext)
     // 자동 대진표 패널은 처음엔 닫혀 있다 — 열고 닫는 것은 [자동 대진표]와 패널의 [닫기]
     const [panel, setPanel] = useState(false)
+    const router = useRouter()
+    /** 패널을 열 때 최신 게임을 받는다 — 낡은 보드에서 대진을 다시 짜면 그사이 남이 스코어를 넣은 「예정」 게임까지 바꿔 버린다 */
+    const togglePanel = () => {
+        if (!panel) router.refresh()
+        setPanel(!panel)
+    }
     // 새 대진의 후보는 **명단에 있는 사람만** — 내보낸 회원·뺀 비회원은 이미 든 게임에만 남는다
     const rosterKeys = new Set(roster.map((m) => m.key))
     const lineupPool = board.pool.filter((p) => rosterKeys.has(p.key))
@@ -64,7 +72,8 @@ export function MatchGameBoard({ matchId, matchType, durationMinutes, games, ros
 
     /** 보드의 [+ 비회원]도 참가자 표와 같은 문 — 명단에 넣고 새로 그린다(넣는 곳은 명단 하나) */
     async function addGuest(guest: PoolPlayer): Promise<string | null> {
-        const result = await addMatchGuestAction(matchId, { name: guest.name, ntrp: guest.ntrp ?? 0, gender: guest.gender, hand: guest.hand })
+        // 끊긴 연결이 예외로 올라가면 화면째 오류 화면이 되어 보드에 적던 스코어가 사라진다
+        const result = await reachable(() => addMatchGuestAction(matchId, { name: guest.name, ntrp: guest.ntrp ?? 0, gender: guest.gender, hand: guest.hand }))
         if (result.error) return result.error
         return null
     }
@@ -76,7 +85,7 @@ export function MatchGameBoard({ matchId, matchType, durationMinutes, games, ros
                     <h2 className={TYPO.h3}>게임 {board.rows.length}</h2>
                     {mine > 0 && <span className={cn(TYPO.body2, 'tabular-nums')}>내 게임 {mine}</span>}
                 </div>
-                {!readOnly && <BoardTools panel={panel} onTogglePanel={() => setPanel((v) => !v)} onAddRow={board.addRow} />}
+                {!readOnly && <BoardTools panel={panel} onTogglePanel={togglePanel} onAddRow={board.addRow} />}
             </div>
 
             {panel && (
@@ -113,13 +122,13 @@ export function MatchGameBoard({ matchId, matchType, durationMinutes, games, ros
                     <div className="w-full sm:w-auto">
                         <FormActions
                             submitLabel={`모두 저장 (${board.changes})`} cancelLabel="되돌리기" onSubmit={board.saveAll} onCancel={board.reset}
-                            isPending={board.busy === 'all'} disabled={board.busy !== null}
+                            isPending={board.saving.has('all')} disabled={board.busy}
                         />
                     </div>
                 </div>
             )}
             {confirm && !readOnly && (
-                <MatchConfirmBar matchId={matchId} guide={confirm.guide} unsaved={board.changes} busy={board.busy !== null} after={confirm.after} />
+                <MatchConfirmBar matchId={matchId} guide={confirm.guide} unsaved={board.changes} busy={board.busy} after={confirm.after} />
             )}
         </section>
     )

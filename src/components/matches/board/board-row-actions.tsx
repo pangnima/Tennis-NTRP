@@ -13,7 +13,7 @@ import { isRowDirty, rowMode, type BoardRow } from '@/lib/games/board'
  */
 export function BoardRowActions({ row, label, board }: { row: BoardRow; label: string; board: MatchBoard }) {
     const mode = rowMode(row, board.loaded, board.editing)
-    const busy = board.busy === row.key || board.busy === 'all'
+    const busy = board.isSaving(row.key)
     const remove = row.id ? (
         <ConfirmButton
             size="sm" variant="danger" ariaLabel={`${label} 삭제`} tone="destructive" confirmLabel="삭제"

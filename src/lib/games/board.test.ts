@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Game } from '@/types'
 
 import {
-    FIRST_ROW_KEY, applyLineup, applySaved, diffBoard, emptyRow, fromGames, guestKey, isPlanned, isRowDirty, rowMode, rowUpsert, rowWinner, scoreEntryDone, setScore, setSlot, setWinner, swapTeam,
+    FIRST_ROW_KEY, applyLineup, applySaved, diffBoard, emptyRow, fromGames, guestKey, isPlanned, isRowDirty, rowMode, rowUpsert, rowWinner, scoreEntryDone, setScore, setSlot, setWinner, staleKeys, swapTeam,
     syncBoard, validateBoard, validateRow, type PoolPlayer,
 } from './board'
 import type { LineupPlayer } from './lineup'
@@ -159,6 +159,34 @@ describe('게임별 저장 — 줄 하나만 저장해도 다른 줄의 입력�
         expect(next.rows[1].score.t1).toBe('6')
         expect(isRowDirty(next.loaded, next.rows[1])).toBe(true)
         expect(diffBoard(next.loaded, next.rows, base.pool).upserts).toHaveLength(1)
+    })
+
+    it('applySaved — 기준은 보낸 줄이다: 응답 전에 같은 줄을 또 고치면 그 차이가 변경으로 남는다(12-24)', () => {
+        const sent = setScore(setScore(base.rows, 'g2', 't1', '6'), 'g2', 't2', '4')
+        // 저장을 보낸 뒤 응답이 오기 전에 6:4 → 6:3
+        const later = setScore(sent, 'g2', 't2', '3')
+        const next = applySaved({ loaded: base.rows, rows: later }, ['g2'], [{ id: 'g2', version: 'v2' }], [], [sent[1]])
+        expect(next.loaded.find((r) => r.id === 'g2')).toMatchObject({ version: 'v2', score: { t1: '6', t2: '4' } })
+        expect(next.rows[1]).toMatchObject({ version: 'v2', score: { t1: '6', t2: '3' } })
+        expect(isRowDirty(next.loaded, next.rows[1])).toBe(true)
+        // 보낸 그대로면 깨끗하다
+        const same = applySaved({ loaded: base.rows, rows: sent }, ['g2'], [{ id: 'g2', version: 'v2' }], [], [sent[1]])
+        expect(isRowDirty(same.loaded, same.rows[1])).toBe(false)
+    })
+
+    it('staleKeys · syncBoard(take) — 충돌한 줄만 서버 값으로, 다른 줄의 입력은 남는다(12-24)', () => {
+        const server = fromGames([
+            game('g1', ['a', 'b', 'c', 'd'], [{ t1: 7, t2: 5 }], { updatedAt: 'v9' }),
+            game('g2', ['a', 'c', 'b', 'd'], []),
+        ], MEMBERS, 'men_doubles').rows
+        // 내 보드: g1을 6:3으로 고치던 중(남이 먼저 7:5로 고쳤다) · g2에는 스코어를 적던 중
+        const mine = setScore(setScore(base.rows, 'g1', 't2', '3'), 'g2', 't1', '6')
+        const stale = staleKeys(mine, server)
+        expect(stale).toEqual(['g1'])
+        const next = syncBoard({ loaded: base.rows, rows: mine }, server, new Set(['g1']), new Set(stale))
+        expect(next.rows[0]).toMatchObject({ id: 'g1', version: 'v9', score: { t1: '7', t2: '5' } })
+        expect(next.rows[1].score.t1).toBe('6')
+        expect(isRowDirty(next.loaded, next.rows[0])).toBe(false)
     })
 
     it('applySaved — 지운 게임은 기준에서 빠지고, 먼저 도착한 같은 게임 줄은 겹치지 않는다', () => {

@@ -7,9 +7,9 @@ import { getMatchTypeBadgeClass, MATCH_TYPE_LABELS } from '@/lib/design/match-ty
 import { SURFACE_LABELS } from '@/lib/design/surface'
 import { TYPO } from '@/lib/design/tokens'
 import { formatCourt } from '@/lib/matches/court'
-import { formatFeeLine, isMatchFull } from '@/lib/matches/fee'
+import { formatFeeLine } from '@/lib/matches/fee'
 import { displayMatchTitle } from '@/lib/matches/title'
-import { formatMatchWhen, MATCH_STATUS_LABEL, matchStatus } from '@/lib/matches/when'
+import { formatMatchWhen, MATCH_STATUS_LABEL, matchStatus, showsClosedChip } from '@/lib/matches/when'
 import { cn } from '@/lib/utils'
 import type { TennisMatch } from '@/types'
 
@@ -30,10 +30,9 @@ type Props = {
  * 비용·정원은 신청 전에 알아야 하는 값이라 일시 줄 바로 아래, 비공개 매칭도 참가 전에 보인다.
  */
 export function MatchHeadline({ match, hostName, headcount, hideNotes = false, eyebrow, actions }: Props) {
-    const confirmed = !!match.confirmedAt
     const when = formatMatchWhen(match)
     const place = [formatCourt(match.courtName, match.courtNo) || '장소 미정', match.surface && SURFACE_LABELS[match.surface]].filter(Boolean).join(' · ')
-    const closed = !confirmed && (!!match.closedAt || isMatchFull(match.capacity, headcount))
+    const closed = showsClosedChip(match, new Date(), headcount)
 
     return (
         <PageHeader

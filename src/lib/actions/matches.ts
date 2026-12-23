@@ -289,7 +289,7 @@ export async function deleteMatchAction(matchId: string): Promise<ActionResult> 
  * 매칭 게임 보드 저장 — 바뀐 게임만 한 트랜잭션에(`save_match_games`). 대진만 바꾼 저장은 알림이 가지 않고,
  * 스코어가 들어가면 참가자에게 알림이 한 번 간다. 영향받은 회원 전원의 레이팅 캐시를 한 번에 다시 계산한다.
  */
-export async function saveMatchBoardAction(matchId: string, diff: BoardDiff): Promise<{ error: string | null; rows: SavedRef[] }> {
+export async function saveMatchBoardAction(matchId: string, diff: BoardDiff): Promise<{ error: string | null; rows: SavedRef[]; stale?: boolean }> {
     if (diff.upserts.length === 0 && diff.deletes.length === 0) return { error: null, rows: [] }
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
@@ -299,7 +299,8 @@ export async function saveMatchBoardAction(matchId: string, diff: BoardDiff): Pr
         p_upserts: diff.upserts as unknown as Json,
         p_deletes: diff.deletes,
     })
-    if (error) return { error: gameErrorMessage(error.message, '저장하지 못했습니다.'), rows: [] }
+    // stale = 내 보드가 낡았다(남이 먼저 고쳤거나 지웠다) — 보드가 최신 목록을 다시 받아 그 줄만 맞춘다
+    if (error) return { error: gameErrorMessage(error.message, '저장하지 못했습니다.'), rows: [], stale: /game_conflict|game_not_found/.test(error.message) }
     // rows = upsert 순서대로 저장된 게임의 {id, version} — 보드가 그 줄의 기준만 바꾼다(게임별 저장)
     const result = data as { memberIds?: string[]; rows?: SavedRef[] } | null
     recomputeAfterResponse(result?.memberIds)

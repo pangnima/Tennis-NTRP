@@ -33,7 +33,8 @@ export function useCourtFocus(board: MatchBoard, meKey: string | undefined, enab
 
     /** 스코어 칸의 Enter — 줄의 [저장]이 켜져 있을 때와 같은 조건으로 저장하고(RS-10), 코트 모드면 다음 줄로 넘어간다 */
     function saveOnEnter(row: BoardRow) {
-        if (board.busy || (row.id && !isRowDirty(board.loaded, row))) return
+        // 다른 줄이 저장 중이어도 이 줄은 보낸다(12-24) — 앞 게임의 응답을 기다리는 동안의 Enter가 말없이 버려졌다
+        if (board.isSaving(row.key) || (row.id && !isRowDirty(board.loaded, row))) return
         const sent = board.saveRow(row, enabled ? () => focusScore(row.key, 't2') : undefined)
         if (!sent || !enabled) return
         const next = nextRowKey(board.rows.filter((r) => r.key !== row.key), meKey)

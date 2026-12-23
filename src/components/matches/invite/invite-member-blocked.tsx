@@ -31,7 +31,9 @@ export function InviteMemberBlocked({ token, reason, claimNames, claimDeadline }
                 {reason ? INVITE_BLOCKED_TEXT[reason] : INVITE_RETRY_TEXT}{' '}
                 {reason
                     ? <>아래에서 매칭 내용을 확인하고, 자리가 필요하면 호스트에게 알려 주세요. <Link href="/matches" className={NOTICE_LINK}>매칭 리스트로</Link></>
-                    : <Link href={`/matches/join/${encodeURIComponent(token)}`} className={NOTICE_LINK}>다시 참가하기</Link>}
+                    // 착지는 라우트 핸들러(참가시키는 주소)다 — 앱 `Link`면 보이기만 해도 프리패치가 참가를 시도하고,
+                    // 눌러서 가면 주소창에 핸들러 주소가 남는다. 문서 이동(`<a>`)으로 한 번만 부른다(12-24)
+                    : <a href={`/matches/join/${encodeURIComponent(token)}`} className={NOTICE_LINK}>다시 참가하기</a>}
             </Notice>
             {claimNames.length > 0 && <InviteClaimPrompt token={token} guestNames={claimNames} deadline={claimDeadline} member />}
         </>

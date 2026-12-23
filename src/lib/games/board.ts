@@ -253,8 +253,12 @@ export type SavedRef = { id: string; version: string }
  *
  * **새 줄이 게임이 되면 저장 안 된 새 줄들 위로 옮긴다**(마지막 저장된 줄 바로 다음 — 12-15 E2E M2d): 새 줄 셋 가운데 셋째만 저장하면
  * 화면은 「3게임」인데 새로 그리면 게임은 `created_at` 순이라 「1게임」이 되어 번호가 달라졌다. 새로 그린 순서와 같게 미리 맞춘다.
+ *
+ * **기준이 되는 값은 「보낸 줄」이다**(`sent`, 12-24) — 응답을 기다리는 동안 같은 줄을 또 고치면(6:4 → 6:3) 화면의 줄로 기준을 만들던 때는
+ * 6:3이 저장된 것처럼 보기 모드가 됐다(DB는 6:4). 보낸 뒤 달라진 줄은 「저장하지 않은 변경」으로 남는다.
  */
-export function applySaved(state: BoardState, keys: string[], saved: SavedRef[], deletes: string[] = []): BoardState {
+export function applySaved(state: BoardState, keys: string[], saved: SavedRef[], deletes: string[] = [], sent: BoardRow[] = []): BoardState {
+    const sentByKey = new Map(sent.map((r) => [r.key, r]))
     const refs = new Map(keys.flatMap((k, i) => (saved[i] ? [[k, saved[i]] as const] : [])))
     const savedIds = new Set([...refs.values()].map((s) => s.id))
     const born: BoardRow[] = []
@@ -271,7 +275,10 @@ export function applySaved(state: BoardState, keys: string[], saved: SavedRef[],
     })
     const rows = [...rest.slice(0, after), ...born, ...rest.slice(after)]
     const gone = new Set([...deletes, ...savedIds])
-    const loaded = [...state.loaded.filter((r) => !r.id || !gone.has(r.id)), ...rows.filter((r) => refs.has(r.key))]
+    const loaded = [
+        ...state.loaded.filter((r) => !r.id || !gone.has(r.id)),
+        ...rows.filter((r) => refs.has(r.key)).map((r) => ({ ...(sentByKey.get(r.key) ?? r), key: r.key, id: r.id, version: r.version })),
+    ]
     return { loaded, rows }
 }
 
@@ -281,20 +288,30 @@ export function applySaved(state: BoardState, keys: string[], saved: SavedRef[],
  *   · 고치는 중인 줄(바뀐 줄·`keep`) → 그대로. version은 읽었던 값이라 남이 먼저 고쳤으면 저장할 때 `game_conflict`로 알려 준다.
  *     서버에서 지워진 게임을 고치던 중이면 새 줄로 남긴다(저장하면 다시 만든다)
  *   · 새 줄 → 그대로 · 서버에 새로 생긴 게임 → 끝에 붙인다 · 내가 지우려고 뺀(아직 저장 안 한) 게임 → 다시 넣지 않는다
+ *   · `take`(줄 키) → 고치던 중이어도 **서버 값으로** — 저장이 충돌한 줄(`staleKeys`)이다. 지키면 같은 충돌이 되풀이된다
  */
-export function syncBoard(state: BoardState, next: BoardRow[], keep: ReadonlySet<string> = new Set()): BoardState {
+export function syncBoard(state: BoardState, next: BoardRow[], keep: ReadonlySet<string> = new Set(), take: ReadonlySet<string> = new Set()): BoardState {
     const server = new Map(next.map((r) => [r.id as string, r]))
     const known = new Set(state.loaded.map((r) => r.id))
     const shown = new Set(state.rows.map((r) => r.id))
     const rows = state.rows.flatMap((r): BoardRow[] => {
         if (!r.id) return [r]
         const fresh = server.get(r.id)
-        const busy = keep.has(r.key) || isRowDirty(state.loaded, r)
+        const busy = !take.has(r.key) && (keep.has(r.key) || isRowDirty(state.loaded, r))
         if (busy) return fresh ? [r] : [{ ...r, id: undefined, version: undefined }]
         return fresh ? [{ ...fresh, key: r.key }] : []
     })
     const added = next.filter((r) => !shown.has(r.id) && !known.has(r.id))
     return { loaded: next, rows: [...rows, ...added] }
+}
+
+/**
+ * 저장이 충돌한 뒤 서버의 새 목록에서 — **남이 먼저 고친 줄**(같은 게임인데 version이 달라졌다)의 키.
+ * 이 줄들은 내 입력을 버리고 서버 값으로 바꾼다(`syncBoard`의 `take`). 다른 줄의 입력은 그대로 남는다.
+ */
+export function staleKeys(rows: BoardRow[], next: BoardRow[]): string[] {
+    const versions = new Map(next.map((r) => [r.id as string, r.version]))
+    return rows.filter((r) => r.id && versions.has(r.id) && versions.get(r.id) !== r.version).map((r) => r.key)
 }
 
 /** 이 게임에 내가 있나 — 보드가 내 게임 줄을 강조한다(회원 = userId, 초대 화면의 비회원 = `guest:이름`) */

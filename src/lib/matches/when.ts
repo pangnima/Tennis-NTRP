@@ -163,6 +163,21 @@ export function isRecruitmentClosed(
 }
 
 /**
+ * 「모집 마감」 **칩**을 다는가(목록 줄 · 상세 머리, 확정 전 매칭) — 공개 매칭은 [참가 신청] 자리와 같은 판정(`isRecruitmentClosed` — 경기 시작 포함)이다.
+ * 칩은 호스트 마감 · 정원만 보던 때, 이미 시작한 공개 매칭이 목록 · 머리에는 칩이 없고 들어가면 버튼 자리에만 「모집 마감」이 섰다(12-24).
+ * 비공개는 시작한 뒤에도 비밀번호 · 초대 링크로 들어오므로 시작 시각을 보지 않는다.
+ */
+export function showsClosedChip(
+    m: Pick<TennisMatch, 'playedAt' | 'playedTime' | 'confirmedAt' | 'closedAt' | 'isListed'> & { capacity?: number },
+    now: Date,
+    memberCount?: number | null,
+): boolean {
+    if (m.confirmedAt) return false
+    if (m.isListed) return isRecruitmentClosed(m, now, memberCount)
+    return !!m.closedAt || (m.capacity != null && isMatchFull(m.capacity, memberCount))
+}
+
+/**
  * 화면의 상태는 둘뿐 — 호스트가 최종 확정했으면 `확정됨`, 아니면 `확정 전`(`MATCH_STATUS_LABEL`).
  * 주의: 확정하지 않은 상태의 **옛 라벨은 「진행 중」**이었다(Week 72~12-13). 경기가 진행 중이라는 뜻으로 읽혀
  * 시작 두 시간 전 매칭도 「진행 중」으로 보였고(12-14 QA), 「확정됨」의 착이 되는 낱말도 아니었다.
