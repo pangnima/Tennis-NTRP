@@ -23,7 +23,7 @@ export function HomeFitMatches({ matches, fits }: { matches: MatchListItem[]; fi
                 <Link href="/matches?sort=fit" className={cn(TYPO.body2, TEXT_LINK, LINK_HIT)}>전체 보기</Link>
             </div>
             <DataList head={MATCH_HEAD} compact table label="나에게 맞는 매칭">
-                {fitting.map((m) => <MatchCard key={m.id} match={m} showJoined={false} fit={fits.get(m.id)} />)}
+                {fitting.map((m) => <MatchCard key={m.id} match={m} showJoined={false} fit={fits.get(m.id)} roomy />)}
             </DataList>
         </section>
     )

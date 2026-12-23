@@ -69,7 +69,8 @@ export async function HomeBody({ userId }: { userId: string }) {
     const calendarDays = myMatches.length > 0 || games.length > 0 ? buildCalendarDays(myMatches, games, userId) : null
 
     return (
-        <div className="space-y-6">
+        // 섹션 사이는 32px(12-24 오너 요청 — 24px에서는 숫자 칸 · 매칭 · 달력이 붙어 답답했다). 섹션 안(제목 ↔ 내용)은 12px 그대로
+        <div className="space-y-8">
             {/* 지금 치는 매칭 — 있는 동안만, 진입 카드 바로 아래에 한 카드로 강조한다(없으면 섹션도 없다) */}
             {live && <HomeLiveMatchCard match={live} />}
 
@@ -98,7 +99,7 @@ export async function HomeBody({ userId }: { userId: string }) {
                     </Link>
                 ) : (
                     <DataList head={MATCH_HEAD} compact table label="다가오는 내 매칭">
-                        {upcoming.map((m) => <MatchCard key={m.id} match={m} showJoined={false} />)}
+                        {upcoming.map((m) => <MatchCard key={m.id} match={m} showJoined={false} roomy />)}
                     </DataList>
                 )}
             </section>

@@ -9,12 +9,12 @@ import { cn } from '@/lib/utils'
  */
 export function HomeStat({ label, value, sub, className }: { label: string; value: string; sub?: ReactNode; className?: string }) {
     return (
-        <div className={cn(CARD_BASE, 'px-3 py-2.5 sm:p-4', className)}>
+        <div className={cn(CARD_BASE, 'px-3.5 py-3 sm:p-4', className)}>
             <p className="flex items-baseline justify-between gap-1">
                 <span className={TYPO.label}>{label}</span>
                 {sub && <span className={cn(TYPO.caption, 'whitespace-nowrap tabular-nums')}>{sub}</span>}
             </p>
-            <p className="mt-0.5 text-h3 font-bold tabular-nums sm:mt-1 sm:text-h2">{value}</p>
+            <p className="mt-1 text-h3 font-bold tabular-nums sm:text-h2">{value}</p>
         </div>
     )
 }

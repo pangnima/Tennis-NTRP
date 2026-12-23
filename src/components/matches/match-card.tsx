@@ -2,7 +2,7 @@ import { chipClass } from '@/components/common/chip-class'
 import { Link } from '@/components/common/app-link'
 import { Lock } from 'lucide-react'
 
-import { ROW_BOX, ROW_COMPACT, ROW_GRID, ROW_PAD } from '@/components/common/data-list'
+import { ROW_BOX, ROW_COMPACT, ROW_GRID, ROW_PAD, ROW_ROOMY } from '@/components/common/data-list'
 import { MemberLabelText } from '@/components/common/member-label-text'
 import { MatchStatusChips } from '@/components/matches/match-status-chips'
 import { PrivateMatchLink } from '@/components/matches/private-match-link'
@@ -67,6 +67,8 @@ type Props = {
     preview?: boolean
     /** 나에게 맞는 정도(12-23) — 신호가 둘 이상 맞으면 제목 뒤 칩이 까닭을 말한다. 열을 더하지 않는다 */
     fit?: MatchFit
+    /** 좁은 자리의 줄을 넉넉하게(`ROW_ROOMY`) — 줄이 많아야 셋인 홈에서만 */
+    roomy?: boolean
 }
 
 /**
@@ -79,14 +81,14 @@ type Props = {
  * 비밀번호를 넣을 수 있는 비공개 줄(참가 전·확정 전·마감 아님)은 누르면 비밀번호 팝업이 열린다(`PrivateMatchLink` — 링크에 팝업이 붙는다).
  * `preview`면 링크 없이 같은 모양만 그린다 — 예시 조각이 없는 매칭 주소로 보내지 않게.
  */
-export function MatchCard({ match, showJoined = true, preview = false, fit }: Props) {
+export function MatchCard({ match, showJoined = true, preview = false, fit, roomy = false }: Props) {
     const court = formatCourt(match.courtName, match.courtNo)
     const surface = match.surface ? SURFACE_LABELS[match.surface] : null
     const place = [court, surface].filter(Boolean).join(' · ') || '장소 미정'
     const title = displayMatchTitle(match)
     const rowClass = cn(
         'relative flex flex-col transition-colors', !preview && 'hover:bg-muted/50',
-        ROW_GRID, ROW_PAD, ROW_BOX, ROW_COMPACT, MATCH_COLS,
+        ROW_GRID, ROW_PAD, ROW_BOX, roomy ? ROW_ROOMY : ROW_COMPACT, MATCH_COLS,
     )
     /** 제목 글자 — 자리가 모자라면 여기서 말줄임된다 */
     const titleText = (
