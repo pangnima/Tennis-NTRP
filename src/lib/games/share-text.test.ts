@@ -130,6 +130,15 @@ describe('대진의 이름 — [이름 표시]', () => {
         expect(JSON.stringify(card)).not.toContain('공격수')
     })
 
+    it('내 자리는 내 닉네임(12-24) — 없으면 「나」, 실명은 싣지 않는다 · 길면 말줄임', () => {
+        const mine = (myName?: string | null) => sessionShareCard(sessionOf([doubles('g1', four)]), ME, { names: true, myName }).rows[0].lineup!.mine
+        expect(mine('평우')).toBe('평우 · 백핸드장인')
+        expect(mine('  ')).toBe('나 · 백핸드장인')
+        expect(mine(null)).toBe('나 · 백핸드장인')
+        expect(mine('아주아주아주긴닉네임입니다')).toBe('아주아주아주긴… · 백핸드장인')
+        expect(JSON.stringify(sessionShareCard(sessionOf([doubles('g1', four)]), ME, { names: true, myName: '평우' }))).not.toMatch(/홍길동/)
+    })
+
     it('켜면 복식은 내 팀 「나 · 파트너」 / 상대 팀 「상대1 · 상대2」 — 회원은 닉네임만, 비회원은 적은 이름', () => {
         const card = sessionShareCard(sessionOf([doubles('g1', four)]), ME, { names: true })
         expect(card.rows[0].lineup).toEqual({ mine: '나 · 백핸드장인', opp: '공격수 · 김코치' })

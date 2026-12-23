@@ -20,7 +20,7 @@ import { replayPersonalRatings } from '@/lib/rating/personal-rating'
  * **본인 전용 그림이다.** 로그인한 회원이 **자기가 뛴 게임**의 묶음만 받는다 — 남의 게임 · 없는 게임 · 스코어 없는 예정 게임은 404.
  * 그래서 `Cache-Control: private, no-store`(공개 캐시 · CDN에 남기지 않는다. 카톡 크롤러가 읽는 OG 이미지가 아니다).
  * 읽기만 하므로 로그인 확인은 화면과 같은 `getViewer()`다(`/games`는 보호 경로라 비로그인은 프록시가 먼저 `/login`으로 보낸다).
- * 카드의 글자는 내 관점의 점수 · 전적 + (기본) 게임마다의 대진이다 — 남의 이름은 **닉네임만** 그리고 `?names=0`이면 그리지 않는다
+ * 카드의 글자는 내 관점의 점수 · 전적 + (기본) 게임마다의 대진이다 — 이름은 나도 남도 **닉네임만** 그리고(내 닉네임이 없으면 「나」) `?names=0`이면 그리지 않는다
  * (`lib/games/share-text.ts`). 오른쪽 아래 QR은 언제나 `https://ntrp.me` — 매칭 주소 · 초대 토큰을 싣지 않는다.
  */
 export const dynamic = 'force-dynamic'
@@ -59,7 +59,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ game
         ? { after: formatNtrp(move.after, 2), delta: shown, direction: shown === formatNtrp(0, 2) ? 'same' : move.delta > 0 ? 'up' : 'down' }
         : null
 
-    return new ImageResponse(createElement(SessionCard, { card: sessionShareCard(session, viewer.id, { names }), rating }), {
+    return new ImageResponse(createElement(SessionCard, { card: sessionShareCard(session, viewer.id, { names, myName: me?.nickname }), rating }), {
         ...SESSION_CARD_SIZE,
         fonts: [{ name: 'Pretendard', data: font, style: 'normal', weight: 600 }],
         headers: PRIVATE,

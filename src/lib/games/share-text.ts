@@ -19,6 +19,8 @@ export const SHARE_URL = 'https://ntrp.me'
 /** 카드 아래의 두 줄 — 주소(글자)와 권하는 말 */
 export const SHARE_HOST = 'ntrp.me'
 export const SHARE_CTA = '나도 기록해 보기'
+/** 카드 아래 홍보 띠의 소개 한 줄(12-24) — 그림만 봐도 무엇을 하는 곳인지 알게 */
+export const SHARE_INTRO = '테니스 경기 기록 · 실력(NTRP) 변화 · 매칭까지'
 /** 문구의 맨 아래 줄 — `https://`가 있어야 메신저가 링크로 잡는다(12-24) */
 export const SHARE_BRAND_LINE = `테니스 매칭·경기 기록 ${SHARE_URL}`
 /** 카드에 그리는 게임 줄의 상한 — 넘으면 「외 N게임」(1350px 안에 두 단 × 네 줄) */
@@ -29,7 +31,7 @@ export const SHARE_WIDE_ROWS = 4
 const SHARE_TITLE_MAX = 22
 
 export type ShareOutcome = 'win' | 'loss' | 'draw'
-export type ShareRow = { no: number; score: string; outcome: ShareOutcome; outcomeLabel: string; /** 「나 · 파트너 vs 상대1 · 상대2」 — 이름을 켰을 때만 */ lineup?: ShareLineup }
+export type ShareRow = { no: number; score: string; outcome: ShareOutcome; outcomeLabel: string; /** 「내 닉네임 · 파트너 vs 상대1 · 상대2」 — 이름을 켰을 때만 */ lineup?: ShareLineup }
 /** 대진 — 내 팀과 상대 팀. 넓은 줄은 한 줄(「내 팀 vs 상대 팀」), 두 단의 좁은 줄은 두 줄로 놓는다 */
 export type ShareLineup = { mine: string; opp: string }
 /** 대진에서 이름 하나의 상한 — 넘으면 말줄임. 좁은 줄(400px · 20px 글자)에 이름 둘과 「vs」가 서는 길이다 */
@@ -45,23 +47,31 @@ function shareName(player: GamePlayer, max: number): string {
     return clip(name, max)
 }
 
-/** 게임의 대진 — 내 팀이 앞이다. 단식 「나 vs 상대」 · 복식 「나 · 파트너 vs 상대1 · 상대2」(자리 순서) */
-export function shareLineup(game: Game, seat: GamePlayer): ShareLineup {
+/** 내 닉네임이 없을 때 내 자리에 서는 말 */
+export const SHARE_ME = '나'
+
+/**
+ * 게임의 대진 — 내 팀이 앞이다. 단식 「평우 vs 민수」 · 복식 「평우 · 영희 vs 철수 · 수진」(자리 순서).
+ * 내 자리는 **내 닉네임**이다(12-24 — 「나」에서. 받는 사람에게 「나」는 누구인지 말해 주지 않는다). 닉네임이 없으면 「나」 —
+ * 내 좌석의 이름에는 실명 전체가 붙어 있어(「닉네임(홍길동)」) 거기서 꺼내 쓰지 않고, 닉네임을 따로 받는다.
+ */
+export function shareLineup(game: Game, seat: GamePlayer, myName?: string | null): ShareLineup {
+    const me = clip(myName?.trim() || SHARE_ME, SHARE_NAME_MAX)
     const side = (team: 1 | 2) => game.players.filter((p) => p.team === team).sort((a, b) => a.slot - b.slot)
     const mine = side(seat.team).filter((p) => p !== seat).map((p) => shareName(p, SHARE_NAME_MAX))
     const opp = side(seat.team === 1 ? 2 : 1).map((p) => shareName(p, SHARE_NAME_MAX))
-    return { mine: ['나', ...mine].join(' · '), opp: opp.join(' · ') }
+    return { mine: [me, ...mine].join(' · '), opp: opp.join(' · ') }
 }
 
 /** 묶음의 게임마다 내 관점의 점수와 승패(1게임부터) — 내가 뛰지 않았거나 스코어가 없는 게임은 없다 */
-export function sessionShareRows(session: GameSession, viewerId: string, names = false): ShareRow[] {
+export function sessionShareRows(session: GameSession, viewerId: string, names = false, myName?: string | null): ShareRow[] {
     return session.games.flatMap((game, i) => {
         const seat = findSeat(game, viewerId)
         const set = seat && setsForSeat(game, seat)[0]
         const outcome = gameOutcome(game, viewerId)
         if (!seat || !set || !outcome) return []
         const row: ShareRow = { no: i + 1, score: formatScore(set.me, set.opp), outcome, outcomeLabel: OUTCOME_LABEL[outcome] }
-        return [names ? { ...row, lineup: shareLineup(game, seat) } : row]
+        return [names ? { ...row, lineup: shareLineup(game, seat, myName) } : row]
     })
 }
 
@@ -99,8 +109,8 @@ export type ShareCard = {
 }
 
 /** 카드 한 장의 글자 — 그리는 쪽(`lib/og/session-card.tsx`)은 이 값을 놓기만 한다 */
-export function sessionShareCard(session: GameSession, viewerId: string, options: { names?: boolean } = {}): ShareCard {
-    const rows = sessionShareRows(session, viewerId, options.names)
+export function sessionShareCard(session: GameSession, viewerId: string, options: { names?: boolean; myName?: string | null } = {}): ShareCard {
+    const rows = sessionShareRows(session, viewerId, options.names, options.myName)
     // 두 단(다섯 줄부터)에 이름까지 켜면 줄이 높다 — 제목을 한 줄로 묶어 카드 높이 안에 둔다
     const titleMax = options.names && rows.length > SHARE_WIDE_ROWS ? SHARE_TITLE_ONE_LINE : SHARE_TITLE_MAX
     const place = [formatCourt(session.courtName, session.courtNo), session.surface && SURFACE_LABELS[session.surface]].filter(Boolean).join(' · ')
