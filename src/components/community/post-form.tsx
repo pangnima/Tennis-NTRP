@@ -1,6 +1,6 @@
 'use client'
 
-import { reachable } from '@/lib/feedback/reachable'
+import { reachable, UNREACHABLE_MESSAGE } from '@/lib/feedback/reachable'
 import type { ActionResult } from '@/lib/actions/result'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
@@ -71,7 +71,8 @@ export function PostForm({ categories, matchOptions, initial, edit, viewerId, im
                 ? updatePostAction(edit.postId, input, edit.wasSecret, committed.paths)
                 : createPostAction(input, committed.paths)))
             if (result.error) {
-                await photos.discard(committed.uploaded)
+                // 응답만 끊긴 것이면 서버는 저장을 끝냈을 수 있다 — 그때 파일을 지우면 글에는 경로만 남고 사진이 빠진다. 거절이 확실할 때만 지운다
+                if (result.error !== UNREACHABLE_MESSAGE) await photos.discard(committed.uploaded)
                 return setError(result.error)
             }
             const id = edit?.postId ?? ('postId' in result ? result.postId : undefined)

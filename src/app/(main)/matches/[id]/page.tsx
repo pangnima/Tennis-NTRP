@@ -4,7 +4,7 @@ import { PageContainer } from '@/components/common/page-container'
 import { MatchCommentsSection } from '@/components/matches/comments/match-comments-section'
 import { MatchHeaderActions } from '@/components/matches/match-actions'
 import { MatchApplicationList } from '@/components/matches/match-application-list'
-import { GuestClaimedNotice, MatchConfirmedNote, MatchNotFound } from '@/components/matches/match-detail-notes'
+import { GuestClaimedNotice, MatchConfirmedNote, MatchNotFound, PayUnavailableNotice } from '@/components/matches/match-detail-notes'
 import { MatchGamesSection } from '@/components/matches/match-games-section'
 import { MatchHeadline } from '@/components/matches/match-headline'
 import { MatchMembersSection } from '@/components/matches/match-members-section'
@@ -18,6 +18,7 @@ import { GUEST_CLAIMED_NOTICE } from '@/lib/matches/invite'
 import { buildMemberSettlement } from '@/lib/matches/settlement'
 import { confirmGuide, isRecruitmentClosed, matchAutoConfirmAt } from '@/lib/matches/when'
 import { memberLabel } from '@/lib/profile/mask-name'
+import { PAY_UNAVAILABLE_NOTICE } from '@/lib/profile/payout-account'
 import { fetchMatchComments } from '@/lib/queries/comments'
 import {
     fetchHasApplied, fetchInviteToken, fetchMatchApplicants, fetchMatchById, fetchMatchGames, fetchMatchGuests, fetchMatchMembers,
@@ -103,6 +104,7 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
     return (
         <PageContainer>
             {guestClaimed && <GuestClaimedNotice />}
+            {notice === PAY_UNAVAILABLE_NOTICE && <PayUnavailableNotice />}
             <MatchHeadline
                 match={match} hostName={hostName} headcount={headcount} hideNotes={locked}
                 actions={

@@ -47,6 +47,17 @@ async function fetchWeekPlayerIds(admin: Admin, week: Week): Promise<Set<string>
     }
 }
 
+/** 휴대폰 알림을 켠 회원 — 구독(기기) 행이 응답 상한(1,000)을 넘어도 빠지는 사람이 없게 쪽으로 읽는다 */
+async function fetchSubscriberIds(admin: Admin): Promise<Set<string> | null> {
+    const ids = new Set<string>()
+    for (let from = 0; ; from += PAGE) {
+        const { data, error } = await admin.from('push_subscriptions').select('user_id').order('endpoint').range(from, from + PAGE - 1)
+        if (error) return null
+        for (const row of data ?? []) ids.add(row.user_id)
+        if ((data ?? []).length < PAGE) return ids
+    }
+}
+
 async function sendOne(admin: Admin, userId: string, selfNtrp: number | null, week: Week): Promise<boolean> {
     const games = await fetchGamesByPlayer(admin, userId)
     if (!games) return false
@@ -72,9 +83,9 @@ export async function sendWeeklyReports(week: Week): Promise<WeeklySendResult> {
     const admin = createAdminClient()
     if (!admin) return { ok: false, reason: 'not_configured' }
 
-    const [subs, players] = await Promise.all([admin.from('push_subscriptions').select('user_id'), fetchWeekPlayerIds(admin, week)])
-    if (subs.error || !players) return { ok: false, reason: 'query_failed' }
-    const all = [...new Set((subs.data ?? []).map((row) => row.user_id))].filter((id) => players.has(id)).sort()
+    const [subs, players] = await Promise.all([fetchSubscriberIds(admin), fetchWeekPlayerIds(admin, week)])
+    if (!subs || !players) return { ok: false, reason: 'query_failed' }
+    const all = [...subs].filter((id) => players.has(id)).sort()
     if (all.length > MAX_RECIPIENTS) console.error(`[weekly-report] 받는 사람 ${all.length}명 — ${MAX_RECIPIENTS}명만 보냈습니다`)
     const candidates = all.slice(0, MAX_RECIPIENTS)
     if (candidates.length === 0) return { ok: true, candidates: 0, sent: 0, skipped: 0 }

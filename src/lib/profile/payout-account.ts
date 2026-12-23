@@ -100,3 +100,6 @@ export function payLinkLabel(provider: PayProvider | null): string {
 
 /** 매칭의 송금 링크로 넘기는 주소 — 링크 자체는 화면에 싣지 않고 이 주소가 누를 때 확인해서 넘긴다 */
 export const matchPayHref = (matchId: string) => `/matches/${matchId}/pay`
+
+/** 송금 링크로 넘기지 못해 매칭 화면으로 돌아왔다는 표식(`/matches/[id]/pay` → `?notice=`) */
+export const PAY_UNAVAILABLE_NOTICE = 'pay-unavailable'

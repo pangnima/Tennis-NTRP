@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server'
 
-import { isValidDate } from '@/lib/analytics/date-utils'
-import { previousWeekKst, weekOf } from '@/lib/reports/weekly'
+import { resolveWeek } from '@/lib/reports/weekly'
 import { sendWeeklyReports } from '@/lib/reports/weekly-send'
 
 export const dynamic = 'force-dynamic'
@@ -15,7 +14,7 @@ export const maxDuration = 300
  * 열쇠는 `Authorization: Bearer <CRON_SECRET>` — Vercel이 Cron 요청에 실어 보낸다. **알림을 만드는 라우트라 열쇠 없는 배포는
  * 닫는다**(503 — `/api/keepalive`는 읽기 한 번이라 열어 두지만 여기는 아니다). 로컬 개발 서버만 열쇠 없이 열린다.
  *
- * `?week=YYYY-MM-DD` = 그 날짜가 속한 주(시험 · 놓친 주 다시 보내기). 없거나 틀리면 지난주.
+ * `?week=YYYY-MM-DD` = 그 날짜가 속한 주(시험 · 놓친 주 다시 보내기). 없거나 틀리면 · 아직 끝나지 않은 주면 지난주.
  * 같은 주를 다시 불러도 알림은 회원마다 한 번이다(`dedupe_key`).
  */
 export async function GET(request: Request) {
@@ -27,7 +26,9 @@ export async function GET(request: Request) {
     }
 
     const param = new URL(request.url).searchParams.get('week')
-    const week = param && isValidDate(param) ? weekOf(param) : previousWeekKst()
+    // 화면과 같은 규칙 — 끝나지 않은 주(이번 주 · 앞날)는 지난주로 돌린다. 그대로 보내면 덜 찬 숫자가 「지난주」로 나가고,
+    // 그 주의 `dedupe_key`가 먼저 박혀 다음 월요일의 정식 발송이 건너뛰어진다(12-24)
+    const week = resolveWeek(param)
     const result = await sendWeeklyReports(week)
     if (!result.ok) {
         console.error('[weekly-report] 보내지 못했습니다', result.reason)

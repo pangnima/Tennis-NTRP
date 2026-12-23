@@ -29,6 +29,15 @@ export function GuestClaimedNotice() {
     )
 }
 
+/** 송금 링크로 넘기지 못하고 돌아왔다(0140) — 정산이 끝났거나 · 받는 사람이 링크를 지웠거나 · 잠시 너무 많이 눌렀을 때 */
+export function PayUnavailableNotice() {
+    return (
+        <Notice tone="spot" className="mb-4">
+            송금 링크를 열지 못했습니다. 정산이 끝났거나 받는 분이 링크를 지웠을 수 있습니다. 잠시 후 다시 누르거나 [계좌 복사]로 보내 주세요.
+        </Notice>
+    )
+}
+
 /** 확정된 매칭의 머리 아래 한 줄 — 잠긴 까닭과 되돌릴 수 없다는 것(0118) */
 export function MatchConfirmedNote() {
     return (

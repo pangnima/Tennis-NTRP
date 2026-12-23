@@ -29,7 +29,9 @@ export async function fetchFitProfile(viewerId: string): Promise<FitProfile | nu
             .select('played_at, played_time, court_name, sets, players:game_players!inner(user_id)')
             .eq('players.user_id', viewerId)
             .gte('played_at', fitWindowStart(today))
-            .limit(200),
+            // 많이 치는 회원은 90일에 200게임을 넘는다 — 정렬 없이 200개로 자르면 임의의 게임으로 프로필이 만들어져 홈과 칩이 갈렸다(12-24)
+            .order('played_at', { ascending: false })
+            .limit(1000),
     ])
     const games = (data ?? [])
         .filter((g) => Array.isArray(g.sets) && g.sets.length > 0)

@@ -9,6 +9,7 @@ import { fieldMessageClass } from '@/components/common/field-class'
 import { FormActions } from '@/components/common/form-actions'
 import { useShareImage } from '@/components/games/use-share-image'
 import { Switch } from '@/components/ui/switch'
+import { copyText } from '@/lib/feedback/copy-text'
 import { notify } from '@/lib/feedback/notify'
 import { TYPO } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
@@ -65,12 +66,9 @@ function ShareSessionDialog({ gameId, text, fileName, onClose }: Pick<Props, 'ga
     }
 
     async function copy() {
-        try {
-            await navigator.clipboard.writeText(text)
-            notify.success('공유 문구를 복사했습니다')
-        } catch {
-            setError('문구를 복사하지 못했습니다.')
-        }
+        // 앱 안 브라우저가 새 복사 방식을 막으면 옛 방식으로 한 번 더 해 본다(`copyText`)
+        if (await copyText(text)) notify.success('공유 문구를 복사했습니다')
+        else setError('문구를 복사하지 못했습니다.')
     }
 
     return (
