@@ -48,8 +48,8 @@ export function CourtMergeBox({ id, names, courtName, defaultOfficial, defaultCh
                     const on = picked.has(n.name)
                     return (
                         <ActionButton key={n.name} size="sm" aria-pressed={on} onClick={() => toggle(n.name)} variant={on ? 'outline' : 'ghost'}
-                            className={on ? 'border-selected/50 text-foreground' : undefined}>
-                            {n.name}<span className="font-normal tabular-nums">{n.uses}</span>
+                            className={cn('max-w-full', on && 'border-selected/50 text-foreground')}>
+                            <span className="truncate">{n.name}</span><span className="font-normal tabular-nums">{n.uses}</span>
                         </ActionButton>
                     )
                 })}
