@@ -121,9 +121,10 @@ export async function fetchPostComments(postId: string, limit: number, viewerId:
         .from('post_comments')
         .select(COMMENT_COLUMNS, { count: 'exact' })
         .eq('post_id', postId)
-        .order('created_at', { ascending: true })
+        // 최근 것부터 읽어 뒤집는다 — 오래된 순으로 자르면 상한을 넘는 글에서 **가장 새 댓글**이 영영 안 보인다(12-24)
+        .order('created_at', { ascending: false })
         .limit(COMMENTS_FETCH_MAX)
-    const all = (data ?? []).map((row): PostComment => ({
+    const all = (data ?? []).reverse().map((row): PostComment => ({
         id: row.id, body: row.body, hidden: row.hidden_at != null, parentId: row.parent_id,
         author: toPostAuthor(row.author as AuthorRow, viewerId), createdAt: row.created_at,
     }))
