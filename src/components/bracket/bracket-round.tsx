@@ -59,7 +59,7 @@ type Props = Shared & {
 /** 라운드 하나 — 같은 시간에 도는 게임들과 그 라운드에 쉬는 사람 */
 export function BracketRoundBlock({ round, index, single, setup, nameOf, picked }: Props) {
     return (
-        <li className="space-y-1.5">
+        <li className="space-y-1.5 print:break-inside-avoid">
             {!single && <h3 className={TYPO.body2Strong}>{index + 1}라운드</h3>}
             <ul className="space-y-1.5">
                 {round.games.map((game) => (

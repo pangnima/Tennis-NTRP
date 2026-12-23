@@ -9,10 +9,11 @@ import { BrandLogo } from '@/components/common/brand-logo'
  * 2.44초를 물던 자리다(`docs/perf/navigation-latency.md`).
  * 라우트 그룹이라 주소(`/terms`·`/privacy`·`/guide`·`/bracket`)는 그대로다 — 구글 동의 화면에 등록한 두 주소가 바뀌지 않는다.
  * 로고는 랜딩으로 가고, 로그인한 사람은 미들웨어가 `/`를 홈으로 보낸다.
+ * 인쇄할 때는 스크롤 그릇을 푼다(`print:` — 풀지 않으면 화면 높이만큼만 찍힌다. 약관 · 가이드 · 대진표 모두).
  */
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
     return (
-        <div className="relative h-dvh overflow-y-auto bg-background text-foreground">
+        <div className="relative h-dvh overflow-y-auto bg-background text-foreground print:h-auto print:overflow-visible">
             <header className="border-b border-border px-4 py-4 md:px-6">
                 <Link href="/" className="inline-flex text-foreground" aria-label="ntrp.me 홈">
                     <BrandLogo size="md" />

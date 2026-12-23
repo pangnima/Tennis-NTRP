@@ -25,9 +25,9 @@ export function BracketSharedView({ setup, result }: { setup: BracketSetup; resu
 
     return (
         <div className="mx-auto max-w-3xl space-y-5">
-            <Notice tone="primary" title="공유받은 대진표입니다">보기 전용입니다 — 만든 사람이 보낸 대진 그대로입니다.</Notice>
+            <Notice tone="primary" title="공유받은 대진표입니다" className="print:hidden">보기 전용입니다 — 만든 사람이 보낸 대진 그대로입니다.</Notice>
             <BracketResult setup={setup} result={result} />
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 print:hidden">
                 {mine.players.length > 0 ? (
                     <ConfirmButton
                         size="lg" title="만들던 대진표를 덮어쓸까요?" confirmLabel="이 명단으로 수정하기"

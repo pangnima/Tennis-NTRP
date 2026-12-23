@@ -27,8 +27,9 @@ export function BracketEditor({ broken }: { broken: boolean }) {
     const resultRef = useRef<HTMLDivElement>(null)
 
     return (
-        <div className="space-y-5 xl:grid xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] xl:items-start xl:gap-6 xl:space-y-0">
-            <div className="space-y-5">
+        <div className="space-y-5 xl:grid xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] xl:items-start xl:gap-6 xl:space-y-0 print:block">
+            {/* 인쇄에는 대진표만 싣는다 — 설정 · 명단 · 유도 카드는 화면의 것이다 */}
+            <div className="space-y-5 print:hidden">
                 {broken && (
                     <Notice tone="spot" title="링크의 대진표를 읽지 못했습니다">
                         링크가 잘렸을 수 있습니다. 보낸 분께 링크를 다시 받아 주세요. 아래에서 새 대진표를 만들 수 있습니다.

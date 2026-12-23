@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
  */
 export function BracketAbout() {
     return (
-        <div className="space-y-6">
+        <div className="space-y-6 print:hidden">
             <section aria-labelledby="bracket-modes-title" className={cn(CARD_BASE, 'p-5 lg:p-6')}>
                 <h2 id="bracket-modes-title" className={TYPO.h3}>대진 방식 넷</h2>
                 <dl className="mt-4 grid gap-x-8 gap-y-5 md:grid-cols-2">

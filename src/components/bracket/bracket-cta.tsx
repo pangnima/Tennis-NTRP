@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
  */
 export function BracketCta() {
     return (
-        <section aria-labelledby="bracket-cta-title" className={cn(CARD_BASE, 'flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-4 sm:p-5')}>
+        <section aria-labelledby="bracket-cta-title" className={cn(CARD_BASE, 'flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-4 sm:p-5 print:hidden')}>
             <div className="min-w-0 space-y-1">
                 <h2 id="bracket-cta-title" className={TYPO.h4}>스코어까지 남기려면</h2>
                 <p className={cn(TYPO.body2Muted, 'break-keep')}>

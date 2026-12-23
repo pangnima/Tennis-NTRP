@@ -58,7 +58,7 @@ export function BracketResult({ setup, result, editable = false }: Props) {
                     <h2 id="bracket-result-title" className={cn(TYPO.h3, 'break-keep wrap-anywhere')}>{bracketTitle(setup)}</h2>
                     {!empty && <p className={cn(TYPO.body2, 'mt-1 break-keep wrap-anywhere')}>{bracketSubtitle(setup, result)} · {durationText(summary.minutes)}</p>}
                 </div>
-                {editable && !empty && <ActionButton size="sm" onClick={reroll}>다시 뽑기</ActionButton>}
+                {editable && !empty && <ActionButton size="sm" className="print:hidden" onClick={reroll}>다시 뽑기</ActionButton>}
             </div>
             {empty ? (
                 <div className={EMPTY_BLOCK}>
@@ -77,8 +77,11 @@ export function BracketResult({ setup, result, editable = false }: Props) {
                         {fairnessLines(setup, summary, result).map((line) => <li key={line}>{line}</li>)}
                     </ul>
                     {result.warnings.map((line) => <Notice key={line} variant="inline" tone="spot">{line}</Notice>)}
-                    <BracketShareBar setup={setup} result={result} />
-                    <BracketPlayerChips setup={setup} summary={summary} nameOf={nameOf} picked={active} onPick={setPicked} />
+                    {/* 내보내기 · 이름 칩은 누르는 것이라 종이에는 싣지 않는다(고른 이름의 강조는 찍힌다) */}
+                    <div className="space-y-4 print:hidden">
+                        <BracketShareBar setup={setup} result={result} />
+                        <BracketPlayerChips setup={setup} summary={summary} nameOf={nameOf} picked={active} onPick={setPicked} />
+                    </div>
                     {legend && <p className={cn(TYPO.caption, 'break-keep wrap-anywhere')}>{legend}</p>}
                     <ol className={single ? 'space-y-1.5' : 'space-y-4'}>
                         {result.rounds.map((round, index) => (

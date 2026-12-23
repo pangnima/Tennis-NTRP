@@ -28,7 +28,10 @@ export const metadata: Metadata = {
 export default function BracketPage() {
     return (
         <PageContainer>
-            <PageHeader title={TITLE} description="가입 없이 명단만 넣으면 됩니다. 만든 대진표는 문구 · 이미지 · 링크로 단톡방에 보낼 수 있습니다." />
+            {/* 종이에는 대진표만 — 화면의 제목 · 안내 · 설정은 싣지 않는다(`print:hidden`, 인쇄 동안 밝은 테마는 `BracketApp`) */}
+            <div className="print:hidden">
+                <PageHeader title={TITLE} description="가입 없이 명단만 넣으면 됩니다. 만든 대진표는 문구 · 이미지 · 링크로 단톡방에 보낼 수 있습니다." />
+            </div>
             <BracketApp />
             <BracketAbout />
             {/* 검색용 구조화 데이터 — 글자는 화면의 문답과 같은 출처다(`bracketJsonLd`). 우리가 만든 정적 글자만 싣는다 */}
