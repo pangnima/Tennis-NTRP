@@ -41,7 +41,11 @@ export const memberHead = (table: MemberTable, wideAction?: boolean) => ({
     cols: colsOf(table, wideAction), labels: [...LABELS, ...(table === 'base' ? [MEMBER_ACTION_HEAD] : ['정산', MEMBER_ACTION_HEAD])],
 })
 
-const CARD_ONLY = '@max-4xl:rounded-lg @max-4xl:border @max-4xl:border-border @max-4xl:bg-card @max-4xl:p-4'
+/**
+ * 좁은 자리의 줄 — **한 상자 안의 줄**이다(12-23 오너 요청, `DataList compact`): 사람마다 카드를 세우니 네 명 명단이 한 화면을 넘겼다.
+ * 테두리 · 바탕은 그릇이 맡고 줄은 여백만 둔다.
+ */
+const CARD_ONLY = '@max-4xl:px-3 @max-4xl:py-3'
 export const memberRowClass = (table: MemberTable, wideAction?: boolean) => cn(CARD_ONLY, CARD_GRID, ROW_GRID, ROW_PAD, ROW_BOX, colsOf(table, wideAction))
 export const MEMBER_META = cn('flex flex-wrap items-center gap-x-3 gap-y-1 @4xl:contents', CARD_WIDE)
 /**
@@ -84,7 +88,7 @@ type Props = {
 /**
  * 매칭 참가자 한 명 — `DataList` 안에서 그린다. 함께 칠 사람을 고를 때 보는 값(성별·실력·주력손).
  *   · 표 모드: 한 줄(참가자 │ 구분 │ NTRP·티어 │ 주력손 │ (정산) │ 행동)
- *   · 카드 모드: 1줄 = 사진·이름(「닉네임(김*수)」)·성별 + 오른쪽 [나가기]/[내보내기] · 2줄 = 구분 · NTRP·티어 · 주력손(· 정산 칩)
+ *   · 좁은 자리(한 상자 안의 줄): 1줄 = 사진·이름(「닉네임(김*수)」)·성별 + 오른쪽 [나가기]/[내보내기] · 2줄 = 구분 · NTRP·티어 · 주력손(· 정산 칩)
  *     · 3줄 = 받는 사람의 「정산」 칸(칩 + 버튼 — 첫 줄의 행동과 자리를 갈라 오탭을 막는다, 12-15)
  *     (행동이 따로 한 줄을 차지하면 카드가 괜히 커진다 — `CARD_HEAD_ACTION`)
  */

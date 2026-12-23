@@ -21,7 +21,7 @@ export function MatchRosterFold({ head, rows, hidden }: Props) {
     const skip = new Set(open ? [] : hidden)
     return (
         <>
-            <DataList head={head} table label="참가자 명단">
+            <DataList head={head} compact table label="참가자 명단">
                 {rows.filter((_, i) => !skip.has(i)).map((r) => <Fragment key={r.key}>{r.node}</Fragment>)}
             </DataList>
             {hidden.length > 0 && (
