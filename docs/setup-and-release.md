@@ -404,14 +404,14 @@ claude mcp list
 
 **직접 하기** (Claude 없이 — 실수하기 쉬우니 가능하면 위 방법)
 
-1. `supabase/migrations/`에 다음 번호로 파일을 만든다(예: 지금 마지막이 `0143_…`이면 `0144_add_match_level.sql`).
+1. `supabase/migrations/`에 다음 번호로 파일을 만든다(예: 지금 마지막이 `0137_…`이면 `0138_add_match_level.sql`).
 2. Supabase 대시보드 → **dev 프로젝트** → **SQL Editor** → [New query] → 파일 내용을 붙여 넣고 **[Run]**. 에러가 없어야 한다.
 3. **적용 기록 남기기** — 같은 SQL Editor에서 새 쿼리로 아래를 실행한다. `$mig$`와 `$mig$` 사이에 **2번에서 실행한 파일 내용을 그대로 한 번 더** 붙인다.
    ```sql
    insert into supabase_migrations.schema_migrations (version, name, statements)
    values (
        to_char(now() at time zone 'utc', 'YYYYMMDDHH24MISS'),
-       '0144_add_match_level',
+       '0138_add_match_level',
        array[$mig$
    -- 여기에 파일 내용 전체
    $mig$]

@@ -587,12 +587,12 @@ Claude가 하는 일: 파일 작성 → dev에서 <strong>롤백 스모크</stro
 </blockquote>
 <p><strong>직접 하기</strong> (Claude 없이 — 실수하기 쉬우니 가능하면 위 방법)</p>
 <ol>
-<li><code>supabase/migrations/</code>에 다음 번호로 파일을 만든다(예: 지금 마지막이 <code>0143_…</code>이면 <code>0144_add_match_level.sql</code>).</li>
+<li><code>supabase/migrations/</code>에 다음 번호로 파일을 만든다(예: 지금 마지막이 <code>0137_…</code>이면 <code>0138_add_match_level.sql</code>).</li>
 <li>Supabase 대시보드 → <strong>dev 프로젝트</strong> → <strong>SQL Editor</strong> → [New query] → 파일 내용을 붙여 넣고 <strong>[Run]</strong>. 에러가 없어야 한다.</li>
 <li><strong>적용 기록 남기기</strong> — 같은 SQL Editor에서 새 쿼리로 아래를 실행한다. <code>$mig$</code>와 <code>$mig$</code> 사이에 <strong>2번에서 실행한 파일 내용을 그대로 한 번 더</strong> 붙인다.<pre><code class="language-sql">insert into supabase_migrations.schema_migrations (version, name, statements)
 values (
     to_char(now() at time zone &#39;utc&#39;, &#39;YYYYMMDDHH24MISS&#39;),
-    &#39;0144_add_match_level&#39;,
+    &#39;0138_add_match_level&#39;,
     array[$mig$
 -- 여기에 파일 내용 전체
 $mig$]
