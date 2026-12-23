@@ -44,7 +44,7 @@ export function H2HBreakdownList({ detail }: { detail: UnifiedHeadToHeadDetail }
     return (
         <div className="border-t border-border pt-3 space-y-3">
             <BreakdownGroup
-                title="매치타입별"
+                title="종목별"
                 rows={detail.byMatchType.map((b) => ({
                     key: b.matchType, label: MATCH_TYPE_LABELS[b.matchType],
                     wins: b.wins, losses: b.losses, draws: b.draws,
