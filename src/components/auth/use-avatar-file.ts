@@ -7,7 +7,7 @@ import { avatarFileError, AVATAR_MAX_EDGE } from '@/lib/profile/avatar-limits'
 
 type Options = {
     inputRef: RefObject<HTMLInputElement | null>
-    /** 부모의 제출 잠금용 — `onTakenChange` 관용구(true = 막을 것이 있다) */
+    /** 부모의 제출 잠금용 — `onTakenChange` 관용구(true = 막을 것이 있다: 오류가 있거나 사진을 줄이는 중) */
     onErrorChange?: (hasError: boolean) => void
 }
 
@@ -26,9 +26,10 @@ export function useAvatarFile({ inputRef, onErrorChange }: Options) {
     /** 지금 고른(줄인) 파일 — 폼이 리셋돼 칸이 비면 다시 넣는다 */
     const kept = useRef<File | null>(null)
 
+    // 줄이는 동안에도 잠근다 — 그 사이에 내면 줄이기 전의 큰 원본이 실려 간다(12-24)
     useEffect(() => {
-        onErrorChange?.(Boolean(error))
-    }, [error, onErrorChange])
+        onErrorChange?.(Boolean(error) || busy)
+    }, [error, busy, onErrorChange])
 
     // 미리보기 주소는 바꿀 때 · 떠날 때 놓아준다 — 놓지 않으면 사진을 바꿀 때마다 메모리에 남는다
     useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
