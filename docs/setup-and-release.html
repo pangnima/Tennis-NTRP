@@ -99,7 +99,7 @@ li:has(> input[type=checkbox]){list-style:none;margin-left:-20px}
 <a class="toc-3" href="#72-supabase--두-프로젝트-각각">7.2 Supabase — 두 프로젝트 각각</a>
 <a class="toc-3" href="#73-google-cloud-console--oauth-클라이언트">7.3 Google Cloud Console — OAuth 클라이언트</a>
 <a class="toc-3" href="#74-도메인을-새로-사서-붙일-때">7.4 도메인을 새로 사서 붙일 때</a>
-<a class="toc-3" href="#75-비밀번호를-잊은-회원이-문의했을-때-메일-재설정을-켜기-전까지">7.5 비밀번호를 잊은 회원이 문의했을 때 (메일 재설정을 켜기 전까지)</a>
+<a class="toc-3" href="#75-비밀번호를-잊은-회원이-문의했을-때-재설정-메일을-받지-못하는-회원">7.5 비밀번호를 잊은 회원이 문의했을 때 (재설정 메일을 받지 못하는 회원)</a>
 <a class="toc-3" href="#76-계정-메일-켜기--ntrpme에서-메일-보내기-resend">7.6 계정 메일 켜기 — <code>ntrp.me</code>에서 메일 보내기 (Resend)</a>
 <a class="toc-3" href="#77-휴대폰-알림웹-푸시-켜기--환경마다-한-번">7.7 휴대폰 알림(웹 푸시) 켜기 — 환경마다 한 번</a>
 <a class="toc-2" href="#8-문제-해결">8. 문제 해결</a>
@@ -263,7 +263,7 @@ li:has(> input[type=checkbox]){list-style:none;margin-left:-20px}
 <tr>
 <td>그 외</td>
 <td>서버에서만 읽는 값</td>
-<td><code>SUPABASE_SERVICE_ROLE_KEY</code> — <strong>유일한 진짜 비밀</strong>. 절대 <code>NEXT_PUBLIC_</code>을 붙이지 않는다</td>
+<td><code>SUPABASE_SERVICE_ROLE_KEY</code>(가장 위험) · <code>CRON_SECRET</code> · <code>VAPID_PRIVATE_KEY</code> · <code>PUSH_DISPATCH_SECRET</code> — <strong>비밀은 이 넷</strong>. 절대 <code>NEXT_PUBLIC_</code>을 붙이지 않는다</td>
 </tr>
 </tbody></table></div>
 <blockquote class="warn"><p>⚠ <strong>실제로 있었던 사고(2026-11-27)</strong> — 「<code>NEXT_PUBLIC_</code>은 넣으면 안 된다」고 잘못 이해해 Vercel에서 <code>NEXT_PUBLIC_SUPABASE_URL</code>·<code>_ANON_KEY</code>를 지웠더니 <strong>실서비스의 모든 페이지가 500</strong>이 됐다(<code>MIDDLEWARE_INVOCATION_FAILED</code>). 올바른 규칙은 「<strong>비밀값에</strong> <code>NEXT_PUBLIC_</code>을 붙이지 않는다」이다. 공개 값은 <code>NEXT_PUBLIC_</code>이 맞다.</p>
@@ -754,6 +754,12 @@ git checkout dev
 <td>〃</td>
 </tr>
 <tr>
+<td><code>SUPABASE_JWKS</code></td>
+<td>✅ prod의 공개 키 묶음(없어도 동작 — 2장)</td>
+<td>✅ dev의 공개 키 묶음</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>NEXT_PUBLIC_SITE_URL</code></td>
 <td>✅ <code>https://ntrp.me</code>(12-10에 처음 등록 — 그 전에는 없어서 코드 폴백 <code>DEFAULT_SITE_URL</code>이 쓰였다)</td>
 <td>비움</td>
@@ -796,7 +802,7 @@ git checkout dev
 <ul>
 <li><strong>Production 브랜치 = <code>main</code></strong> (Settings → <strong>Environments → Production</strong>의 Branch Tracking, 예전 화면에서는 Settings → Git). 다른 브랜치(<code>dev</code>) push는 Preview가 된다.</li>
 <li><strong>Cron</strong>(코드 <code>vercel.json</code>): 매일 <code>/api/keepalive</code>를 불러 prod DB가 7일 무활동으로 멈추지 않게 한다. Vercel → 프로젝트 → Settings → <strong>Cron Jobs</strong>에서 실행 기록을 볼 수 있다.</li>
-<li><strong>함수 리전·Fluid compute도 코드</strong>(<code>vercel.json</code>의 <code>regions: [&quot;icn1&quot;]</code>·<code>fluid: true</code>) — 대시보드에서 켜지 않아도 된다(12-17 5단계). 프록시(옛 미들웨어)도 Node 런타임이라 이 리전을 따른다 — 배포 뒤 <code>curl -sD - -o /dev/null https://ntrp.me/home | grep -i x-ntrp-proxy-region</code>이 <code>icn1</code>이면 맞다(<code>docs/perf/navigation-latency.md</code> 4.3). 대시보드의 Fluid 스위치는 Settings → <strong>Functions</strong>.</li>
+<li><strong>함수 리전·Fluid compute도 코드</strong>(<code>vercel.json</code>의 <code>regions: [&quot;icn1&quot;]</code>·<code>fluid: true</code>) — 대시보드에서 켜지 않아도 된다(12-17 5단계). <strong>프록시(옛 미들웨어)는 이 설정과 무관하게 요청 가까운 리전에서 돈다</strong> — 배포 뒤 <code>curl -sD - -o /dev/null https://ntrp.me/home | grep -i x-ntrp-proxy-region</code>은 운영에서 <code>sin1</code>(싱가포르)이 정상이고, 서울(<code>icn1</code>)에서 도는 것은 페이지 함수다(12-17 밤 실측으로 바로잡음 — <code>docs/perf/navigation-latency.md</code> 4.3). 대시보드의 Fluid 스위치는 Settings → <strong>Functions</strong>.</li>
 </ul>
 <h3 id="72-supabase--두-프로젝트-각각"><a class="anchor" href="#72-supabase--두-프로젝트-각각">#</a>7.2 Supabase — 두 프로젝트 각각</h3>
 <div class="table-wrap"><table>
@@ -874,7 +880,7 @@ git checkout dev
 </ol>
 <p><strong>확인</strong> — 새 주소 첫 화면·인증서 / <code>www</code> → 대표 주소 / 아이디 로그인 / 구글 로그인 뒤 주소창이 새 주소에 남는다(옛 주소나 <code>404 DEPLOYMENT_NOT_FOUND</code>면 4·5번) / 페이지 소스의 <code>og:image</code>가 새 주소 / [초대 링크 복사]가 새 주소 / Preview 배포는 전처럼 제 주소로 로그인된다.</p>
 <hr>
-<h3 id="75-비밀번호를-잊은-회원이-문의했을-때-메일-재설정을-켜기-전까지"><a class="anchor" href="#75-비밀번호를-잊은-회원이-문의했을-때-메일-재설정을-켜기-전까지">#</a>7.5 비밀번호를 잊은 회원이 문의했을 때 (메일 재설정을 켜기 전까지)</h3>
+<h3 id="75-비밀번호를-잊은-회원이-문의했을-때-재설정-메일을-받지-못하는-회원"><a class="anchor" href="#75-비밀번호를-잊은-회원이-문의했을-때-재설정-메일을-받지-못하는-회원">#</a>7.5 비밀번호를 잊은 회원이 문의했을 때 (재설정 메일을 받지 못하는 회원)</h3>
 <p>메일로 재설정하는 기능은 12-11에 켰다(§7.6). 메일을 받을 수 없는 회원(가입 때 이메일을 잘못 적은 경우 등)은 운영자가 직접 초기화한다.</p>
 <ol>
 <li>회원이 보낸 <strong>아이디</strong>로 Supabase 대시보드(Authentication → Users)에서 계정을 찾는다.</li>
@@ -888,9 +894,9 @@ git checkout dev
 <hr>
 <h3 id="76-계정-메일-켜기--ntrpme에서-메일-보내기-resend"><a class="anchor" href="#76-계정-메일-켜기--ntrpme에서-메일-보내기-resend">#</a>7.6 계정 메일 켜기 — <code>ntrp.me</code>에서 메일 보내기 (Resend)</h3>
 <blockquote>
-<p>2026-12-11 작성 — <strong>같은 날 1~8단계 완료</strong>(dev에서 세 메일 수신 확인, 배포 전). 남은 것: 배포(9단계 가입 이메일 확인은 하지 않기로 — 오너 12-11, 콜백 거절로 대신). 할 일 목록은 <code>ROADMAP.md</code> 「도메인 산 날 — 계정 메일 켜기」.</p>
+<p>2026-12-11 작성 — <strong>같은 날 1~8단계 완료 · 배포까지 끝났다</strong>(dev에서 세 메일 수신 확인 → 운영 수신 확인. 9단계 가입 이메일 확인은 하지 않기로 — 오너 12-11, 콜백 거절로 대신). 기록은 <code>ROADMAP.md</code> 「계정 메일」.</p>
 </blockquote>
-<p><strong>왜 필요한가</strong> — 메일을 보낼 수단이 없으면 셋을 쓸 수 없다(12-11 전까지 꺼져 있었다): 비밀번호 찾기 · 아이디 찾기의 [메일로 전체 아이디 받기] · 내 정보의 [이메일 변경]. Supabase의 기본 메일은 팀원 주소로만 가고 시간당 몇 통뿐이라 실서비스에 쓸 수 없다. <strong>Resend</strong>(메일 발송 서비스, 무료 = 하루 100통·월 3,000통)를 Supabase에 붙인다. 코드는 준비돼 있고 마지막에 스위치 하나(<code>AUTH_MAIL_ENABLED</code>)만 켠다.</p>
+<p><strong>왜 필요한가</strong> — 메일을 보낼 수단이 없으면 셋을 쓸 수 없다(12-11 전까지 꺼져 있었다): 비밀번호 찾기 · 아이디 찾기의 [메일로 전체 아이디 받기] · 내 정보의 [이메일 변경]. Supabase의 기본 메일은 팀원 주소로만 가고 시간당 몇 통뿐이라 실서비스에 쓸 수 없다. <strong>Resend</strong>(메일 발송 서비스, 무료 = 하루 100통·월 3,000통)를 Supabase에 붙인다. 꺼 두던 스위치(<code>AUTH_MAIL_ENABLED</code>)는 운영 수신을 확인한 뒤 걷었다 — 지금은 메일이 늘 나간다.</p>
 <p><strong>걸리는 시간</strong>: 1~5단계 30분 + DNS 반영 대기(보통 몇 분, 길면 몇 시간). 순서를 지킨다 — 도메인 인증(3단계)이 끝나기 전에 Supabase에 넣으면 메일이 거절된다.</p>
 <p><strong>1. Resend 계정 만들기</strong></p>
 <ul>

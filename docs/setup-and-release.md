@@ -105,7 +105,7 @@
 | 이름 모양 | 뜻 | 이 프로젝트에서 |
 |---|---|---|
 | `NEXT_PUBLIC_…` | **공개해도 되는 값**에 붙이는 이름표. 브라우저(사용자 PC)까지 전달된다. **빌드할 때 코드 안에 박힌다** | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL` — 앞의 둘은 **꼭 있어야 한다**(`NEXT_PUBLIC_SITE_URL`은 Production에만 — 로컬·Preview는 비운다) |
-| 그 외 | 서버에서만 읽는 값 | `SUPABASE_SERVICE_ROLE_KEY` — **유일한 진짜 비밀**. 절대 `NEXT_PUBLIC_`을 붙이지 않는다 |
+| 그 외 | 서버에서만 읽는 값 | `SUPABASE_SERVICE_ROLE_KEY`(가장 위험) · `CRON_SECRET` · `VAPID_PRIVATE_KEY` · `PUSH_DISPATCH_SECRET` — **비밀은 이 넷**. 절대 `NEXT_PUBLIC_`을 붙이지 않는다 |
 
 > ⚠ **실제로 있었던 사고(2026-11-27)** — 「`NEXT_PUBLIC_`은 넣으면 안 된다」고 잘못 이해해 Vercel에서 `NEXT_PUBLIC_SUPABASE_URL`·`_ANON_KEY`를 지웠더니 **실서비스의 모든 페이지가 500**이 됐다(`MIDDLEWARE_INVOCATION_FAILED`). 올바른 규칙은 「**비밀값에** `NEXT_PUBLIC_`을 붙이지 않는다」이다. 공개 값은 `NEXT_PUBLIC_`이 맞다.
 
@@ -545,6 +545,7 @@ https://ntrp.me 에서:
 | `NEXT_PUBLIC_SUPABASE_URL` | ✅ prod URL | ✅ dev URL | 체크 안 해도 됨(로컬은 `.env.local`) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ prod publishable | ✅ dev publishable | 〃 |
 | `SUPABASE_SERVICE_ROLE_KEY` | ✅ prod 키 | ✅ dev 키 | 〃 |
+| `SUPABASE_JWKS` | ✅ prod의 공개 키 묶음(없어도 동작 — 2장) | ✅ dev의 공개 키 묶음 | — |
 | `NEXT_PUBLIC_SITE_URL` | ✅ `https://ntrp.me`(12-10에 처음 등록 — 그 전에는 없어서 코드 폴백 `DEFAULT_SITE_URL`이 쓰였다) | 비움 | — |
 | `CRON_SECRET` | ✅ 긴 무작위 문자열 — **주간 리포트(0139)가 나가려면 꼭** | 비움 | — |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | ✅ prod 공개 키 — **출시일에**(§7.7) | ✅ dev 공개 키 | — |
@@ -557,7 +558,7 @@ https://ntrp.me 에서:
 그 밖에:
 - **Production 브랜치 = `main`** (Settings → **Environments → Production**의 Branch Tracking, 예전 화면에서는 Settings → Git). 다른 브랜치(`dev`) push는 Preview가 된다.
 - **Cron**(코드 `vercel.json`): 매일 `/api/keepalive`를 불러 prod DB가 7일 무활동으로 멈추지 않게 한다. Vercel → 프로젝트 → Settings → **Cron Jobs**에서 실행 기록을 볼 수 있다.
-- **함수 리전·Fluid compute도 코드**(`vercel.json`의 `regions: ["icn1"]`·`fluid: true`) — 대시보드에서 켜지 않아도 된다(12-17 5단계). 프록시(옛 미들웨어)도 Node 런타임이라 이 리전을 따른다 — 배포 뒤 `curl -sD - -o /dev/null https://ntrp.me/home | grep -i x-ntrp-proxy-region`이 `icn1`이면 맞다(`docs/perf/navigation-latency.md` 4.3). 대시보드의 Fluid 스위치는 Settings → **Functions**.
+- **함수 리전·Fluid compute도 코드**(`vercel.json`의 `regions: ["icn1"]`·`fluid: true`) — 대시보드에서 켜지 않아도 된다(12-17 5단계). **프록시(옛 미들웨어)는 이 설정과 무관하게 요청 가까운 리전에서 돈다** — 배포 뒤 `curl -sD - -o /dev/null https://ntrp.me/home | grep -i x-ntrp-proxy-region`은 운영에서 `sin1`(싱가포르)이 정상이고, 서울(`icn1`)에서 도는 것은 페이지 함수다(12-17 밤 실측으로 바로잡음 — `docs/perf/navigation-latency.md` 4.3). 대시보드의 Fluid 스위치는 Settings → **Functions**.
 
 ### 7.2 Supabase — 두 프로젝트 각각
 
@@ -602,7 +603,7 @@ https://ntrp.me 에서:
 
 ---
 
-### 7.5 비밀번호를 잊은 회원이 문의했을 때 (메일 재설정을 켜기 전까지)
+### 7.5 비밀번호를 잊은 회원이 문의했을 때 (재설정 메일을 받지 못하는 회원)
 
 메일로 재설정하는 기능은 12-11에 켰다(§7.6). 메일을 받을 수 없는 회원(가입 때 이메일을 잘못 적은 경우 등)은 운영자가 직접 초기화한다.
 
@@ -617,9 +618,9 @@ https://ntrp.me 에서:
 
 ### 7.6 계정 메일 켜기 — `ntrp.me`에서 메일 보내기 (Resend)
 
-> 2026-12-11 작성 — **같은 날 1~8단계 완료**(dev에서 세 메일 수신 확인, 배포 전). 남은 것: 배포(9단계 가입 이메일 확인은 하지 않기로 — 오너 12-11, 콜백 거절로 대신). 할 일 목록은 `ROADMAP.md` 「도메인 산 날 — 계정 메일 켜기」.
+> 2026-12-11 작성 — **같은 날 1~8단계 완료 · 배포까지 끝났다**(dev에서 세 메일 수신 확인 → 운영 수신 확인. 9단계 가입 이메일 확인은 하지 않기로 — 오너 12-11, 콜백 거절로 대신). 기록은 `ROADMAP.md` 「계정 메일」.
 
-**왜 필요한가** — 메일을 보낼 수단이 없으면 셋을 쓸 수 없다(12-11 전까지 꺼져 있었다): 비밀번호 찾기 · 아이디 찾기의 [메일로 전체 아이디 받기] · 내 정보의 [이메일 변경]. Supabase의 기본 메일은 팀원 주소로만 가고 시간당 몇 통뿐이라 실서비스에 쓸 수 없다. **Resend**(메일 발송 서비스, 무료 = 하루 100통·월 3,000통)를 Supabase에 붙인다. 코드는 준비돼 있고 마지막에 스위치 하나(`AUTH_MAIL_ENABLED`)만 켠다.
+**왜 필요한가** — 메일을 보낼 수단이 없으면 셋을 쓸 수 없다(12-11 전까지 꺼져 있었다): 비밀번호 찾기 · 아이디 찾기의 [메일로 전체 아이디 받기] · 내 정보의 [이메일 변경]. Supabase의 기본 메일은 팀원 주소로만 가고 시간당 몇 통뿐이라 실서비스에 쓸 수 없다. **Resend**(메일 발송 서비스, 무료 = 하루 100통·월 3,000통)를 Supabase에 붙인다. 꺼 두던 스위치(`AUTH_MAIL_ENABLED`)는 운영 수신을 확인한 뒤 걷었다 — 지금은 메일이 늘 나간다.
 
 **걸리는 시간**: 1~5단계 30분 + DNS 반영 대기(보통 몇 분, 길면 몇 시간). 순서를 지킨다 — 도메인 인증(3단계)이 끝나기 전에 Supabase에 넣으면 메일이 거절된다.
 

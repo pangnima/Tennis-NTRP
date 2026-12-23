@@ -16,7 +16,7 @@ const SCREEN_IMPORTS = [
   { name: 'next/link', importNames: ['default'], message: '링크는 @/components/common/app-link의 Link를 씁니다 — 누르는 즉시 진행 막대·탭 강조, 같은 링크 연타 무시(docs/design-system.md §8 「이동 중」).' },
 ];
 // service_role 클라이언트 — 쓰는 곳은 셋뿐이다(CLAUDE.md 「Supabase」): 레이팅 캐시 · 로그인 전 조회 · 웹 푸시 발송
-const ADMIN_IMPORT = { name: '@/lib/supabase/admin', message: 'service_role은 recompute.ts · server-lookup.ts · push-send.ts에서만 씁니다(CLAUDE.md 「Supabase」). 회원 세션으로 RPC를 부르세요.' };
+const ADMIN_IMPORT = { name: '@/lib/supabase/admin', message: 'service_role은 recompute.ts · server-lookup.ts · push-send.ts · weekly-send.ts에서만 씁니다(CLAUDE.md 「Supabase」). 회원 세션으로 RPC를 부르세요.' };
 const ADMIN_FILES = ['src/lib/games/recompute.ts', 'src/lib/auth/server-lookup.ts', 'src/lib/notifications/push-send.ts', 'src/lib/reports/weekly-send.ts'];
 
 // Next 규약 파일 — 프레임워크가 default export를 요구한다
