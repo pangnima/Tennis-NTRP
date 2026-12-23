@@ -26,6 +26,7 @@ type GameInfoArgs = 'p_court_name' | 'p_court_no' | 'p_duration_minutes' | 'p_no
 
 type FunctionOverrides = {
     add_match_guest: Fix<'add_match_guest', 'p_gender' | 'p_hand'>
+    update_match_guest: Fix<'update_match_guest', 'p_gender' | 'p_hand'>
     join_match_as_guest: Fix<'join_match_as_guest', 'p_gender' | 'p_hand'>
     create_match: Fix<'create_match', MatchFormArgs>
     update_match: Fix<'update_match', MatchFormArgs>

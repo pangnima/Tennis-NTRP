@@ -16,21 +16,21 @@ import { cn } from '@/lib/utils'
  */
 export type MemberTable = 'base' | 'settle' | 'payee'
 /**
- * 마지막 열(행동)의 폭은 둘 — 보통은 버튼 하나(`one`), 호스트가 비회원 줄에서 [링크 복사]·[빼기] 둘을 볼 때는 넓다(`two`).
+ * 마지막 열(행동)의 폭은 둘 — 보통은 버튼 하나(`one`), 호스트가 비회원 줄에서 [링크 복사]·[수정]·[빼기]를 볼 때는 넓다(`two` — 12-23에 [수정]이 들어와 9.5 → 12rem).
  * 표의 모든 줄이 같은 값을 읽는다(`wideAction` — 섹션이 한 번 정해 줄마다 넘긴다).
  */
 const COLS: Record<MemberTable, { one: string; two: string }> = {
     base: {
         one: '@4xl:grid-cols-[minmax(0,1fr)_4.5rem_8.5rem_5rem_5.5rem]',
-        two: '@4xl:grid-cols-[minmax(0,1fr)_4.5rem_8.5rem_5rem_9.5rem]',
+        two: '@4xl:grid-cols-[minmax(0,1fr)_4.5rem_8.5rem_5rem_12rem]',
     },
     settle: {
         one: '@4xl:grid-cols-[minmax(0,1fr)_4.5rem_8.5rem_5rem_5.5rem_5.5rem]',
-        two: '@4xl:grid-cols-[minmax(0,1fr)_4.5rem_8.5rem_5rem_5.5rem_9.5rem]',
+        two: '@4xl:grid-cols-[minmax(0,1fr)_4.5rem_8.5rem_5rem_5.5rem_12rem]',
     },
     payee: {
         one: '@4xl:grid-cols-[minmax(0,1fr)_4.5rem_8.5rem_5rem_10.5rem_5.5rem]',
-        two: '@4xl:grid-cols-[minmax(0,1fr)_4.5rem_8.5rem_5rem_10.5rem_9.5rem]',
+        two: '@4xl:grid-cols-[minmax(0,1fr)_4.5rem_8.5rem_5rem_10.5rem_12rem]',
     },
 }
 const colsOf = (table: MemberTable, wideAction?: boolean) => COLS[table][wideAction ? 'two' : 'one']

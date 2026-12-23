@@ -25,6 +25,7 @@ export const GAME_ERROR_MESSAGES: ReadonlyArray<ErrorMapEntry> = [
     ['invalid_invite_token', '유효하지 않은 초대 링크입니다.'],
     ['host_cannot_leave', '호스트는 나갈 수 없습니다.'],
     ['not_host', '호스트만 할 수 있습니다.'],
+    ['guest_not_found', '명단에 없는 비회원입니다. 화면을 새로 고쳐 주세요.'],
     ['match_empty', '스코어가 들어간 게임이 있어야 확정할 수 있습니다.'],
     ['match_has_games', '스코어가 들어간 게임이 있는 매칭은 삭제할 수 없습니다. 게임을 먼저 지워 주세요.'],
     ['game_conflict', '다른 참가자가 먼저 고친 게임이 있습니다. 새로고침한 뒤 다시 입력해 주세요.'],

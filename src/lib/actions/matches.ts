@@ -178,6 +178,24 @@ export async function addMatchGuestAction(matchId: string, guest: GuestInput): P
     )
 }
 
+/**
+ * 명단의 비회원 정보 고치기(0138, 오너 결정 12-23) — **호스트만 · 확정 전에만**, NTRP · 성별 · 주력손(이름은 게임의 선수 키라 바꾸지 않는다).
+ * 그 매칭 게임의 스냅샷까지 DB가 함께 고친다 — 스코어 게임의 값이 바뀌었으면 상대한 회원의 레이팅 캐시를 다시 계산한다.
+ */
+export async function updateMatchGuestAction(guestId: string, guest: Omit<GuestInput, 'name'>): Promise<ActionResult> {
+    if (!Number.isFinite(guest.ntrp) || guest.ntrp < 1 || guest.ntrp > 7) return { error: 'NTRP는 1.0~7.0 사이로 적어 주세요.' }
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: LOGIN_REQUIRED }
+    const { data, error } = await supabase.rpc('update_match_guest', {
+        p_guest_id: guestId, p_ntrp: guest.ntrp, p_gender: guest.gender ?? null, p_hand: guest.hand ?? null,
+    })
+    if (error) return { error: gameErrorMessage(error.message, '고치지 못했습니다.') }
+    recomputeAfterResponse((data as { memberIds?: string[] } | null)?.memberIds)
+    redraw()
+    return { error: null }
+}
+
 /** 명단에서 비회원 빼기 — 호스트와 넣은 사람. 스코어가 들어간 게임은 남고, 그 이름이 든 예정 게임은 DB가 지운다(0134) */
 export async function removeMatchGuestAction(guestId: string): Promise<ActionResult> {
     return callRpc((s) => s.rpc('remove_match_guest', { p_guest_id: guestId }), '빼지 못했습니다.')

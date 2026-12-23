@@ -1823,6 +1823,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      update_match_guest: {
+        Args: {
+          p_gender?: string
+          p_guest_id: string
+          p_hand?: string
+          p_ntrp: number
+        }
+        Returns: Json
+      }
       update_post: {
         Args: {
           p_body: string
