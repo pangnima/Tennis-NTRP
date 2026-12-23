@@ -8,7 +8,13 @@ import { GuideToc } from '@/components/guide/guide-toc'
 import { GUIDE_OVERVIEW, guideFaq, guideFlows } from '@/lib/guide/content'
 
 /** 공개 페이지 — 정본 주소를 스스로 갖는다(12-16 — root layout은 canonical을 두지 않는다, 랜딩과 같은 규칙) */
-export const metadata = { title: '사용 가이드', alternates: { canonical: '/guide' } }
+// 검색 결과의 설명 줄 — 전에는 사이트 공통 설명이 그대로 실려 가이드와 랜딩이 같은 글자로 보였다(12-24).
+// `openGraph`는 여기서 다시 적지 않는다: 화면이 적으면 root의 것을 통째로 갈아 **미리보기 그림(og:image)이 빠진다**(실측)
+export const metadata = {
+    title: '사용 가이드',
+    description: '매칭 만들기 · 초대 링크로 참가하기 · 게임 기록 · 통계와 랭킹까지, ntrp.me를 쓰는 순서를 화면과 함께 안내합니다.',
+    alternates: { canonical: '/guide' },
+}
 
 /** 휴대폰 알림(웹 푸시)을 켤 수 있는 배포인가 — 공개 키는 빌드 때 박힌다. 없으면(출시 전 운영) 그 절과 질문을 가린다 */
 const PUSH = Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY)
