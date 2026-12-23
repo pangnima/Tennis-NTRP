@@ -1,3 +1,4 @@
+import { isValidDate } from '@/lib/analytics/date-utils'
 import { STRING_DEFAULTS, STRING_TYPES, TARGET_DAYS_RANGE, TARGET_GAMES_RANGE, type StringType } from '@/lib/rackets/string-health'
 
 /**
@@ -35,7 +36,10 @@ export const TENSION_PART_MAX = 5
 
 /** 두 칸 → 저장 글자. 둘 다 있으면 구분자로 잇고, 한쪽만 있으면 그것만, 둘 다 비면 null. 칸 안의 구분자는 지운다(다시 열 때 잘못 갈리지 않게) */
 export function joinPair(main: string, cross: string, sep: string): string | null {
-    const clean = (v: string) => v.split(sep.trim()).map((part) => part.trim()).filter(Boolean).join(' ')
+    // 한 칸뿐이면 적은 그대로다 — 「NXT 16/17」의 빗금까지 지우면 종류를 한 번 바꿨다 돌아올 때 글자가 달라진다(12-24)
+    if (!cross.trim()) return main.trim() || null
+    // 두 칸을 이을 때만 칸 안의 **구분자 전체**(「 / 」 · 텐션은 「/」)를 지운다
+    const clean = (v: string) => v.split(sep).map((part) => part.trim()).filter(Boolean).join(' ')
     const parts = [clean(main), clean(cross)].filter(Boolean)
     return parts.length > 0 ? parts.join(sep) : null
 }
@@ -103,7 +107,7 @@ const isWholeNumber = (v: string) => /^\d{1,3}$/.test(v.trim())
 
 /** 교체한 날 — 틀리면 이유, 맞으면 null. 앞날은 안 된다 */
 export function validateStrungDate(date: string, today: string): string | null {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) return '줄을 간 날짜를 골라 주세요.'
+    if (!isValidDate(date)) return '줄을 간 날짜를 골라 주세요.'
     if (date > today) return '줄을 간 날짜는 오늘까지만 고를 수 있습니다.'
     return null
 }

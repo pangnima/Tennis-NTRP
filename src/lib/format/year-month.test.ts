@@ -62,3 +62,12 @@ describe('formatYearMonthLabel', () => {
         expect(formatYearMonthLabel(toStartDateString(parsed!))).toBe('2022년 2월')
     })
 })
+
+describe('이번 달의 경계는 한국 시각(12-24)', () => {
+    it('KST 1월 1일 08시(UTC로는 아직 12월 31일)에 「2027/01」을 받는다', () => {
+        expect(parseYearMonth('2027/01', new Date('2026-12-31T23:00:00Z'))).toEqual({ year: 2027, month: 1 })
+        expect(parseYearMonth('2026/12', new Date('2026-11-30T20:00:00Z'))).toEqual({ year: 2026, month: 12 })
+        // 다음 달은 여전히 거절한다
+        expect(parseYearMonth('2027/02', new Date('2026-12-31T23:00:00Z'))).toBeNull()
+    })
+})

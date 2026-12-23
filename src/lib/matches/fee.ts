@@ -22,7 +22,8 @@ export function formatWon(amount: number): string {
 /** 1인당 금액 — 총액 ÷ 정원을 **100원 단위로 올림**(그래서 「약」). 정원이 없으면 null */
 export function perPersonFee(fee: number, capacity: number): number | null {
     if (!Number.isFinite(fee) || !Number.isFinite(capacity) || capacity < 1) return null
-    return Math.ceil(fee / capacity / 100) * 100
+    // 올림한 값이 총액을 넘지 않게 — 50원을 넷이 나누면 「1인당 약 100원」이 됐다
+    return Math.min(Math.ceil(fee / capacity / 100) * 100, Math.max(fee, 0))
 }
 
 /** 폼의 글자 → 숫자(쉼표·공백·「원」 무시). 비었으면 undefined, 숫자가 아니면 NaN */

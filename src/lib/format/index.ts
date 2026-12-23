@@ -16,7 +16,9 @@ export function formatRelativeTime(isoString: string): string {
 
 /** "6월 5일" 형식 (월/일) — 목록의 날짜 칸에는 쓰지 않는다(요일이 없다 — `formatDayWithWeekday`). 기간·요약 문장용 */
 export function formatShortDate(dateStr: string): string {
-    return new Intl.DateTimeFormat('ko-KR', { month: 'short', day: 'numeric' }).format(new Date(dateStr))
+    // 날짜만 있는 글자(`YYYY-MM-DD`)는 UTC 자정으로 읽힌다 — 같은 UTC로 적어야 시간대가 늦은 기기에서 하루 앞으로 밀리지 않는다
+    const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(dateStr)
+    return new Intl.DateTimeFormat('ko-KR', { month: 'short', day: 'numeric', ...(dateOnly ? { timeZone: 'UTC' } : {}) }).format(new Date(dateStr))
 }
 
 /** 오늘 날짜 'YYYY-MM-DD' (Asia/Seoul). sv-SE 로케일이 ISO 형식을 그대로 낸다. */

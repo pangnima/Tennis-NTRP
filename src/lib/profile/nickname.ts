@@ -29,9 +29,11 @@ export function normalizeNickname(value: string | null | undefined): string {
  */
 export function validateNickname(value: string | null | undefined): string | null {
     const nickname = normalizeNickname(value)
-    if (nickname.length === 0) return '닉네임을 입력해 주세요.'
-    if (nickname.length < NICKNAME_MIN_LEN) return `닉네임은 ${NICKNAME_MIN_LEN}자 이상이어야 합니다.`
-    if (nickname.length > NICKNAME_MAX_LEN) return `닉네임은 ${NICKNAME_MAX_LEN}자 이하여야 합니다.`
+    // 글자 수는 DB(`char_length`)처럼 코드 포인트로 센다 — `length`로 세면 그림 글자 하나가 두 자로 세어져 앱은 통과하고 DB가 막았다(12-24)
+    const chars = [...nickname].length
+    if (chars === 0) return '닉네임을 입력해 주세요.'
+    if (chars < NICKNAME_MIN_LEN) return `닉네임은 ${NICKNAME_MIN_LEN}자 이상이어야 합니다.`
+    if (chars > NICKNAME_MAX_LEN) return `닉네임은 ${NICKNAME_MAX_LEN}자 이하여야 합니다.`
     // 제어문자는 화면을 깨뜨리고 검색·비교를 어긋나게 한다. 그 밖의 문자는 막지 않는다 —
     // 실명·영문·이모지 중 무엇을 쓸지는 규칙이 정할 일이 아니다.
     if (hasControlChar(nickname)) return '닉네임에 사용할 수 없는 문자가 있습니다.'

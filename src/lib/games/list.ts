@@ -5,6 +5,7 @@
  *   · 매칭 게임 = 같은 매칭 · 직접 기록 = 같은 날짜·시각·코트(번호)·종목
  * 묶음 머리가 공통 정보(일시·경기장·종목·구분)를 한 번만 말하고, 그 아래 게임 줄은 대진·결과·스코어만 가진다.
  */
+import { compareStamp } from '@/lib/analytics/shared'
 import { formatDayWithWeekday } from '@/lib/format'
 import { findSeat, setsForSeat } from '@/lib/games/perspective'
 import { courtKey } from '@/lib/matches/court'
@@ -131,7 +132,7 @@ export function groupGamesIntoSessions(
         })
     }
     return [...byKey.values()].map((s) => {
-        const ordered = [...s.games].sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+        const ordered = [...s.games].sort((a, b) => compareStamp(a.createdAt, b.createdAt))
         const players = new Set(ordered.flatMap((g) => g.players.map(playerKey))).size
         const roster = s.matchId ? headcounts.get(s.matchId) ?? 0 : 0
         const matchNotes = s.matchId ? matches.get(s.matchId)?.notes : undefined

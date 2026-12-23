@@ -35,12 +35,18 @@ export function addOutcome(wl: WinLoss, o: Outcome) {
 
 type TimeOrder = Pick<PersonalMatch, 'playedAt' | 'playedTime' | 'createdAt' | 'id'>
 
+/**
+ * 시각 글자(ISO)의 앞뒤 — **코드 단위로** 견준다. `localeCompare`는 사전 규칙이라 「…03+00:00」(정각 초)을 「…03.5+00:00」보다 뒤에 둔다:
+ * 같은 초에 저장한 게임의 순서가 뒤집혔다(드물지만 레이팅 재생 순서가 바뀐다, 12-24).
+ */
+export const compareStamp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
+
 /** 과거 → 최신(레이팅 재생처럼 시간을 따라가는 자리) */
 export function byPlayedOrder(a: TimeOrder, b: TimeOrder): number {
     return (
         a.playedAt.localeCompare(b.playedAt) ||
         (a.playedTime ?? '').localeCompare(b.playedTime ?? '') ||
-        (a.createdAt ?? '').localeCompare(b.createdAt ?? '') ||
+        compareStamp(a.createdAt ?? '', b.createdAt ?? '') ||
         a.id.localeCompare(b.id)
     )
 }

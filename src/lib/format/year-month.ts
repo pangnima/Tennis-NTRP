@@ -29,8 +29,8 @@ export function parseYearMonth(input: string, now: Date = new Date()): YearMonth
     if (month < 1 || month > 12) return null
     if (year < YEAR_MONTH_MIN_YEAR) return null
 
-    const nowYear = now.getFullYear()
-    const nowMonth = now.getMonth() + 1
+    // 「이번 달」은 한국 시각으로 센다 — 서버(UTC)의 달로 세면 매달 1일 00~09시(KST)에 이번 달을 적은 사람이 형식 오류로 거절됐다(12-24)
+    const [nowYear, nowMonth] = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(now).split('-').map(Number)
     if (year > nowYear || (year === nowYear && month > nowMonth)) return null
 
     return { year, month }

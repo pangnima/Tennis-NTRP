@@ -173,7 +173,8 @@ export function validateRow(r: BoardRow, pool: PoolPlayer[]): string | null {
     if (isPlanned(r)) return null
     const s = r.score
     if (s.t1 === '' || s.t2 === '') return '스코어를 양쪽 다 넣거나 둘 다 비워 주세요.'
-    if (s.t1 === '0' && s.t2 === '0') return '0:0은 기록할 수 없습니다.'
+    // 「00」도 0이다 — 글자로 비교하면 「00:0」이 통과해 서버가 뜻 모를 오류로 거절했다(12-24)
+    if (Number(s.t1) === 0 && Number(s.t2) === 0) return '0:0은 기록할 수 없습니다.'
     return null
 }
 

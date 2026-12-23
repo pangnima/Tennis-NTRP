@@ -7,8 +7,11 @@ const MS_PER_DAY = 86_400_000
 
 /** 유효한 'YYYY-MM-DD'인지 ('0000-00-00' 플레이스홀더 제외). */
 export function isValidDate(dateStr: string): boolean {
-    if (!DATE_RE.test(dateStr)) return false
-    return dateStr !== '0000-00-00'
+    if (!DATE_RE.test(dateStr) || dateStr === '0000-00-00') return false
+    // 달력에 있는 날인가 — 「2026-02-31」은 3월 3일로 밀려 읽힌다. 다시 적어 같은 글자가 나와야 한다(12-24)
+    const [y, m, d] = dateStr.split('-').map(Number)
+    const date = new Date(Date.UTC(y, m - 1, d))
+    return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d
 }
 
 /** 'YYYY-MM-DD' → UTC 자정 Date. */
