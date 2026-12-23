@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 
 import { DataList } from '@/components/common/data-list'
 import { FormActions } from '@/components/common/form-actions'
@@ -9,10 +9,11 @@ import { boardHead, BoardRow } from '@/components/matches/board/board-row'
 import { BoardRowActions } from '@/components/matches/board/board-row-actions'
 import { BoardEmptyState, BoardTools } from '@/components/matches/board/board-tools'
 import { MatchConfirmBar } from '@/components/matches/board/match-confirm-bar'
+import { useCourtFocus } from '@/components/matches/board/use-court-focus'
 import { useMatchBoard } from '@/components/matches/board/use-match-board'
 import { addMatchGuestAction } from '@/lib/actions/matches'
 import type { PoolPlayer } from '@/lib/games/board'
-import { countMine, isPlanned, isRowDirty, nextRowKey } from '@/lib/games/board'
+import { countMine, isPlanned } from '@/lib/games/board'
 import { TYPO } from '@/lib/design/tokens'
 import type { ConfirmGuide } from '@/lib/matches/when'
 import { cn } from '@/lib/utils'
@@ -29,7 +30,10 @@ type Props = {
     readOnly?: boolean
     /** 보는 사람의 선수 키(회원 = userId, 초대 화면의 비회원 = `guest:이름`) — 내 게임 줄을 강조하고 「내 게임 N」을 센다 */
     meKey?: string
-    /** 열자마자 **다음에 적을 게임**(`nextRowKey`)으로 스크롤한다 — 「게임 기록하기」의 매칭 기록 화면. 매칭 상세는 넘기지 않는다 */
+    /**
+     * **코트 모드** — 「게임 기록하기」의 매칭 기록 화면. 열자마자 다음에 적을 게임(`nextRowKey`)으로 스크롤해 팀1 스코어 칸에 포커스하고,
+     * 스코어 칸이 팀1 → 팀2 → (Enter) 저장 → 다음 빈 줄로 이어진다(`useCourtFocus`). 매칭 상세는 넘기지 않는다
+     */
     focusNext?: boolean
     /**
      * 보드 아래 「기록 마무리」 줄(`MatchConfirmBar`, 12-17) — 참가 회원 · 확정 전 · 스코어가 있을 때(또는 자동 확정 시각이 지났을 때)만 온다.
@@ -49,12 +53,8 @@ type Props = {
  */
 export function MatchGameBoard({ matchId, matchType, durationMinutes, games, roster, readOnly = false, meKey, focusNext = false, confirm }: Props) {
     const board = useMatchBoard({ matchId, matchType, games, roster })
-    // 스크롤할 줄은 처음 한 번만 정한다 — 저장할 때마다 화면이 다음 줄로 움직이면 방금 적은 것을 확인할 수 없다
-    const sectionRef = useRef<HTMLElement>(null)
-    const [focusKey] = useState(() => (focusNext ? nextRowKey(board.rows, meKey) : null))
-    useEffect(() => {
-        if (focusKey) sectionRef.current?.querySelector(`[data-row-key="${CSS.escape(focusKey)}"]`)?.scrollIntoView({ block: 'center' })
-    }, [focusKey])
+    // 코트 모드(`focusNext`)의 스크롤 · 포커스 · Enter 흐름 — 매칭 상세에서는 Enter = 그 줄 저장뿐이다
+    const { sectionRef, saveOnEnter } = useCourtFocus(board, meKey, focusNext)
     // 자동 대진표 패널은 처음엔 닫혀 있다 — 열고 닫는 것은 [자동 대진표]와 패널의 [닫기]
     const [panel, setPanel] = useState(false)
     // 새 대진의 후보는 **명단에 있는 사람만** — 내보낸 회원·뺀 비회원은 이미 든 게임에만 남는다
@@ -99,7 +99,7 @@ export function MatchGameBoard({ matchId, matchType, durationMinutes, games, ros
                         <BoardRow
                             key={row.key} row={row} index={i} board={board} readOnly={readOnly} meKey={meKey}
                             // 스코어 칸의 Enter = 그 줄 [저장] — 버튼이 켜져 있을 때와 같은 조건(RS-10)
-                            onScoreEnter={readOnly ? undefined : () => { if (!board.busy && (!row.id || isRowDirty(board.loaded, row))) board.saveRow(row) }}
+                            onScoreEnter={readOnly ? undefined : () => saveOnEnter(row)} court={focusNext && !readOnly}
                             actions={readOnly ? null : <BoardRowActions row={row} label={`${i + 1}게임`} board={board} />}
                         />
                     ))}

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Game } from '@/types'
 
 import {
-    FIRST_ROW_KEY, applyLineup, applySaved, diffBoard, emptyRow, fromGames, guestKey, isPlanned, isRowDirty, rowMode, rowUpsert, rowWinner, setScore, setSlot, setWinner, swapTeam,
+    FIRST_ROW_KEY, applyLineup, applySaved, diffBoard, emptyRow, fromGames, guestKey, isPlanned, isRowDirty, rowMode, rowUpsert, rowWinner, scoreEntryDone, setScore, setSlot, setWinner, swapTeam,
     syncBoard, validateBoard, validateRow, type PoolPlayer,
 } from './board'
 import type { LineupPlayer } from './lineup'
@@ -235,5 +235,29 @@ describe('이긴 쪽 — 보기 모드의 강조', () => {
         expect(rowWinner(row('2', '6'))).toBe(2)
         expect(rowWinner(row('5', '5'))).toBeNull()
         expect(rowWinner(row('', ''))).toBeNull()
+    })
+})
+
+describe('scoreEntryDone — 코트 모드에서 팀1 칸이 팀2 칸으로 넘어가는 때', () => {
+    it('2~9 한 글자는 다 적은 것이다', () => {
+        for (const v of ['2', '3', '6', '7', '9']) expect(scoreEntryDone(v), v).toBe(true)
+    })
+
+    it('0 · 1 한 글자는 기다린다 — 10 이상(타이브레이크)의 첫 글자일 수 있다', () => {
+        expect(scoreEntryDone('1')).toBe(false)
+        expect(scoreEntryDone('0')).toBe(false)
+    })
+
+    it('두 글자는 다 적은 것이다(칸은 두 자리까지)', () => {
+        expect(scoreEntryDone('10')).toBe(true)
+        expect(scoreEntryDone('12')).toBe(true)
+        expect(scoreEntryDone('108')).toBe(true)
+    })
+
+    it('빈 칸 · 숫자가 아닌 글자는 넘기지 않는다 — 칸이 받는 값(`setScore`)과 같은 식으로 거른다', () => {
+        expect(scoreEntryDone('')).toBe(false)
+        expect(scoreEntryDone('a')).toBe(false)
+        expect(scoreEntryDone('a6')).toBe(true)
+        expect(scoreEntryDone(' 1 ')).toBe(false)
     })
 })

@@ -63,18 +63,26 @@ export function useMatchBoard(input: Input) {
             return message ? { ...rest, [key]: message } : rest
         })
 
-    function saveRow(row: BoardRow) {
+    /**
+     * 줄 하나 저장. **보냈으면 true**(입력 검증에 걸리면 그 줄에 문구를 띄우고 false) — 코트 모드가 저장을 보낸 그 손짓 안에서
+     * 다음 줄로 포커스를 옮긴다(`useCourtFocus`). 서버가 거절하면 `onFail`(포커스를 그 줄로 되돌린다)
+     */
+    function saveRow(row: BoardRow, onFail?: () => void): boolean {
         const invalid = validateRow(row, pool)
         setRowError(row.key, invalid)
-        if (invalid) return
+        if (invalid) return false
         setBusy(row.key)
         startTransition(async () => {
             const result = await saveMatchBoardAction(matchId, { upserts: [rowUpsert(row, pool)], deletes: [] })
             setBusy(null)
-            if (result.error) return setRowError(row.key, result.error)
+            if (result.error) {
+                setRowError(row.key, result.error)
+                return onFail?.()
+            }
             setState((prev) => applySaved(prev, [row.key], result.rows))
             setEditing((prev) => without(prev, row.key))
         })
+        return true
     }
 
     function saveAll() {

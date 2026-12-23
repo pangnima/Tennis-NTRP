@@ -133,6 +133,17 @@ export function setScore(rows: BoardRow[], rowKey: string, side: 't1' | 't2', va
 
 export const isPlanned = (row: BoardRow) => row.score.t1 === '' && row.score.t2 === ''
 
+/**
+ * 점수 칸을 다 적었나 — 코트 모드(「게임 기록하기」의 매칭 기록 화면)가 팀1 칸에서 팀2 칸으로 **저절로 넘어가는** 기준.
+ * 아이폰의 숫자 키패드에는 Enter(다음) 키가 없어 손으로 옮겨야 했다(12-23 오너 결정).
+ *   · 2~9 한 글자 = 다 적었다 · 두 글자 = 다 적었다(칸은 두 자리까지)
+ *   · 0·1 한 글자 = 기다린다 — 타이브레이크(10 이상)의 첫 글자일 수 있다. 0 · 1로 끝난 점수는 손으로(또는 Enter로) 넘긴다
+ */
+export function scoreEntryDone(value: string): boolean {
+    const clean = value.replace(/\D/g, '').slice(0, 2)
+    return clean.length === 2 || /^[2-9]$/.test(clean)
+}
+
 /** 스코어의 이긴 팀 — 칸이 비었거나 같으면 null */
 export function setWinner(s: ScorePair): 1 | 2 | null {
     if (s.t1 === '' || s.t2 === '') return null
