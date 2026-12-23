@@ -31,7 +31,7 @@ export default async function NewPostPage({ searchParams }: Props) {
         <PageContainer>
             <PageHeader className={FORM_WIDTH} title="글쓰기" description="회원 누구나 읽습니다. 연락처 같은 개인정보는 적지 마세요" />
             <div className={FORM_WIDTH}>
-                <PostForm categories={categories} matchOptions={matchOptions} initial={initial} />
+                <PostForm categories={categories} matchOptions={matchOptions} initial={initial} viewerId={user.id} />
             </div>
         </PageContainer>
     )

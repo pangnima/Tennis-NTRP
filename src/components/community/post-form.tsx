@@ -12,10 +12,13 @@ import { FormSectionCard } from '@/components/common/form-section-card'
 import { TextField } from '@/components/common/text-field'
 import { PostAccessToggle, PostPasswordField } from '@/components/community/post-access-field'
 import { PostCategoryField } from '@/components/community/post-category-field'
+import { PostImagePicker } from '@/components/community/post-image-picker'
 import { PostMatchField, type PostMatchOption } from '@/components/community/post-match-field'
+import { usePostImages } from '@/components/community/use-post-images'
 import { createPostAction, updatePostAction } from '@/lib/actions/community'
 import { canLinkMatch, POST_CATEGORY_HINT, type PostCategory } from '@/lib/community/categories'
 import { POST_BODY_MAX, POST_TITLE_MAX, validatePost, type PostInput } from '@/lib/community/post'
+import type { PostImage } from '@/lib/community/post-images'
 
 /** 말머리 │ 제목 — 390px에서도 한 줄(말머리 칸은 두 글자로 줄어든다) */
 const TOP_ROW = 'grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 sm:grid-cols-[8.5rem_minmax(0,1fr)]'
@@ -29,19 +32,23 @@ type Props = {
     initial: PostInput
     /** 있으면 수정 화면 — wasSecret = 지금 비밀글(비밀번호는 바꿀 때만) */
     edit?: { postId: string; wasSecret: boolean }
+    /** 사진을 올릴 폴더의 주인(나) · 이미 붙어 있는 사진(수정) */
+    viewerId: string
+    images?: PostImage[]
 }
 
 /**
  * 글쓰기·글 고치기 — **카드 한 장**. 글 설정은 위(말머리 │ 제목 한 줄 → 공개 범위 │ 매칭 붙이기 한 줄), 그 아래 내용,
- * **비밀번호만 맨 아래**(비밀글일 때)에서 받는다. 공지는 공개 범위·매칭이 없다.
+ * 그 아래 사진(3장까지, 0142), **비밀번호만 맨 아래**(비밀글일 때)에서 받는다. 공지는 공개 범위·매칭이 없다.
  * 칸은 전부 controlled라 서버 오류 뒤에도 적은 글이 남는다. 저장하면 그 글로 간다.
  */
-export function PostForm({ categories, matchOptions, initial, edit }: Props) {
+export function PostForm({ categories, matchOptions, initial, edit, viewerId, images = [] }: Props) {
     const router = useRouter()
     const navigate = useNavigate()
     const [values, setValues] = useState<PostInput>(initial)
     const [error, setError] = useState<string | null>(null)
     const [isPending, startTransition] = useTransition()
+    const photos = usePostImages(viewerId, images)
     const set = (patch: Partial<PostInput>) => { setValues((prev) => ({ ...prev, ...patch })); setError(null) }
 
     const linkable = canLinkMatch(values.category)
@@ -55,8 +62,16 @@ export function PostForm({ categories, matchOptions, initial, edit }: Props) {
         const invalid = validatePost(input, edit?.wasSecret)
         if (invalid) return setError(invalid)
         startTransition(async () => {
-            const result = edit ? await updatePostAction(edit.postId, input, edit.wasSecret) : await createPostAction(input)
-            if (result.error) return setError(result.error)
+            // 사진은 지금 올린다(0142) — 저장이 거절되면 이번에 올린 파일을 지운다
+            const committed = await photos.commit()
+            if (committed.error !== undefined) return setError(committed.error)
+            const result = edit
+                ? await updatePostAction(edit.postId, input, edit.wasSecret, committed.paths)
+                : await createPostAction(input, committed.paths)
+            if (result.error) {
+                await photos.discard(committed.uploaded)
+                return setError(result.error)
+            }
             const id = edit?.postId ?? ('postId' in result ? result.postId : undefined)
             // 액션이 지금 화면을 다시 그린다(`refresh()`) — 클라이언트의 한 번 더는 겹친다(12-17 3단계)
             router.push(id ? `/community/${id}` : '/community')
@@ -89,6 +104,7 @@ export function PostForm({ categories, matchOptions, initial, edit }: Props) {
                         onChange={(e) => set({ body: e.target.value })} className={fieldClass({ multiline: true })}
                     />
                 </Field>
+                <PostImagePicker images={photos.images} error={photos.error} busy={photos.busy} onAdd={photos.add} onRemove={photos.remove} />
                 {showPassword && <PostPasswordField value={values.password} onChange={(password) => set({ password })} optional={edit?.wasSecret} />}
             </FormSectionCard>
 

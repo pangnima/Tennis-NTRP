@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 
 /**
  * 신고 한 건(관리자) — 종류 · 사유 · 신고한 사람 · 시각 / **신고한 순간의 글자**(스냅샷: 제목 + 본문, 쓴 사람) / 신고 내용 / 처리 버튼.
- * 운영자는 이 스냅샷으로 판단한다 — 쪽지는 원문을 열 길이 없다. 글·댓글은 [글 열기]로 지금 모습을 본다(숨긴 뒤에는 없는 글로 보인다).
+ * 운영자는 이 스냅샷으로 판단한다 — 쪽지는 원문을 열 길이 없다. 글·댓글은 [글 열기]로 지금 모습을 본다(스냅샷은 글자뿐이라 사진은 「사진 N장」으로만 남는다, 0142)(숨긴 뒤에는 없는 글로 보인다).
  */
 export function ReportRow({ report }: { report: Report }) {
     const s = report.snapshot
@@ -26,6 +26,7 @@ export function ReportRow({ report }: { report: Report }) {
                 <p className={TYPO.caption}>쓴 사람 {author}</p>
                 {s.title && <p className={cn(TYPO.body2Strong, 'break-keep wrap-anywhere')}>{s.title}</p>}
                 {s.body && <p className={cn(TYPO.body2, 'relative max-h-48 overflow-y-auto whitespace-pre-line break-keep wrap-anywhere')}>{s.body}</p>}
+                {s.imageCount != null && s.imageCount > 0 && <p className={TYPO.caption}>사진 {s.imageCount}장 — 사진은 글을 열어 봅니다</p>}
             </div>
             {report.note && <p className={cn(TYPO.body2, 'break-keep wrap-anywhere')}><span className="text-muted-foreground">신고 내용 </span>{report.note}</p>}
             <div className="flex flex-wrap items-center justify-between gap-2">

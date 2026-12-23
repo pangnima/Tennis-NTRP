@@ -3,6 +3,7 @@
  * 글은 둘로 나뉘어 저장된다: 목록에 보이는 부분(제목까지)과 본문. **비밀글**은 비밀번호를 맞히기 전까지 본문이 오지 않는다(`body === null`).
  */
 import { canLinkMatch, type PostCategory } from '@/lib/community/categories'
+import type { PostImage } from '@/lib/community/post-images'
 import { validateMatchPassword } from '@/lib/matches/password'
 
 export const POST_TITLE_MAX = 60
@@ -30,6 +31,8 @@ export type PostListItem = {
     /** 연결한 매칭 — 목록에는 「매칭」 칩만 선다 */
     matchId: string | null
     commentCount: number
+    /** 붙인 사진 수(0142) — 목록에는 사진 아이콘만 선다 */
+    imageCount: number
     /** 운영자가 숨긴 글 — 글쓴이에게만 온다 */
     hidden: boolean
     /** 탈퇴로 행이 정리된 경우는 없다(익명화되어 남는다) — null은 드문 방어값 */
@@ -40,9 +43,11 @@ export type PostListItem = {
 }
 
 /** 글 한 건 — `body === null`이면 잠긴 비밀글(제목까지만 보인다) */
-export type PostDetail = PostListItem & { body: string | null }
+/** `images` — 붙인 사진(서명 주소). 잠긴 비밀글은 본문처럼 오지 않는다 */
+export type PostDetail = PostListItem & { body: string | null; images: PostImage[] }
 
-export type PostComment = { id: string; body: string; hidden: boolean; author: PostAuthor | null; createdAt: string }
+/** `parentId` — null = 원댓글, 값 = 그 원댓글의 답글(한 단계뿐, 0141) */
+export type PostComment = { id: string; body: string; hidden: boolean; author: PostAuthor | null; createdAt: string; parentId: string | null }
 
 export type PostInput = {
     category: PostCategory

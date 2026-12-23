@@ -1,18 +1,20 @@
 import 'server-only'
 
 import { parseCategory, type PostCategory } from '@/lib/community/categories'
+import { POST_IMAGE_BUCKET, POST_IMAGE_URL_TTL, type PostImage } from '@/lib/community/post-images'
+import { buildCommentThreads, latestThreads } from '@/lib/community/threads'
 import { PINNED_NOTICES, titlePattern, type PostAuthor, type PostComment, type PostDetail, type PostListItem } from '@/lib/community/post'
 import { memberLabel } from '@/lib/profile/mask-name'
 import { createClient } from '@/lib/supabase/server'
 
 const AUTHOR = 'id, name, nickname, profile_image, deleted_at, message_policy'
-const POST_COLUMNS = `id, category, title, is_secret, match_id, comment_count, hidden_at, created_at, updated_at, author:users!posts_author_id_fkey(${AUTHOR})`
+const POST_COLUMNS = `id, category, title, is_secret, match_id, comment_count, image_count, hidden_at, created_at, updated_at, author:users!posts_author_id_fkey(${AUTHOR})`
 
 type AuthorRow = {
     id: string; name: string; nickname: string | null; profile_image: string | null; deleted_at: string | null; message_policy: string
 } | null
 type PostRow = {
-    id: string; category: string; title: string; is_secret: boolean; match_id: string | null; comment_count: number
+    id: string; category: string; title: string; is_secret: boolean; match_id: string | null; comment_count: number; image_count: number
     hidden_at: string | null; created_at: string; updated_at: string | null; author: AuthorRow
 }
 
@@ -42,6 +44,7 @@ function toPostItem(row: PostRow, viewerId: string): PostListItem {
         isSecret: row.is_secret,
         matchId: row.match_id,
         commentCount: row.comment_count,
+        imageCount: row.image_count,
         hidden: row.hidden_at != null,
         author: toPostAuthor(row.author, viewerId),
         mine: row.author?.id === viewerId,
@@ -90,24 +93,41 @@ export async function fetchPost(viewerId: string, postId: string): Promise<PostD
     const supabase = await createClient()
     const [postRes, bodyRes] = await Promise.all([
         supabase.from('posts').select(POST_COLUMNS).eq('id', postId).maybeSingle(),
-        supabase.from('post_bodies').select('body').eq('post_id', postId).maybeSingle(),
+        supabase.from('post_bodies').select('body, image_paths').eq('post_id', postId).maybeSingle(),
     ])
     if (!postRes.data) return null
-    return { ...toPostItem(postRes.data as PostRow, viewerId), body: bodyRes.data?.body ?? null }
+    // 사진은 비공개 버킷이라 서명 주소로 그린다(0142) — 본문을 읽을 수 있는 회원에게만 경로가 오고, 서명도 그 회원에게만 된다
+    const paths = bodyRes.data?.image_paths ?? []
+    const signed = paths.length > 0
+        ? (await supabase.storage.from(POST_IMAGE_BUCKET).createSignedUrls(paths, POST_IMAGE_URL_TTL)).data ?? []
+        : []
+    const images = signed.flatMap((s): PostImage[] => (s.signedUrl && s.path ? [{ path: s.path, url: s.signedUrl }] : []))
+    return { ...toPostItem(postRes.data as PostRow, viewerId), body: bodyRes.data?.body ?? null, images }
 }
 
-/** 댓글 — 최근 `limit`개를 오래된 순으로 + 전체 수. 글을 읽을 수 없으면 RLS가 0행을 준다 */
-export async function fetchPostComments(postId: string, limit: number, viewerId: string): Promise<{ comments: PostComment[]; total: number }> {
+const COMMENT_COLUMNS = `id, body, hidden_at, created_at, parent_id, author:users!post_comments_author_id_fkey(${AUTHOR})`
+
+/** 한 글에서 한 번에 읽는 댓글의 상한 — 묶음은 읽은 뒤에 자른다 */
+const COMMENTS_FETCH_MAX = 1000
+
+/**
+ * 댓글 — **최근 묶음 `limit`개**(원댓글 + 그 답글)를 오래된 순으로 + 전체 수 + 아직 안 보인 수(0141).
+ * 묶음 단위로 잘라 답글이 중간에 끊기지 않는다. 글을 읽을 수 없으면 RLS가 0행을 준다.
+ * 원댓글이 오지 않는 답글은 볼 수 없는 원댓글(숨김 · 차단)의 것이라 화면이 「볼 수 없는 댓글입니다」 아래에 그린다.
+ */
+export async function fetchPostComments(postId: string, limit: number, viewerId: string): Promise<{ comments: PostComment[]; total: number; remaining: number }> {
     const supabase = await createClient()
     const { data, count } = await supabase
         .from('post_comments')
-        .select(`id, body, hidden_at, created_at, author:users!post_comments_author_id_fkey(${AUTHOR})`, { count: 'exact' })
+        .select(COMMENT_COLUMNS, { count: 'exact' })
         .eq('post_id', postId)
-        .order('created_at', { ascending: false })
-        .limit(limit)
-    const comments = (data ?? []).map((row): PostComment => ({
-        id: row.id, body: row.body, hidden: row.hidden_at != null,
+        .order('created_at', { ascending: true })
+        .limit(COMMENTS_FETCH_MAX)
+    const all = (data ?? []).map((row): PostComment => ({
+        id: row.id, body: row.body, hidden: row.hidden_at != null, parentId: row.parent_id,
         author: toPostAuthor(row.author as AuthorRow, viewerId), createdAt: row.created_at,
     }))
-    return { comments: comments.reverse(), total: count ?? comments.length }
+    const comments = latestThreads(buildCommentThreads(all), limit).flatMap((t) => (t.root ? [t.root, ...t.replies] : t.replies))
+    const total = count ?? all.length
+    return { comments, total, remaining: Math.max(total - comments.length, 0) }
 }

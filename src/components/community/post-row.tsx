@@ -1,5 +1,5 @@
 import { Link } from '@/components/common/app-link'
-import { Lock } from 'lucide-react'
+import { ImageIcon, Lock } from 'lucide-react'
 
 import { CHIP_ATTENTION, CHIP_NEUTRAL, chipClass } from '@/components/common/chip-class'
 import { ROW_BOX, ROW_COMPACT, ROW_GRID, ROW_PAD } from '@/components/common/data-list'
@@ -28,7 +28,7 @@ export function PostCategoryChip({ category, role }: { category: PostListItem['c
 
 /**
  * 글 한 줄 — `DataList` 안에서 그린다. 제목 앞 자물쇠 = 비밀글(제목까지만 보이고 본문은 비밀번호로),
- * 제목 뒤에 댓글 수 · 「매칭」 칩(매칭을 붙인 글) · 「숨김」(운영자가 숨긴 내 글).
+ * 제목 뒤에 사진 아이콘(사진을 붙인 글, 0142) · 댓글 수 · 「매칭」 칩(매칭을 붙인 글) · 「숨김」(운영자가 숨긴 내 글).
  * 글쓴이는 「닉네임(김*수)」 — 서버가 가린 이름이다. 남의 이름은 누르면 메뉴(쪽지 보내기 · 차단하기)가 뜬다.
  * 줄 전체가 글로 가는 누름 영역이되 링크는 제목 하나다(링크 안에 버튼을 넣을 수 없다) — 제목 링크의 `::after`가 줄을 덮고,
  * 이름 버튼만 그 위에 선다(`z-10`). 내 이름·탈퇴한 회원은 글자만이라 눌러도 글로 간다.
@@ -46,6 +46,7 @@ export function PostRow({ post }: { post: PostListItem }) {
                     <Link href={`/community/${post.id}`} className={cn(TYPO.body2Strong, "flex min-w-0 items-center gap-1.5 after:absolute after:inset-0 after:content-['']")}>
                         {post.isSecret && <><Lock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="sr-only">비밀글</span></>}
                         <span className="min-w-0 break-keep wrap-anywhere @max-4xl:line-clamp-2">{post.title}</span>
+                        {post.imageCount > 0 && <><ImageIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="sr-only">사진 있음</span></>}
                     </Link>
                     {post.commentCount > 0 && (
                         <span className={cn(TYPO.body2Muted, 'shrink-0 tabular-nums')}><span className="sr-only">댓글 </span>[{post.commentCount}]</span>

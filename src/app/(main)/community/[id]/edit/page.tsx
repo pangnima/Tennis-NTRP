@@ -39,7 +39,7 @@ export default async function EditPostPage({ params }: Props) {
             <div className={FORM_WIDTH}>
                 <PostForm
                     categories={writableCategories(me?.role === 'admin')} matchOptions={options} initial={initial}
-                    edit={{ postId: post.id, wasSecret: post.isSecret }}
+                    edit={{ postId: post.id, wasSecret: post.isSecret }} viewerId={user.id} images={post.images}
                 />
             </div>
         </PageContainer>

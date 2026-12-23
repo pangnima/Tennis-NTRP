@@ -9,6 +9,7 @@ import { ReportButton } from '@/components/common/report-button'
 import { PostCommentsSection } from '@/components/community/comments/post-comments-section'
 import { PostActions } from '@/components/community/post-actions'
 import { PostHeadline } from '@/components/community/post-headline'
+import { PostImages } from '@/components/community/post-images'
 import { PostMatchCard } from '@/components/community/post-match-card'
 import { PostPasswordGate } from '@/components/community/post-password-gate'
 import { AskByMessage } from '@/components/messages/ask-by-message'
@@ -29,7 +30,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ c?: stri
 const ARTICLE_WIDTH = 'mx-auto w-full max-w-3xl space-y-6'
 
 /**
- * 글 한 건 — 머리(말머리 · 제목 · 글쓴이) → 내용 → 붙인 매칭 → 댓글.
+ * 글 한 건 — 머리(말머리 · 제목 · 글쓴이) → 내용 → 사진(0142) → 붙인 매칭 → 댓글.
  * 없는 글 · 숨긴 글 · 차단으로 안 보이는 글은 가르지 않고 「없는 글입니다」 하나다. 잠긴 비밀글은 머리까지만 보이고 비밀번호 칸이 선다.
  */
 export default async function PostPage({ params, searchParams }: Props) {
@@ -54,8 +55,8 @@ export default async function PostPage({ params, searchParams }: Props) {
     const author = post.author
     const canMessage = author != null && author.messageOpen && !post.mine
     const shown = Math.max(COMMENTS_PAGE, Math.min(Number(c) || COMMENTS_PAGE, 1000))
-    const [{ comments, total }, match] = await Promise.all([
-        locked ? Promise.resolve({ comments: [], total: 0 }) : fetchPostComments(post.id, shown, user.id),
+    const [{ comments, total, remaining }, match] = await Promise.all([
+        locked ? Promise.resolve({ comments: [], total: 0, remaining: 0 }) : fetchPostComments(post.id, shown, user.id),
         !locked && post.matchId ? fetchMatchListItem(user.id, post.matchId) : Promise.resolve(null),
     ])
 
@@ -77,6 +78,7 @@ export default async function PostPage({ params, searchParams }: Props) {
                 {locked
                     ? <PostPasswordGate postId={post.id} ask={canMessage && <AskByMessage userId={author.id} who="글쓴이" context={{ postId: post.id }} />} />
                     : <p className={cn(TYPO.body, 'whitespace-pre-line break-keep wrap-anywhere')}>{post.body}</p>}
+                {!locked && <PostImages images={post.images} />}
                 {match && (
                     <PostMatchCard
                         match={match}
@@ -87,7 +89,8 @@ export default async function PostPage({ params, searchParams }: Props) {
                     <PostCommentsSection
                         postId={post.id} postAuthorId={post.author?.id ?? null} comments={comments} total={total}
                         viewerId={user.id} isAdmin={isAdmin} closed={post.hidden}
-                        moreHref={total > comments.length ? `/community/${post.id}?c=${shown + COMMENTS_PAGE}#comments` : null}
+                        remaining={remaining}
+                        moreHref={remaining > 0 ? `/community/${post.id}?c=${shown + COMMENTS_PAGE}#comments` : null}
                     />
                 )}
             </article>

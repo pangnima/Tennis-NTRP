@@ -122,6 +122,9 @@ export type NotificationPayload = {
     /** post_commented — 댓글이 달린 내 글(0126). 제목은 스냅샷 */
     postId?: string
     postTitle?: string
+    /** post_commented — 내 댓글에 달린 답글이다(0141). `commentId` = 그 답글(링크가 그 자리로 간다) */
+    reply?: boolean
+    commentId?: string
 }
 
 export type Notification = {

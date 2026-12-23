@@ -24,7 +24,7 @@ export const REPORT_STATUS_LABEL: Record<ReportStatus, string> = { open: '새 �
 export type ReportAction = 'hide' | 'dismiss' | 'restore'
 
 /** 신고한 순간의 글자 — 종류마다 있는 키가 다르다(전부 선택) */
-export type ReportSnapshot = { title?: string; body?: string; category?: string; postId?: string; authorName?: string; authorNickname?: string }
+export type ReportSnapshot = { title?: string; body?: string; category?: string; postId?: string; imageCount?: number; authorName?: string; authorNickname?: string }
 
 export type Report = {
     id: string

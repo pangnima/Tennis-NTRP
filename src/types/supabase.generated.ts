@@ -812,15 +812,18 @@ export type Database = {
       post_bodies: {
         Row: {
           body: string
+          image_paths: string[]
           post_id: string
         }
         ComputedFields: never
         Insert: {
           body: string
+          image_paths?: string[]
           post_id: string
         }
         Update: {
           body?: string
+          image_paths?: string[]
           post_id?: string
         }
         Relationships: [
@@ -840,6 +843,7 @@ export type Database = {
           created_at: string
           hidden_at: string | null
           id: string
+          parent_id: string | null
           post_id: string
         }
         ComputedFields: never
@@ -849,6 +853,7 @@ export type Database = {
           created_at?: string
           hidden_at?: string | null
           id?: string
+          parent_id?: string | null
           post_id: string
         }
         Update: {
@@ -857,6 +862,7 @@ export type Database = {
           created_at?: string
           hidden_at?: string | null
           id?: string
+          parent_id?: string | null
           post_id?: string
         }
         Relationships: [
@@ -865,6 +871,13 @@ export type Database = {
             columns: ["author_id"]
             isOneToOne: false
             referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "post_comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "post_comments"
             referencedColumns: ["id"]
           },
           {
@@ -942,6 +955,7 @@ export type Database = {
           created_at: string
           hidden_at: string | null
           id: string
+          image_count: number
           is_secret: boolean
           match_id: string | null
           title: string
@@ -955,6 +969,7 @@ export type Database = {
           created_at?: string
           hidden_at?: string | null
           id?: string
+          image_count?: number
           is_secret?: boolean
           match_id?: string | null
           title: string
@@ -967,6 +982,7 @@ export type Database = {
           created_at?: string
           hidden_at?: string | null
           id?: string
+          image_count?: number
           is_secret?: boolean
           match_id?: string | null
           title?: string
@@ -1021,6 +1037,106 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      racket_usage_logs: {
+        Row: {
+          created_at: string
+          game_delta: number
+          id: string
+          kind: string
+          occurred_on: string
+          racket_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          game_delta?: number
+          id?: string
+          kind: string
+          occurred_on: string
+          racket_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          game_delta?: number
+          id?: string
+          kind?: string
+          occurred_on?: string
+          racket_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "racket_usage_logs_racket_id_fkey"
+            columns: ["racket_id"]
+            isOneToOne: false
+            referencedRelation: "rackets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "racket_usage_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rackets: {
+        Row: {
+          created_at: string
+          id: string
+          is_primary: boolean
+          last_strung_at: string
+          name: string
+          string_name: string | null
+          string_type: string
+          target_days: number
+          target_games: number
+          tension: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_primary?: boolean
+          last_strung_at: string
+          name: string
+          string_name?: string | null
+          string_type: string
+          target_days: number
+          target_games: number
+          tension?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_primary?: boolean
+          last_strung_at?: string
+          name?: string
+          string_name?: string | null
+          string_type?: string
+          target_days?: number
+          target_games?: number
+          tension?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rackets_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "users"
@@ -1288,6 +1404,11 @@ export type Database = {
         Args: { p_body: string; p_post_id: string }
         Returns: string
       }
+      add_post_reply: {
+        Args: { p_body: string; p_parent_id: string }
+        Returns: string
+      }
+      add_racket_lesson: { Args: { p_racket_id: string }; Returns: string }
       admin_court_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_hide_content: {
         Args: { p_kind: string; p_target_id: string }
@@ -1390,6 +1511,8 @@ export type Database = {
         Args: { p_endpoint: string }
         Returns: undefined
       }
+      delete_racket: { Args: { p_racket_id: string }; Returns: undefined }
+      delete_racket_log: { Args: { p_log_id: string }; Returns: undefined }
       drop_departed_lineups: {
         Args: { p_guest_name: string; p_match_id: string; p_user_id: string }
         Returns: undefined
@@ -1596,6 +1719,29 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      lock_my_racket: {
+        Args: { p_racket_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          is_primary: boolean
+          last_strung_at: string
+          name: string
+          string_name: string | null
+          string_type: string
+          target_days: number
+          target_games: number
+          tension: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "rackets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       log_game_edit: {
         Args: {
           p_action: string
@@ -1611,6 +1757,10 @@ export type Database = {
       }
       mark_conversation_read: { Args: { p_peer: string }; Returns: undefined }
       mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
+      mark_racket_restrung: {
+        Args: { p_date: string; p_racket_id: string }
+        Returns: undefined
+      }
       match_auto_confirm_at: {
         Args: {
           m: Omit<
@@ -1715,6 +1865,19 @@ export type Database = {
         Args: { p_auth: string; p_endpoint: string; p_p256dh: string }
         Returns: undefined
       }
+      save_racket: {
+        Args: {
+          p_last_strung_at: string
+          p_name: string
+          p_racket_id: string
+          p_string_name: string
+          p_string_type: string
+          p_target_days: number
+          p_target_games: number
+          p_tension: string
+        }
+        Returns: string
+      }
       search_court_names: {
         Args: { p_limit?: number; p_query?: string }
         Returns: {
@@ -1771,6 +1934,11 @@ export type Database = {
         Args: { p_account_number: string; p_bank: string; p_holder: string }
         Returns: undefined
       }
+      set_post_images: {
+        Args: { p_paths: string[]; p_post_id: string }
+        Returns: string[]
+      }
+      set_primary_racket: { Args: { p_racket_id: string }; Returns: undefined }
       set_user_block: {
         Args: { p_blocked: boolean; p_user_id: string }
         Returns: undefined

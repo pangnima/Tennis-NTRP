@@ -90,7 +90,10 @@ export const NOTIFICATION_LABEL: Record<NotificationType, (p: NotificationPayloa
     game_updated: (p) => ({ title: '경기가 수정됐습니다', body: `${who(p)}이 경기 기록을 고쳤습니다. 확인해 주세요.` }),
     game_deleted: (p) => ({ title: '경기가 삭제됐습니다', body: `${who(p)}이 경기 기록을 삭제했습니다.` }),
     // 글마다 · 대화마다 안 읽은 알림 1건(0126·0127). 이름은 닉네임이다 — 게시판·쪽지는 함께 친 적 없는 사람도 닿는 자리
-    post_commented: (p) => ({ title: '내 글에 새 댓글', body: `${who(p, '회원')}이 댓글을 남겼습니다.` }),
+    // 답글도 같은 타입이다(0141) — 원댓글 쓴 사람에게는 `reply: true`가 실려 「내 댓글에 새 답글」로 읽힌다
+    post_commented: (p) => p.reply
+        ? { title: '내 댓글에 새 답글', body: `${who(p, '회원')}이 답글을 남겼습니다.` }
+        : { title: '내 글에 새 댓글', body: `${who(p, '회원')}이 댓글을 남겼습니다.` },
     message_received: (p) => ({ title: '새 쪽지', body: `${who(p, '회원')}이 쪽지를 보냈습니다.` }),
     // 주간 리포트(0139) — 월요일 아침, 지난주에 친 회원에게만. 이름은 싣지 않는다(파트너는 화면에서만 — 알림에 이름을 저장하지 않는다)
     weekly_report: (p) => {
@@ -131,7 +134,11 @@ export function notificationTitleLine(p: NotificationPayload): string | null {
  * 글·쪽지 알림은 매칭이 없다 — 글은 `payload.postId`, 쪽지는 보낸 사람(`actorUserId`)과의 대화로 간다.
  */
 export function notificationHref(n: Pick<Notification, 'matchId'> & Partial<Pick<Notification, 'type' | 'payload' | 'actorUserId'>>): string {
-    if (n.type === 'post_commented') return n.payload?.postId ? `/community/${n.payload.postId}#comments` : '/community'
+    if (n.type === 'post_commented') {
+        if (!n.payload?.postId) return '/community'
+        // 답글 알림은 그 답글 자리로(0141)
+        return `/community/${n.payload.postId}#${n.payload.reply && n.payload.commentId ? `comment-${n.payload.commentId}` : 'comments'}`
+    }
     if (n.type === 'message_received') return n.actorUserId ? `/messages/${n.actorUserId}` : '/messages'
     // 주간 리포트는 그 알림이 말한 주로(옛 알림을 눌러도 그 주가 열린다)
     if (n.type === 'weekly_report') return weeklyHref(n.payload?.weekStart)

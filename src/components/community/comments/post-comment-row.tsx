@@ -11,7 +11,7 @@ import { messageHref } from '@/lib/messages/message'
 import { cn } from '@/lib/utils'
 
 /**
- * 댓글 한 줄 — 아바타 · 「닉네임(김*수)」 · 「글쓴이」 칩 · 시각 + 본문. `actions` = 줄 오른쪽의 [신고]·[삭제].
+ * 댓글 한 줄(원댓글 · 답글 공용 — 묶음은 `PostCommentThread`가 짠다) — 아바타 · 「닉네임(김*수)」 · 「글쓴이」 칩 · 시각 + 본문. `actions` = 줄 오른쪽의 [신고]·[삭제].
  * 남의 이름은 누르면 메뉴(쪽지 보내기 · 차단하기)가 뜬다 — 차단하면 이 댓글만 사라지고 글에는 그대로 남는다.
  * 본문은 사용자가 적은 글이라 `break-keep` + `wrap-anywhere`.
  */
@@ -21,13 +21,15 @@ type Props = {
     postId: string
     byPostAuthor: boolean
     mine: boolean
+    /** 답글 — 원댓글 아래 한 번 들여 쓴 줄(세로 여백이 조금 좁다) */
+    reply?: boolean
     actions?: ReactNode
 }
 
-export function PostCommentRow({ comment, postId, byPostAuthor, mine, actions }: Props) {
+export function PostCommentRow({ comment, postId, byPostAuthor, mine, reply = false, actions }: Props) {
     const author = comment.author
     return (
-        <li id={`comment-${comment.id}`} className="flex scroll-mt-4 items-start gap-2.5 px-4 py-3">
+        <div id={`comment-${comment.id}`} className={cn('flex scroll-mt-4 items-start gap-2.5 px-4', reply ? 'py-2.5' : 'py-3')}>
             <MemberAvatarLink member={author} size="md" />
             <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex items-center gap-2">
@@ -46,6 +48,6 @@ export function PostCommentRow({ comment, postId, byPostAuthor, mine, actions }:
                 </div>
                 <p className={cn(TYPO.body2, 'whitespace-pre-line break-keep wrap-anywhere')}>{comment.body}</p>
             </div>
-        </li>
+        </div>
     )
 }
