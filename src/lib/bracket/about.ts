@@ -43,3 +43,23 @@ export const BRACKET_FAQ: ReadonlyArray<{ q: string; a: string }> = [
         a: '이 화면은 대진표만 만듭니다. 스코어를 적고 전적 · 통계 · NTRP 변화까지 보려면 ntrp.me에 가입해 매칭을 만들어 보세요. 매칭 안에서도 같은 방식의 자동 대진표를 씁니다.',
     },
 ]
+
+/**
+ * 검색 엔진에 건네는 구조화 데이터(JSON-LD) — 이 화면이 **무료 웹 도구**이고 아래 문답이 **자주 묻는 질문**임을 말한다.
+ * 화면의 글자와 같은 출처(`BRACKET_FAQ`)에서 만든다 — 따로 적으면 화면과 어긋난다. `<`는 스크립트 태그를 닫지 못하게 바꿔 싣는다.
+ */
+export function bracketJsonLd(siteUrl: string): string {
+    const url = `${siteUrl.replace(/\/$/, '')}/bracket`
+    const graph = [
+        {
+            '@type': 'WebApplication', '@id': `${url}#app`, name: '테니스 대진표 만들기', url, description: BRACKET_DESCRIPTION,
+            applicationCategory: 'SportsApplication', operatingSystem: 'Any', inLanguage: 'ko', isAccessibleForFree: true,
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
+        },
+        {
+            '@type': 'FAQPage', '@id': `${url}#faq`,
+            mainEntity: BRACKET_FAQ.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })),
+        },
+    ]
+    return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')
+}

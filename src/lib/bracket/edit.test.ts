@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { addPlayers, autoSplit, autoSplitHint, patchPlayer, removePlayer, roomLeft, withMode, withSideDefaults } from './edit'
+import { addPlayers, autoSplit, autoSplitHint, patchPlayer, removePlayer, roomLeft, withMode, withSideDefaults, fillExample, looksLikeRoster, EXAMPLE_ROSTER } from './edit'
 import { cleanName, cleanTitle, ntrpText, parseNtrpText, shownName, typed } from './text'
-import { BRACKET_MAX_PLAYERS, EMPTY_SETUP, NAME_MAX, TITLE_MAX, type BracketPlayer, type BracketSetup } from './types'
+import { buildBracket } from './build'
+import { BRACKET_MAX_PLAYERS, EMPTY_SETUP, EVENT_ORDER, MODE_ORDER, NAME_MAX, TITLE_MAX, type BracketPlayer, type BracketSetup } from './types'
 
 const roster = (count: number, over: (i: number) => Partial<BracketPlayer> = () => ({})): BracketPlayer[] =>
     Array.from({ length: count }, (_, i) => ({ id: `p${i + 1}`, name: `선수${i + 1}`, side: 0, ...over(i) }))
@@ -118,5 +119,30 @@ describe('빈 조 · 팀 이름은 기본 이름으로 읽는다(12-24)', () => 
     it('빈 칸이 없으면 같은 설정을 돌려준다(다시 계산하지 않게)', () => {
         const base = { ...EMPTY_SETUP, sideNames: ['A조', 'B조'] }
         expect(withSideDefaults(base)).toBe(base)
+    })
+})
+
+describe('[예시로 채워 보기] · 이름 칸에 붙인 명단(12-24)', () => {
+    it('빈 명단에만 예시 여덟 명을 넣는다 — 적어 둔 명단은 덮지 않는다', () => {
+        const filled = fillExample(EMPTY_SETUP)
+        expect(filled.players.map((p) => p.name)).toEqual(EXAMPLE_ROSTER.map((p) => p.name))
+        expect(filled.players.map((p) => p.side)).toEqual([0, 1, 0, 1, 0, 1, 0, 1])
+        const mine = addPlayers(EMPTY_SETUP, [{ name: '홍길동' }])
+        expect(fillExample(mine)).toBe(mine)
+    })
+
+    it('예시는 네 방식 · 다섯 종목 어느 것으로도 대진이 나온다', () => {
+        for (const mode of MODE_ORDER) for (const event of EVENT_ORDER) {
+            const result = buildBracket({ ...fillExample(EMPTY_SETUP), mode, event })
+            expect(result.rounds.length, `${mode} · ${event}`).toBeGreaterThan(0)
+        }
+    })
+
+    it('줄이 둘 이상이거나 쉼표로 셋 이상이면 명단이다 — 이름 하나는 그대로 칸에', () => {
+        expect(looksLikeRoster('홍길동\n김영희')).toBe(true)
+        expect(looksLikeRoster('홍길동, 김영희, 박철수')).toBe(true)
+        expect(looksLikeRoster('홍길동')).toBe(false)
+        expect(looksLikeRoster('홍길동\n')).toBe(false)
+        expect(looksLikeRoster('Tom, Lee')).toBe(false)
     })
 })

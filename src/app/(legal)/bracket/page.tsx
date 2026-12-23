@@ -4,7 +4,8 @@ import { BracketAbout } from '@/components/bracket/bracket-about'
 import { BracketApp } from '@/components/bracket/bracket-app'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
-import { BRACKET_DESCRIPTION } from '@/lib/bracket/about'
+import { BRACKET_DESCRIPTION, bracketJsonLd } from '@/lib/bracket/about'
+import { DEFAULT_SITE_URL } from '@/lib/site-url'
 
 const TITLE = '테니스 대진표 만들기'
 
@@ -30,6 +31,8 @@ export default function BracketPage() {
             <PageHeader title={TITLE} description="가입 없이 명단만 넣으면 됩니다. 만든 대진표는 문구 · 이미지 · 링크로 단톡방에 보낼 수 있습니다." />
             <BracketApp />
             <BracketAbout />
+            {/* 검색용 구조화 데이터 — 글자는 화면의 문답과 같은 출처다(`bracketJsonLd`). 우리가 만든 정적 글자만 싣는다 */}
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: bracketJsonLd(DEFAULT_SITE_URL) }} />
         </PageContainer>
     )
 }

@@ -1,5 +1,5 @@
 import { playersBySide, teamSize } from './players'
-import { fairnessText, summarizeBracket, type BracketSummary } from './rounds'
+import { fairnessText, maxPartnerRepeat, partnerText, summarizeBracket, type BracketSummary } from './rounds'
 import { cleanTitle, shownName } from './text'
 import { EVENT_LABEL, MODE_LABEL, isSided, type BracketGame, type BracketResult, type BracketSetup } from './types'
 
@@ -51,12 +51,14 @@ function sideTag(game: BracketGame, setup: BracketSetup, before = ''): string {
 }
 
 /** 공정성 한 줄 — 조별 · 교류전은 조 · 팀마다 한 줄씩(「A조 1인당 3~4게임 · 휴식 0~1회」). 인원이 다른 팀 사이의 차이는 피할 수 없어 팀 안에서 본다 */
-export function fairnessLines(setup: BracketSetup, summary: BracketSummary): string[] {
+export function fairnessLines(setup: BracketSetup, summary: BracketSummary, result?: Pick<BracketResult, 'rounds'>): string[] {
     const lists = isSided(setup.mode) ? playersBySide(setup.players, setup.sideNames.length) : [setup.players]
     return lists.flatMap((list, i) => {
         const ids = list.map((p) => p.id).filter((id) => id in summary.plays)
         if (ids.length === 0) return []
-        return [`${lists.length > 1 ? `${setup.sideNames[i]} ` : ''}${fairnessText(ids, summary)}`]
+        // 대진을 넘겨받았으면 「같은 파트너」도 함께 말한다(복식만)
+        const partner = result ? partnerText(maxPartnerRepeat(result, ids)) : ''
+        return [`${lists.length > 1 ? `${setup.sideNames[i]} ` : ''}${fairnessText(ids, summary)}${partner ? ` · ${partner}` : ''}`]
     })
 }
 
@@ -84,6 +86,6 @@ export function bracketShareText(setup: BracketSetup, result: Pick<BracketResult
         if (single) return [`${r + 1}게임 ${round.games.map((g) => `${sideTag(g, setup)}${gameText(g, nameOf)}`).join('')}`, ...rest]
         return ['', `${r + 1}라운드`, ...round.games.map((g) => `${courtLabel(g, setup)} ${gameText(g, nameOf)}`), ...rest]
     })
-    const fairness = fairnessLines(setup, summarizeBracket(result))
+    const fairness = fairnessLines(setup, summarizeBracket(result), result)
     return [...head.filter((line): line is string => !!line), ...(single ? [''] : []), ...body, '', ...fairness, '', `${BRACKET_TAGLINE} ${BRACKET_URL}`].join('\n')
 }

@@ -66,3 +66,27 @@ export function withSideDefaults(setup: BracketSetup): BracketSetup {
     const fallback = defaultSideNames(setup.mode)
     return { ...setup, sideNames: setup.sideNames.map((name, i) => name.trim() || fallback[i]) }
 }
+
+/** 예시 명단 — 남 4 · 여 4, NTRP가 고루 섞여 네 방식 · 다섯 종목 어느 것으로 바꿔도 대진이 나온다 */
+export const EXAMPLE_ROSTER: readonly NewPlayer[] = [
+    { name: '김민준', gender: 'male', ntrp: 3.5 }, { name: '이서연', gender: 'female', ntrp: 3.0 },
+    { name: '박지훈', gender: 'male', ntrp: 4.0 }, { name: '최수아', gender: 'female', ntrp: 2.5 },
+    { name: '정도윤', gender: 'male', ntrp: 3.0 }, { name: '강하은', gender: 'female', ntrp: 3.5 },
+    { name: '조현우', gender: 'male', ntrp: 2.5 }, { name: '윤지유', gender: 'female', ntrp: 3.0 },
+]
+
+/**
+ * [예시로 채워 보기] — **빈 명단에만** 예시 여덟 명을 넣는다(적어 둔 명단을 덮지 않는다). 조 · 팀은 번갈아 A · B.
+ * 검색으로 처음 온 사람이 명단을 치기 전에 결과를 본다 — 지우는 길은 [전체 지우기] 하나다.
+ */
+export function fillExample(setup: BracketSetup): BracketSetup {
+    if (setup.players.length > 0) return setup
+    const filled = addPlayers(setup, EXAMPLE_ROSTER)
+    return { ...filled, players: filled.players.map((player, i) => ({ ...player, side: i % 2 })) }
+}
+
+/** 이름 칸에 붙여넣은 글이 **명단 통째**인가 — 줄이 둘 이상이거나 쉼표로 셋 이상. 한 사람의 이름이면 그대로 칸에 들어간다 */
+export function looksLikeRoster(text: string): boolean {
+    const lines = text.split(/\r?\n/).filter((line) => line.trim() !== '')
+    return lines.length >= 2 || text.split(/[,，、]/).filter((part) => part.trim() !== '').length >= 3
+}

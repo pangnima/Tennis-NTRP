@@ -11,6 +11,7 @@ import { rerollSeed } from '@/lib/bracket/build'
 import { teamSize } from '@/lib/bracket/players'
 import { bracketShape, durationText, summarizeBracket } from '@/lib/bracket/rounds'
 import { bracketSubtitle, bracketTitle, fairnessLines, isSingleFile, nameLookup } from '@/lib/bracket/share-text'
+import { fillExample } from '@/lib/bracket/edit'
 import { setDraft } from '@/lib/bracket/store'
 import type { BracketResult as Result, BracketSetup } from '@/lib/bracket/types'
 import { CARD_BASE, EMPTY_BLOCK, TYPO } from '@/lib/design/tokens'
@@ -61,15 +62,19 @@ export function BracketResult({ setup, result, editable = false }: Props) {
             </div>
             {empty ? (
                 <div className={EMPTY_BLOCK}>
-                    {setup.players.length === 0
-                        ? <p>명단을 채우면 여기에 대진표가 만들어집니다.</p>
-                        : result.warnings.map((line) => <p key={line}>{line}</p>)}
+                    {setup.players.length === 0 ? (
+                        <>
+                            <p>명단을 채우면 여기에 대진표가 만들어집니다.</p>
+                            {/* 처음 온 사람은 치기 전에 결과부터 본다 — 빈 명단에만 선다(적어 둔 명단을 덮지 않는다) */}
+                            {editable && <ActionButton size="sm" className="mt-3" onClick={() => setDraft(fillExample)}>예시로 채워 보기</ActionButton>}
+                        </>
+                    ) : result.warnings.map((line) => <p key={line}>{line}</p>)}
                 </div>
             ) : (
                 <>
                     {stuckAt === shape && <p role="status" className={cn(TYPO.caption, 'break-keep')}>이 구성은 다시 뽑아도 같은 대진입니다. 인원 · 방식 · 1인당 게임 수를 바꿔 보세요.</p>}
                     <ul className={cn(TYPO.caption, 'space-y-0.5 break-keep wrap-anywhere')}>
-                        {fairnessLines(setup, summary).map((line) => <li key={line}>{line}</li>)}
+                        {fairnessLines(setup, summary, result).map((line) => <li key={line}>{line}</li>)}
                     </ul>
                     {result.warnings.map((line) => <Notice key={line} variant="inline" tone="spot">{line}</Notice>)}
                     <BracketShareBar setup={setup} result={result} />

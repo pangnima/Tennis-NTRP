@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
+import { BRACKET_FAQ, bracketJsonLd } from './about'
 import { buildBracket } from './build'
 import { CARD, CARD_BODY, blockOffsets, clipName, layoutCard, restLines } from './card-layout'
-import { durationText, fairnessText, rangeText, summarizeBracket } from './rounds'
+import { durationText, fairnessText, maxPartnerRepeat, partnerText, rangeText, summarizeBracket } from './rounds'
 import { BRACKET_URL, bracketShareText, nameLookup } from './share-text'
 import { splitBalanced, splitByLevel } from './split'
 import { EMPTY_SETUP, type BracketPlayer, type BracketSetup } from './types'
@@ -178,5 +179,39 @@ describe('알아 둘 것 — 말없이 달라지지 않는다(12-24)', () => {
         expect(text).toMatch(/1게임 \[[AB]조\] /)
         expect(text).toContain('[A조]')
         expect(text).toContain('[B조]')
+    })
+})
+
+describe('같은 파트너 — 엔진이 피한 결과를 숫자로(12-24)', () => {
+    it('같은 두 사람이 한 편이 된 횟수의 최댓값', () => {
+        const rounds = [
+            { games: [{ court: 1, team1: ['a', 'b'], team2: ['c', 'd'] }], resting: [] },
+            { games: [{ court: 1, team1: ['b', 'a'], team2: ['c', 'e'] }], resting: ['d'] },
+        ]
+        expect(maxPartnerRepeat({ rounds })).toBe(2)
+        expect(maxPartnerRepeat({ rounds }, ['c', 'd', 'e'])).toBe(1)
+        expect(maxPartnerRepeat({ rounds: [] })).toBe(0)
+    })
+
+    it('문구 — 한 번뿐이면 「중복 없음」, 단식이면 말하지 않는다', () => {
+        expect(partnerText(1)).toBe('파트너 중복 없음')
+        expect(partnerText(3)).toBe('같은 파트너 최대 3번')
+        expect(partnerText(0)).toBe('')
+        const singles = setup({ event: 'singles', players: roster(4), perPlayer: 2 })
+        expect(bracketShareText(singles, buildBracket(singles))).not.toContain('파트너')
+        const doubles = setup({ players: roster(8), perPlayer: 2, courts: 2 })
+        expect(bracketShareText(doubles, buildBracket(doubles))).toMatch(/파트너 중복 없음|같은 파트너 최대 \d번/)
+    })
+})
+
+describe('검색용 구조화 데이터 — 화면의 문답과 같은 글자(12-24)', () => {
+    it('웹 도구 하나와 문답 전부를 싣고, 스크립트 태그를 닫는 글자가 없다', () => {
+        const text = bracketJsonLd('https://ntrp.me/')
+        const data = JSON.parse(text) as { '@graph': Array<{ '@type': string; url?: string; mainEntity?: Array<{ name: string }> }> }
+        const [app, faq] = data['@graph']
+        expect(app['@type']).toBe('WebApplication')
+        expect(app.url).toBe('https://ntrp.me/bracket')
+        expect(faq.mainEntity?.map((q) => q.name)).toEqual(BRACKET_FAQ.map((item) => item.q))
+        expect(text).not.toContain('<')
     })
 })

@@ -23,8 +23,8 @@ const SKIP_TEXT: Record<NonNullable<RosterRow['skip']>, string> = { duplicate: '
  * 명단 붙여넣기 — 단톡방의 참석 명단을 통째로 붙이면 **넣기 전에 어떻게 읽혔는지** 보여 준다(`parseRoster`).
  * 같은 이름과 상한을 넘는 사람은 표시하고 넣지 않는다. 틀리게 읽힌 줄은 넣은 뒤 명단에서 고친다.
  */
-export function BracketPastePanel({ setup, sided, onClose }: { setup: BracketSetup; sided: boolean; onClose: () => void }) {
-    const [text, setText] = useState('')
+export function BracketPastePanel({ setup, sided, initialText = '', onClose }: { setup: BracketSetup; sided: boolean; /** 이름 칸에 붙인 글 */ initialText?: string; onClose: () => void }) {
+    const [text, setText] = useState(initialText)
     const [side, setSide] = useState('0')
     const rows = useMemo(
         () => parseRoster(text, { taken: setup.players.map((p) => cleanName(p.name)), room: roomLeft(setup) }),

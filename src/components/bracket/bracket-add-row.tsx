@@ -8,18 +8,18 @@ import { SIDE_OPTIONS } from '@/components/bracket/bracket-sides'
 import { ActionButton } from '@/components/common/action-button'
 import { fieldClass, fieldMessageClass } from '@/components/common/field-class'
 import { SegmentedToggle } from '@/components/common/segmented-toggle'
-import { addPlayers, roomLeft } from '@/lib/bracket/edit'
+import { addPlayers, looksLikeRoster, roomLeft } from '@/lib/bracket/edit'
 import { setDraft } from '@/lib/bracket/store'
 import { cleanName, typed } from '@/lib/bracket/text'
 import { BRACKET_MAX_PLAYERS, NAME_MAX, type BracketGender, type BracketSetup } from '@/lib/bracket/types'
 
-type Props = { setup: BracketSetup; showGender: boolean; showNtrp: boolean; sided: boolean }
+type Props = { setup: BracketSetup; showGender: boolean; showNtrp: boolean; sided: boolean; /** 이름 칸에 명단을 통째로 붙였다 — 붙여넣기 패널이 받는다 */ onPasteRoster: (text: string) => void }
 
 /**
  * 한 명 넣기 — 이름을 적고 Enter(또는 [추가]). 넣은 뒤에도 이름 칸에 머물러 이어서 적는다.
  * 같은 이름은 받지 않는다(대진표와 문구에서 누가 누구인지 가를 수 없다).
  */
-export function BracketAddRow({ setup, showGender, showNtrp, sided }: Props) {
+export function BracketAddRow({ setup, showGender, showNtrp, sided, onPasteRoster }: Props) {
     const [name, setName] = useState('')
     const [gender, setGender] = useState<BracketGender | 'none'>('none')
     const [ntrp, setNtrp] = useState<number | undefined>(undefined)
@@ -57,6 +57,13 @@ export function BracketAddRow({ setup, showGender, showNtrp, sided }: Props) {
                     ref={nameRef} aria-label="추가할 이름" placeholder="이름" autoComplete="off" enterKeyHint="done" maxLength={NAME_MAX}
                     className={fieldClass({ size: 'md', className: 'min-w-28 flex-1 px-2' })}
                     value={name} onChange={(e) => setName(typed(e.target.value, NAME_MAX))} onKeyDown={onEnter}
+                    onPaste={(e) => {
+                        // [명단 붙여넣기]를 못 보고 이 칸에 통째로 붙이는 일이 잦다 — 20자에서 잘라 버리지 않고 패널로 넘긴다
+                        const text = e.clipboardData.getData('text')
+                        if (!looksLikeRoster(text)) return
+                        e.preventDefault()
+                        onPasteRoster(text)
+                    }}
                 />
                 <ActionButton size="sm" className="order-2 @xl:order-3" onClick={add}>추가</ActionButton>
                 {(showGender || showNtrp || sided) && (

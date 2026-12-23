@@ -21,6 +21,8 @@ import { cn } from '@/lib/utils'
  */
 export function BracketRoster({ setup }: { setup: BracketSetup }) {
     const [pasting, setPasting] = useState(false)
+    /** 이름 칸에 붙인 명단 — 패널이 이 글로 열린다 */
+    const [pasted, setPasted] = useState('')
     const fields = { showGender: usesGender(setup.event), showNtrp: usesNtrp(setup.mode), sided: isSided(setup.mode) }
     const count = setup.players.length
 
@@ -31,7 +33,7 @@ export function BracketRoster({ setup }: { setup: BracketSetup }) {
                     명단 <span className={cn(TYPO.body2Muted, 'font-normal tabular-nums')}>{count}/{BRACKET_MAX_PLAYERS}명</span>
                 </h2>
                 <div className="flex items-center gap-2">
-                    <ActionButton size="sm" aria-expanded={pasting} onClick={() => setPasting((open) => !open)}>명단 붙여넣기</ActionButton>
+                    <ActionButton size="sm" aria-expanded={pasting} onClick={() => { setPasted(''); setPasting((open) => !open) }}>명단 붙여넣기</ActionButton>
                     {count > 0 && (
                         <ConfirmButton
                             size="sm" variant="ghost" tone="destructive" title="명단을 모두 지울까요?" confirmLabel="전체 지우기"
@@ -46,9 +48,9 @@ export function BracketRoster({ setup }: { setup: BracketSetup }) {
                     )}
                 </div>
             </div>
-            {pasting && <BracketPastePanel setup={setup} sided={fields.sided} onClose={() => setPasting(false)} />}
+            {pasting && <BracketPastePanel key={pasted} setup={setup} sided={fields.sided} initialText={pasted} onClose={() => setPasting(false)} />}
             {fields.sided && <BracketSides setup={setup} />}
-            <BracketAddRow setup={setup} {...fields} />
+            <BracketAddRow setup={setup} {...fields} onPasteRoster={(text) => { setPasted(text); setPasting(true) }} />
             {count === 0 ? (
                 <p className={cn(TYPO.body2Muted, 'break-keep')}>이름을 한 명씩 넣거나, 단톡방의 참석 명단을 통째로 붙여넣으세요.</p>
             ) : (

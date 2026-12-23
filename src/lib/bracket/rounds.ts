@@ -77,6 +77,31 @@ export function fairnessText(ids: readonly string[], summary: BracketSummary): s
     return `1인당 ${rangeText(mine.map((id) => summary.plays[id]), '게임')} · 휴식 ${rangeText(mine.map((id) => summary.rests[id]), '회')}`
 }
 
+/**
+ * 같은 두 사람이 한 편이 된 횟수 가운데 가장 큰 값 — 복식만(단식이면 0). `ids` = 볼 사람들(조 · 팀마다 따로 본다).
+ * 총무가 받는 첫 질문이 「왜 또 같은 사람이랑?」이다 — 엔진이 피한 결과를 숫자로 보여 준다.
+ */
+export function maxPartnerRepeat(result: Pick<BracketResult, 'rounds'>, ids?: readonly string[]): number {
+    const only = ids ? new Set(ids) : null
+    const counts = new Map<string, number>()
+    for (const round of result.rounds) {
+        for (const game of round.games) {
+            for (const team of [game.team1, game.team2]) {
+                if (team.length !== 2 || (only && !team.every((id) => only.has(id)))) continue
+                const key = [...team].sort().join('+')
+                counts.set(key, (counts.get(key) ?? 0) + 1)
+            }
+        }
+    }
+    return Math.max(0, ...counts.values())
+}
+
+/** 「같은 파트너 최대 2번」 · 한 번뿐이면 「파트너 중복 없음」 · 단식이면 빈 글자 */
+export function partnerText(repeat: number): string {
+    if (repeat === 0) return ''
+    return repeat === 1 ? '파트너 중복 없음' : `같은 파트너 최대 ${repeat}번`
+}
+
 /** 같은 대진인가 — [다시 뽑기]가 실제로 다른 표를 냈는지 본다 */
 export function bracketShape(result: Pick<BracketResult, 'rounds'>): string {
     return result.rounds.map((r) => r.games.map((g) => `${g.court}:${g.team1.join('+')}v${g.team2.join('+')}`).join(',')).join(';')
