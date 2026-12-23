@@ -37,7 +37,7 @@
 | 확정·정산 | `match_confirmed` 매칭 확정 **(0137)** | 호스트가 [최종 확정] · 자동 확정(경기 종료 + 24시간, 스코어 있는 게임이 있을 때 — `auto`) | 참가 회원(자동이면 호스트 포함) | ✓ | 매칭마다 1번 | `set_match_confirmed` · `run_match_jobs` |
 | | `match_settlement` 정산 시작 · 정산 완료 | 호스트가 [정산 시작](`event: started`) · 받는 사람이 그 회원을 [정산 완료]로 표시(`event: paid`) | 시작 = 다른 참가 회원 · 완료 = 표시된 회원 | ✓ | | `start_match_settlement` · `set_match_payment` |
 | 댓글 | `match_commented` 새 댓글 | 매칭에 댓글 | 다른 참가 회원 | ✓ | 매칭마다 안 읽은 1건 | `add_match_comment` |
-| | `post_commented` 내 글에 새 댓글 | 내 글에 댓글 | 글쓴이 | ✓ | 글마다 안 읽은 1건 | `add_post_comment` |
+| | `post_commented` 내 글에 새 댓글 · 내 댓글에 새 답글 **(0141)** | 내 글에 댓글 · 답글 / 내 댓글에 답글(`reply: true` + `commentId` — 제목 「내 댓글에 새 답글」, 링크는 그 답글 자리 `#comment-<id>`) | 글쓴이 / 원댓글 쓴 사람(글쓴이와 같으면 한 건 · 나 자신과 글쓴이와 차단 관계인 사람은 뺀다) | ✓ | 글마다 안 읽은 1건 | `add_post_comment` · `add_post_reply` |
 | 쪽지 | `message_received` 새 쪽지 | 쪽지가 옴 | 받는 사람 | ✓ | 대화마다 안 읽은 1건 | `send_message` |
 | 경기 기록 | `game_recorded` 경기가 기록됐습니다 **(0137)** | 매칭 없이 직접 기록 저장(`match_id is null` — 그대로 울린다) · 매칭 보드에 **처음** 스코어가 들어감(`firstScore` — 매칭당 이 한 번만) | 직접 기록 = 그 경기의 다른 회원 · 매칭 = 참가 회원 | ✓ (조건) | 매칭 보드는 매칭마다 1번 | `record_game` · `save_match_games` |
 | | `game_updated` 경기가 수정됐습니다 **(0137)** | 직접 기록 = 게임 수정(**울린다**) · 매칭 보드 = 스코어가 있던 게임의 **스코어**를 바꾸거나 그 게임을 지움(선수만 바꾼 것은 수정 기록에만 남는다 · **울리지 않는다**) | 직접 기록 = 그 게임의 회원 · 매칭 = 참가 회원 | ✓ (직접 기록만) | | `update_game` · `save_match_games` |
