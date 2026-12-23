@@ -129,6 +129,9 @@ export function notificationTitleLine(p: NotificationPayload): string | null {
     })
 }
 
+/** 글 화면의 `?c=` 상한(`community/[id]/page.tsx`) — 댓글을 모두 펼쳐 연다 */
+const ALL_COMMENTS = 1000
+
 /**
  * 눌렀을 때 갈 곳 — 매칭이 있으면 그 매칭(댓글·정산 알림은 그 자리), 없으면(직접 기록·삭제된 매칭) 내 경기.
  * 글·쪽지 알림은 매칭이 없다 — 글은 `payload.postId`, 쪽지는 보낸 사람(`actorUserId`)과의 대화로 간다.
@@ -136,8 +139,10 @@ export function notificationTitleLine(p: NotificationPayload): string | null {
 export function notificationHref(n: Pick<Notification, 'matchId'> & Partial<Pick<Notification, 'type' | 'payload' | 'actorUserId'>>): string {
     if (n.type === 'post_commented') {
         if (!n.payload?.postId) return '/community'
-        // 답글 알림은 그 답글 자리로(0141)
-        return `/community/${n.payload.postId}#${n.payload.reply && n.payload.commentId ? `comment-${n.payload.commentId}` : 'comments'}`
+        // 답글 알림은 그 답글 자리로(0141). 답글은 **오래된 원댓글 아래**에도 달린다 — 글은 최근 묶음 30개만 그리므로 댓글을 모두 펼쳐(`?c=`)
+        // 연다. 펼치지 않으면 눌러도 그 답글이 화면에 없었다(12-24)
+        if (n.payload.reply && n.payload.commentId) return `/community/${n.payload.postId}?c=${ALL_COMMENTS}#comment-${n.payload.commentId}`
+        return `/community/${n.payload.postId}#comments`
     }
     if (n.type === 'message_received') return n.actorUserId ? `/messages/${n.actorUserId}` : '/messages'
     // 주간 리포트는 그 알림이 말한 주로(옛 알림을 눌러도 그 주가 열린다)

@@ -87,7 +87,7 @@ describe('링크와 매칭 한 줄', () => {
     it('글·쪽지 알림은 매칭이 없다 — 글은 payload.postId의 댓글 자리, 쪽지는 보낸 사람과의 대화', () => {
         expect(notificationHref({ matchId: null, type: 'post_commented', payload: { postId: 'p1' } })).toBe('/community/p1#comments')
         expect(notificationHref({ matchId: null, type: 'post_commented', payload: {} })).toBe('/community')
-        expect(notificationHref({ matchId: null, type: 'post_commented', payload: { postId: 'p1', reply: true, commentId: 'c9' } })).toBe('/community/p1#comment-c9')
+        expect(notificationHref({ matchId: null, type: 'post_commented', payload: { postId: 'p1', reply: true, commentId: 'c9' } })).toBe('/community/p1?c=1000#comment-c9')
         expect(NOTIFICATION_LABEL.post_commented({ reply: true, actorName: '공치는곰' }).title).toBe('내 댓글에 새 답글')
         expect(notificationHref({ matchId: null, type: 'message_received', payload: {}, actorUserId: 'u2' })).toBe('/messages/u2')
         expect(notificationHref({ matchId: null, type: 'message_received', payload: {}, actorUserId: null })).toBe('/messages')
