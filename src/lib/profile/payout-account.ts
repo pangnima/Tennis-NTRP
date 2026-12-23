@@ -15,6 +15,8 @@ export const PAYOUT_NUMBER_MIN = 7
 export const PAYOUT_NUMBER_MAX = 16
 
 export type PayoutAccount = { bank: string; accountNumber: string; holder: string }
+/** 내 정보의 폼 한 벌 — 계좌 + 송금 링크(선택, 0140) */
+export type PayoutForm = PayoutAccount & { payLink: string }
 /** 다른 참가자에게 평소 보이는 모양 — 전체 번호는 [계좌 복사]를 누를 때만 받는다 */
 export type PayoutHint = { bank: string; holder: string; last4: string }
 
@@ -58,3 +60,43 @@ export function formatPayoutHint(h: PayoutHint): string {
 export function formatPayoutCopy(a: PayoutAccount, amountText?: string | null): string {
     return [a.bank, a.accountNumber, a.holder, amountText].filter(Boolean).join(' ')
 }
+
+// ── 송금 링크(0140) ──────────────────────────────────────────────────────────
+/** 받기 링크를 내주는 서비스 — DB `pay_link_provider`의 거울 */
+export type PayProvider = 'toss' | 'kakaopay'
+export const PAY_LINK_MAX = 200
+/** 허용 주소 — **이 둘뿐이다**(DB CHECK의 거울). 이 값으로 사람을 밖으로 넘기므로 아무 주소나 받지 않는다 */
+const PAY_LINK_HOSTS: Record<string, PayProvider> = { 'toss.me': 'toss', 'qr.kakaopay.com': 'kakaopay' }
+const PAY_LINK_SHAPE = /^https:\/\/(toss\.me|qr\.kakaopay\.com)\/\S+$/
+
+export type PayLinkResult = { ok: true; value: string | null; provider: PayProvider | null } | { ok: false; message: string }
+
+/**
+ * 송금 링크 검증 — 빈 값은 「없음」. `https://` + 허용 호스트 + 경로가 있어야 한다.
+ * 글자 모양(DB와 같은 식)과 **실제로 풀어 본 호스트**를 둘 다 본다 — `https://toss.me@evil.com/…`처럼 모양만 맞는 주소를 거른다.
+ */
+export function validatePayLink(raw: string): PayLinkResult {
+    const value = raw.trim()
+    if (!value) return { ok: true, value: null, provider: null }
+    const bad = { ok: false as const, message: '토스(toss.me) 또는 카카오페이(qr.kakaopay.com)의 받기 링크만 넣을 수 있습니다.' }
+    // eslint 제어 문자 규칙을 피해 코드값으로 본다 — 공백 · 제어 문자가 섞인 주소는 받지 않는다
+    if (value.length > PAY_LINK_MAX || [...value].some((ch) => ch.charCodeAt(0) <= 32 || ch.charCodeAt(0) === 127)) return bad
+    if (!PAY_LINK_SHAPE.test(value)) return bad
+    let url: URL
+    try { url = new URL(value) } catch { return bad }
+    const provider = PAY_LINK_HOSTS[url.hostname]
+    if (url.protocol !== 'https:' || !provider || url.username || url.password || url.port || url.pathname.length < 2) return bad
+    return { ok: true, value, provider }
+}
+
+export function payProviderOf(value: string | null | undefined): PayProvider | null {
+    return value === 'toss' || value === 'kakaopay' ? value : null
+}
+
+/** 버튼 이름 — 「토스로 보내기」 · 「카카오페이로 보내기」 */
+export function payLinkLabel(provider: PayProvider | null): string {
+    return provider === 'toss' ? '토스로 보내기' : provider === 'kakaopay' ? '카카오페이로 보내기' : '송금 링크 열기'
+}
+
+/** 매칭의 송금 링크로 넘기는 주소 — 링크 자체는 화면에 싣지 않고 이 주소가 누를 때 확인해서 넘긴다 */
+export const matchPayHref = (matchId: string) => `/matches/${matchId}/pay`

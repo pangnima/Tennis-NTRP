@@ -1158,6 +1158,7 @@ export type Database = {
           account_number_enc: string
           bank: string
           holder: string
+          pay_link: string | null
           updated_at: string
           user_id: string
         }
@@ -1167,6 +1168,7 @@ export type Database = {
           account_number_enc: string
           bank: string
           holder: string
+          pay_link?: string | null
           updated_at?: string
           user_id: string
         }
@@ -1175,6 +1177,7 @@ export type Database = {
           account_number_enc?: string
           bank?: string
           holder?: string
+          pay_link?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -1411,6 +1414,8 @@ export type Database = {
         Returns: Json
       }
       get_match_invite_token: { Args: { p_match_id: string }; Returns: string }
+      get_match_pay_link: { Args: { p_match_id: string }; Returns: string }
+      get_match_pay_provider: { Args: { p_match_id: string }; Returns: string }
       get_match_payout_account: {
         Args: { p_match_id: string }
         Returns: {
@@ -1463,6 +1468,7 @@ export type Database = {
           phone: string
         }[]
       }
+      get_my_pay_link: { Args: Record<PropertyKey, never>; Returns: string }
       get_my_payout_account: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1645,6 +1651,7 @@ export type Database = {
         Returns: Json
       }
       normalize_match_title: { Args: { p_title: string }; Returns: string }
+      pay_link_provider: { Args: { p_link: string }; Returns: string }
       payout_account_key: { Args: Record<PropertyKey, never>; Returns: string }
       prune_push_subscriptions: {
         Args: { p_endpoints: string[] }
@@ -1759,6 +1766,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_my_pay_link: { Args: { p_pay_link: string }; Returns: undefined }
       set_my_payout_account: {
         Args: { p_account_number: string; p_bank: string; p_holder: string }
         Returns: undefined

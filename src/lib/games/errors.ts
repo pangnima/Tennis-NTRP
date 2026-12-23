@@ -59,6 +59,7 @@ export const GAME_ERROR_MESSAGES: ReadonlyArray<ErrorMapEntry> = [
     ['invalid_payout_bank', '은행을 골라 주세요.'],
     ['invalid_payout_number', '계좌번호를 다시 확인해 주세요(숫자 7~16자리).'],
     ['invalid_payout_holder', '예금주를 1~20자로 적어 주세요.'],
+    ['invalid_pay_link', '토스(toss.me) 또는 카카오페이(qr.kakaopay.com)의 받기 링크만 넣을 수 있습니다.'],
     ['payout_key_missing', '정산 계좌를 쓸 수 없는 상태입니다. 운영자에게 문의해 주세요.'],
     // 매칭 정산(0121)
     ['payout_account_required', '내 정보에 정산 계좌를 먼저 등록해 주세요.'],

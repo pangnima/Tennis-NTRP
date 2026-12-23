@@ -13,7 +13,7 @@
  * 정산은 매칭 상태가 아니다(상태는 둘뿐). 낼 사람을 세는 판정은 DB `match_settlement_dues`의 거울이고, 「정산 중」은 DB가 정한다(`match_settlement_open` — 화면은 계좌 힌트가 왔는지만 본다).
  */
 import { formatWon, perPersonFee } from '@/lib/matches/fee'
-import type { PayoutHint } from '@/lib/profile/payout-account'
+import type { PayProvider, PayoutHint } from '@/lib/profile/payout-account'
 
 export const SETTLEMENT_AMOUNT_MAX = 10_000_000
 
@@ -69,6 +69,8 @@ export type MemberSettlement = {
     viewerDue: boolean
     /** 호스트 본인의 정산 계좌(가린 모양) — 없으면 [정산 시작]이 등록하러 가는 길을 보인다 */
     myAccount: PayoutHint | null
+    /** 받는 사람의 송금 링크가 있으면 그 서비스(0140) — [토스로 보내기]. 정산 중일 때만 온다 */
+    payProvider: PayProvider | null
     /** [정산 시작]에 미리 채울 금액(코트비 ÷ 지금 인원) */
     defaultAmount: number | null
 }
@@ -78,7 +80,7 @@ export type MemberSettlement = {
  * 받는 사람이 정해지지 않았으면 호스트다. 정산 중(`open`)은 DB가 판정해 계좌 힌트를 줄 때다.
  */
 export function buildMemberSettlement(input: {
-    data: { settlement: Settlement | null; payments: Payment[]; hint: PayoutHint | null }
+    data: { settlement: Settlement | null; payments: Payment[]; hint: PayoutHint | null; payProvider?: PayProvider | null }
     members: readonly { id: string; name: string }[]
     guests: readonly { name: string }[]
     hostId: string
@@ -90,7 +92,7 @@ export function buildMemberSettlement(input: {
     const roster: SettlementPerson[] = [...members.map((m) => ({ userId: m.id, name: m.name })), ...guests.map((g) => ({ name: g.name }))]
     const summary = summarizeSettlement(roster, data.payments, data.settlement?.payeeId ?? hostId)
     return {
-        settlement: data.settlement, summary, open: !!data.hint, myAccount: input.myAccount,
+        settlement: data.settlement, summary, open: !!data.hint, myAccount: input.myAccount, payProvider: data.hint ? data.payProvider ?? null : null,
         isPayee: data.settlement?.payeeId === viewerId,
         viewerDue: summary.lines.some((l) => l.userId === viewerId && l.status === 'due'),
         defaultAmount: defaultSettlementAmount(input.courtFee, members.length + guests.length),

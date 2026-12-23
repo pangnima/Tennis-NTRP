@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { PayLinkButton } from '@/components/matches/settlement/pay-link-button'
 import { PayoutCopyButton } from '@/components/matches/settlement/payout-copy-button'
 import { SettlementStartButton } from '@/components/matches/settlement/settlement-start-button'
 import { TYPO } from '@/lib/design/tokens'
@@ -20,7 +21,7 @@ type Props = {
 
 /**
  * 「참가자 4/4명 · 정산 2/3명 · 1인당 12,000원」 + 오른쪽 버튼 줄.
- * 버튼은 왼쪽부터: [계좌 복사](참가 회원 · 정산 중) → 호스트의 정산 버튼 하나([정산 시작] → 시작 뒤 [금액 변경],
+ * 버튼은 왼쪽부터: [계좌 복사](참가 회원 · 정산 중) → [토스로 보내기](받는 사람이 송금 링크를 적어 두었을 때, 0140) → 호스트의 정산 버튼 하나([정산 시작] → 시작 뒤 [금액 변경],
  * 확정된 매칭에서도 보인다 — 정산은 대개 경기 뒤다) → 호스트의 사람 다루기.
  */
 export function MatchMembersHeader({ matchId, headcount, capacity, isHost, settle, hostTools }: Props) {
@@ -35,6 +36,8 @@ export function MatchMembersHeader({ matchId, headcount, capacity, isHost, settl
                 {started && settle?.open && (
                     <PayoutCopyButton matchId={matchId} amountText={formatWon(started.amount)} variant={settle.viewerDue ? 'solid' : 'outline'} />
                 )}
+                {/* 받는 사람이 송금 링크를 적어 두었고, 내가 보낼 사람일 때만(0140) — 받는 사람 본인에게는 없다 */}
+                {started && settle?.open && settle.payProvider && !settle.isPayee && <PayLinkButton matchId={matchId} provider={settle.payProvider} />}
                 {isHost && settle && (
                     <SettlementStartButton
                         matchId={matchId} restart={!!started}

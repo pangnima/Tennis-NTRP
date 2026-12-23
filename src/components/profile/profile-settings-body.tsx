@@ -27,7 +27,7 @@ import { cn } from '@/lib/utils'
 export async function ProfileSettingsBody({ viewer }: { viewer: ViewerAccount }) {
     const supabase = await createClient()
     // 연락처·아이디는 컬럼 권한으로 가려져 있어(0110) 본인 것도 RPC로 읽는다
-    const [{ data: row }, { data: account }, { data: payout }, blockedMembers, pushDevice] = await Promise.all([
+    const [{ data: row }, { data: account }, { data: payout }, { data: payLink }, blockedMembers, pushDevice] = await Promise.all([
         supabase
             .from('users')
             .select('name, nickname, gender, dominant_hand, tennis_start_date, ntrp, racket_brand, racket_model, profile_image, stats_hidden, message_policy, role')
@@ -36,6 +36,8 @@ export async function ProfileSettingsBody({ viewer }: { viewer: ViewerAccount })
         supabase.rpc('get_my_account').maybeSingle(),
         // 정산 계좌(0120) — 정책 0개 테이블이라 본인 것도 RPC로만 읽는다
         supabase.rpc('get_my_payout_account').maybeSingle(),
+        // 송금 링크(0140) — 계좌와 같은 행의 선택 칸. 본인 것만 돌아온다
+        supabase.rpc('get_my_pay_link'),
         fetchBlockedMembers(),
         readPushDevice(viewer.id),
     ])
@@ -65,7 +67,7 @@ export async function ProfileSettingsBody({ viewer }: { viewer: ViewerAccount })
                 </div>
             )}
             <ProfileSettingsForm initialProfile={data} userId={viewer.id} />
-            <PayoutAccountCard initial={payout ? { bank: payout.bank, accountNumber: payout.account_number, holder: payout.holder } : null} />
+            <PayoutAccountCard initial={payout ? { bank: payout.bank, accountNumber: payout.account_number, holder: payout.holder, payLink: payLink ?? '' } : null} />
             {/* 휴대폰 알림(PWA 2단계) — 공개 키가 없는 배포(출시 전 Production)에는 카드가 없다 */}
             {process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <PushDeviceCard initialOn={pushDevice !== null} />}
             {/* 앱 설치(12-15) — 설치할 수 있는 기기·아이폰 사파리에만 카드가 선다(판정은 클라이언트) */}

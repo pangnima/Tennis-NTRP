@@ -38,6 +38,8 @@ type FunctionOverrides = {
     get_member_rankings: Fix<'get_member_rankings', never, 'profile_image' | 'rating' | 'step'>
     search_court_names: Fix<'search_court_names', never, 'via'>
     set_match_payment: Fix<'set_match_payment', 'p_user_id' | 'p_guest_name'>
+    // 송금 링크(0140) — null = 지우기
+    set_my_pay_link: Fix<'set_my_pay_link', 'p_pay_link'>
     create_post: Fix<'create_post', 'p_match_id' | 'p_password'>
     update_post: Fix<'update_post', 'p_match_id' | 'p_password'>
     report_content: Fix<'report_content', 'p_note'>
