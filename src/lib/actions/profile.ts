@@ -33,11 +33,6 @@ export async function updateProfileAction(
     })
     if (!identity.ok) return { error: identity.error }
 
-    // 올린 사진이 먼저, 없으면 고른 기본 이미지(크기·MIME은 필드와 같은 상수로 한 번 더 본다, F-15)
-    const photo = await resolveProfileImage(supabase, user.id, formData)
-    if (photo.error) return { error: photo.error }
-    const profileImage = photo.image
-
     // 테니스 시작일만 예외 — **비어 있을 때 1회** 받는다(Week 56).
     // 필수로 올리기 전에 가입한 회원은 null로 남아 있는데, 설정은 읽기 전용이고 완성 화면은
     // 재진입이 막혀 어느 화면에서도 채울 수 없었다. `completeProfileAction`의 `ntrp != null`
@@ -59,6 +54,12 @@ export async function updateProfileAction(
         tennisStartDate = toStartDateString(parsed)
     }
 
+    // 올린 사진이 먼저, 없으면 고른 기본 이미지(크기·MIME은 필드와 같은 상수로 한 번 더 본다, F-15).
+    // **다른 검사를 다 지난 뒤에 올린다**(12-24) — 앞에 두면 시작일 검사에 걸려 「저장 실패」인데 사진만 바뀌어 있었다
+    const photo = await resolveProfileImage(supabase, user.id, formData)
+    if (photo.error) return { error: photo.error }
+    const profileImage = photo.image
+
     // 이름·성별·주력손·NTRP는 가입 시 1회 입력, 변경 불가 정책 —
     // update 대상에서 제외해 서버에서 무시한다. (ntrp를 여기 남기면 폼에 필드가 없어 매 저장마다 NULL로 덮이므로 주의)
     // 시작일도 **값이 있을 때만** 조건부로 넣는다 — 같은 이유로 무조건 넣으면 매 저장마다 NULL이 된다.
@@ -78,7 +79,8 @@ export async function updateProfileAction(
     const { error } = await supabase.from('users').update(updates).eq('id', user.id)
     // 화면 검사를 통과한 뒤 남이 같은 닉네임을 먼저 저장한 경우 — 인덱스가 잡는다(0079).
     if (isNicknameConflict(error)) return { error: NICKNAME_TAKEN_MESSAGE }
-    if (error) return { error: error.message }
+    // DB 오류 원문(제약 이름 · `protected_column`)은 화면에 내지 않는다
+    if (error) return { error: '저장하지 못했습니다. 잠시 후 다시 시도해 주세요.' }
 
     // 셸(헤더 이름·아바타)과 지금 화면을 함께 다시 그린다 — `refresh()`는 레이아웃부터 요쳓 하나(12-17 3단계)
     refresh()
