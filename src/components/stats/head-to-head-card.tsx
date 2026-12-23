@@ -51,13 +51,13 @@ export function HeadToHeadCard({ h2hList, bundle, userId, userMap }: Props) {
     if (h2hList.length === 0) return null
 
     return (
-        <section className="space-y-3">
-            <div className="flex items-center justify-between gap-x-3 gap-y-2 flex-wrap">
+        <section className="min-w-0 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <h2 className={`${TYPO.h4} shrink-0`}>1:1 맞대결 비교</h2>
                 <H2HOpponentSelect h2hList={h2hList} userMap={userMap} value={selectedKey} onChange={setSelectedKey} />
             </div>
 
-            <div className={`${CARD_BASE} p-4`}>
+            <div className={`${CARD_BASE} min-w-0 p-4`}>
                 {detail ? (
                     detail.totalMatches > 0 ? (
                         <H2HDetail detail={detail} myName={myName} opponentDisplayName={opponentDisplayName} />

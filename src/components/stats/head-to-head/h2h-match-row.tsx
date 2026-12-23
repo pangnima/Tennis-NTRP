@@ -17,7 +17,7 @@ export function H2HMatchRow({ m, myName, opponentDisplayName }: Props) {
     if (m.notes) sub.push(m.notes)
 
     return (
-        <div className="py-1.5 border-b border-border last:border-0 space-y-1">
+        <div className="min-w-0 space-y-1 border-b border-border py-1.5 last:border-0">
             <div className="flex items-center gap-2 text-caption">
                 <span className="w-20 shrink-0 text-left text-foreground">{m.date}</span>
                 <span className={`shrink-0 font-medium ${getMatchTypeStyle(m.matchType).textClass}`}>

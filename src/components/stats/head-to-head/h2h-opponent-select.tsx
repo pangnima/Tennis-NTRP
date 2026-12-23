@@ -27,20 +27,32 @@ export function h2hOpponentKey(h: UnifiedHeadToHead): string {
 export function H2HOpponentSelect({ h2hList, userMap, value, onChange }: Props) {
     const members = h2hList.filter((h) => h.opponentUserId !== null)
     const externals = h2hList.filter((h) => h.opponentUserId === null)
-    const memberLabel = (h: UnifiedHeadToHead) => {
+    const memberName = (h: UnifiedHeadToHead) => {
         const key = h.opponentUserId!
-        return `${h.opponentName ?? userMap.get(key)?.name ?? key.slice(0, 8)} (${h.matches}게임)`
+        return h.opponentName ?? userMap.get(key)?.name ?? key.slice(0, 8)
     }
+    const memberLabel = (h: UnifiedHeadToHead) => `${memberName(h)} (${h.matches}게임)`
     const externalLabel = (h: UnifiedHeadToHead) => `${h.opponentName} (비회원 · ${h.matches}게임)`
     const items = [
         ...members.map((h) => ({ value: h2hOpponentKey(h), label: memberLabel(h) })),
         ...externals.map((h) => ({ value: h2hOpponentKey(h), label: externalLabel(h) })),
     ]
+    // 고른 값은 이름과 꼬리(게임 수)로 갈라 그린다 — 칸이 좁으면 이름만 줄어들고 「(15게임)」은 남는다(12-24, 꼬리가 말줄임 없이 잘렸다)
+    const picked = h2hList.find((h) => h2hOpponentKey(h) === value)
+    const pickedName = picked ? (picked.opponentUserId ? memberName(picked) : picked.opponentName ?? '') : ''
+    const pickedTail = picked ? (picked.opponentUserId ? `(${picked.matches}게임)` : `(비회원 · ${picked.matches}게임)`) : ''
 
     return (
         <Select value={value} onValueChange={(v) => v && onChange(v)} items={items}>
-            <SelectTrigger aria-label="상대 선택" className="w-full sm:w-[200px] h-8 text-body2 bg-card">
-                <SelectValue placeholder="상대 선택" />
+            <SelectTrigger aria-label="상대 선택" className="h-8 w-full min-w-0 bg-card text-body2 sm:w-72">
+                <SelectValue placeholder="상대 선택" className="min-w-0">
+                    {picked ? (
+                        <>
+                            <span className="min-w-0 truncate">{pickedName}</span>
+                            <span className="shrink-0">{pickedTail}</span>
+                        </>
+                    ) : undefined}
+                </SelectValue>
             </SelectTrigger>
             <SelectContent>
                 {members.length > 0 && (

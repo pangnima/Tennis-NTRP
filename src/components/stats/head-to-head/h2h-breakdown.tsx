@@ -10,9 +10,9 @@ export function H2HAnalysisComment({ lines }: { lines: string[] }) {
     return (
         <div className="rounded-md border border-border bg-muted/40 p-3 space-y-1">
             <p className={TYPO.caption}>분석</p>
-            <p className="text-body2 text-foreground">{lines[0]}</p>
+            <p className="text-body2 text-foreground break-keep wrap-anywhere">{lines[0]}</p>
             {lines.slice(1).map((l, i) => (
-                <p key={i} className="text-body2 text-foreground">· {l}</p>
+                <p key={i} className="text-body2 text-foreground break-keep wrap-anywhere">· {l}</p>
             ))}
         </div>
     )
