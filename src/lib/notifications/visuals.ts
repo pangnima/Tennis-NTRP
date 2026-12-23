@@ -1,5 +1,5 @@
 import {
-    Bell, CalendarCheck, CalendarClock, CalendarSync, CalendarX, ClipboardList, ClipboardPen, DoorOpen, Hand, Hourglass, MailPlus,
+    Bell, CalendarCheck, CalendarClock, CalendarSync, CalendarX, ChartColumn, ClipboardList, ClipboardPen, DoorOpen, Hand, Hourglass, MailPlus,
     Mail, MessageCircle, MessageSquareText, Trash2, UserRoundCheck, UserRoundMinus, UserRoundPlus, UserRoundX,
 } from 'lucide-react'
 
@@ -32,6 +32,8 @@ const VISUAL: Record<Exclude<NotificationType, 'match_settlement'>, EventVisual>
     game_updated: { icon: ClipboardPen, tone: 'neutral' },
     post_commented: { icon: MessageSquareText, tone: 'neutral' },
     message_received: { icon: Mail, tone: 'attention' },
+    // 주간 리포트(0139) — 통계 메뉴와 같은 그림
+    weekly_report: { icon: ChartColumn, tone: 'attention' },
 }
 
 /** 모르는 타입(배포 순서가 어긋난 순간의 새 타입) — 화면을 깨지 않고 종으로 둔다 */

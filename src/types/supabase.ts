@@ -27,6 +27,8 @@ type GameInfoArgs = 'p_court_name' | 'p_court_no' | 'p_duration_minutes' | 'p_no
 type FunctionOverrides = {
     add_match_guest: Fix<'add_match_guest', 'p_gender' | 'p_hand'>
     update_match_guest: Fix<'update_match_guest', 'p_gender' | 'p_hand'>
+    // 앱이 직접 부르는 곳은 주간 리포트 발송 하나(0139, service_role) — 매칭 · 게임 · 보낸 사람이 없는 알림이다
+    send_notifications: Fix<'send_notifications', 'p_match_id' | 'p_game_id' | 'p_actor'>
     join_match_as_guest: Fix<'join_match_as_guest', 'p_gender' | 'p_hand'>
     create_match: Fix<'create_match', MatchFormArgs>
     update_match: Fix<'update_match', MatchFormArgs>

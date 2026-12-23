@@ -65,7 +65,7 @@ export type PersonalMatch = {
 }
 
 // ── 알림 (0094 테이블 · 0096 타입, Week 72) ─────────────────────────────────────
-// DB `notifications.type` CHECK와 1:1(19종). 문구·링크는 lib/notifications/labels.ts가 단일 출처, 언제·누구에게는 docs/notifications.md.
+// DB `notifications.type` CHECK와 1:1(20종). 문구·링크는 lib/notifications/labels.ts가 단일 출처, 언제·누구에게는 docs/notifications.md.
 export const NOTIFICATION_TYPES = [
     'match_added', 'match_joined', 'match_left', 'match_confirmed', 'match_deleted', 'match_tomorrow',
     'match_applied', 'match_approved', 'match_declined', 'match_removed', 'match_commented', 'match_settlement',
@@ -74,6 +74,8 @@ export const NOTIFICATION_TYPES = [
     'game_recorded', 'game_updated', 'game_deleted',
     // 커뮤니티 · 쪽지(0126·0127) — 매칭이 아니라 payload.postId · actorUserId가 갈 곳을 말한다
     'post_commented', 'message_received',
+    // 주간 리포트(0139) — 매칭도 보낸 사람도 없다. payload의 숫자가 문구의 재료다
+    'weekly_report',
 ] as const
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 
@@ -101,6 +103,14 @@ export type NotificationPayload = {
     claimedGuest?: string
     /** match_updated — 무엇이 바뀌었나(0135): 일시·길이 · 코트 이름·번호. 바뀐 뒤의 값은 위의 스냅샷이 말한다 */
     changed?: ('when' | 'court')[]
+    /** weekly_report(0139) — 지난주(월~일)의 전적과 NTRP 변화. `weekStart`가 그 주의 월요일(링크 `/weekly?week=`) */
+    weekStart?: string
+    weekEnd?: string
+    games?: number
+    wins?: number
+    losses?: number
+    draws?: number
+    ntrpDelta?: number | null
     /** match_ended — 경기 종료 시점에 스코어가 있었나(0137). false면 「오늘 경기 기록을 입력해 주세요」, true면 자동 확정 시각 안내 */
     hasScores?: boolean
     /** game_recorded — 매칭 보드에 **처음** 들어간 스코어다(0137). 휴대폰 알림은 이 한 번만 울린다(매칭당 1회) */

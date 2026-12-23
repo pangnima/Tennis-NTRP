@@ -1,6 +1,9 @@
+import { formatTally } from '@/lib/design/outcome'
 import { formatWon } from '@/lib/matches/fee'
 import { DEFAULT_DURATION_MINUTES, formatDeadline, matchAutoConfirmAt, matchTitle } from '@/lib/matches/when'
 import { withHonorific } from '@/lib/profile/nickname'
+import { formatNtrp } from '@/lib/rating/display'
+import { weeklyHref } from '@/lib/reports/weekly'
 import type { Notification, NotificationPayload, NotificationType } from '@/types'
 
 /**
@@ -89,6 +92,20 @@ export const NOTIFICATION_LABEL: Record<NotificationType, (p: NotificationPayloa
     // 글마다 · 대화마다 안 읽은 알림 1건(0126·0127). 이름은 닉네임이다 — 게시판·쪽지는 함께 친 적 없는 사람도 닿는 자리
     post_commented: (p) => ({ title: '내 글에 새 댓글', body: `${who(p, '회원')}이 댓글을 남겼습니다.` }),
     message_received: (p) => ({ title: '새 쪽지', body: `${who(p, '회원')}이 쪽지를 보냈습니다.` }),
+    // 주간 리포트(0139) — 월요일 아침, 지난주에 친 회원에게만. 이름은 싣지 않는다(파트너는 화면에서만 — 알림에 이름을 저장하지 않는다)
+    weekly_report: (p) => {
+        if (!p.games) return { title: '지난주 테니스 리포트', body: '지난주는 기록한 게임이 없습니다.' }
+        const tally = formatTally({ games: p.games, wins: p.wins ?? 0, losses: p.losses ?? 0, draws: p.draws ?? 0 })
+        return { title: '지난주 테니스 리포트', body: `지난주 ${[tally, weeklyNtrpChange(p.ntrpDelta)].filter(Boolean).join(' · ')}` }
+    },
+}
+
+/** 「NTRP +0.04」 · 「NTRP -0.03」 — 둘째 자리에서 0이면 「NTRP 변동 없음」, 값이 없으면 말하지 않는다 */
+export function weeklyNtrpChange(delta: number | null | undefined): string | null {
+    if (delta == null) return null
+    const shown = formatNtrp(Math.abs(delta), 2)
+    if (shown === formatNtrp(0, 2)) return 'NTRP 변동 없음'
+    return `NTRP ${delta > 0 ? '+' : '-'}${shown}`
 }
 
 export function notificationLabel(n: Pick<Notification, 'type' | 'payload'>): NotificationLabel {
@@ -116,6 +133,8 @@ export function notificationTitleLine(p: NotificationPayload): string | null {
 export function notificationHref(n: Pick<Notification, 'matchId'> & Partial<Pick<Notification, 'type' | 'payload' | 'actorUserId'>>): string {
     if (n.type === 'post_commented') return n.payload?.postId ? `/community/${n.payload.postId}#comments` : '/community'
     if (n.type === 'message_received') return n.actorUserId ? `/messages/${n.actorUserId}` : '/messages'
+    // 주간 리포트는 그 알림이 말한 주로(옛 알림을 눌러도 그 주가 열린다)
+    if (n.type === 'weekly_report') return weeklyHref(n.payload?.weekStart)
     if (!n.matchId) return '/games'
     // 댓글 알림은 댓글 자리로 — 매칭 화면은 길다(명단·보드 아래)
     if (n.type === 'match_commented') return `/matches/${n.matchId}#comments`

@@ -7,11 +7,11 @@ import { notificationLabel, notificationTitleLine } from './labels'
 /**
  * 웹 푸시(PWA 2단계, 0129)의 순수 규칙 — 무엇을 울리고, 무슨 글자로, 누르면 어디로 가는가.
  *
- * 타입 단위로는 **17종**이 대상이다(오너 결정 12-14 · 0135의 매칭 변경·경기 종료 · 0137의 매칭 확정·경기 기록 셋).
+ * 타입 단위로는 **18종**이 대상이다(오너 결정 12-14 · 0135의 매칭 변경·경기 종료 · 0137의 매칭 확정·경기 기록 셋 · 0139의 주간 리포트).
  * 그중 경기 기록·수정·삭제는 **매칭 없이 적는 개인 기록**만 울리고(함께 친 사람의 전적·레이팅이 바뀌는 일),
  * 매칭 보드는 **매칭당 첫 스코어 한 번**만 울린다 — 한 번의 저장에 게임 4줄이 들어가도 폭탄이 되지 않는다.
  * 그 판단이 `isPushNotification`이고, DB `is_push_notification(type, match_id, payload)`(0137)이 그 거울이다.
- * 타입 목록은 DB `is_push_type`(0137)의 거울 — 고치면 둘 다 고친다(`push.test.ts`가 마이그레이션 글자와 대조한다).
+ * 타입 목록은 DB `is_push_type`(0139)의 거울 — 고치면 둘 다 고친다(`push.test.ts`가 마이그레이션 글자와 대조한다).
  * 참가·나감은 알림 목록에만 남는다. 타입마다 언제·누구에게 가는지는 `docs/notifications.md`.
  */
 export const PUSH_TYPES = [
@@ -20,6 +20,7 @@ export const PUSH_TYPES = [
     'match_tomorrow', 'match_settlement', 'match_deleted',
     'match_updated', 'match_ended', 'match_confirmed',
     'game_recorded', 'game_updated', 'game_deleted',
+    'weekly_report',
 ] as const satisfies readonly NotificationType[]
 
 export type PushType = (typeof PUSH_TYPES)[number]

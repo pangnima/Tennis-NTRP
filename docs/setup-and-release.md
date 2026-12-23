@@ -118,7 +118,7 @@
 | `SUPABASE_SERVICE_ROLE_KEY` | 서버 전용 만능 열쇠. ① 아이디로 로그인할 때 가입 이메일을 찾는다(아이디 찾기도) ② 게임을 기록할 때 레이팅을 다시 계산한다. **없으면 아이디 로그인이 안 되고 랭킹·레이팅이 멈춘다** | **Project Settings → API Keys** → 「Legacy API Keys」 탭의 `service_role`[Reveal](`eyJ…`) — 또는 같은 화면 「Secret keys」의 `sb_secret_…`(Legacy가 폐지되면 이쪽으로 바꾼다, Supabase 예고는 2026년 말·미확정) | 위와 같음 | **비밀** |
 | `SUPABASE_JWKS` | 로그인 확인에 쓰는 **공개 키** 묶음. 넣어 두면 서버가 쉬었다 깰 때마다 이 키를 받으러 가지 않는다(첫 화면이 0.3~0.6초 빨라진다). **없어도 동작한다** | 터미널에서 `curl https://<프로젝트ID>.supabase.co/auth/v1/.well-known/jwks.json` — 나온 한 줄(`{"keys":[…]}`)을 그대로 | 로컬 = dev · Vercel Preview = dev · Vercel Production = prod | 공개(비밀 아님) |
 | `NEXT_PUBLIC_SITE_URL` | 링크 미리보기(OG)·로그인 복귀에 쓰는 사이트 주소 | 값은 `https://ntrp.me` | **Vercel Production에만**. 로컬·Preview는 비워 둔다 | 공개 |
-| `CRON_SECRET` | 매일 1회 prod DB를 깨우는 예약 작업(`/api/keepalive`)의 열쇠. 없어도 동작한다 | 아무 긴 무작위 문자열(직접 만든다) | Vercel Production에만(선택) | 비밀 |
+| `CRON_SECRET` | 예약 작업 둘의 열쇠 — 매일 1회 prod DB를 깨우는 `/api/keepalive`와 **월요일 아침 주간 리포트 알림 `/api/weekly-report`**(0139). **주간 리포트는 이 값이 없으면 보내지 않는다**(503 — 알림을 만드는 주소라 열쇠 없이는 닫아 둔다). 깨우기는 없어도 돈다 | 아무 긴 무작위 문자열(직접 만든다 — 예: `openssl rand -hex 32`). 넣은 뒤 **재배포** | **Vercel Production에 꼭**(로컬·Preview는 비운다) | 비밀 |
 | `DATABASE_URL` | DB 직접 연결 문자열 — `scripts/db-history.ts` 같은 도구 전용. 앱은 쓰지 않는다 | 프로젝트 **[Connect]** → Direct connection. `[YOUR-PASSWORD]`는 DB 비밀번호(모르면 Project Settings → Database → Reset database password) | 로컬 `.env.local`(선택, dev 것만) | 비밀 |
 | Google Client ID / Secret | 「Google로 계속하기」의 열쇠 | Google Cloud Console → Credentials → OAuth 2.0 클라이언트 | **코드·`.env`에는 없다.** Supabase 대시보드 Authentication → Sign In / Providers → Google에 넣는다 | Secret은 비밀 |
 
@@ -546,7 +546,7 @@ https://ntrp.me 에서:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ prod publishable | ✅ dev publishable | 〃 |
 | `SUPABASE_SERVICE_ROLE_KEY` | ✅ prod 키 | ✅ dev 키 | 〃 |
 | `NEXT_PUBLIC_SITE_URL` | ✅ `https://ntrp.me`(12-10에 처음 등록 — 그 전에는 없어서 코드 폴백 `DEFAULT_SITE_URL`이 쓰였다) | 비움 | — |
-| `CRON_SECRET` | (선택) | — | — |
+| `CRON_SECRET` | ✅ 긴 무작위 문자열 — **주간 리포트(0139)가 나가려면 꼭** | 비움 | — |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | ✅ prod 공개 키 — **출시일에**(§7.7) | ✅ dev 공개 키 | — |
 | `VAPID_PRIVATE_KEY` | ✅ prod 비밀 키 | ✅ dev 비밀 키 | — |
 | `VAPID_SUBJECT` | (선택) 비우면 사이트 주소 | (선택) | — |

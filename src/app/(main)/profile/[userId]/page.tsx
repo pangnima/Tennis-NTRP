@@ -1,5 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 
+import { Link } from '@/components/common/app-link'
 import { FreshOnArrival } from '@/components/common/freshness'
 import { LinkTabs } from '@/components/common/link-tabs'
 import { PageContainer } from '@/components/common/page-container'
@@ -12,7 +13,7 @@ import { StatsQuadGrid } from '@/components/stats/stats-quad-grid'
 import { aggregateRecentForm } from '@/lib/analytics/form'
 import type { QuadStats } from '@/lib/analytics/match-type'
 import { WEAK_PASSWORD_NOTICE } from '@/lib/auth/password-policy'
-import { TYPO } from '@/lib/design/tokens'
+import { LINK_HIT, TEXT_LINK, TYPO } from '@/lib/design/tokens'
 import { milestoneText, nextMilestone } from '@/lib/games/milestones'
 import { NAV_LABEL, statsHref } from '@/lib/nav-items'
 import { requestNow } from '@/lib/navigation/request-now'
@@ -21,8 +22,10 @@ import { fetchAnalyticsBundle } from '@/lib/queries/analytics'
 import { fetchIsBlockedByMe } from '@/lib/queries/blocks'
 import { fetchUserById } from '@/lib/queries/users'
 import { replayPersonalRatings } from '@/lib/rating/personal-rating'
+import { weeklyHref } from '@/lib/reports/weekly'
 import { combineWinLoss, EMPTY_WIN_LOSS } from '@/lib/stats'
 import { getViewer } from '@/lib/auth/viewer'
+import { cn } from '@/lib/utils'
 import type { MatchType } from '@/types'
 
 export const metadata = { title: NAV_LABEL.stats }
@@ -123,6 +126,8 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
                         { key: 'stats', label: `내 ${NAV_LABEL.stats}`, href: statsHref(userId) },
                         { key: 'ranking', label: NAV_LABEL.ranking, href: '/ranking' },
                     ]}
+                    // 주간 리포트의 입구(12-23) — 휴대폰 알림을 끈 회원은 월요일 알림을 받지 않는다. 메뉴는 늘리지 않는다
+                    trailing={<Link href={weeklyHref()} className={cn(TYPO.body2, TEXT_LINK, LINK_HIT)}>지난주 리포트</Link>}
                 />
             )}
             <div className="space-y-2">

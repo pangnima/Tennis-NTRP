@@ -316,9 +316,9 @@ li:has(> input[type=checkbox]){list-style:none;margin-left:-20px}
 </tr>
 <tr>
 <td><code>CRON_SECRET</code></td>
-<td>매일 1회 prod DB를 깨우는 예약 작업(<code>/api/keepalive</code>)의 열쇠. 없어도 동작한다</td>
-<td>아무 긴 무작위 문자열(직접 만든다)</td>
-<td>Vercel Production에만(선택)</td>
+<td>예약 작업 둘의 열쇠 — 매일 1회 prod DB를 깨우는 <code>/api/keepalive</code>와 <strong>월요일 아침 주간 리포트 알림 <code>/api/weekly-report</code></strong>(0139). <strong>주간 리포트는 이 값이 없으면 보내지 않는다</strong>(503 — 알림을 만드는 주소라 열쇠 없이는 닫아 둔다). 깨우기는 없어도 돈다</td>
+<td>아무 긴 무작위 문자열(직접 만든다 — 예: <code>openssl rand -hex 32</code>). 넣은 뒤 <strong>재배포</strong></td>
+<td><strong>Vercel Production에 꼭</strong>(로컬·Preview는 비운다)</td>
 <td>비밀</td>
 </tr>
 <tr>
@@ -761,8 +761,8 @@ git checkout dev
 </tr>
 <tr>
 <td><code>CRON_SECRET</code></td>
-<td>(선택)</td>
-<td>—</td>
+<td>✅ 긴 무작위 문자열 — <strong>주간 리포트(0139)가 나가려면 꼭</strong></td>
+<td>비움</td>
 <td>—</td>
 </tr>
 <tr>

@@ -35,6 +35,6 @@ export const config = {
     // · `robots.txt`·`sitemap.xml`·`opengraph-image`(루트·초대 링크의 카드 둘 다 — 12-18) · `/api/health`(깨우기 핑)·`/api/keepalive`(Cron)·`/api/push/dispatch`(DB가 부르는 POST).
     // 프록시는 싱가포르에서 돌아 CDN HIT도 0.1~0.25초가 붙었다(프록시 밖 `/sw.js`는 약 40ms). `/`(로그인 회원 → /home)와 인증 화면은 남긴다.
     matcher: [
-        '/((?!_next/static|_next/image|favicon.ico|sw\\.js$|manifest\\.webmanifest$|guide$|terms$|privacy$|robots\\.txt$|sitemap\\.xml$|.*opengraph-image|api/(?:health|keepalive|push/dispatch)$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+        '/((?!_next/static|_next/image|favicon.ico|sw\\.js$|manifest\\.webmanifest$|guide$|terms$|privacy$|robots\\.txt$|sitemap\\.xml$|.*opengraph-image|api/(?:health|keepalive|push/dispatch|weekly-report)$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
     ],
 }

@@ -8,7 +8,7 @@
  * 인증 화면 다섯·`/invite/<token>`)은 여기 없다.
  */
 export const PROTECTED_PREFIXES = [
-    '/home', '/matches', '/games', '/record', '/ranking', '/profile', '/me', '/community', '/messages', '/admin', '/onboarding',
+    '/home', '/matches', '/games', '/record', '/ranking', '/profile', '/me', '/community', '/messages', '/admin', '/onboarding', '/weekly',
 ] as const
 
 /**

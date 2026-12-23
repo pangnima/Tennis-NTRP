@@ -17,7 +17,7 @@ const SCREEN_IMPORTS = [
 ];
 // service_role 클라이언트 — 쓰는 곳은 셋뿐이다(CLAUDE.md 「Supabase」): 레이팅 캐시 · 로그인 전 조회 · 웹 푸시 발송
 const ADMIN_IMPORT = { name: '@/lib/supabase/admin', message: 'service_role은 recompute.ts · server-lookup.ts · push-send.ts에서만 씁니다(CLAUDE.md 「Supabase」). 회원 세션으로 RPC를 부르세요.' };
-const ADMIN_FILES = ['src/lib/games/recompute.ts', 'src/lib/auth/server-lookup.ts', 'src/lib/notifications/push-send.ts'];
+const ADMIN_FILES = ['src/lib/games/recompute.ts', 'src/lib/auth/server-lookup.ts', 'src/lib/notifications/push-send.ts', 'src/lib/reports/weekly-send.ts'];
 
 // Next 규약 파일 — 프레임워크가 default export를 요구한다
 const NEXT_CONVENTION_FILES = ['src/app/**/{page,layout,loading,error,not-found,global-error,template,default,opengraph-image,twitter-image,icon,apple-icon,manifest,robots,sitemap}.{ts,tsx}'];
