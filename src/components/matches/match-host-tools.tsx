@@ -4,16 +4,14 @@ import { useRef, useState, useTransition } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
 import { actionButtonClass } from '@/components/common/action-button-class'
-import { AppDialog } from '@/components/common/app-dialog'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
-import { fieldClass, fieldMessageClass } from '@/components/common/field-class'
-import { FormActions } from '@/components/common/form-actions'
+import type { MemberPick } from '@/components/common/member-search/member-pick-chips'
 import { MatchInviteDialog } from '@/components/matches/match-invite-dialog'
+import { PasswordChangeDialog } from '@/components/matches/match-password-change-dialog'
 import { useActionRun } from '@/components/matches/use-action-run'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { setMatchClosedAction, setMatchPasswordAction } from '@/lib/actions/matches'
+import { setMatchClosedAction } from '@/lib/actions/matches'
 import { notify } from '@/lib/feedback/notify'
-import { MATCH_PASSWORD_MAX } from '@/lib/matches/password'
 
 type Props = {
     matchId: string
@@ -26,6 +24,8 @@ type Props = {
     closed: boolean
     /** 대기 중 참가 신청 수 — [모집 마감] 확인 문구 */
     applicantCount: number
+    /** 최근 함께 친 회원 — [회원 초대] 팝업 맨 위의 한 번에 고르는 칩 */
+    recentPartners: MemberPick[]
 }
 
 /** 메뉴 항목 — `MemberMenu`와 같은 모양(글자만 · 손가락 기기에서 44px) */
@@ -40,7 +40,7 @@ const ITEM = 'cursor-pointer px-3 py-2 text-body2 pointer-coarse:min-h-11'
  * 여는 팝업(회원 초대·비밀번호 변경·모집 마감 확인)은 한 벌만 두고 두 자리(버튼 · 메뉴 항목)가 함께 연다.
  * 정산의 [계좌 복사]·[정산 시작/금액 변경]은 여기 없다 — 사람을 다루는 손이 아니라 돈을 다루는 손이라 제자리에 그대로 선다.
  */
-export function MatchHostTools({ matchId, viewerId, memberIds, inviteToken, isListed, closed, applicantCount }: Props) {
+export function MatchHostTools({ matchId, viewerId, memberIds, inviteToken, isListed, closed, applicantCount, recentPartners }: Props) {
     const run = useActionRun()
     const [pending, startTransition] = useTransition()
     const [inviteOpen, setInviteOpen] = useState(false)
@@ -90,7 +90,7 @@ export function MatchHostTools({ matchId, viewerId, memberIds, inviteToken, isLi
                 </DropdownMenu>
             </div>
 
-            <MatchInviteDialog matchId={matchId} viewerId={viewerId} memberIds={memberIds} open={inviteOpen} onOpenChange={setInviteOpen} />
+            <MatchInviteDialog matchId={matchId} viewerId={viewerId} memberIds={memberIds} recentPartners={recentPartners} open={inviteOpen} onOpenChange={setInviteOpen} />
             <PasswordChangeDialog matchId={matchId} open={passwordOpen} onOpenChange={setPasswordOpen} />
             <ConfirmDialog
                 open={confirmClose} onOpenChange={setConfirmClose} finalFocus={menuButton}
@@ -99,41 +99,5 @@ export function MatchHostTools({ matchId, viewerId, memberIds, inviteToken, isLi
                 onConfirm={() => run(() => setMatchClosedAction(matchId, true))}
             />
         </>
-    )
-}
-
-function PasswordChangeDialog({ matchId, open, onOpenChange }: { matchId: string; open: boolean; onOpenChange: (open: boolean) => void }) {
-    const [value, setValue] = useState('')
-    const [error, setError] = useState<string | null>(null)
-    const [isPending, startTransition] = useTransition()
-    // 다시 열 때 지난 오류를 지운다(여는 손이 밖에 있다 — 위 `MatchInviteDialog`와 같은 이유)
-    const [wasOpen, setWasOpen] = useState(open)
-    if (wasOpen !== open) {
-        setWasOpen(open)
-        if (open) setError(null)
-    }
-
-    function save() {
-        startTransition(async () => {
-            const result = await setMatchPasswordAction(matchId, value)
-            if (result.error) return setError(result.error)
-            onOpenChange(false)
-            setValue('')
-            notify.success('비밀번호를 바꿨습니다')
-        })
-    }
-
-    return (
-        <AppDialog
-            open={open} onOpenChange={onOpenChange} title="비밀번호 변경"
-            description="이미 참가한 회원은 그대로입니다. 새 비밀번호는 다시 볼 수 없으니 바로 알려 주세요."
-            footer={<FormActions submitLabel="바꾸기" pendingLabel="바꾸는 중..." onSubmit={save} onCancel={() => onOpenChange(false)} isPending={isPending} disabled={!value} />}
-        >
-            <input
-                aria-label="새 비밀번호" placeholder="4~20자, 공백 없이" maxLength={MATCH_PASSWORD_MAX}
-                value={value} onChange={(e) => setValue(e.target.value)} className={fieldClass()}
-            />
-            {error && <p role="alert" className={fieldMessageClass('destructive')}>{error}</p>}
-        </AppDialog>
     )
 }

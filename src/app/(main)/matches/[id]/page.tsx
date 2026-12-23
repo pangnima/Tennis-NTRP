@@ -22,6 +22,7 @@ import { fetchMatchComments } from '@/lib/queries/comments'
 import {
     fetchHasApplied, fetchInviteToken, fetchMatchApplicants, fetchMatchById, fetchMatchGames, fetchMatchGuests, fetchMatchMembers,
 } from '@/lib/queries/matches'
+import { fetchRecentPartners } from '@/lib/queries/partners'
 import { fetchMatchSettlement, fetchMyPayoutHint } from '@/lib/queries/settlement'
 import { fetchUserById } from '@/lib/queries/users'
 import { getViewer } from '@/lib/auth/viewer'
@@ -40,7 +41,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ c?: stri
  *
  * **조회는 두 물결**(12-17 4단계 — `docs/perf/navigation-latency.md`): 예전에는 이 화면이 순차 왕복 다섯(문서 기준 깊이 8)이었다.
  * ① `id`만 있으면 되는 다섯을 한꺼번에(매칭 · 명단 · 비회원 · 게임 · 내 신청) ② 참가자/호스트에게만 있는 것들(호스트 행 ·
- * 신청 목록 · 초대 토큰 · 내 정산 계좌 · 댓글 · 정산). 게임은 확정 여부를 기다리지 않고 먼저 받아 `locked`만 뒤에 씌운다.
+ * 신청 목록 · 초대 토큰 · 내 정산 계좌 · 댓글 · 정산 · 최근 함께 친 사람). 게임은 확정 여부를 기다리지 않고 먼저 받아 `locked`만 뒤에 씌운다.
  */
 export default async function MatchDetailPage({ params, searchParams }: Props) {
     const user = await getViewer()
@@ -66,13 +67,15 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
     const guestClaimed = notice === GUEST_CLAIMED_NOTICE && isMember
 
     // ② 참가자/호스트 판정이 있어야 부를 수 있는 것들 — 한꺼번에
-    const [host, applicants, inviteToken, myAccount, commentList, settlementData] = await Promise.all([
+    const [host, applicants, inviteToken, myAccount, commentList, settlementData, recentPartners] = await Promise.all([
         fetchUserById(match.hostId),
         isHost ? fetchMatchApplicants(id, user.id) : [],
         isHost ? fetchInviteToken(id) : null,
         isHost ? fetchMyPayoutHint() : null,
         isMember ? fetchMatchComments(id, shownComments, user.id) : null,
         isMember ? fetchMatchSettlement(id) : null,
+        // [회원 초대] 팝업의 「최근 함께 친 사람」 — 초대는 호스트 · 확정 전에만 있다
+        isHost && !confirmed ? fetchRecentPartners(user.id) : [],
     ])
     // 호스트의 화면 이름(12-15 밤 — 「닉네임(김*수)」, 비참가자의 머리·비밀번호 관문에도 실명을 보내지 않는다)
     const hostName = host ? memberLabel({ name: host.name, nickname: host.nickname, deleted: !!host.deletedAt }, { self: host.id === user.id }) : ''
@@ -123,6 +126,7 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
                         matchId={match.id} matchType={match.matchType} viewerId={user.id} members={members} guests={guests}
                         isHost={isHost} isMember={isMember} confirmed={confirmed} isListed={match.isListed} inviteToken={inviteToken}
                         closed={closed} applicantCount={applicants.length} capacity={match.capacity} settle={settle} guestLinks={guestLinks}
+                        recentPartners={recentPartners}
                     />
                     <MatchGamesSection
                         matchId={match.id} matchType={match.matchType} durationMinutes={match.durationMinutes} games={games} roster={roster}

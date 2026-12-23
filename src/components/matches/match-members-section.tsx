@@ -1,3 +1,4 @@
+import type { MemberPick } from '@/components/common/member-search/member-pick-chips'
 import { MatchGuestAddButton } from '@/components/matches/match-guest-actions'
 import { MatchHostTools } from '@/components/matches/match-host-tools'
 import { MatchGuestRow } from '@/components/matches/match-guest-row'
@@ -33,6 +34,8 @@ type Props = {
     settle: MemberSettlement | null
     /** 비회원마다의 전용 초대 링크(비회원 id → 경로) — 호스트 · 승계가 열려 있을 때만 온다(`guest-link.ts`) */
     guestLinks?: Record<string, string>
+    /** 호스트가 최근 함께 친 회원 — [회원 초대] 팝업의 칩(호스트 · 확정 전에만 온다) */
+    recentPartners?: MemberPick[]
 }
 
 /**
@@ -45,7 +48,7 @@ type Props = {
  * 확정된 매칭에서는 명단을 바꾸지 않는다. 12명을 넘는 명단은 앞의 10명만 보이고 나머지는 [N명 더 보기] 뒤로 간다(RS-15).
  */
 export function MatchMembersSection({
-    matchId, matchType, viewerId, members, guests, isHost, isMember, confirmed, isListed, inviteToken, closed, applicantCount, capacity, settle, guestLinks,
+    matchId, matchType, viewerId, members, guests, isHost, isMember, confirmed, isListed, inviteToken, closed, applicantCount, capacity, settle, guestLinks, recentPartners = [],
 }: Props) {
     const headcount = members.length + guests.length
     const actionOf = (m: MatchMember): MemberRowAction => {
@@ -92,7 +95,7 @@ export function MatchMembersSection({
                 hostTools={isHost && !confirmed && (
                     <MatchHostTools
                         matchId={matchId} viewerId={viewerId} memberIds={members.map((m) => m.id)} inviteToken={inviteToken}
-                        isListed={isListed} closed={closed} applicantCount={applicantCount}
+                        isListed={isListed} closed={closed} applicantCount={applicantCount} recentPartners={recentPartners}
                     />
                 )}
             />
