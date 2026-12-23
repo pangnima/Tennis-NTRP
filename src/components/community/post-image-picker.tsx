@@ -24,7 +24,7 @@ type Props = {
 const TILE = 'relative size-24 shrink-0 overflow-hidden rounded-md border border-border bg-muted'
 
 /**
- * 글의 「사진」 칸(0142) — 3장까지. 고른 사진은 작은 칸으로 미리 보이고 [빼기]로 뺀다. 올리는 것은 글을 저장할 때다.
+ * 글의 「사진」 칸(0142) — 3장까지. 고른 사진은 작은 칸으로 미리 보이고 [삭제]로 뺀다(12-24 — 「빼기」에서). 올리는 것은 글을 저장할 때다.
  * 고른 사진은 기기에서 줄여 올린다(긴 변 1280px) — 촬영 위치 같은 꼬리표는 그때 떨어진다.
  */
 export function PostImagePicker({ images, error, busy, onAdd, onRemove }: Props) {
@@ -38,7 +38,7 @@ export function PostImagePicker({ images, error, busy, onAdd, onRemove }: Props)
                             {/* 기기 안 미리보기 · 서명 주소라 최적화를 거치지 않는다(`unoptimized`) */}
                             <Image src={image.url} alt={`붙일 사진 ${i + 1}`} fill unoptimized sizes="96px" className="object-cover" />
                         </div>
-                        <ActionButton size="xs" variant="ghost" aria-label={`사진 ${i + 1} 빼기`} onClick={() => onRemove(image.key)}>빼기</ActionButton>
+                        <ActionButton size="xs" variant="ghost" aria-label={`사진 ${i + 1} 삭제`} onClick={() => onRemove(image.key)}>삭제</ActionButton>
                     </li>
                 ))}
                 {!full && (

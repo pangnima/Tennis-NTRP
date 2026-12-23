@@ -70,9 +70,10 @@ export async function ProfileSettingsBody({ viewer }: { viewer: ViewerAccount })
                     </div>
                 </div>
             )}
+            {/* 내 라켓 · 스트링은 맨 위에(12-24 실기기 — 긴 프로필 폼과 정산 계좌 아래에 묻혀 찾지 못했다) */}
+            <RacketSummaryCard rackets={rackets} />
             <ProfileSettingsForm initialProfile={data} userId={viewer.id} />
             <PayoutAccountCard initial={payout ? { bank: payout.bank, accountNumber: payout.account_number, holder: payout.holder, payLink: payLink ?? '' } : null} />
-            <RacketSummaryCard rackets={rackets} />
             {/* 휴대폰 알림(PWA 2단계) — 공개 키가 없는 배포(출시 전 Production)에는 카드가 없다 */}
             {process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <PushDeviceCard initialOn={pushDevice !== null} />}
             {/* 앱 설치(12-15) — 설치할 수 있는 기기·아이폰 사파리에만 카드가 선다(판정은 클라이언트) */}
