@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { useState, useTransition } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
@@ -23,7 +24,7 @@ export function RacketActions({ racket, today }: { racket: Racket; today: string
     const run = (action: () => Promise<{ error: string | null }>, done: string) => {
         setError(null)
         startTransition(async () => {
-            const result = await action()
+            const result = await reachable(() => action())
             if (result.error) return setError(result.error)
             notify.success(done)
         })

@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { useState, useTransition } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
@@ -30,7 +31,7 @@ export function EmailChangeButton() {
 
     function save() {
         startTransition(async () => {
-            const result = await changeEmailAction(email, password)
+            const result = await reachable(() => changeEmailAction(email, password))
             if (result.error) return setError(result.error)
             setOpen(false)
             notify.success('새 주소로 확인 메일을 보냈습니다. 메일의 링크를 누르면 바뀝니다')

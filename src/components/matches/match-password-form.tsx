@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { useState, useTransition } from 'react'
 import { fieldClass } from '@/components/common/field-class'
 
@@ -29,7 +30,7 @@ export function MatchPasswordForm({ matchId, onJoined, onCancel }: Props) {
 
     function enter() {
         startTransition(async () => {
-            const result = await joinMatchByPasswordAction(matchId, value)
+            const result = await reachable(() => joinMatchByPasswordAction(matchId, value))
             if (result.error) return setError(result.error)
             onJoined?.()
         })

@@ -1,5 +1,7 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
+import type { ActionResult } from '@/lib/actions/result'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useNavigate } from '@/components/common/navigation-feedback'
@@ -65,9 +67,9 @@ export function PostForm({ categories, matchOptions, initial, edit, viewerId, im
             // 사진은 지금 올린다(0142) — 저장이 거절되면 이번에 올린 파일을 지운다
             const committed = await photos.commit()
             if (committed.error !== undefined) return setError(committed.error)
-            const result = edit
-                ? await updatePostAction(edit.postId, input, edit.wasSecret, committed.paths)
-                : await createPostAction(input, committed.paths)
+            const result = await reachable<ActionResult & { postId?: string }>(() => (edit
+                ? updatePostAction(edit.postId, input, edit.wasSecret, committed.paths)
+                : createPostAction(input, committed.paths)))
             if (result.error) {
                 await photos.discard(committed.uploaded)
                 return setError(result.error)
@@ -112,6 +114,8 @@ export function PostForm({ categories, matchOptions, initial, edit, viewerId, im
             <FormActions
                 submitLabel={edit ? '저장' : '올리기'} pendingLabel={edit ? '저장하는 중...' : '올리는 중...'}
                 onCancel={() => navigate(back)} isPending={isPending}
+                // 사진을 줄이는 중에 올리면 그 사진이 빠진 채 올라간다 — 끝날 때까지 잠근다
+                disabled={photos.busy}
             />
         </form>
     )

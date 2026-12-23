@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { useState, useTransition } from 'react'
 
 import { AppDialog } from '@/components/common/app-dialog'
@@ -42,7 +43,7 @@ export function MatchInviteDialog({ matchId, viewerId, memberIds, recentPartners
 
     function submit() {
         startTransition(async () => {
-            const result = await addMatchMembersAction(matchId, picks.map((p) => p.userId))
+            const result = await reachable(() => addMatchMembersAction(matchId, picks.map((p) => p.userId)))
             if (result.error) return setError(result.error)
             setPicks([])
             onOpenChange(false)

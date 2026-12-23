@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { useState, useTransition } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
@@ -32,7 +33,7 @@ export function ReportButton({ kind, targetId, size = 'xs', variant = 'ghost' }:
 
     function submit() {
         startTransition(async () => {
-            const result = await reportContentAction(kind, targetId, reason, note)
+            const result = await reachable(() => reportContentAction(kind, targetId, reason, note))
             if (result.error) return setError(result.error)
             setOpen(false)
             setReason('')

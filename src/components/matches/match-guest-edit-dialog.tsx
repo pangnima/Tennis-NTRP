@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { useState, useTransition } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
@@ -50,7 +51,7 @@ export function MatchGuestEditButton({ guest, matchType }: { guest: MatchGuest; 
         const value = Number(ntrp)
         if (!Number.isFinite(value) || value < 1 || value > 7) return setError('NTRP는 1.0~7.0 사이로 적어 주세요.')
         startTransition(async () => {
-            const result = await updateMatchGuestAction(guest.id, { ntrp: value, gender, hand })
+            const result = await reachable(() => updateMatchGuestAction(guest.id, { ntrp: value, gender, hand }))
             if (result.error) return setError(result.error)
             setOpen(false)
             notify.success(`${withHonorific(guest.name)}의 정보를 고쳤습니다`)

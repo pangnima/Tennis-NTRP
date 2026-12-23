@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import type { ActionResult } from '@/lib/actions/result'
+import { reachable } from '@/lib/feedback/reachable'
 
 
 /**
@@ -14,7 +15,8 @@ import type { ActionResult } from '@/lib/actions/result'
 export function useActionRun() {
     const router = useRouter()
     return async (action: () => Promise<ActionResult>, after?: string): Promise<string | null> => {
-        const result = await action()
+        // 닿지 못하면(연결 끊김) 예외가 화면 전체의 오류 경계로 올라간다 — 그 자리의 문구로 바꾼다(`lib/feedback/reachable.ts`)
+        const result = await reachable(action)
         if (result.error) return result.error
         if (after) router.push(after)
         return null

@@ -1,5 +1,6 @@
 'use client'
 
+import { COPY_BLOCKED, copyText } from '@/lib/feedback/copy-text'
 import dynamic from 'next/dynamic'
 import { useState, useSyncExternalStore } from 'react'
 
@@ -36,13 +37,10 @@ export function BracketShareBar({ setup, result }: { setup: BracketSetup; result
     const inApp = useSyncExternalStore(subscribe, readInApp, onServer)
 
     async function copy(text: string, done: string) {
-        try {
-            await navigator.clipboard.writeText(text)
-            setError(null)
-            notify.success(done)
-        } catch {
-            setError('복사하지 못했습니다. 브라우저가 복사를 막았을 수 있습니다.')
-        }
+        // 앱 안 브라우저가 새 방식을 막으면 옛 방식으로 한 번 더 해 본다(`copyText`)
+        const copied = await copyText(text)
+        setError(copied ? null : COPY_BLOCKED)
+        if (copied) notify.success(done)
     }
 
     return (

@@ -1,5 +1,6 @@
 'use client'
 
+import { COPY_BLOCKED, copyText } from '@/lib/feedback/copy-text'
 import { useRef, useState, useTransition } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
@@ -51,12 +52,18 @@ export function MatchHostTools({ matchId, viewerId, memberIds, inviteToken, isLi
 
     async function copyLink() {
         if (!inviteToken) return
-        await navigator.clipboard.writeText(`${window.location.origin}/matches/join/${inviteToken}`)
-        notify.success('초대 링크를 복사했습니다')
+        const copied = await copyText(`${window.location.origin}/matches/join/${inviteToken}`)
+        // 막힌 브라우저에서도 눌렀으면 말한다 — 이 줄에는 오류 한 줄을 세울 자리가 없어 알림으로
+        if (copied) notify.success('초대 링크를 복사했습니다')
+        else notify.info(COPY_BLOCKED)
     }
 
     function setClosed(next: boolean) {
-        startTransition(async () => { await run(() => setMatchClosedAction(matchId, next)) })
+        // 거절되면(정산 · 확정 등) 까닭을 알린다 — 버린 채 두면 버튼이 고장 난 것처럼 보인다
+        startTransition(async () => {
+            const failed = await run(() => setMatchClosedAction(matchId, next))
+            if (failed) notify.info(failed)
+        })
     }
 
     const pendingNote = applicantCount > 0 ? `대기 중인 참가 신청 ${applicantCount}명은 자동으로 취소되고 알림이 갑니다. ` : ''

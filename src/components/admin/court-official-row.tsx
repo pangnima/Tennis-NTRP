@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { chipClass, CHIP_NEUTRAL } from '@/components/common/chip-class'
 import { useState, useTransition } from 'react'
 
@@ -25,7 +26,7 @@ export function CourtOfficialRow({ court }: { court: OfficialCourt }) {
     function save() {
         setError(null)
         startTransition(async () => {
-            const result = await renameCourtAction(court.id, name)
+            const result = await reachable(() => renameCourtAction(court.id, name))
             if (result.error) return setError(result.error)
             setEditing(false)
         })
@@ -44,7 +45,7 @@ export function CourtOfficialRow({ court }: { court: OfficialCourt }) {
                 </form>
             ) : (
                 <div className="flex items-center gap-3">
-                    <p className={cn(TYPO.bodyStrong, 'min-w-0 flex-1 break-keep')}>
+                    <p className={cn(TYPO.bodyStrong, 'min-w-0 flex-1 break-keep wrap-anywhere')}>
                         {court.name}
                         <span className="ml-2 font-normal"><span className="text-muted-foreground">사용 </span><span className="tabular-nums">{court.uses}</span></span>
                     </p>

@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { useState, useTransition } from 'react'
 
 import { Switch } from '@/components/ui/switch'
@@ -21,7 +22,7 @@ export function MessagePolicyCard({ initialOpen }: { initialOpen: boolean }) {
         setOpen(next)
         setError(null)
         startTransition(async () => {
-            const result = await setMessagePolicyAction(next)
+            const result = await reachable(() => setMessagePolicyAction(next))
             if (result.error) { setOpen(!next); return setError(result.error) }
             notify.success(next ? '쪽지를 받습니다' : '쪽지를 받지 않습니다')
         })

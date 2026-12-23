@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { useState, useTransition } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
@@ -24,7 +25,7 @@ export function RestringButton({ racketId, racketName, today }: { racketId: stri
         const invalid = validateStrungDate(date, today)
         if (invalid) return setError(invalid)
         startTransition(async () => {
-            const result = await markRacketRestrungAction(racketId, date)
+            const result = await reachable(() => markRacketRestrungAction(racketId, date))
             if (result.error) return setError(result.error)
             setOpen(false)
             notify.success('교체를 기록했습니다')

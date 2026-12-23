@@ -1,5 +1,7 @@
 'use client'
 
+import { notify } from '@/lib/feedback/notify'
+import { reachable } from '@/lib/feedback/reachable'
 import { useState, useTransition } from 'react'
 import { useNavigate } from '@/components/common/navigation-feedback'
 import { Bell } from 'lucide-react'
@@ -38,7 +40,8 @@ export function NotificationBell({ inbox }: Props) {
         if (n.readAt === null && !readIds.has(n.id)) {
             setReadIds((prev) => new Set(prev).add(n.id))
             startTransition(async () => {
-                await markNotificationsReadAction([n.id])
+                // 읽음 처리가 닿지 못해도 이동은 그대로 간다 — 예외를 화면 오류로 올리지 않는다
+                await reachable(() => markNotificationsReadAction([n.id]))
             })
         }
         navigate(notificationHref(n))
@@ -47,7 +50,12 @@ export function NotificationBell({ inbox }: Props) {
     const readAll = () => {
         setAllRead(true)
         startTransition(async () => {
-            await markNotificationsReadAction(undefined, { redraw: true })
+            // 실패했으면 0건으로 보이게 두지 않는다 — 다음 화면에서 되살아나 「읽었는데 또」가 된다
+            const result = await reachable(() => markNotificationsReadAction(undefined, { redraw: true }))
+            if (result.error) {
+                setAllRead(false)
+                notify.info(result.error)
+            }
         })
     }
 

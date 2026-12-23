@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { useEffect, useMemo, useState, useTransition } from 'react'
 
 import { saveMatchBoardAction } from '@/lib/actions/matches'
@@ -73,7 +74,7 @@ export function useMatchBoard(input: Input) {
         if (invalid) return false
         setBusy(row.key)
         startTransition(async () => {
-            const result = await saveMatchBoardAction(matchId, { upserts: [rowUpsert(row, pool)], deletes: [] })
+            const result = await reachable(() => saveMatchBoardAction(matchId, { upserts: [rowUpsert(row, pool)], deletes: [] }))
             setBusy(null)
             if (result.error) {
                 setRowError(row.key, result.error)
@@ -92,7 +93,7 @@ export function useMatchBoard(input: Input) {
         setError(null)
         setBusy('all')
         startTransition(async () => {
-            const result = await saveMatchBoardAction(matchId, diff)
+            const result = await reachable(() => saveMatchBoardAction(matchId, diff))
             setBusy(null)
             if (result.error) return setError(result.error)
             setState((prev) => applySaved(prev, keys, result.rows, diff.deletes))
@@ -104,7 +105,7 @@ export function useMatchBoard(input: Input) {
     /** 저장된 게임은 바로 지운다(확인 팝업이 묻는다) — 에러 문구를 돌려주면 팝업이 보여 준다 */
     async function deleteRow(row: BoardRow): Promise<string | null> {
         if (!row.id) return null
-        const result = await saveMatchBoardAction(matchId, { upserts: [], deletes: [row.id] })
+        const result = await reachable(() => saveMatchBoardAction(matchId, { upserts: [], deletes: [row.id!] }))
         if (result.error) return result.error
         setState((prev) => ({ loaded: prev.loaded.filter((r) => r.id !== row.id), rows: prev.rows.filter((r) => r.key !== row.key) }))
         return null

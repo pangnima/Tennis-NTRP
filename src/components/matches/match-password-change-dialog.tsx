@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { useState, useTransition } from 'react'
 
 import { AppDialog } from '@/components/common/app-dialog'
@@ -23,7 +24,7 @@ export function PasswordChangeDialog({ matchId, open, onOpenChange }: { matchId:
 
     function save() {
         startTransition(async () => {
-            const result = await setMatchPasswordAction(matchId, value)
+            const result = await reachable(() => setMatchPasswordAction(matchId, value))
             if (result.error) return setError(result.error)
             onOpenChange(false)
             setValue('')

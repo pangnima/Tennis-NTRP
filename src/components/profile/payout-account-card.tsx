@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { useState, useTransition } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
@@ -36,7 +37,7 @@ export function PayoutAccountCard({ initial }: { initial: PayoutForm | null }) {
         const link = validatePayLink(values.payLink)
         if (!link.ok) return setError(link.message)
         startTransition(async () => {
-            const result = await savePayoutAccountAction(values)
+            const result = await reachable(() => savePayoutAccountAction(values))
             setError(result.error)
             if (result.error) return
             notify.success('정산 계좌를 저장했습니다')
@@ -44,7 +45,7 @@ export function PayoutAccountCard({ initial }: { initial: PayoutForm | null }) {
     }
 
     async function remove(): Promise<string | null> {
-        const result = await deletePayoutAccountAction()
+        const result = await reachable(() => deletePayoutAccountAction())
         if (result.error) return result.error
         setValues(EMPTY)
         setError(null)

@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useNavigate } from '@/components/common/navigation-feedback'
@@ -52,10 +53,10 @@ export function GameEditForm({ game, viewerId, recentCourtNames, returnTo }: Pro
         if (invalid) return setError(invalid)
         setError(null)
         startTransition(async () => {
-            const result = await updateGameAction(game.id, {
+            const result = await reachable(() => updateGameAction(game.id, {
                 sets, notes, playedAt, playedTime: playedTime || undefined, durationMinutes: Number(duration) || undefined,
                 surface: surface || undefined, courtName, courtNo,
-            })
+            }))
             if (result.error) return setError(result.error)
             router.push(returnTo)
         })

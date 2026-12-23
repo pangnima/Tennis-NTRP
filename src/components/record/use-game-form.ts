@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useNavigate } from '@/components/common/navigation-feedback'
@@ -106,7 +107,7 @@ export function useGameForm(d: GameFormDefaults) {
         if (invalid) return setError(invalid)
         setError(null)
         startTransition(async () => {
-            const result = await recordGameAction(input)
+            const result = await reachable(() => recordGameAction(input))
             if (result.error) return setError(result.error)
             router.push(d.returnTo)
         })

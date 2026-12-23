@@ -1,5 +1,6 @@
 'use client'
 
+import { COPY_BLOCKED, copyText } from '@/lib/feedback/copy-text'
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 
@@ -62,8 +63,9 @@ export function MatchGuestRemoveButton({ guestId, name, disabled }: { guestId: s
  */
 export function MatchGuestLinkButton({ name, path }: { name: string; path: string }) {
     async function copy() {
-        await navigator.clipboard.writeText(`${window.location.origin}${path}`)
-        notify.success(`${withHonorific(name)} 전용 초대 링크를 복사했습니다`)
+        const copied = await copyText(`${window.location.origin}${path}`)
+        if (copied) notify.success(`${withHonorific(name)} 전용 초대 링크를 복사했습니다`)
+        else notify.info(COPY_BLOCKED)
     }
     return <ActionButton size="sm" aria-label={`${withHonorific(name)} 전용 초대 링크 복사`} onClick={copy}>링크 복사</ActionButton>
 }

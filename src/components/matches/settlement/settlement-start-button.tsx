@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { useState, useTransition } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
@@ -40,7 +41,7 @@ export function SettlementStartButton({ matchId, label, initialAmount, accountLi
 
     function save() {
         startTransition(async () => {
-            const result = await startSettlementAction(matchId, parseAmount(value))
+            const result = await reachable(() => startSettlementAction(matchId, parseAmount(value)))
             if (result.error) return setError(result.error)
             setOpen(false)
             notify.success(restart ? '정산 금액을 저장했습니다' : '정산을 시작했습니다')

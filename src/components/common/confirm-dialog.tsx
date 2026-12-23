@@ -1,5 +1,6 @@
 'use client'
 
+import { reachableMessage } from '@/lib/feedback/reachable'
 import { useState, useTransition, type ReactNode, type RefObject } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
@@ -44,7 +45,8 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
 
     function confirm() {
         startTransition(async () => {
-            const result = await onConfirm()
+            // 닿지 못해도(연결 끊김) 팝업이 오류 화면으로 바뀌지 않고 이 자리에서 말한다
+            const result = await reachableMessage(onConfirm)
             setError(result)
             if (!result) onOpenChange(false)
         })
@@ -54,8 +56,8 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
         <AlertDialog open={open} onOpenChange={onOpenChange}>
             <AlertDialogContent finalFocus={finalFocus}>
                 <AlertDialogHeader>
-                    <AlertDialogTitle className={cn(TYPO.h4, 'break-keep')}>{title}</AlertDialogTitle>
-                    {description && <AlertDialogDescription className={cn(TYPO.body2Muted, 'break-keep')}>{description}</AlertDialogDescription>}
+                    <AlertDialogTitle className={cn(TYPO.h4, 'break-keep wrap-anywhere')}>{title}</AlertDialogTitle>
+                    {description && <AlertDialogDescription className={cn(TYPO.body2Muted, 'break-keep wrap-anywhere')}>{description}</AlertDialogDescription>}
                 </AlertDialogHeader>
                 {error && <p role="alert" className={fieldMessageClass('destructive')}>{error}</p>}
                 <div className={FORM_ACTION_ROW}>

@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 
@@ -43,7 +44,7 @@ export function RacketForm({ initial, today, racketId }: Props) {
         const invalid = validateRacket(values, today)
         if (invalid) return setError(invalid)
         startTransition(async () => {
-            const result = await saveRacketAction(racketId ?? null, values)
+            const result = await reachable(() => saveRacketAction(racketId ?? null, values))
             if (result.error) return setError(result.error)
             router.push(LIST_PATH)
         })
