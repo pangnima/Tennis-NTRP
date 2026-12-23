@@ -25,7 +25,6 @@ const BUCKET_TOP = 2
 const COURT_TOP = 3
 const REASON_ORDER: FitReason[] = ['skill', 'time', 'court']
 const REASON_WORD: Record<FitReason, string> = { skill: '실력', time: '시간', court: '코트' }
-export const NO_FIT: MatchFit = { score: 0, reasons: [] }
 
 /** 'YYYY-MM-DD'에서 며칠 옮긴 날 */
 function shiftDay(iso: string, days: number): string {
