@@ -8,14 +8,11 @@ import { HomeExample } from '@/components/home/home-example'
 import { HomeFitMatches } from '@/components/home/home-fit-matches'
 import { HomeLiveMatchCard } from '@/components/home/home-live-match-card'
 import { HomePushCard } from '@/components/home/home-push-card'
-import { HomeStat } from '@/components/home/home-stat'
-import { HomeStringCard } from '@/components/home/home-string-card'
-import { NtrpLastChange } from '@/components/home/ntrp-last-change'
+import { HomeNumbers } from '@/components/home/home-numbers'
 import { MATCH_HEAD, MatchCard } from '@/components/matches/match-card'
 import { CARD_BASE, CARD_HOVER, LINK_HIT, TEXT_LINK, TYPO } from '@/lib/design/tokens'
 import { todayIsoKst } from '@/lib/format'
 import { groupGamesIntoSessions } from '@/lib/games/list'
-import { milestoneText, nextMilestone } from '@/lib/games/milestones'
 import { toPersonalMatches } from '@/lib/games/perspective'
 import { summarizeGames } from '@/lib/games/summary'
 import { buildCalendarDays } from '@/lib/matches/calendar'
@@ -32,7 +29,6 @@ import { fetchMatchesByIds, fetchMatchHeadcounts, fetchMatchList } from '@/lib/q
 import { fetchViewerProfile } from '@/lib/queries/users'
 import { replayPersonalRatings } from '@/lib/rating/personal-rating'
 import { cn } from '@/lib/utils'
-import { formatNtrp } from '@/lib/rating/display'
 
 /**
  * 홈의 본문 — 진입 카드 아래 전부(지금 치는 매칭 · 휴대폰 알림 안내 · 스트링 교체 한 줄(임박 · 권장일 때만, 0143) · 숫자 셋 · 다가오는 매칭 · 달력 · 맞는 매칭 · 커뮤니티 최근 글 · 최근 경기).
@@ -70,7 +66,6 @@ export async function HomeBody({ userId }: { userId: string }) {
     const rating = snapshot.matchesPlayed > 0 ? snapshot.rating : me?.ntrp
     // 마지막 게임이 움직인 만큼 — 「NTRP가 경기로 조정된다」를 홈에서 체감하는 한 줄
     const lastDelta = snapshot.history.at(-1)?.delta
-    const milestone = nextMilestone(summary.games)
     const calendarDays = myMatches.length > 0 || games.length > 0 ? buildCalendarDays(myMatches, games, userId) : null
 
     return (
@@ -82,18 +77,7 @@ export async function HomeBody({ userId }: { userId: string }) {
             {/* 휴대폰 알림(PWA 2단계) — 공개 키가 없는 배포(출시 전 운영)에는 카드가 없다 */}
             {process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <HomePushCard deviceOn={pushDevice !== null} />}
 
-            {stringView && stringView.health.status !== 'ok' && <HomeStringCard view={stringView} />}
-
-            {summary.games > 0 && (
-                <div className="space-y-2">
-                    <div className="grid grid-cols-3 gap-3">
-                        <HomeStat label="게임" value={String(summary.games)} />
-                        <HomeStat label="승률" value={summary.winRate == null ? '-' : `${summary.winRate}%`} />
-                        <HomeStat label="NTRP" value={rating == null ? '-' : formatNtrp(rating, 2)} sub={lastDelta == null ? undefined : <NtrpLastChange delta={lastDelta} />} />
-                    </div>
-                    {milestone && <p className={cn(TYPO.body2Muted, 'px-1')}>{milestoneText(milestone)}</p>}
-                </div>
-            )}
+            <HomeNumbers games={summary.games} winRate={summary.winRate} rating={rating ?? null} lastDelta={lastDelta ?? null} stringView={stringView ?? null} />
 
             <section className="space-y-3">
                 <div className="flex items-baseline justify-between">
