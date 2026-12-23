@@ -1,5 +1,7 @@
 'use client'
 
+import type { MouseEvent } from 'react'
+
 import { BracketNtrpInput } from '@/components/bracket/bracket-ntrp-input'
 import { SIDE_OPTIONS } from '@/components/bracket/bracket-sides'
 import { ActionButton } from '@/components/common/action-button'
@@ -34,6 +36,15 @@ export function BracketPlayerRow({ player, index, showGender, showNtrp, sided }:
     const label = shownName(player.name)
     const patch = (change: Partial<Omit<BracketPlayer, 'id'>>) => setDraft((prev) => patchPlayer(prev, player.id, change))
 
+    /** 뺀 뒤 초점을 잃지 않게 — 다음 줄(없으면 앞줄)의 [빼기]로, 마지막 한 명이었으면 이름 칸으로 옮긴다(키보드로 여러 명을 이어서 뺀다) */
+    function remove(e: MouseEvent<HTMLButtonElement>) {
+        const row = e.currentTarget.closest('li')
+        const near = (row?.nextElementSibling ?? row?.previousElementSibling)?.querySelector<HTMLElement>('[data-remove]')
+        const card = row?.closest('section')
+        setDraft((prev) => removePlayer(prev, player.id))
+        requestAnimationFrame(() => (near?.isConnected ? near : card?.querySelector<HTMLElement>('input[aria-label="추가할 이름"]'))?.focus())
+    }
+
     return (
         <li className="flex flex-wrap items-center gap-2 py-2">
             <span aria-hidden className={cn(TYPO.caption, 'w-5 shrink-0 text-right tabular-nums')}>{index + 1}</span>
@@ -42,7 +53,7 @@ export function BracketPlayerRow({ player, index, showGender, showNtrp, sided }:
                 className={fieldClass({ size: 'md', className: 'min-w-24 flex-1 px-2' })}
                 value={player.name} onChange={(e) => patch({ name: typed(e.target.value, NAME_MAX) })}
             />
-            <ActionButton size="sm" variant="danger" aria-label={`${label} 빼기`} className="order-2 @xl:order-3" onClick={() => setDraft((prev) => removePlayer(prev, player.id))}>
+            <ActionButton size="sm" variant="danger" aria-label={`${label} 빼기`} data-remove className="order-2 @xl:order-3" onClick={remove}>
                 빼기
             </ActionButton>
             {(showGender || showNtrp || sided) && (
