@@ -5,7 +5,7 @@ import { DEFAULT_SITE_URL } from '@/lib/site-url'
 
 /**
  * robots.txt — **공개 화면만** 검색에 올린다.
- *   · 연다: 랜딩(`/`) · 사용 가이드(`/guide`) · 약관·방침(`/terms`·`/privacy`) — 로그인 없이 읽는 화면
+ *   · 연다: 랜딩(`/`) · 사용 가이드(`/guide`) · 대진표 작성기(`/bracket`) · 약관·방침(`/terms`·`/privacy`) — 로그인 없이 여는 화면
  *   · 막는다: 로그인해야 여는 화면 전부 — 미들웨어의 보호 라우트와 **같은 표**(`PROTECTED_PREFIXES`, 12-16 — 따로 적던 목록은
  *     경기 결과·랭킹·커뮤니티·온보딩을 빠뜨렸다). 회원의 기록·이름이 검색 결과에 서면 안 된다
  * 초대 링크 착지(`/matches/join/<token>`)는 `/matches` 아래라 함께 막힌다. 초대 화면(`/invite/<token>`)은 공개 화면이라 목록에 없고

@@ -50,7 +50,8 @@ export const GUIDE_FLOWS: GuideFlow[] = [
         id: 'match',
         title: '매칭으로 함께 치기',
         summary: '일정을 잡아 사람을 모으고, 함께 친 게임을 매칭 안에서 바로 기록합니다.',
-        links: [{ href: MATCH_NEW_PATH, label: NAV_LABEL.newMatch }, { href: '/matches', label: NAV_LABEL.matches }],
+        // 셋째는 로그인 없이 열리는 공개 화면이다(`/bracket` — 가입 전의 사람에게 대진표만 먼저 만들어 볼 길)
+        links: [{ href: MATCH_NEW_PATH, label: NAV_LABEL.newMatch }, { href: '/matches', label: NAV_LABEL.matches }, { href: '/bracket', label: '가입 없이 대진표 만들기' }],
         preview: 'match',
         steps: [
             { title: '매칭 만들기', body: '종목, 날짜, 시작·종료 시각, 코트명, 방 제목을 입력합니다. 코트 비용과 인원을 함께 적으면 목록에 1인당 금액이 표시됩니다.' },
@@ -193,6 +194,7 @@ export function guideFaq({ push }: { push: boolean }): GuideFaq[] {
         { q: '비밀글의 비밀번호를 잊었어요', a: '글쓴이도 비밀번호를 다시 볼 수는 없습니다. 글쓴이는 비밀번호 없이 자기 글을 읽을 수 있고, [수정]에서 새 비밀번호로 바꿀 수 있습니다. 바꾸면 이전에 연 회원도 다시 넣어야 합니다.' },
         { q: '차단하면 매칭에서도 안 만나나요?', a: `차단은 ${NAV_LABEL.community}와 쪽지에만 적용됩니다. 같은 매칭에 참가하거나 매칭 댓글을 주고받는 것은 그대로입니다. 차단은 「${NAV_LABEL.settings}」의 「차단한 회원」에서 언제든 풀 수 있습니다.` },
         { q: '쪽지를 지울 수 있나요?', a: '보낸 쪽지와 받은 쪽지는 지울 수 없습니다. 불쾌한 쪽지는 그 쪽지의 [신고] 버튼으로 알려 주시고, 더 받고 싶지 않으면 상대를 차단해 주세요.' },
+        { q: '가입하지 않은 사람들과 대진표만 짜고 싶어요', a: '로그인 없이 쓰는 「대진표 만들기」(ntrp.me/bracket)에 명단만 넣으면 무작위 · NTRP 균형 · 조별 · 교류전 대진표가 만들어지고, [문구 복사] · [이미지 저장] · [링크 복사]로 단톡방에 보낼 수 있습니다. 명단은 그 기기에만 저장되고 서버로 보내지 않습니다. 스코어를 남겨 전적과 통계를 보려면 매칭을 만들어 주세요.' },
         { q: '알림은 언제 오나요?', a: '매칭에 추가되거나 신청이 승인되는 등 일이 생겼을 때, 그리고 경기 전날 저녁에 알림이 옵니다. 무언가를 재촉하는 알림은 보내지 않습니다.' },
         ...(push ? PUSH_FAQ : []),
     ]

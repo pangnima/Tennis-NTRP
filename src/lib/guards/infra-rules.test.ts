@@ -51,10 +51,10 @@ describe('프록시 — Next 16 규약 · 필요한 요청만', () => {
         const matcher = readRepo('src/proxy.ts').match(/matcher: \[\s*'([^']+)'/)?.[1] ?? ''
         const pattern = new RegExp(`^${matcher.replace(/\\\\/g, '\\')}$`)
         // `/invite/[token]/opengraph-image`(12-18) — 미리보기 그림은 세션과 상관없다(카카오·슬랙의 크롤러가 직접 부른다)
-        for (const path of ['/guide', '/terms', '/privacy', '/robots.txt', '/sitemap.xml', '/opengraph-image', '/invite/abc123/opengraph-image', '/api/health', '/api/keepalive', '/api/push/dispatch', '/api/weekly-report']) {
+        for (const path of ['/guide', '/terms', '/privacy', '/bracket', '/robots.txt', '/sitemap.xml', '/opengraph-image', '/invite/abc123/opengraph-image', '/bracket/opengraph-image', '/api/health', '/api/keepalive', '/api/push/dispatch', '/api/weekly-report']) {
             expect(pattern.test(path), `${path}는 프록시 밖이어야 한다`).toBe(false)
         }
-        for (const path of ['/', '/login', '/home', '/matches', '/matches/abc', '/invite/abc123', '/community', '/guide-x', '/api/other']) {
+        for (const path of ['/', '/login', '/home', '/matches', '/matches/abc', '/invite/abc123', '/community', '/guide-x', '/bracket-x', '/bracket/abc', '/api/other']) {
             expect(pattern.test(path), `${path}는 프록시를 지나야 한다(세션 갱신·리다이렉트)`).toBe(true)
         }
     })

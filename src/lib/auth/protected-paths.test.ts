@@ -10,7 +10,7 @@ describe('로그인해야 여는 화면(미들웨어 · robots 한 벌)', () => 
     })
 
     it('초대 링크 착지와 공개 화면은 열어 둔다', () => {
-        for (const p of ['/', '/guide', '/terms', '/privacy', '/login', '/signup', '/find-id', '/forgot-password', '/reset-password', '/invite/tok', '/matches/join/tok']) {
+        for (const p of ['/', '/guide', '/bracket', '/terms', '/privacy', '/login', '/signup', '/find-id', '/forgot-password', '/reset-password', '/invite/tok', '/matches/join/tok']) {
             expect(isProtectedPath(p), p).toBe(false)
         }
     })

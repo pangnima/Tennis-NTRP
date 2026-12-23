@@ -7,8 +7,8 @@ const ALL_TEXT = [
     ...guideFaq({ push: true }).flatMap((f) => [f.q, f.a]),
 ]
 
-/** 바로가기가 가리킬 수 있는 화면 — 로그인 뒤의 실제 주소 */
-const KNOWN_PATHS = new Set(['/matches', '/matches/new', '/record', '/games', '/profile', '/profile/settings', '/ranking', '/community', '/messages'])
+/** 바로가기가 가리킬 수 있는 화면 — 로그인 뒤의 실제 주소 + 로그인 없이 열리는 대진표 작성기(`/bracket`) */
+const KNOWN_PATHS = new Set(['/matches', '/matches/new', '/record', '/games', '/profile', '/profile/settings', '/ranking', '/community', '/messages', '/bracket'])
 
 describe('사용 가이드 문구', () => {
     it('절 id가 겹치지 않는다(목차 앵커)', () => {
