@@ -3,7 +3,7 @@
 import { callRpc } from '@/lib/actions/call-rpc'
 import type { ActionResult } from '@/lib/actions/result'
 import { todayIsoKst } from '@/lib/format'
-import { validateRacket, validateStrungDate, type RacketForm } from '@/lib/rackets/racket'
+import { formStringName, formTension, validateRacket, validateStrungDate, type RacketForm } from '@/lib/rackets/racket'
 
 /** 라켓 추가(`racketId` = null) · 수정 — 첫 라켓은 DB가 주력으로 세운다 */
 export async function saveRacketAction(racketId: string | null, form: RacketForm): Promise<ActionResult> {
@@ -13,8 +13,9 @@ export async function saveRacketAction(racketId: string | null, form: RacketForm
         p_racket_id: racketId,
         p_name: form.name.trim(),
         p_string_type: form.stringType,
-        p_string_name: form.stringName.trim() || null,
-        p_tension: form.tension.trim() || null,
+        // 메인 · 크로스 두 칸을 한 글자로(12-24 — 「메인 / 크로스」 · 「54/50」, DB는 그대로)
+        p_string_name: formStringName(form),
+        p_tension: formTension(form),
         p_last_strung_at: form.lastStrungAt,
         p_target_games: Number(form.targetGames),
         p_target_days: Number(form.targetDays),

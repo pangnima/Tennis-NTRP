@@ -28,6 +28,16 @@ function Gauge({ label, value, ratio }: { label: string; value: string; ratio: n
     )
 }
 
+/** 막대 하나 — 둘 가운데 더 찬 쪽(홈의 스트링 줄). 색은 지금 상태 그대로 */
+export function StringMeter({ health }: { health: StringHealth }) {
+    const percent = gaugePercent(health.ratio)
+    return (
+        <span role="progressbar" aria-label="스트링 교체 주기" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="block h-1 overflow-hidden rounded-full bg-muted">
+            <span className={cn('block h-full rounded-full', STATUS_BAR[health.status])} style={{ width: `${percent}%` }} />
+        </span>
+    )
+}
+
 /** 두 지표를 나란히 — 「게임 18 / 40」 · 「날짜 32 / 90일」. 막대는 제 지표의 비율로 칠한다(어느 쪽이 먼저 찼는지 보인다) */
 export function StringGauges({ health }: { health: StringHealth }) {
     return (
