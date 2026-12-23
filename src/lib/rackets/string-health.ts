@@ -1,6 +1,6 @@
 /**
  * 스트링 교체 주기(0143) — 순수 규칙.
- * 기준은 둘이다: 줄을 갈고 **지난 날 수**와 그 뒤에 **친 게임 수**. 둘 가운데 더 찬 쪽이 상태를 정한다
+ * 기준은 둘이다: 줄을 갈고 **지난 날 수**와 그 뒤에(다음 날부터) **친 게임 수**. 둘 가운데 더 찬 쪽이 상태를 정한다
  * (자주 치는 사람은 게임 수가, 가끔 치는 사람은 날짜가 먼저 찬다 — 줄은 치지 않아도 늘어진다).
  * 게임 수는 저장하지 않고 내 경기 기록에서 센다: 복식 1 · 단식 2(혼자 공을 다 친다) · 레슨 1회 2.
  */
@@ -46,15 +46,23 @@ export type UsageGame = { playedAt: string; matchType: string; scored: boolean }
 export type UsageLog = { kind: string; gameDelta: number; occurredOn: string }
 
 /**
- * 줄을 간 날부터 쓴 게임 수 — 스코어가 있는 게임만(예정 게임 제외), **교체한 날의 게임도 센다**
- * (게임에는 시각이 없을 수 있다 — 덜 세는 것보다 더 세는 쪽이 줄에는 안전하다). 레슨도 같은 날부터.
+ * 줄을 간 **다음 날부터** 쓴 게임 수 — 스코어가 있는 게임만(예정 게임 제외). 교체한 날의 게임은 세지 않는다
+ * (오너 결정 12-24 — 게임에는 시각이 없어, 그날 치고 나서 줄을 갈면 옛 줄로 친 게임이 새 줄에 섞였다).
+ * 레슨은 손으로 누르는 것이라 순서를 안다: 교체한 날의 레슨은 **[교체 완료]를 누른 뒤에 더한 것만** 센다
+ * (`logs`는 최근 순 — 그날의 교체 이력보다 앞에 놓인 레슨이 뒤에 더한 것이다. 교체 이력이 없는 날 = 등록 · 수정으로 정한 날이면 그날 레슨을 모두 센다).
  * `countGames`가 false면(주력이 아닌 라켓) 경기 기록은 세지 않고 레슨만 센다.
  */
 export function usedGames(lastStrungAt: string, games: UsageGame[], logs: UsageLog[], countGames = true): number {
     const played = countGames
-        ? games.reduce((sum, g) => (g.scored && g.playedAt >= lastStrungAt ? sum + (g.matchType === 'singles' ? GAME_WEIGHT.singles : GAME_WEIGHT.doubles) : sum), 0)
+        ? games.reduce((sum, g) => (g.scored && g.playedAt > lastStrungAt ? sum + (g.matchType === 'singles' ? GAME_WEIGHT.singles : GAME_WEIGHT.doubles) : sum), 0)
         : 0
-    const lessons = logs.reduce((sum, l) => (l.kind === 'lesson' && l.occurredOn >= lastStrungAt ? sum + l.gameDelta : sum), 0)
+    let restrungThatDay = false
+    let lessons = 0
+    for (const l of logs) {
+        if (l.kind === 'restring') { if (l.occurredOn === lastStrungAt) restrungThatDay = true; continue }
+        if (l.kind !== 'lesson') continue
+        if (l.occurredOn > lastStrungAt || (l.occurredOn === lastStrungAt && !restrungThatDay)) lessons += l.gameDelta
+    }
     return played + lessons
 }
 

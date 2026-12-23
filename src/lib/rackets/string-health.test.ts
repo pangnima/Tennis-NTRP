@@ -9,8 +9,19 @@ describe('쓴 게임 수', () => {
         expect(usedGames('2026-12-01', [g('2026-12-02'), g('2026-12-03', 'mixed_doubles'), g('2026-12-04', 'singles')], [])).toBe(4)
     })
 
-    it('줄을 갈기 전 게임은 빼고, 교체한 날의 게임은 센다', () => {
-        expect(usedGames('2026-12-10', [g('2026-12-09'), g('2026-12-10'), g('2026-12-11')], [])).toBe(2)
+    it('줄을 간 다음 날부터 센다 — 교체한 날과 그 전의 게임은 뺀다', () => {
+        expect(usedGames('2026-12-10', [g('2026-12-09'), g('2026-12-10'), g('2026-12-11')], [])).toBe(1)
+    })
+
+    it('교체한 날의 레슨 — [교체 완료] 뒤에 더한 것만 센다(이력은 최근 순)', () => {
+        const logs = [
+            { kind: 'lesson', gameDelta: 2, occurredOn: '2026-12-10' },      // 교체 뒤
+            { kind: 'restring', gameDelta: 0, occurredOn: '2026-12-10' },
+            { kind: 'lesson', gameDelta: 2, occurredOn: '2026-12-10' },      // 교체 전(옛 줄)
+        ]
+        expect(usedGames('2026-12-10', [], logs)).toBe(2)
+        // 교체 이력이 없는 날(등록 · 수정으로 정한 날)은 그날 레슨을 모두 센다
+        expect(usedGames('2026-12-10', [], [logs[0], logs[2]])).toBe(4)
     })
 
     it('예정 게임(스코어 없음)은 세지 않는다', () => {
