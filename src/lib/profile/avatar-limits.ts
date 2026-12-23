@@ -13,11 +13,11 @@ export const AVATAR_ACCEPT = ['image/png', 'image/jpeg', 'image/webp'] as const
 export const AVATAR_PICK_MAX_BYTES = 10 * 1024 * 1024
 export const AVATAR_UPLOAD_MAX_BYTES = 1 * 1024 * 1024
 export const AVATAR_MAX_EDGE = 512
-export const AVATAR_HINT = 'JPG, PNG, WEBP · 10MB까지 — 올리면 작게 줄여 저장해요'
+export const AVATAR_HINT = 'JPG, PNG, WEBP · 10MB까지 — 올리면 작게 줄여 저장합니다'
 
 const PICK_TOO_LARGE = '사진이 너무 큽니다. 10MB 이하로 골라 주세요.'
 const UPLOAD_TOO_LARGE = '사진을 줄이지 못했습니다. 1MB 이하 사진을 골라 주세요.'
-const BAD_TYPE = 'JPG, PNG, WEBP 파일만 올릴 수 있어요.'
+const BAD_TYPE = 'JPG, PNG, WEBP 파일만 올릴 수 있습니다.'
 /** 스토리지 업로드 실패 — 삼키면 깨진 URL이 저장되므로 액션이 이 문구로 거절한다 */
 export const AVATAR_UPLOAD_FAILED = '사진을 올리지 못했습니다. 잠시 후 다시 시도해 주세요.'
 

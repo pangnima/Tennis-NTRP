@@ -48,9 +48,9 @@ export type MatchInput = {
 function validate(input: MatchInput, passwordOptional = false): string | null {
     const title = validateMatchTitle(input.title)
     if (title) return title
-    if (!input.playedAt) return '경기 날짜를 선택해주세요.'
-    if (!input.playedTime) return '시작 시각을 선택해주세요.'
-    if (!input.surface) return '코트 표면을 선택해주세요.'
+    if (!input.playedAt) return '경기 날짜를 선택해 주세요.'
+    if (!input.playedTime) return '시작 시각을 선택해 주세요.'
+    if (!input.surface) return '코트 표면을 선택해 주세요.'
     if (!input.courtName.trim()) return '코트명을 적어 주세요 — 신청하는 사람이 어디서 치는지 알아야 합니다.'
     if ((input.courtNo ?? '').trim().length > COURT_NO_MAX) return `코트 번호는 ${COURT_NO_MAX}자까지 적을 수 있습니다.`
     if (input.courtFee != null && !(Number.isInteger(input.courtFee) && input.courtFee >= 0 && input.courtFee <= COURT_FEE_MAX)) {
@@ -272,7 +272,7 @@ export async function leaveMatchAction(matchId: string): Promise<ActionResult> {
 }
 
 export async function addMatchMembersAction(matchId: string, userIds: string[]): Promise<ActionResult> {
-    if (userIds.length === 0) return { error: '초대할 회원을 선택해주세요.' }
+    if (userIds.length === 0) return { error: '초대할 회원을 선택해 주세요.' }
     return callRpc((s) => s.rpc('add_match_members', { p_match_id: matchId, p_user_ids: userIds }), '초대하지 못했습니다.')
 }
 

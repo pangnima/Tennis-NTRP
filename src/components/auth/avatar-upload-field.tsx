@@ -68,7 +68,7 @@ export function AvatarUploadField({ initialImage, onErrorChange }: Props = {}) {
 
             <div className="min-w-0">
                 <p className="text-body font-medium text-foreground">프로필 사진</p>
-                <p className="text-caption text-muted-foreground mb-2">기본 이미지를 사용하거나 직접 올릴 수 있어요. {AVATAR_HINT}</p>
+                <p className="text-caption text-muted-foreground mb-2">기본 이미지를 사용하거나 직접 올릴 수 있습니다. {AVATAR_HINT}</p>
                 <div className="flex flex-wrap gap-1.5">
                     {/* 파일 칸은 `hidden`이 아니라 `sr-only`로 라벨 안에 — 감추면 포커스를 받지 못해 키보드로 사진을 올릴 수 없다 */}
                     <label

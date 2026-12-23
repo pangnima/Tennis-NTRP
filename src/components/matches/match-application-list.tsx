@@ -45,7 +45,7 @@ export function MatchApplicationList({ matchId, applicants, full = false }: { ma
     return (
         <section className="space-y-3">
             <h2 className={TYPO.h3}>참가 신청 {applicants.length}명</h2>
-            {full && <p className={cn(TYPO.body2Muted, 'break-keep')}>정원이 찼습니다 — 정원을 늘리거나([수정]) 자리가 나면 승인할 수 있어요. 거절은 지금도 됩니다.</p>}
+            {full && <p className={cn(TYPO.body2Muted, 'break-keep')}>정원이 찼습니다 — 정원을 늘리거나([수정]) 자리가 나면 승인할 수 있습니다. 거절은 지금도 됩니다.</p>}
             <DataList head={APPLY_HEAD}>
                 {applicants.map((a) => {
                     const approving = busy === `${a.id}:approve`

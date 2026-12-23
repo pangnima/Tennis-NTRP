@@ -28,7 +28,7 @@ describe('validateRecordInput — 한 게임 = 스코어 하나, 게임마다 �
         expect(validateRecordInput(two(game(seat(1, 'me'), seat(2, 'me'))), 'me')).toMatch('2게임: 같은 회원')
         expect(validateRecordInput(two(game(guest({ team: 1, name: '가' }), guest({ name: '나' }))), 'me')).toMatch('2게임: 회원이 한 명')
         expect(validateRecordInput(two(game(seat(1, 'me'), guest({ ntrp: undefined }))), 'me')).toMatch('2게임: 최유진님의 NTRP')
-        expect(validateRecordInput(two({ players: base.games[0].players, sets: [] }), 'me')).toBe('2게임: 스코어를 입력해주세요.')
+        expect(validateRecordInput(two({ players: base.games[0].players, sets: [] }), 'me')).toBe('2게임: 스코어를 입력해 주세요.')
         expect(validateRecordInput(two({ players: base.games[0].players, sets: [{ t1: 6, t2: 4 }, { t1: 6, t2: 3 }] }), 'me')).toMatch('2게임: 한 게임에는 스코어를 하나만')
     })
 
