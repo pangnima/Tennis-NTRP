@@ -25,12 +25,12 @@ export type Racket = {
 export type RacketLog = { id: string; racketId: string; racketName: string; kind: 'lesson' | 'restring'; gameDelta: number; occurredOn: string }
 
 /**
- * 메인(세로) · 크로스(가로) — **칸은 둘, 저장은 한 글자**(12-24, DB 변경 없이 `string_name` · `tension`에 합쳐 적는다).
- * 줄 이름은 「메인 / 크로스」, 텐션은 「54/50」. 크로스를 비우면 풀잡(같은 줄)이라 메인만 적힌다.
+ * 메인(세로) · 크로스(가로) — **하이브리드일 때만 두 줄**(12-24 오너 결정 — 그 밖의 종류는 줄 이름 하나 · 텐션 하나).
+ * 저장은 어느 쪽이든 한 글자다(DB 변경 없이 `string_name` · `tension`): 하이브리드는 「메인 / 크로스」 · 「54/50」로 합쳐 적는다.
  */
 export const STRING_SEP = ' / '
 export const TENSION_SEP = '/'
-/** 텐션 한 칸 — 「54」 · 「54.5」 */
+/** 하이브리드의 텐션 한 칸 — 「54」 · 「54.5」 */
 export const TENSION_PART_MAX = 5
 
 /** 두 칸 → 저장 글자. 둘 다 있으면 구분자로 잇고, 한쪽만 있으면 그것만, 둘 다 비면 null. 칸 안의 구분자는 지운다(다시 열 때 잘못 갈리지 않게) */
@@ -55,8 +55,19 @@ export type RacketForm = {
     lastStrungAt: string; targetGames: string; targetDays: string
 }
 
-export const formStringName = (form: Pick<RacketForm, 'stringMain' | 'stringCross'>) => joinPair(form.stringMain, form.stringCross, STRING_SEP)
-export const formTension = (form: Pick<RacketForm, 'tensionMain' | 'tensionCross'>) => joinPair(form.tensionMain, form.tensionCross, TENSION_SEP)
+type StringPart = Pick<RacketForm, 'stringType' | 'stringMain' | 'stringCross'>
+type TensionPart = Pick<RacketForm, 'stringType' | 'tensionMain' | 'tensionCross'>
+/** 저장할 글자 — 하이브리드만 두 칸을 잇는다. 그 밖에는 메인 칸이 곧 전부다(크로스 칸은 화면에 없다) */
+export const formStringName = (form: StringPart) => (form.stringType === 'hybrid' ? joinPair(form.stringMain, form.stringCross, STRING_SEP) : form.stringMain.trim() || null)
+export const formTension = (form: TensionPart) => (form.stringType === 'hybrid' ? joinPair(form.tensionMain, form.tensionCross, TENSION_SEP) : form.tensionMain.trim() || null)
+
+/** 종류에 맞는 칸 모양 — 하이브리드면 두 칸으로 가르고, 아니면 한 칸에 모은다(종류를 바꿔도 적어 둔 글자가 사라지지 않는다) */
+function shapeFor(type: StringType, name: string | null, tension: string | null) {
+    if (type !== 'hybrid') return { stringMain: name?.trim() ?? '', stringCross: '', tensionMain: tension?.trim() ?? '', tensionCross: '' }
+    const n = splitPair(name, STRING_SEP)
+    const t = splitPair(tension, TENSION_SEP)
+    return { stringMain: n.main, stringCross: n.cross, tensionMain: t.main, tensionCross: t.cross }
+}
 
 export function emptyRacketForm(today: string): RacketForm {
     const d = STRING_DEFAULTS.poly
@@ -67,24 +78,22 @@ export function emptyRacketForm(today: string): RacketForm {
 }
 
 export function toRacketForm(r: Racket): RacketForm {
-    const name = splitPair(r.stringName, STRING_SEP)
-    const tension = splitPair(r.tension, TENSION_SEP)
     return {
-        name: r.name, stringType: r.stringType,
-        stringMain: name.main, stringCross: name.cross, tensionMain: tension.main, tensionCross: tension.cross,
+        name: r.name, stringType: r.stringType, ...shapeFor(r.stringType, r.stringName, r.tension),
         lastStrungAt: r.lastStrungAt, targetGames: String(r.targetGames), targetDays: String(r.targetDays),
     }
 }
 
 /**
- * 줄 종류를 바꿨을 때의 교체 기준 — **손대지 않은 칸만** 새 종류의 권장값으로 바꾼다
+ * 줄 종류를 바꿨을 때 — 칸 모양(하이브리드만 두 줄)을 맞추고, 교체 기준은 **손대지 않은 칸만** 새 종류의 권장값으로 바꾼다
  * (지금 값이 옛 종류의 권장값 그대로면 손대지 않은 것이다. 본인이 고친 값은 덮어쓰지 않는다).
  */
 export function retargetForType(form: RacketForm, next: StringType): RacketForm {
     const before = STRING_DEFAULTS[form.stringType]
     const after = STRING_DEFAULTS[next]
     return {
-        ...form, stringType: next,
+        // 칸 모양도 새 종류에 맞춘다 — 하이브리드로 가면 「A / B」가 두 칸으로, 나오면 한 칸으로 모인다
+        ...form, ...shapeFor(next, formStringName(form), formTension(form)), stringType: next,
         targetGames: form.targetGames === String(before.games) ? String(after.games) : form.targetGames,
         targetDays: form.targetDays === String(before.days) ? String(after.days) : form.targetDays,
     }

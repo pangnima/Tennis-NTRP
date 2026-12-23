@@ -55,17 +55,34 @@ describe('메인 · 크로스 — 칸은 둘, 저장은 한 글자', () => {
         expect(splitPair(null, TENSION_SEP)).toEqual({ main: '', cross: '' })
     })
 
-    it('저장한 것을 다시 열면 같은 칸으로 돌아온다', () => {
-        const filled = form({ stringMain: '알루파워 125', stringCross: 'X-One 130', tensionMain: '54', tensionCross: '50' })
+    it('하이브리드만 두 줄 — 저장한 것을 다시 열면 같은 칸으로 돌아온다', () => {
+        const filled = form({ stringType: 'hybrid', stringMain: '알루파워 125', stringCross: 'X-One 130', tensionMain: '54', tensionCross: '50' })
         const racket = { id: 'r', name: filled.name, primary: true, stringType: 'hybrid', stringName: formStringName(filled), tension: formTension(filled), lastStrungAt: TODAY, targetGames: 50, targetDays: 120 } as Racket
+        expect(racket).toMatchObject({ stringName: '알루파워 125 / X-One 130', tension: '54/50' })
         expect(toRacketForm(racket)).toMatchObject({ stringMain: '알루파워 125', stringCross: 'X-One 130', tensionMain: '54', tensionCross: '50' })
     })
 
+    it('그 밖의 종류는 한 칸 — 적은 글자 그대로 저장하고 다시 연다(예전의 「50/48」도 한 칸에)', () => {
+        const poly = form({ stringMain: ' 알루파워 1.25 ', tensionMain: '50/48' })
+        expect(formStringName(poly)).toBe('알루파워 1.25')
+        expect(formTension(poly)).toBe('50/48')
+        const racket = { id: 'r', name: 'x', primary: true, stringType: 'poly', stringName: '알루파워 / X-One', tension: '50/48', lastStrungAt: TODAY, targetGames: 40, targetDays: 90 } as Racket
+        expect(toRacketForm(racket)).toMatchObject({ stringMain: '알루파워 / X-One', stringCross: '', tensionMain: '50/48', tensionCross: '' })
+    })
+
+    it('종류를 바꾸면 적어 둔 글자가 새 모양으로 옮겨진다 — 사라지지 않는다', () => {
+        const hybrid = retargetForType(form({ stringMain: '알루파워 / X-One', tensionMain: '54/50' }), 'hybrid')
+        expect(hybrid).toMatchObject({ stringMain: '알루파워', stringCross: 'X-One', tensionMain: '54', tensionCross: '50' })
+        expect(retargetForType(hybrid, 'multi')).toMatchObject({ stringMain: '알루파워 / X-One', stringCross: '', tensionMain: '54/50', tensionCross: '' })
+    })
+
     it('합친 길이가 DB 상한(이름 40 · 텐션 20)을 넘으면 거절', () => {
-        expect(validateRacket(form({ stringMain: 'a'.repeat(20), stringCross: 'b'.repeat(17) }), TODAY)).toBeNull()
-        expect(validateRacket(form({ stringMain: 'a'.repeat(20), stringCross: 'b'.repeat(18) }), TODAY)).toContain('37자')
+        const h = (patch: object) => validateRacket(form({ stringType: 'hybrid', ...patch }), TODAY)
+        expect(h({ stringMain: 'a'.repeat(20), stringCross: 'b'.repeat(17) })).toBeNull()
+        expect(h({ stringMain: 'a'.repeat(20), stringCross: 'b'.repeat(18) })).toContain('37자')
         expect(validateRacket(form({ stringMain: 'a'.repeat(40) }), TODAY)).toBeNull()
-        expect(validateRacket(form({ tensionMain: '1'.repeat(11), tensionCross: '2'.repeat(10) }), TODAY)).not.toBeNull()
+        expect(validateRacket(form({ stringMain: 'a'.repeat(41) }), TODAY)).not.toBeNull()
+        expect(h({ tensionMain: '1'.repeat(11), tensionCross: '2'.repeat(10) })).not.toBeNull()
     })
 })
 

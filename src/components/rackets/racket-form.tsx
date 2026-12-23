@@ -3,7 +3,8 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 
-import { FieldToggle } from '@/components/common/field-toggle'
+import { EnumSelect } from '@/components/common/enum-select'
+import { Field } from '@/components/common/field'
 import { FormActions } from '@/components/common/form-actions'
 import { FormError } from '@/components/common/form-error'
 import { FormSectionCard } from '@/components/common/form-section-card'
@@ -27,7 +28,7 @@ type Props = {
 }
 
 /**
- * 라켓 추가 · 수정 — 전체 화면 한 장. 줄 이름 · 텐션은 메인 · 크로스 두 칸씩(`RacketStringFields`). 줄 종류를 고르면 교체 기준이 그 종류의 권장값으로 채워지되,
+ * 라켓 추가 · 수정 — 전체 화면 한 장. 줄 이름 · 텐션은 한 줄에 나란히, 하이브리드일 때만 메인 · 크로스 두 줄(`RacketStringFields`). 줄 종류를 고르면 교체 기준이 그 종류의 권장값으로 채워지되,
  * **본인이 고친 값은 덮어쓰지 않는다**(`retargetForType`). 칸은 전부 controlled라 서버 오류 뒤에도 남는다.
  */
 export function RacketForm({ initial, today, racketId }: Props) {
@@ -57,11 +58,13 @@ export function RacketForm({ initial, today, racketId }: Props) {
                 />
             </FormSectionCard>
             <FormSectionCard title="스트링" contentClassName="space-y-5">
-                {/* 네 칸이 늘 보이는 토글(12-24 실기기 — 팝업 Select에서 다시 고르면 화면이 흔들렸다. 선택지가 넷이라 한 번에 고른다) */}
-                <FieldToggle
-                    label="종류" required options={TYPE_OPTIONS} value={values.stringType} columns={2}
-                    onChange={(next) => { setValues((prev) => retargetForType(prev, next)); setError(null) }}
-                />
+                {/* 종류는 셀렉트(12-24 오너 — 네 칸 토글로 바꿨다가 되돌렸다) */}
+                <Field label="종류" required>
+                    <EnumSelect
+                        value={values.stringType} options={TYPE_OPTIONS} ariaLabel="스트링 종류"
+                        onValueChange={(next) => { setValues((prev) => retargetForType(prev, next)); setError(null) }}
+                    />
+                </Field>
                 <StringTypeHelp />
                 <RacketStringFields values={values} onChange={set} />
                 <TextField
