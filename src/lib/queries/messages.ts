@@ -10,10 +10,13 @@ function toPeer(id: string, name: string, nickname: string | null, image: string
     return { id, label: deleted ? name : hostLabel(nick, maskName(name)), nickname: nick, profileImage: image ?? undefined, deleted }
 }
 
+/** 쪽지함에 세우는 상대 수 — RPC의 상한(0127). 기본값 50으로 부르면 51번째 상대부터 말없이 빠졌다(12-24) */
+const THREADS_MAX = 200
+
 /** 쪽지함 — 상대별 한 줄, 최근 대화부터. 내가 차단한 상대의 대화는 DB가 뺀다 */
 export async function fetchMessageThreads(): Promise<MessageThread[]> {
     const supabase = await createClient()
-    const { data } = await supabase.rpc('get_message_threads', {})
+    const { data } = await supabase.rpc('get_message_threads', { p_limit: THREADS_MAX })
     return (data ?? []).flatMap((row): MessageThread[] => row.last_at == null ? [] : [{
         peer: toPeer(row.peer_id, row.peer_name, row.peer_nickname, row.peer_image, row.peer_deleted),
         lastBody: row.last_body ?? '',

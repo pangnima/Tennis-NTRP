@@ -9,7 +9,8 @@ import { ProfileReadonlyFields } from '@/components/profile/profile-readonly-fie
 import { RacketField } from '@/components/common/racket-field'
 import { ProfileIdentityFields } from '@/components/profile/profile-identity-fields'
 import { PhoneField } from '@/components/auth/phone-field'
-import { updateProfileAction } from '@/lib/actions/profile'
+import { updateProfileAction, type ProfileActionState } from '@/lib/actions/profile'
+import { reachableState } from '@/lib/feedback/reachable'
 import { StatsVisibilityField } from '@/components/profile/stats-visibility-field'
 import { CARD_BASE } from '@/lib/design/tokens'
 
@@ -34,7 +35,10 @@ type Props = {
 }
 
 export function ProfileSettingsForm({ initialProfile, userId }: Props) {
-    const [state, formAction, isPending] = useActionState(updateProfileAction, null)
+    const [state, formAction, isPending] = useActionState(
+        // 끊긴 연결의 예외를 그 자리의 한 줄로(12-24) — 맨손으로 넘기면 오류 화면으로 넘어가 적던 칸 · 고른 사진이 사라진다
+        (prev: ProfileActionState | null, formData: FormData) => reachableState(() => updateProfileAction(prev, formData)), null,
+    )
     // 사진이 한계를 넘어 거절된 동안(F-15) — 필드가 input을 비우고 사유를 말한다
     const [avatarError, setAvatarError] = useState(false)
     // 닉네임 중복·휴대폰 형식 오류 동안 잠근다(U-3) — 눌러야 서버가 거절하던 것을 필드가 먼저 말한다

@@ -26,6 +26,19 @@ export async function reachable<T extends { error: string | null }>(call: () => 
     }
 }
 
+/**
+ * `useActionState`의 액션용 — 결과 모양이 `{ error?: string }`인 폼 상태. 닿지 못하면 `{ error: UNREACHABLE_MESSAGE }`를 상태로 돌려준다
+ * (form action의 예외도 오류 경계로 올라가 적던 칸이 화면째 사라진다)
+ */
+export async function reachableState<S extends { error?: string } | null>(call: () => Promise<S>): Promise<S> {
+    try {
+        return await call()
+    } catch (error) {
+        if (isNextControlError(error)) throw error
+        return { error: UNREACHABLE_MESSAGE } as S
+    }
+}
+
 /** 문구(또는 null)를 돌려주는 실행기용 — `ConfirmDialog`의 `onConfirm` */
 export async function reachableMessage(call: () => Promise<string | null>): Promise<string | null> {
     try {

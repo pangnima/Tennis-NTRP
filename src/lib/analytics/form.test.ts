@@ -100,3 +100,13 @@ describe('aggregateRecentForm — 최근 N게임과 연속', () => {
         expect(form([])).toEqual({ last10: [], currentStreak: null, recentWins: 0, recentLosses: 0, recentDraws: 0 })
     })
 })
+
+describe('aggregateRecentForm — 연속은 전체에서 센다(12-24)', () => {
+    it('13연승이면 칸은 10개여도 「13」이다', () => {
+        const games = Array.from({ length: 13 }, (_, i) => game(`g${i}`, `2026-06-${String(i + 1).padStart(2, '0')}`, 'me'))
+        const r = form([game('old-loss', '2026-05-01', 'opponent'), ...games])
+        expect(r.last10).toHaveLength(10)
+        expect(r.currentStreak).toEqual({ type: 'W', length: 13 })
+    })
+})
+

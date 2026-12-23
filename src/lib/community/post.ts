@@ -81,8 +81,9 @@ export function parseShown(raw: string | undefined | null, page = POSTS_PAGE, ma
 }
 
 /** 주소의 `?q=` — 앞뒤 공백을 떼고 길이를 자른다 */
-export function parseQuery(raw: string | undefined | null): string {
-    return (raw ?? '').trim().slice(0, POST_QUERY_MAX)
+export function parseQuery(raw: string | string[] | undefined | null): string {
+    // 같은 키가 두 번 오면(`?q=a&q=b`) 배열이다 — 글자가 아니면 검색어 없음
+    return (typeof raw === 'string' ? raw : '').trim().slice(0, POST_QUERY_MAX)
 }
 
 /** `ilike` 패턴 — 검색어 안의 `%`·`_`·`\`는 글자 그대로 찾는다 */

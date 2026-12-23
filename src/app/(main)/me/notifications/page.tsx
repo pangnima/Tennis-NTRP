@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getViewer } from '@/lib/auth/viewer'
-import { fetchNotificationList, LIST_LIMIT } from '@/lib/queries/notifications'
+import { fetchNotificationInbox, fetchNotificationList, LIST_LIMIT } from '@/lib/queries/notifications'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { NotificationList } from '@/components/notifications/notification-list'
@@ -18,8 +18,8 @@ export default async function NotificationsPage() {
     const user = await getViewer()
     if (!user) redirect('/login?next=/me/notifications')
 
-    const [notifications, pushDevice] = await Promise.all([fetchNotificationList(user.id), readPushDevice(user.id)])
-    const unreadCount = notifications.filter((n) => n.readAt === null).length
+    // 안 읽은 수는 **전체**에서 센다(헤더의 종과 같은 수) — 이 목록 50건 안에서만 세면 그 밖에 남은 알림은 [모두 읽음]이 꺼져 지울 길이 없었다
+    const [notifications, pushDevice, { unreadCount }] = await Promise.all([fetchNotificationList(user.id), readPushDevice(user.id), fetchNotificationInbox(user.id)])
 
     return (
         <PageContainer>

@@ -11,6 +11,7 @@ import { MessageForm } from '@/components/messages/message-form'
 import { ThreadReadMarker } from '@/components/messages/thread-read-marker'
 import { ThreadScrollToEnd } from '@/components/messages/thread-scroll'
 import { BlockButton } from '@/components/profile/block-button'
+import { parseShown } from '@/lib/community/post'
 import { CARD_BASE, TYPO } from '@/lib/design/tokens'
 import { fetchMessageDraft } from '@/lib/messages/context'
 import { MESSAGES_PAGE } from '@/lib/messages/message'
@@ -49,7 +50,9 @@ export default async function MessageThreadPage({ params, searchParams }: Props)
 
     const [{ userId: peerId }, query] = await Promise.all([params, searchParams])
     if (peerId === user.id) redirect(MESSAGES_PATH)
-    const shown = Math.max(MESSAGES_PAGE, Math.min(Number(query.n) || MESSAGES_PAGE, 1000))
+    const shown = parseShown(query.n, MESSAGES_PAGE, 1000)
+    // 「쪽지로 묻기」의 맥락(`?post=` · `?match=`) — [이전 쪽지 더 보기]에도 그대로 싣는다. 빠지면 초안이 비고 적던 글이 사라진다(12-24)
+    const context = new URLSearchParams(Object.entries({ post: query.post, match: query.match }).filter((e): e is [string, string] => typeof e[1] === 'string'))
     const [peer, me, blocked, { messages, total, unread }, draft] = await Promise.all([
         fetchMessagePeer(peerId), fetchUserById(user.id), fetchIsBlockedByMe(peerId),
         fetchConversation(user.id, peerId, shown), fetchMessageDraft(peerId, { postId: query.post, matchId: query.match }),
@@ -81,7 +84,7 @@ export default async function MessageThreadPage({ params, searchParams }: Props)
 
                 {total > messages.length && (
                     <div className="flex justify-center">
-                        <ActionButton href={`/messages/${peer.id}?n=${shown + MESSAGES_PAGE}`} scroll={false} size="sm" variant="ghost">이전 쪽지 더 보기 · 남은 {total - messages.length}통</ActionButton>
+                        <ActionButton href={`/messages/${peer.id}?${new URLSearchParams([['n', String(shown + MESSAGES_PAGE)], ...context])}`} scroll={false} size="sm" variant="ghost">이전 쪽지 더 보기 · 남은 {total - messages.length}통</ActionButton>
                     </div>
                 )}
                 {/* 모바일은 대화 칸이 남는 높이를 먹어 입력 칸을 화면 아래로 밀어낸다 */}
@@ -106,7 +109,7 @@ export default async function MessageThreadPage({ params, searchParams }: Props)
                 <div className="max-md:sticky max-md:-bottom-7 max-md:mt-auto max-md:-mx-4 max-md:border-t max-md:border-border-subtle max-md:bg-background max-md:px-4 max-md:pt-3 max-md:pb-7 max-md:-mb-7">
                     {closed
                         ? <p className={cn(CARD_BASE, TYPO.body2Muted, 'p-4 break-keep')}>{closed}</p>
-                        : <MessageForm key={draft} toUserId={peer.id} draft={draft} />}
+                        : <MessageForm key={context.toString()} toUserId={peer.id} draft={draft} />}
                 </div>
                 <ThreadScrollToEnd lastId={messages.at(-1)?.id ?? null} />
             </div>

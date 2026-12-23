@@ -193,8 +193,11 @@ export function aggregateHeadToHeadUnified(
 
     // 헤더 NTRP: 개인 경기 입력값 우선, 없으면 회원 상대의 유효 NTRP
     let opponentNtrp: number | null = ntrpCand?.ntrp ?? null
-    if (opponentNtrp == null && opponentKey.userId) {
-        const u = userMap.get(opponentKey.userId)
+    const opponentUser = opponentKey.userId ? userMap.get(opponentKey.userId) : undefined
+    // 통계 비공개 회원은 **가입 값만** 보인다(12-24) — 게임의 스냅샷은 경기로 움직인 값이라, 그대로 그리면 프로필 · 참가자 표가 가린 숫자가 여기서 보였다
+    if (opponentUser?.statsHidden) opponentNtrp = opponentUser.ntrp ?? null
+    else if (opponentNtrp == null && opponentKey.userId) {
+        const u = opponentUser
         if (u) {
             const eff = effectiveNtrp(u)
             opponentNtrp = eff > 0 ? eff : null

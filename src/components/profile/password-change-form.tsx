@@ -7,6 +7,7 @@ import { ActionButton } from '@/components/common/action-button'
 import { FormError } from '@/components/common/form-error'
 import { PasswordField } from '@/components/common/password-field'
 import { updatePasswordAction } from '@/lib/actions/profile'
+import { reachableState } from '@/lib/feedback/reachable'
 import { PASSWORD_MIN_LEN, PASSWORD_MISMATCH_MESSAGE } from '@/lib/auth/password-policy'
 import { CARD_BASE, TYPO } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
@@ -22,7 +23,7 @@ export function PasswordChangeForm() {
     const [values, setValues] = useState(EMPTY)
     // 액션을 한 겹 싸서 성공한 그 자리에서 칸을 비우고 알린다(effect로 상태를 뒤따라 고치지 않는다)
     const [state, formAction, isPending] = useActionState(async (prev: PasswordState, formData: FormData) => {
-        const result = await updatePasswordAction(prev, formData)
+        const result = await reachableState(() => updatePasswordAction(prev, formData))
         if (result?.success) {
             setValues(EMPTY)
             notify.success('비밀번호를 바꿨습니다. 다른 기기에서는 로그아웃됩니다')

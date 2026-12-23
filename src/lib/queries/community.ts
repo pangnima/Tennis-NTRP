@@ -62,7 +62,9 @@ export async function fetchPostList(
 ): Promise<{ posts: PostListItem[]; hasMore: boolean }> {
     const supabase = await createClient()
     let query = supabase.from('posts').select(POST_COLUMNS)
-    query = filter.category ? query.eq('category', filter.category) : query.neq('category', 'notice')
+    // 「전체」에서 **찾을 때는 공지도 건다**(12-24) — 검색 중에는 고정 공지 줄이 없어, 공지 제목의 낱말을 찾으면 「없습니다」였다
+    if (filter.category) query = query.eq('category', filter.category)
+    else if (!filter.q) query = query.neq('category', 'notice')
     if (filter.q) query = query.ilike('title', titlePattern(filter.q))
     const { data } = await query.order('created_at', { ascending: false }).limit(filter.limit + 1)
     const rows = (data ?? []) as PostRow[]

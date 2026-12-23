@@ -52,3 +52,10 @@ describe('목록의 주소 값', () => {
         expect(titlePattern('50%_a\\')).toBe('%50\\%\\_a\\\\%')
     })
 })
+
+describe('parseQuery — 글자가 아닌 값(12-24)', () => {
+    it('같은 키가 두 번 와 배열이면 검색어 없음', () => {
+        expect(parseQuery(['a', 'b'])).toBe('')
+        expect(parseQuery(' 대타 ')).toBe('대타')
+    })
+})

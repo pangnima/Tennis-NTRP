@@ -12,7 +12,7 @@ import { HomeNumbers } from '@/components/home/home-numbers'
 import { MATCH_HEAD, MatchCard } from '@/components/matches/match-card'
 import { CARD_BASE, CARD_HOVER, LINK_HIT, TEXT_LINK, TYPO } from '@/lib/design/tokens'
 import { todayIsoKst } from '@/lib/format'
-import { groupGamesIntoSessions } from '@/lib/games/list'
+import { groupGamesIntoSessions, sessionKey } from '@/lib/games/list'
 import { toPersonalMatches } from '@/lib/games/perspective'
 import { summarizeGames } from '@/lib/games/summary'
 import { buildCalendarDays } from '@/lib/matches/calendar'
@@ -50,7 +50,9 @@ export async function HomeBody({ userId }: { userId: string }) {
     // 주력 라켓의 줄 상태(0143) — 게임은 이미 받았다. 임박 · 권장일 때만 한 줄이 선다
     const stringView = primaryView(buildRacketViews(rackets, toUsageGames(games), logs, today))
     // 최근 경기 = 최근 묶음 셋(같은 자리에서 친 게임은 한 덩어리) — 경기 결과와 같은 컴포넌트
-    const recent = games.slice(0, 12)
+    // 묶음 셋을 **통째로** 고른다(12-24) — 게임을 12개로 먼저 자르면 5 · 5 · 5게임을 친 사람의 셋째 묶음이 「2게임」으로 잘려 전적이 틀렸다
+    const recentKeys = new Set([...new Set(games.map(sessionKey))].slice(0, 3))
+    const recent = games.filter((g) => recentKeys.has(sessionKey(g)))
     const recentIds = [...new Set(recent.flatMap((g) => (g.matchId ? [g.matchId] : [])))]
     const [recentMatches, headcounts, fits] = await Promise.all([
         fetchMatchesByIds(recentIds), fetchMatchHeadcounts(recentIds),

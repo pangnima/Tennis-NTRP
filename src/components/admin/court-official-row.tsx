@@ -49,7 +49,8 @@ export function CourtOfficialRow({ court }: { court: OfficialCourt }) {
                         {court.name}
                         <span className="ml-2 font-normal"><span className="text-muted-foreground">사용 </span><span className="tabular-nums">{court.uses}</span></span>
                     </p>
-                    <ActionButton size="sm" onClick={() => setEditing(true)}>이름 바꾸기</ActionButton>
+                    {/* 열 때 지금 이름을 다시 읽는다 — 그사이 위의 합치기로 이름이 바뀌었으면 칸에 옛 이름이 남아 그대로 저장하면 되돌아갔다 */}
+                    <ActionButton size="sm" onClick={() => { setName(court.name); setEditing(true) }}>이름 바꾸기</ActionButton>
                 </div>
             )}
             {error && <p role="alert" className={fieldMessageClass('destructive')}>{error}</p>}

@@ -16,6 +16,8 @@ export function usePostImages(userId: string, initial: PostImage[]) {
     const [images, setImages] = useState<PickedImage[]>(() => initial.map((i) => ({ key: i.path, url: i.url, path: i.path })))
     const [error, setError] = useState<string | null>(null)
     const [busy, setBusy] = useState(false)
+    // 사진을 건드렸나 — 안 건드린 수정은 사진을 보내지 않는다(`touched`)
+    const [touched, setTouched] = useState(false)
     // 떠날 때 기기 안 미리보기 주소를 놓아 준다
     const previews = useRef<string[]>([])
     useEffect(() => () => previews.current.forEach((url) => URL.revokeObjectURL(url)), [])
@@ -35,11 +37,15 @@ export function usePostImages(userId: string, initial: PostImage[]) {
         }
         setBusy(false)
         // 줄이는 동안 다른 사진이 더해졌을 수 있다 — 함수형 갱신으로 덧붙이고 다시 3장에서 자른다
-        if (picked.length > 0) setImages((prev) => [...prev, ...picked].slice(0, POST_IMAGES_MAX))
+        if (picked.length > 0) {
+            setTouched(true)
+            setImages((prev) => [...prev, ...picked].slice(0, POST_IMAGES_MAX))
+        }
     }
 
     function remove(key: string) {
         setError(null)
+        setTouched(true)
         setImages((prev) => prev.filter((i) => i.key !== key))
     }
 
@@ -54,5 +60,5 @@ export function usePostImages(userId: string, initial: PostImage[]) {
         return { paths, uploaded }
     }
 
-    return { images, error, busy, add, remove, commit, discard: removePostImages }
+    return { images, error, busy, touched, add, remove, commit, discard: removePostImages }
 }

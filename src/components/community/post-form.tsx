@@ -68,7 +68,9 @@ export function PostForm({ categories, matchOptions, initial, edit, viewerId, im
             const committed = await photos.commit()
             if (committed.error !== undefined) return setError(committed.error)
             const result = await reachable<ActionResult & { postId?: string }>(() => (edit
-                ? updatePostAction(edit.postId, input, edit.wasSecret, committed.paths)
+                // 사진을 건드리지 않은 수정은 사진을 보내지 않는다(null = 그대로, 12-24) — 수정 화면이 서명 주소를 못 받아
+                // 사진이 비어 보인 채 글자만 고쳐 저장하면 「남길 사진 없음」으로 가 글의 사진이 파일째 지워졌다
+                ? updatePostAction(edit.postId, input, edit.wasSecret, photos.touched ? committed.paths : null)
                 : createPostAction(input, committed.paths)))
             if (result.error) {
                 // 응답만 끊긴 것이면 서버는 저장을 끝냈을 수 있다 — 그때 파일을 지우면 글에는 경로만 남고 사진이 빠진다. 거절이 확실할 때만 지운다
