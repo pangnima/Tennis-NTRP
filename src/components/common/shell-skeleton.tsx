@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils'
  */
 export function ShellSkeleton({ signedIn }: { signedIn: boolean }) {
     return (
-        <div className="flex h-dvh overflow-hidden bg-background">
+        <div className="fixed inset-0 flex overflow-hidden bg-background">
             <div className="hidden w-60 shrink-0 border-r border-border-subtle bg-card md:block" />
             <div className="flex min-w-0 flex-1 flex-col">
                 <div className="flex min-h-14 shrink-0 items-center border-b border-border-subtle bg-card pt-[env(safe-area-inset-top)]">

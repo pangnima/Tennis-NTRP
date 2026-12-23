@@ -86,7 +86,12 @@ async function MainShell({ user, children }: { user: Viewer | null; children: Re
                   */}
                 {/* 키보드로 메뉴 14칸을 건너 본문으로(RS-8) — 포커스를 받을 때만 보인다 */}
                 <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-body2 focus:font-medium focus:text-foreground">본문으로 건너뛰기</a>
-                <div className="flex h-dvh overflow-hidden bg-background">
+                {/*
+                  * 틀은 `fixed inset-0`이다(12-23 — `h-dvh`에서). 안드로이드 홈 화면 앱에서 당겨 새로고침하면 `100dvh`가 보이는 높이보다
+                  * 56px(크롬 주소창 높이) 크게 잡혔다: 틀이 화면보다 길어져 문서가 스크롤됐고, 헤더가 보이면 하단 탭이, 탭이 보이면 헤더가
+                  * 화면 밖으로 나갔다(오너 실기기 스크린샷 두 장). 고정 배치는 브라우저가 **지금 보이는 창**에 맞추고 문서 높이를 만들지 않는다.
+                  */}
+                <div className="fixed inset-0 flex overflow-hidden bg-background">
                     <Sidebar userId={user?.id ?? null} />
                     <div className="flex flex-col flex-1 min-w-0">
                         {user ? (
