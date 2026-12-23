@@ -146,9 +146,9 @@ describe('그 밖의 한 곳 규칙', () => {
         expect(lineHits(/startsWith\(['"]\/['"]\)/, { skip: ['lib/auth/safe-next.ts'], comments: false })).toEqual([])
     })
 
-    it('root layout은 canonical을 두지 않는다 — 공개 화면 넷이 저마다 갖는다(12-16)', () => {
+    it('root layout은 canonical을 두지 않는다 — 공개 화면 다섯이 저마다 갖는다(12-16 · 대진표 작성기 12-24)', () => {
         expect(readRepo('src/app/layout.tsx')).not.toMatch(/canonical\s*:/)
-        for (const rel of ['src/app/page.tsx', 'src/app/(legal)/guide/page.tsx', 'src/app/(legal)/terms/page.tsx', 'src/app/(legal)/privacy/page.tsx']) {
+        for (const rel of ['src/app/page.tsx', 'src/app/(legal)/guide/page.tsx', 'src/app/(legal)/terms/page.tsx', 'src/app/(legal)/privacy/page.tsx', 'src/app/(legal)/bracket/page.tsx']) {
             expect(readRepo(rel), rel).toMatch(/canonical\s*:/)
         }
     })

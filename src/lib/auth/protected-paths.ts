@@ -4,7 +4,7 @@
  * `/onboarding`을 빠뜨리고 있었다(회원의 기록·이름이 검색에 설 수 있는 화면들).
  *
  * `/onboarding`은 `(main)` 밖이지만 로그인한 사람만 쓰는 화면이라 같은 가드를 받는다(그 레이아웃 안에 두면 게이트가
- * 스스로를 리다이렉트해 루프가 된다 — `lib/profile/onboarding-gate.ts`). 공개 화면(`/`·`/guide`·`/terms`·`/privacy`·
+ * 스스로를 리다이렉트해 루프가 된다 — `lib/profile/onboarding-gate.ts`). 공개 화면(`/`·`/guide`·`/bracket`·`/terms`·`/privacy`·
  * 인증 화면 다섯·`/invite/<token>`)은 여기 없다.
  */
 export const PROTECTED_PREFIXES = [

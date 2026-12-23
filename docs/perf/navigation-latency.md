@@ -235,7 +235,7 @@ jobs:
 | | 무엇 | 어디 | 왜 |
 |---|---|---|---|
 | ① | **5초 탈출구가 이동을 막은 링크에서도 울리던 결함**(`0ba1253`부터 운영) — 클릭 시계를 창 단위 클릭 리스너에서 **`Link`의 `onNavigate`**로 옮겼다. `replace` 이동(하단 탭)은 탈출구도 `location.replace` | `src/components/common/app-link.tsx` · `navigation-feedback.tsx` · `navigation-watchdog.ts` · `navigation-key.ts`(+ 테스트) | 창 capture 리스너는 링크 자신의 `onClick`보다 먼저 돌아 「이 클릭이 이동인가」를 몰랐다. **비공개 매칭 줄**(비밀번호 팝업)을 누르면 6초 뒤 상세로 문서째 넘어가 입력 중인 비밀번호가 사라졌고, **하단 탭 뿌리 다시 누름**(`?tab=mine` 등)은 맨 위로 올린 뒤 6초 뒤 거르기가 풀린 탭 뿌리로 새로 열렸다(히스토리 +2) — dev에서 재현. `onNavigate`는 Next가 실제로 클라이언트 이동을 시작할 때만 부른다(`client/app-dir/link.js` `linkClicked` — 사용자 `onClick`이 막았거나 보조키·`download`·바깥 주소면 안 부른다) |
-| ② | **공개 정적 경로를 프록시 밖으로** — `/guide`·`/terms`·`/privacy`·`robots.txt`·`sitemap.xml`·`opengraph-image`·`/api/health`·`/api/keepalive`·`/api/push/dispatch` | `src/proxy.ts` matcher · `src/lib/guards/infra-rules.test.ts` | 운영 실측: 같은 CDN HIT라도 프록시 밖 `/sw.js`·manifest **36~43ms**, 프록시를 지나는 `/guide`·`/terms`·`/robots.txt` **125~304ms**. 세션도 리다이렉트도 필요 없는 경로가 싱가포르 왕복을 물고 있었다 |
+| ② | **공개 정적 경로를 프록시 밖으로** — `/guide`·`/terms`·`/privacy`(12-24에 `/bracket`도)·`robots.txt`·`sitemap.xml`·`opengraph-image`·`/api/health`·`/api/keepalive`·`/api/push/dispatch` | `src/proxy.ts` matcher · `src/lib/guards/infra-rules.test.ts` | 운영 실측: 같은 CDN HIT라도 프록시 밖 `/sw.js`·manifest **36~43ms**, 프록시를 지나는 `/guide`·`/terms`·`/robots.txt` **125~304ms**. 세션도 리다이렉트도 필요 없는 경로가 싱가포르 왕복을 물고 있었다 |
 | ③ | **프록시의 Supabase 요청에 표식** — UA `ntrp-proxy` | `src/lib/supabase/middleware.ts` | 3절 SQL이 5단계 뒤 프록시와 함수를 가를 수 없게 됐다(둘 다 UA `node`). dev 로그에서 `ntrp-proxy`로 찍히는 것을 확인 |
 | ④ | 사실 바로잡기 — 「프록시 = 서울」 | `src/proxy.ts` 주석 · 지킴이 설명 · `CLAUDE.md` · 4.3 · `ROADMAP.md` | 4.3 ⚠ |
 

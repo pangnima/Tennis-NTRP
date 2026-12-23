@@ -47,7 +47,7 @@ describe('프록시 — Next 16 규약 · 필요한 요청만', () => {
         expect(proxy).toContain('manifest\\\\.webmanifest$')
     })
 
-    it('공개 정적 경로는 프록시 밖 — 가이드·약관·방침·검색 파일·OG·API(12-17 밤, 싱가포르 왕복 0.1~0.25초를 물지 않게)', () => {
+    it('공개 정적 경로는 프록시 밖 — 가이드·대진표 작성기·약관·방침·검색 파일·OG·API(12-17 밤, 싱가포르 왕복 0.1~0.25초를 물지 않게)', () => {
         const matcher = readRepo('src/proxy.ts').match(/matcher: \[\s*'([^']+)'/)?.[1] ?? ''
         const pattern = new RegExp(`^${matcher.replace(/\\\\/g, '\\')}$`)
         // `/invite/[token]/opengraph-image`(12-18) — 미리보기 그림은 세션과 상관없다(카카오·슬랙의 크롤러가 직접 부른다)
