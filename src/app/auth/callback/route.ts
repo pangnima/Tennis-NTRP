@@ -46,7 +46,8 @@ export async function GET(request: NextRequest) {
     // 해 두면 그 이메일 주인의 구글 로그인이 그 계정에 자동으로 합쳐진다 — 주인을 남이 만든 계정 안으로 들이지 않는다.
     // 매번 거절한다(처음 붙는 순간만이 아니다 — 한 번 붙은 identity는 남아 있다). 이유는 `isSocialOnPasswordAccount`
     if (isSocialOnPasswordAccount({ identities: user.identities, providers: user.app_metadata?.providers })) {
-        await supabase.auth.signOut()
+        // 이 브라우저의 세션만 — 기본값(global)은 그 계정의 **모든 기기**를 끊는다: 거절 안내만 하려다 PC에서 쓰던 본인까지 로그아웃시켰다(12-24)
+        await supabase.auth.signOut({ scope: 'local' })
         return back(ID_ACCOUNT_ERROR_PARAM)
     }
 

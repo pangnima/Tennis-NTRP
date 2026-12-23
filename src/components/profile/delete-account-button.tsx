@@ -9,6 +9,7 @@ import { ConfirmButton } from '@/components/common/confirm-button'
 import { FormError } from '@/components/common/form-error'
 import { PasswordField } from '@/components/common/password-field'
 import { deleteAccountAction } from '@/lib/actions/auth'
+import { reachableMessage } from '@/lib/feedback/reachable'
 import { CARD_BASE, FORM_ACTION_ROW, FORM_CANCEL, FORM_SUBMIT, TYPO } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
 
@@ -50,7 +51,7 @@ function PasswordConfirm() {
         setError(null)
     }
 
-    const submit = () => startTransition(async () => setError((await deleteAccountAction(password))?.error ?? null))
+    const submit = () => startTransition(async () => setError(await reachableMessage(async () => (await deleteAccountAction(password))?.error ?? null)))
 
     return (
         <>

@@ -73,6 +73,16 @@ export async function updateSession(request: NextRequest) {
 
     // 보호 라우트: 비로그인 시 /login 리다이렉트. 목록은 `lib/auth/protected-paths.ts` 한 벌(robots.txt도 같은 표를 읽는다) —
     // /onboarding은 (main) 밖이어도 같은 가드, 초대 링크 착지(`/matches/join/<token>`)는 보호하지 않는다(0108 — 그 이유도 그 파일에).
+    /**
+     * 리다이렉트에도 **갱신된 세션 쿠키를 옮겨 싣는다**(12-24) — 위의 로그인 확인이 만료된 토큰을 갱신했으면 새 쿠키는 `supabaseResponse`에만 있다.
+     * 새로 만든 응답으로 보내면 그 쿠키가 버려져, 브라우저가 옛 쿠키로 다음 화면을 요청하고 갱신(Auth 서버 왕복)을 한 번 더 한다.
+     */
+    const redirectWith = (url: URL) => {
+        const response = NextResponse.redirect(url)
+        supabaseResponse.cookies.getAll().forEach((c) => response.cookies.set(c))
+        return response
+    }
+
     const isMainRoute = isProtectedPath(path)
     if (isMainRoute && !user) {
         // 원래 가려던 경로(+쿼리)를 next로 넘겨 로그인 후 복귀시킨다 (예: 초대 링크).
@@ -81,7 +91,7 @@ export async function updateSession(request: NextRequest) {
         url.pathname = '/login'
         url.search = ''
         url.searchParams.set('next', intended)
-        return NextResponse.redirect(url)
+        return redirectWith(url)
     }
 
     // 관리자 화면(F-72-5): (main)의 loading.tsx가 스트리밍을 먼저 시작해서, 페이지의 notFound()는 404 화면을 그려도 HTTP 상태는 200이다.
@@ -102,13 +112,13 @@ export async function updateSession(request: NextRequest) {
     if (isAuthRoute && user) {
         const next = request.nextUrl.searchParams.get('next')
         const dest = isSafeNext(next) ? next : HOME_PATH
-        return NextResponse.redirect(new URL(dest, request.url))
+        return redirectWith(new URL(dest, request.url))
     }
 
     // 랜딩(/): 로그인 상태면 서비스 소개가 아니라 홈으로 보낸다.
     // 착지 경로는 로그인 직후와 같아야 하므로 HOME_PATH 하나만 본다.
     if (path === '/' && user) {
-        return NextResponse.redirect(new URL(HOME_PATH, request.url))
+        return redirectWith(new URL(HOME_PATH, request.url))
     }
 
     return supabaseResponse

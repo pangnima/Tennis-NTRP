@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
 import { sendLoginIdMailAction, type MailActionState } from '@/lib/actions/recovery'
+import { UNREACHABLE_MESSAGE } from '@/lib/feedback/reachable'
 
 type Props = { query: { name: string; email: string } }
 
@@ -24,7 +25,7 @@ export function FindIdMailButton({ query }: Props) {
         )
     }
 
-    const send = () => startTransition(async () => setState(await sendLoginIdMailAction(query.name, query.email)))
+    const send = () => startTransition(async () => setState(await sendLoginIdMailAction(query.name, query.email).catch((): MailActionState => ({ error: UNREACHABLE_MESSAGE }))))
 
     return (
         <div className="space-y-2">
