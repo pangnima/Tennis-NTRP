@@ -1,8 +1,8 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useState, useSyncExternalStore } from 'react'
 
-import { BracketCardDialog } from '@/components/bracket/bracket-card-dialog'
 import { ActionButton } from '@/components/common/action-button'
 import { fieldMessageClass } from '@/components/common/field-class'
 import { Notice } from '@/components/common/notice'
@@ -13,6 +13,12 @@ import { shareUrl } from '@/lib/bracket/store'
 import type { BracketResult, BracketSetup } from '@/lib/bracket/types'
 import { NOTICE_LINK } from '@/lib/design/tokens'
 import { notify } from '@/lib/feedback/notify'
+
+/**
+ * 이미지 팝업은 **누를 때 받는다** — 캔버스 그리기 · QR(`qrcode`) · 로고 도형이 딸려 와 첫 화면에 실으면
+ * 대진표를 보기만 하는 사람(링크로 온 대부분)이 쓰지 않는 코드를 받는다. 받는 동안은 아무것도 그리지 않는다(곧 팝업이 선다).
+ */
+const BracketCardDialog = dynamic(() => import('@/components/bracket/bracket-card-dialog').then((m) => m.BracketCardDialog), { ssr: false })
 
 // 브라우저 사정은 바뀌지 않는다 — 구독할 것이 없다. 서버 그림과 첫 그림은 null(안내 없음)
 const subscribe = () => () => {}
