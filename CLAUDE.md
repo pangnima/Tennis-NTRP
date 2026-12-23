@@ -266,7 +266,7 @@ npm run db:reset-dev   # dev 초기화만(계정 53개). 그 뒤 scripts/seed-de
 
 ## 다음 할 일
 `ROADMAP.md`가 정본이다(단계 P0~P8 · 오너 결정 · 후보 · 릴리스 기록). 지금 맨 앞:
-0. **활성화 기능 2단계 — 주간 리포트가 `dev`에 있다(12-23, 릴리스 전 · dev 0139)** — `/weekly` · 월요일 아침 알림 `weekly_report`(Vercel Cron → `/api/weekly-report`) · 내 통계의 「지난주 리포트」. 날씨 예보는 오너가 뺐다. **릴리스 때**: Vercel Production에 `CRON_SECRET`(없으면 503) · prod 0139 먼저 → `main` 병합(`ROADMAP.md`)
+0. **12-23 4차 릴리스로 나갔다 — 활성화 기능 2단계 주간 리포트(`main` = `79b153e`, prod 0139)** — `/weekly` · 월요일 아침 알림 `weekly_report`(Vercel Cron → `/api/weekly-report`) · 내 통계의 「지난주 리포트」. 날씨 예보는 오너가 뺐다. **오너의 일**: Vercel Production에 `CRON_SECRET` → 재배포(지금 운영의 크론 주소는 503 `cron_secret_missing` — 넣기 전에는 알림이 나가지 않는다, `ROADMAP.md`)
 0. **12-23 3차 릴리스로 나갔다 — 홈 다듬기 · 셸 틀 · 참가자 명단 · 비회원 수정(`main` = `9335e73`, prod 0138)** — 홈(진입 카드 한 줄 · 숫자 칸 낮게 · 매칭이 달력 위 · 최근 경기 접힘) · 셸 틀 `fixed inset-0`(안드로이드 당겨 새로고침 뒤 하단 탭이 가려지던 신고) · 매칭룸 참가자 명단 한 상자 · 호스트의 비회원 [수정]. **오너의 일**: 안드로이드 당겨 새로고침 · 아이폰 키패드 확인(`ROADMAP.md`)
 0. **12-23 2차 릴리스로 나갔다 — 활성화 기능 1단계(`main` = `6c22ead`, DB 변경 없음)** — 최근 파트너 원터치 초대 · 코트 모드 스코어 입력 · 경기 결과 공유 카드(`/games/share/[gameId]`) · 나에게 맞는 매칭(까닭 칩 · 적합순 · 홈 섹션). E2E M26 · R14 · G6 · H27 통과(390 · 1280). **오너의 일**: 운영 실기기에서 키패드(R14 ⑧) · 공유 시트(G6 ⑨) 확인. 맞음 칩 길이는 오너가 보고 방향을 정한다(`ROADMAP.md`)
 0. **12-23 릴리스로 나갔다 — 탭 이동 · 앱 복귀 지연(`main` = `f5e96e5`, DB 변경 없음)** — 콜드 경로 다이어트(JWKS 환경변수 · 매니페스트 `start_url` · 빈 틀 먼저 · 스플래시를 스크립트에서 떼기 · 탈출구 8초 · 진단 판 `?perf=1`) + 탭은 즉시 · 내용은 뒤에서(탭 뿌리 넷 통째 프리패치 · 도착 · 복귀 뒤 갱신). 원인 · 실측 · 후보는 `docs/perf/navigation-latency.md` 4.5. **오너의 일**: Vercel Production · Preview에 `SUPABASE_JWKS` · 두 Supabase 대시보드의 JWT 수명 28800 · 릴리스 뒤 안드로이드에서 `?perf=1`
