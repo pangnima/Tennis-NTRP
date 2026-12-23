@@ -51,7 +51,7 @@ export function ActivityHourHeatmapCard({ weekly, monthly }: Props) {
             emptyMessage="기록된 경기가 없습니다"
             emptyImage="/empty/activity.svg"
             contentClass="p-4 flex flex-col gap-3"
-            headerRight={<SegmentedToggle options={OPTIONS} value={mode} onValueChange={setMode} />}
+            headerRight={<SegmentedToggle ariaLabel="기간" options={OPTIONS} value={mode} onValueChange={setMode} />}
         >
             {isEmpty ? (
                 <p className="text-body2 text-foreground">이 기간에 시간 기록이 있는 경기가 없습니다.</p>

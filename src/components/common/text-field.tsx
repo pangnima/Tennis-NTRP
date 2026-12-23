@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes, ReactNode } from 'react'
 
-import { Field } from '@/components/common/field'
+import { Field, fieldMessageId } from '@/components/common/field'
 import { fieldClass } from '@/components/common/field-class'
 
 type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'className'> & {
@@ -26,7 +26,7 @@ export function TextField({
 }: Props) {
     return (
         <Field id={id} label={label} aside={labelAside} message={message} tone={messageTone} className={wrapperClassName}>
-            <input id={id} className={fieldClass({ className: inputClassName })} {...input} />
+            <input id={id} aria-describedby={id && message ? fieldMessageId(id) : undefined} className={fieldClass({ className: inputClassName })} {...input} />
         </Field>
     )
 }

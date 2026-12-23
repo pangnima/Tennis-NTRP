@@ -45,11 +45,10 @@ export function BracketPlayerChips({ setup, summary, nameOf, picked, onPick }: P
                     })}
                 </div>
             ))}
-            {picked && (
-                <p aria-live="polite" className={cn(TYPO.body2, 'break-keep wrap-anywhere')}>
-                    <strong className="font-semibold">{nameOf(picked)}</strong> — {summary.plays[picked]}게임 · 휴식 {summary.rests[picked]}회
-                </p>
-            )}
+            {/* live 영역은 늘 둔다 — 고를 때 함께 생기면 처음 고른 이름이 읽히지 않는다 */}
+            <p aria-live="polite" className={cn(TYPO.body2, 'break-keep wrap-anywhere empty:hidden')}>
+                {picked && <><strong className="font-semibold">{nameOf(picked)}</strong> — {summary.plays[picked]}게임 · 휴식 {summary.rests[picked]}회</>}
+            </p>
         </div>
     )
 }

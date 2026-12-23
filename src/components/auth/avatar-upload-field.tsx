@@ -65,26 +65,19 @@ export function AvatarUploadField({ initialImage, onErrorChange }: Props = {}) {
 
             {/* 선택된 기본 아바타 경로 — 파일 미업로드 시 서버가 저장. 빈 값이면 "변경 없음" */}
             <input type="hidden" name="default_avatar" value={defaultAvatar ?? ''} />
-            <input
-                ref={fileRef}
-                id="avatar"
-                name="avatar"
-                type="file"
-                accept={AVATAR_ACCEPT.join(',')}
-                className="hidden"
-                onChange={handleFileChange}
-            />
 
             <div className="min-w-0">
                 <p className="text-body font-medium text-foreground">프로필 사진</p>
                 <p className="text-caption text-muted-foreground mb-2">기본 이미지를 사용하거나 직접 올릴 수 있어요. {AVATAR_HINT}</p>
                 <div className="flex flex-wrap gap-1.5">
+                    {/* 파일 칸은 `hidden`이 아니라 `sr-only`로 라벨 안에 — 감추면 포커스를 받지 못해 키보드로 사진을 올릴 수 없다 */}
                     <label
                         htmlFor="avatar"
-                        className="inline-flex items-center gap-1.5 text-caption border border-border rounded-full px-3 py-1.5 text-foreground hover:bg-muted hover:border-input transition-colors cursor-pointer"
+                        className="relative inline-flex items-center gap-1.5 text-caption border border-border rounded-full px-3 py-1.5 text-foreground hover:bg-muted hover:border-input transition-colors cursor-pointer focus-within:ring-2 focus-within:ring-ring"
                     >
-                        <ImagePlus className="size-3.5" />
+                        <ImagePlus className="size-3.5" aria-hidden />
                         {busy ? '줄이는 중...' : '내 사진 업로드'}
+                        <input ref={fileRef} id="avatar" name="avatar" type="file" accept={AVATAR_ACCEPT.join(',')} className="sr-only" onChange={handleFileChange} />
                     </label>
                     {uploadedPreview ? (
                         <button
@@ -105,7 +98,7 @@ export function AvatarUploadField({ initialImage, onErrorChange }: Props = {}) {
                         </button>
                     )}
                 </div>
-                {error && <p className="text-caption text-destructive mt-1.5">{error}</p>}
+                {error && <p role="alert" className="text-caption text-destructive mt-1.5">{error}</p>}
             </div>
         </div>
     )

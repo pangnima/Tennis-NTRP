@@ -83,7 +83,7 @@ export function AutoLineupPanel({ pool, matchType, durationMinutes, hasScored, o
             </div>
             <div className={ROW}>
                 <span className={LABEL}>코트</span>
-                <SegmentedToggle options={COURT_OPTIONS.map((c) => ({ value: String(c), label: `${c}면` }))} value={String(courts)} onValueChange={(v) => setCourts(Number(v))} />
+                <SegmentedToggle ariaLabel="코트 수" options={COURT_OPTIONS.map((c) => ({ value: String(c), label: `${c}면` }))} value={String(courts)} onValueChange={(v) => setCourts(Number(v))} />
             </div>
             <div className={ROW}>
                 <span className={LABEL}>1인당</span>

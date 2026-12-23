@@ -7,6 +7,7 @@ import { ImagePlus, Shuffle } from 'lucide-react'
 import { UserAvatar } from '@/components/common/user-avatar'
 import { useAvatarFile } from '@/components/auth/use-avatar-file'
 import { DEFAULT_AVATAR_PATHS } from '@/lib/default-images'
+import { cn } from '@/lib/utils'
 import { AVATAR_ACCEPT, AVATAR_HINT } from '@/lib/profile/avatar-limits'
 
 const pillBtnCls = 'inline-flex items-center gap-1.5 text-caption border border-border rounded-full px-3 py-1.5 text-foreground hover:bg-muted hover:border-input transition-colors cursor-pointer'
@@ -62,9 +63,11 @@ export function ProfileAvatarField({ currentImage, nickname, onErrorChange }: Pr
                     {/* 업로드 없이 기본 이미지로 변경한 경우 그 경로를 서버로 전달 */}
                     <input type="hidden" name="default_avatar" value={defaultAvatar ?? ''} />
                     <div className="flex flex-wrap items-center gap-1.5">
-                        <label htmlFor="avatar" className={pillBtnCls}>
-                            <ImagePlus className="size-3.5" />
+                        {/* 파일 칸은 `sr-only`로 라벨 안에 — `hidden`이면 포커스를 받지 못해 키보드로 사진을 바꿀 수 없다 */}
+                        <label htmlFor="avatar" className={cn(pillBtnCls, 'relative focus-within:ring-2 focus-within:ring-ring')}>
+                            <ImagePlus className="size-3.5" aria-hidden />
                             {busy ? '줄이는 중...' : '이미지 변경'}
+                            <input ref={fileRef} id="avatar" name="avatar" type="file" accept={AVATAR_ACCEPT.join(',')} className="sr-only" onChange={handleFile} />
                         </label>
                         <button type="button" onClick={handleShuffleDefault} className={pillBtnCls}>
                             <Shuffle className="size-3.5" />
@@ -72,14 +75,7 @@ export function ProfileAvatarField({ currentImage, nickname, onErrorChange }: Pr
                         </button>
                     </div>
                     <p className="text-caption text-muted-foreground">{AVATAR_HINT}</p>
-                    {error && <p className="text-caption text-destructive">{error}</p>}
-                    <input
-                        ref={fileRef}
-                        id="avatar" name="avatar" type="file"
-                        accept={AVATAR_ACCEPT.join(',')}
-                        className="hidden"
-                        onChange={handleFile}
-                    />
+                    {error && <p role="alert" className="text-caption text-destructive">{error}</p>}
                 </div>
             </div>
         </div>

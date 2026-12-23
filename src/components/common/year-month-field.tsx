@@ -57,14 +57,15 @@ export function YearMonthField({
                 onChange={(e) => handleChange(e.target.value)}
                 onBlur={() => setTouched(true)}
                 aria-invalid={invalid}
+                aria-describedby={`${name}-message`}
                 className={fieldClass()}
             />
             {invalid ? (
-                <p className="mt-1 text-caption text-destructive">
+                <p id={`${name}-message`} className="mt-1 text-caption text-destructive">
                     년/월 형식으로 입력해 주세요 (예: 2022/07). 미래 월은 입력할 수 없습니다.
                 </p>
             ) : (
-                <p className="mt-1 text-caption text-muted-foreground">
+                <p id={`${name}-message`} className="mt-1 text-caption text-muted-foreground">
                     {parsed ? `${parsed.year}년 ${parsed.month}월부터` : hint}
                 </p>
             )}

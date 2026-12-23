@@ -54,7 +54,7 @@ export function WinRateTrendCard({ years }: Props) {
                 <div className="flex items-center gap-2">
                     {years.length > 1 && (
                         <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
-                            <SelectTrigger className="h-8 w-[88px] text-body2 bg-card">
+                            <SelectTrigger aria-label="연도" className="h-8 w-[88px] text-body2 bg-card">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -66,7 +66,7 @@ export function WinRateTrendCard({ years }: Props) {
                             </SelectContent>
                         </Select>
                     )}
-                    <SegmentedToggle options={OPTIONS} value={mode} onValueChange={setMode} />
+                    <SegmentedToggle ariaLabel="집계 단위" options={OPTIONS} value={mode} onValueChange={setMode} />
                 </div>
             }
         >

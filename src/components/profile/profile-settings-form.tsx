@@ -3,6 +3,7 @@
 import { notify } from '@/lib/feedback/notify'
 import { useEffect, useActionState, useState } from 'react'
 import { ActionButton } from '@/components/common/action-button'
+import { FormError } from '@/components/common/form-error'
 import { ProfileAvatarField } from '@/components/profile/profile-avatar-field'
 import { ProfileReadonlyFields } from '@/components/profile/profile-readonly-fields'
 import { RacketField } from '@/components/common/racket-field'
@@ -73,11 +74,7 @@ export function ProfileSettingsForm({ initialProfile, userId }: Props) {
             {/* 전적 통계 공개 여부 */}
             <StatsVisibilityField initialHidden={initialProfile.stats_hidden ?? false} />
 
-            {state?.error && (
-                <p className="text-body2 text-destructive bg-destructive/10 border border-destructive/20 rounded-md px-3 py-2">
-                    {state.error}
-                </p>
-            )}
+            <FormError>{state?.error}</FormError>
 
             <ActionButton variant="solid" size="lg" type="submit" disabled={isPending || avatarError || nicknameTaken || phoneInvalid} className="w-full">
                 {isPending ? '저장 중...' : '저장하기'}

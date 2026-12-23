@@ -20,6 +20,9 @@ type Props = {
     children: ReactNode
 }
 
+/** 칸 아래 한 줄의 id — 칸이 `aria-describedby`로 가리킨다(포커스하면 도움말 · 오류가 함께 읽힌다) */
+export const fieldMessageId = (id: string) => `${id}-message`
+
 /**
  * 라벨 + 칸 + 아래 한 줄 — 모든 폼이 이 3단을 쓴다(`docs/design-system.md §5`). 칸 자체는 호출부가 `fieldClass()`로 그린다
  * (input·select·자동완성·textarea 등 종류가 많아 여기서 감싸지 않는다).
@@ -31,7 +34,7 @@ export function Field({ id, label, required, optional, aside, message, tone = 'm
         <div className={className}>
             {aside ? <div className="flex items-baseline justify-between gap-3">{labelEl}{aside}</div> : labelEl}
             {children}
-            {message && <p className={cn(fieldMessageClass(tone))}>{message}</p>}
+            {message && <p id={id ? fieldMessageId(id) : undefined} className={cn(fieldMessageClass(tone))}>{message}</p>}
         </div>
     )
 }

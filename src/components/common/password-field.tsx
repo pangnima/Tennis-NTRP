@@ -3,7 +3,7 @@
 import { useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 
-import { Field } from '@/components/common/field'
+import { Field, fieldMessageId } from '@/components/common/field'
 import { fieldClass } from '@/components/common/field-class'
 
 type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'className' | 'type'> & {
@@ -26,7 +26,7 @@ export function PasswordField({ id, label, message, messageTone = 'muted', label
     return (
         <Field id={id} label={label} aside={labelAside} message={message} tone={messageTone} className={wrapperClassName}>
             <div className="relative">
-                <input id={id} type={shown ? 'text' : 'password'} className={fieldClass({ className: 'pr-11' })} {...input} />
+                <input id={id} aria-describedby={id && message ? fieldMessageId(id) : undefined} type={shown ? 'text' : 'password'} className={fieldClass({ className: 'pr-11' })} {...input} />
                 <button
                     type="button"
                     onClick={() => setShown((v) => !v)}

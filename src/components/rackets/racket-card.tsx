@@ -18,10 +18,10 @@ export function RacketCard({ view, today }: { view: RacketView; today: string })
         <li className={cn(CARD_BASE, 'space-y-4 p-5 sm:p-6')}>
             <div className="space-y-1">
                 <div className="flex items-start justify-between gap-3">
-                    <h3 className={cn(TYPO.h4, 'flex min-w-0 flex-wrap items-center gap-2')}>
+                    <h2 className={cn(TYPO.h4, 'flex min-w-0 flex-wrap items-center gap-2')}>
                         <span className="min-w-0 break-keep wrap-anywhere">{racket.name}</span>
                         {racket.primary && <span className={cn(chipClass({ size: 'micro' }), CHIP_NEUTRAL)}>주력</span>}
-                    </h3>
+                    </h2>
                     <StringStatusChip status={health.status} />
                 </div>
                 <p className={cn(TYPO.body2, 'break-keep wrap-anywhere')}>
