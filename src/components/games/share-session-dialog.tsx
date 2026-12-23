@@ -8,6 +8,7 @@ import { AppDialog } from '@/components/common/app-dialog'
 import { fieldMessageClass } from '@/components/common/field-class'
 import { FormActions } from '@/components/common/form-actions'
 import { useShareImage } from '@/components/games/use-share-image'
+import { Switch } from '@/components/ui/switch'
 import { notify } from '@/lib/feedback/notify'
 import { TYPO } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
@@ -40,7 +41,9 @@ export function GameSessionShare({ gameId, text, fileName, label, className }: P
 }
 
 function ShareSessionDialog({ gameId, text, fileName, onClose }: Pick<Props, 'gameId' | 'text' | 'fileName'> & { onClose: () => void }) {
-    const { loaded, failed, canShare } = useShareImage(`/games/share/${gameId}`, fileName)
+    // [이름 표시] — 켜면(기본) 게임마다 「나 · 파트너 vs 상대」가 닉네임으로 들어간다. 끄면 점수만(공개된 곳에 올릴 때)
+    const [names, setNames] = useState(true)
+    const { loaded, failed, canShare } = useShareImage(`/games/share/${gameId}${names ? '' : '?names=0'}`, fileName)
     const [error, setError] = useState<string | null>(null)
 
     function save() {
@@ -73,7 +76,7 @@ function ShareSessionDialog({ gameId, text, fileName, onClose }: Pick<Props, 'ga
     return (
         <AppDialog
             open onOpenChange={(next) => { if (!next) onClose() }} title="경기 결과 공유"
-            description="내 전적과 스코어만 담긴 카드입니다. 함께 친 사람의 이름은 들어가지 않습니다."
+            description={names ? '함께 친 사람은 닉네임만 들어갑니다. 공개된 곳에 올릴 때는 이름 표시를 꺼 주세요.' : '내 전적과 스코어만 담긴 카드입니다. 함께 친 사람의 이름은 들어가지 않습니다.'}
             footer={
                 <FormActions
                     submitLabel={canShare ? '공유하기' : '이미지 저장'} onSubmit={canShare ? share : save} disabled={!loaded}
@@ -81,6 +84,10 @@ function ShareSessionDialog({ gameId, text, fileName, onClose }: Pick<Props, 'ga
                 />
             }
         >
+            <div className="flex items-center justify-between gap-3">
+                <label htmlFor="share-names" className={TYPO.body2Strong}>이름 표시</label>
+                <Switch id="share-names" checked={names} onCheckedChange={(checked) => setNames(checked === true)} />
+            </div>
             <div className="relative aspect-4/5 w-full overflow-hidden rounded-lg border border-border bg-muted">
                 {loaded
                     ? <Image src={loaded.url} alt="경기 결과 공유 카드 미리보기" fill unoptimized sizes="384px" className="object-contain" />
@@ -92,6 +99,8 @@ function ShareSessionDialog({ gameId, text, fileName, onClose }: Pick<Props, 'ga
                 {canShare && <ActionButton size="lg" onClick={save}>이미지 저장</ActionButton>}
                 <ActionButton size="lg" onClick={copy}>문구 복사</ActionButton>
             </div>
+            {/* 안드로이드 카카오톡은 그림을 넘기면 문구를 버린다 — 둘 다 올리는 길을 한 줄로 */}
+            <p className={cn(TYPO.caption, 'break-keep')}>이미지와 문구를 같이 올리려면 문구를 먼저 복사한 뒤 공유하세요.</p>
             {error && <p role="alert" className={fieldMessageClass('destructive')}>{error}</p>}
         </AppDialog>
     )

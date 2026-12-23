@@ -20,18 +20,21 @@ import { replayPersonalRatings } from '@/lib/rating/personal-rating'
  * **본인 전용 그림이다.** 로그인한 회원이 **자기가 뛴 게임**의 묶음만 받는다 — 남의 게임 · 없는 게임 · 스코어 없는 예정 게임은 404.
  * 그래서 `Cache-Control: private, no-store`(공개 캐시 · CDN에 남기지 않는다. 카톡 크롤러가 읽는 OG 이미지가 아니다).
  * 읽기만 하므로 로그인 확인은 화면과 같은 `getViewer()`다(`/games`는 보호 경로라 비로그인은 프록시가 먼저 `/login`으로 보낸다).
- * 카드의 글자는 내 관점의 점수 · 전적뿐이다 — 남의 이름을 그리지 않는다(`lib/games/share-text.ts`).
+ * 카드의 글자는 내 관점의 점수 · 전적 + (기본) 게임마다의 대진이다 — 남의 이름은 **닉네임만** 그리고 `?names=0`이면 그리지 않는다
+ * (`lib/games/share-text.ts`). 오른쪽 아래 QR은 언제나 `https://ntrp.me` — 매칭 주소 · 초대 토큰을 싣지 않는다.
  */
 export const dynamic = 'force-dynamic'
 
 const PRIVATE = { 'Cache-Control': 'private, no-store' }
 const gone = () => new Response('Not Found', { status: 404, headers: PRIVATE })
 
-export async function GET(_request: Request, { params }: { params: Promise<{ gameId: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ gameId: string }> }) {
     const viewer = await getViewer()
     if (!viewer) return new Response('Unauthorized', { status: 401, headers: PRIVATE })
 
     const { gameId } = await params
+    // 대진의 이름(닉네임) — 기본은 켬, `?names=0`이면 점수만(팝업의 [이름 표시])
+    const names = new URL(request.url).searchParams.get('names') !== '0'
     const game = await fetchGameById(gameId, viewer.id)
     // RLS는 「볼 수 있는 게임」까지 준다(같은 매칭의 남의 게임) — 공유는 내가 뛴 게임만
     if (!game || !findSeat(game, viewer.id)) return gone()
@@ -56,7 +59,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ gam
         ? { after: formatNtrp(move.after, 2), delta: shown, direction: shown === formatNtrp(0, 2) ? 'same' : move.delta > 0 ? 'up' : 'down' }
         : null
 
-    return new ImageResponse(createElement(SessionCard, { card: sessionShareCard(session, viewer.id), rating }), {
+    return new ImageResponse(createElement(SessionCard, { card: sessionShareCard(session, viewer.id, { names }), rating }), {
         ...SESSION_CARD_SIZE,
         fonts: [{ name: 'Pretendard', data: font, style: 'normal', weight: 600 }],
         headers: PRIVATE,

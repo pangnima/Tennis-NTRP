@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Game, TennisMatch } from '@/types'
 
 import { groupGamesIntoSessions } from './list'
-import { SHARE_BRAND_LINE, SHARE_CARD_ROWS, sessionRatingMove, sessionShareCard, sessionShareRows, sessionShareText, sessionShareTitle } from './share-text'
+import { SHARE_BRAND_LINE, SHARE_CARD_ROWS, SHARE_NAME_MAX, SHARE_URL, sessionRatingMove, sessionShareCard, sessionShareRows, sessionShareText, sessionShareTitle } from './share-text'
 
 const ME = 'me'
 type Opts = { meTeam?: 1 | 2; matchId?: string; doubles?: boolean }
@@ -110,5 +110,54 @@ describe('sessionRatingMove — 이 묶음이 움직인 NTRP', () => {
 
     it('기록에 이 묶음의 게임이 없으면 null', () => {
         expect(sessionRatingMove(session, [{ matchId: 'old', ratingAfter: 2.5, delta: 0.1 }])).toBeNull()
+    })
+})
+
+describe('대진의 이름 — [이름 표시]', () => {
+    const p = (team: 1 | 2, slot: 1 | 2, name: string, userId?: string) => ({ team, slot, name, userId })
+    const doubles = (id: string, players: Game['players']): Game => ({ ...game(id, 6, 4, { doubles: true }), players })
+    const four = [p(1, 1, '홍길동', ME), p(1, 2, '백핸드장인(이*영)', 'u2'), p(2, 1, '공격수(김*수)', 'u3'), p(2, 2, '김코치')]
+
+    it('문구의 마지막 줄은 https 주소로 끝난다 — 메신저가 링크로 잡는다', () => {
+        expect(SHARE_BRAND_LINE.endsWith(SHARE_URL)).toBe(true)
+        expect(SHARE_URL).toBe('https://ntrp.me')
+        expect(sessionShareText(sessionOf([game('g1', 6, 4)]), ME).split('\n').at(-1)).toContain('https://ntrp.me')
+    })
+
+    it('끄면(기본값 없음) 줄에 대진이 없다 — 점수만', () => {
+        const card = sessionShareCard(sessionOf([doubles('g1', four)]), ME)
+        expect(card.rows[0].lineup).toBeUndefined()
+        expect(JSON.stringify(card)).not.toContain('공격수')
+    })
+
+    it('켜면 복식은 내 팀 「나 · 파트너」 / 상대 팀 「상대1 · 상대2」 — 회원은 닉네임만, 비회원은 적은 이름', () => {
+        const card = sessionShareCard(sessionOf([doubles('g1', four)]), ME, { names: true })
+        expect(card.rows[0].lineup).toEqual({ mine: '나 · 백핸드장인', opp: '공격수 · 김코치' })
+        expect(JSON.stringify(card)).not.toMatch(/김\*수|이\*영|홍길동/)
+    })
+
+    it('단식은 「나」 vs 상대 · 팀2에 서도 내가 앞이다 · 닉네임이 없는 회원은 가린 이름', () => {
+        const card = sessionShareCard(sessionOf([{ ...game('g1', 4, 6, { meTeam: 2 }), players: [p(2, 1, '홍길동', ME), p(1, 1, '김*수', 'u3')] }]), ME, { names: true })
+        expect(card.rows[0].lineup).toEqual({ mine: '나', opp: '김*수' })
+    })
+
+    it('긴 이름은 8자에서 말줄임 — 좁은 줄(400px · 20px)에 이름 둘이 선다', () => {
+        const long = [p(1, 1, '나', ME), p(1, 2, '가나다라마바사아자차카타파하', 'u2'), p(2, 1, '아주아주아주긴닉네임입니다요(김*수)', 'u3'), p(2, 2, 'abcdefghijklmnopqrst')]
+        const lineup = sessionShareCard(sessionOf([doubles('g1', long)]), ME, { names: true }).rows[0].lineup
+        expect(lineup).toEqual({ mine: '나 · 가나다라마바사…', opp: '아주아주아주긴… · abcdefg…' })
+        for (const name of [...lineup!.mine.split(' · '), ...lineup!.opp.split(' · ')]) expect(name.length).toBeLessThanOrEqual(SHARE_NAME_MAX)
+        // 한글은 글자 크기만큼의 폭이다 — 「vs 」 + 이름 둘 + 「 · 」이 20px 글자로 400px 안
+        expect((SHARE_NAME_MAX * 2 + 4) * 20).toBeLessThanOrEqual(400)
+    })
+
+    it('두 단(다섯 줄부터)에 이름을 켜면 제목은 한 줄 길이로 자른다 — 줄이 높아져 카드 높이를 넘지 않게', () => {
+        const titled = (rows: number, names: boolean) => {
+            const games = Array.from({ length: rows }, (_, i) => ({ ...doubles(`g${i}`, four), matchId: 'm1' }))
+            const matches = new Map([['m1', { id: 'm1', title: '가'.repeat(30), hostId: ME } as unknown as TennisMatch]])
+            return sessionShareCard(sessionOf(games, matches), ME, { names }).title.length
+        }
+        expect(titled(5, true)).toBe(16)
+        expect(titled(4, true)).toBe(22)
+        expect(titled(5, false)).toBe(22)
     })
 })

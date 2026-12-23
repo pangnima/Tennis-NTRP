@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-type Loaded = { url: string; file: File }
+type Loaded = { src: string; url: string; file: File }
 
 /**
  * 공유 카드 그림을 **한 번만** 받아 미리보기 · 공유 · 저장이 함께 쓴다(12-23).
@@ -11,8 +11,8 @@ type Loaded = { url: string; file: File }
  * 이 훅은 팝업의 본문이 열려 있는 동안만 산다(닫으면 사라지고 주소를 거둔다).
  */
 export function useShareImage(src: string, fileName: string) {
-    const [loaded, setLoaded] = useState<Loaded | null>(null)
-    const [failed, setFailed] = useState(false)
+    const [held, setLoaded] = useState<Loaded | null>(null)
+    const [failedSrc, setFailed] = useState<string | null>(null)
 
     useEffect(() => {
         const abort = new AbortController()
@@ -25,14 +25,18 @@ export function useShareImage(src: string, fileName: string) {
             })
             .then((blob) => {
                 url = URL.createObjectURL(blob)
-                setLoaded({ url, file: new File([blob], fileName, { type: 'image/png' }) })
+                setLoaded({ src, url, file: new File([blob], fileName, { type: 'image/png' }) })
             })
-            .catch(() => { if (!abort.signal.aborted) setFailed(true) })
+            .catch(() => { if (!abort.signal.aborted) setFailed(src) })
         return () => {
             abort.abort()
             if (url) URL.revokeObjectURL(url)
         }
     }, [src, fileName])
+
+    // 주소가 바뀌면([이름 표시]) 새 그림이 올 때까지 「만드는 중」이다 — 거둔 옛 주소를 그리지 않는다
+    const loaded = held?.src === src ? held : null
+    const failed = failedSrc === src
 
     /** 이 기기가 그림 파일을 공유 시트로 넘길 수 있나 — 휴대폰은 대개 되고 PC 브라우저는 대개 안 된다 */
     const canShare = !!loaded && typeof navigator.canShare === 'function' && navigator.canShare({ files: [loaded.file] })
