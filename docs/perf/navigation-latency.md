@@ -273,7 +273,7 @@ jobs:
 | 1-5 | **스플래시를 스크립트에서 뗀다** — CSS 애니메이션만으로 0.64초 뒤 걷힌다(`visibility: hidden`까지). 앱을 새로 열 때 한 번만(`sessionStorage` 인라인 스크립트), **복귀 스플래시는 걷었다**(오너 결정) | `globals.css` · `components/pwa/app-splash.tsx` · `lib/pwa/splash.ts` |
 | 1-6 | 탈출구 `FALLBACK_MS` 5초 → **8초** — 서버만 4.4초인 콜드 이동을 5초에 끊고 문서째 다시 시작하던 것 | `navigation-key.ts` |
 | 1-7 | `PushSync`는 5초 뒤에 — 첫 화면 요청과 같은 순간에 식은 서버를 함께 두드리지 않게 | `components/pwa/push-sync.tsx` |
-| 0 | **실기기 진단 표시** — 주소에 `?perf=1`(끄기 `?perf=0`)을 붙이면 화면 구석에 문서 종류(새로 열기 · 새로고침 · **버려졌다 다시 받음**) · 첫 바이트 · 첫 그림 · 스크립트 준비 · 탭 이동 · 복귀 값이 뜬다. 저장 · 전송 없음 | `components/pwa/perf-probe*.tsx` · `lib/pwa/perf-probe.ts` |
+| 0 | **실기기 진단 표시** — 주소에 `?perf=1`(끄기 `?perf=0`)을 붙이면 화면 구석에 문서 종류(새로 열기 · 새로고침 · **버려졌다 다시 받음**) · 첫 바이트 · 첫 그림 · 스크립트 준비 · 탭 이동 · 복귀 값이 뜬다. 그 아래 **화면 높이 진단**(12-23 — 창 · dvh/svh/lvh · 안전 영역 · 하단 탭 자리, 안드로이드에서 당겨 새로고침한 뒤 하단 탭이 가려진 신고를 읽으려고 — `use-viewport-probe.ts`). 저장 · 전송 없음 | `components/pwa/perf-probe*.tsx` · `lib/pwa/perf-probe.ts` |
 
 **2단계 — 탭은 즉시, 내용은 뒤에서**(오너 결정 — 직전 값이 잠깐 보일 수 있음을 받아들인다). 핑으로 서버를 데우는 대신 **사용자 앱이 제 길을 데운다**.
 

@@ -14,7 +14,7 @@ const POINTS: readonly ExamplePoint[] = [
     { icon: ChartColumn, name: '통계', text: '라이벌·강약점·코트별 성적이 정리됩니다' },
 ]
 
-const STAT_PAD = 'max-sm:px-2 max-sm:[&>p:last-child]:text-h3'
+const STAT_PAD = 'max-sm:px-2'
 
 /**
  * 기록이 0건인 회원의 홈 — 숫자 셋과 최근 경기가 설 자리를 **예시 패널**이 맡는다. 첫 게임을 기록하면 사라진다.

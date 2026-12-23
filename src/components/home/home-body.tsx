@@ -32,7 +32,7 @@ import { cn } from '@/lib/utils'
 import { formatNtrp } from '@/lib/rating/display'
 
 /**
- * 홈의 본문 — 진입 카드 아래 전부(지금 치는 매칭 · 휴대폰 알림 안내 · 숫자 셋 · 달력 · 다가오는 매칭 · 커뮤니티 최근 글 · 최근 경기).
+ * 홈의 본문 — 진입 카드 아래 전부(지금 치는 매칭 · 휴대폰 알림 안내 · 숫자 셋 · 다가오는 매칭 · 달력 · 맞는 매칭 · 커뮤니티 최근 글 · 최근 경기).
  *
  * **페이지가 기다리지 않는다**(12-17 4단계 — `docs/perf/navigation-latency.md`): `home/page.tsx`는 인사말에 쓰는
  * 이름 한 행만 받고 이 조각을 `<Suspense>`로 넘긴다. 예전에는 첫 글자를 보내기 전에 게임 전부 · 내 매칭 · 최근 글 ·
@@ -87,8 +87,6 @@ export async function HomeBody({ userId }: { userId: string }) {
                 </div>
             )}
 
-            {calendarDays && <HomeCalendar days={calendarDays} today={today} />}
-
             <section className="space-y-3">
                 <div className="flex items-baseline justify-between">
                     <h2 className={TYPO.h3}>다가오는 내 매칭</h2>
@@ -104,6 +102,9 @@ export async function HomeBody({ userId }: { userId: string }) {
                     </DataList>
                 )}
             </section>
+
+            {/* 달력은 다가오는 매칭 아래(12-23 오너 요청 — 곧 칠 매칭이 먼저 보인다) */}
+            {calendarDays && <HomeCalendar days={calendarDays} today={today} />}
 
             <HomeFitMatches matches={openMatches} fits={fits} />
 
@@ -130,7 +131,8 @@ export async function HomeBody({ userId }: { userId: string }) {
                         </span>
                     </div>
                     <DataList grouped>
-                        {sessions.map((s) => <GameSessionBlock key={s.key} session={s} viewerId={userId} />)}
+                        {/* 홈의 묶음은 모두 접어 둔다(12-23 오너 요청) — 머리 줄이 일시 · 전적을 말하고, 누르면 게임 줄이 펴진다 */}
+                        {sessions.map((s) => <GameSessionBlock key={s.key} session={s} viewerId={userId} defaultOpen={false} />)}
                     </DataList>
                 </section>
             )}

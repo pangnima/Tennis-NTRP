@@ -3,14 +3,14 @@ export function HomeBodySkeleton() {
     return (
         <div className="animate-pulse space-y-6" aria-hidden>
             <div className="grid grid-cols-3 gap-3">
-                {[0, 1, 2].map((i) => <div key={i} className="h-[72px] rounded-xl bg-muted" />)}
+                {[0, 1, 2].map((i) => <div key={i} className="h-[62px] rounded-xl bg-muted sm:h-[72px]" />)}
             </div>
-            <div className="h-28 rounded-xl bg-muted" />
             <div className="space-y-3">
                 <div className="h-5 w-32 rounded-md bg-muted" />
                 <div className="h-16 rounded-xl bg-muted" />
                 <div className="h-16 rounded-xl bg-muted" />
             </div>
+            <div className="h-28 rounded-xl bg-muted" />
         </div>
     )
 }

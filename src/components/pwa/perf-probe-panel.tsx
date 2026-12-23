@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
 import { usePerfLoad, usePerfMoves, usePerfReturns } from '@/components/pwa/use-perf-probe'
+import { useViewportLines } from '@/components/pwa/use-viewport-probe'
 import { TYPO } from '@/lib/design/tokens'
 import { PERF_FLAG_KEY, perfLines, perfReport } from '@/lib/pwa/perf-probe'
 
@@ -21,7 +22,9 @@ export function PerfProbePanel({ hydratedMs, onClose }: { hydratedMs: number; on
     const returns = usePerfReturns()
     const [open, setOpen] = useState(true)
     const [copied, setCopied] = useState(false)
-    const lines = perfLines(load, moves, returns)
+    // 속도 줄 아래에 화면 높이 진단(12-23 — 당겨 새로고침 뒤 하단 탭이 가려진 신고, `use-viewport-probe.ts`)
+    const viewport = useViewportLines()
+    const lines = [...perfLines(load, moves, returns), ...viewport]
 
     const copy = async () => {
         try {
