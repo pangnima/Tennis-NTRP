@@ -1,5 +1,7 @@
 'use client'
 
+import type { KeyboardEvent } from 'react'
+
 import { PRESS_HEIGHT } from '@/components/common/action-button-class'
 import { FIELD_LABEL } from '@/components/common/field-class'
 
@@ -47,6 +49,19 @@ export function FieldToggle<T extends string>({
     disabled = false,
 }: FieldToggleProps<T>) {
     const gridCls = GRID_COLS[columns ?? options.length] ?? 'grid-cols-2'
+
+    /** 라디오 묶음의 약속 — 화살표 키가 옆 칸으로 옮기며 고른다(Tab으로도 그대로 간다). Home · End는 처음 · 끝 */
+    function onArrow(e: KeyboardEvent<HTMLDivElement>) {
+        const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+        if (disabled || (step === 0 && e.key !== 'Home' && e.key !== 'End')) return
+        const buttons = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
+        const at = buttons.indexOf(document.activeElement as HTMLButtonElement)
+        if (at < 0) return
+        e.preventDefault()
+        const next = e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1 : (at + step + buttons.length) % buttons.length
+        buttons[next].focus()
+        onChange(options[next].value)
+    }
     return (
         <div>
             {label && (
@@ -55,7 +70,7 @@ export function FieldToggle<T extends string>({
                     {required ? ' *' : ''}
                 </label>
             )}
-            <div role="radiogroup" aria-label={label} className={`grid gap-1.5 ${gridCls}`}>
+            <div role="radiogroup" aria-label={label} onKeyDown={onArrow} className={`grid gap-1.5 ${gridCls}`}>
                 {options.map((o) => {
                     const active = value === o.value
                     return (
