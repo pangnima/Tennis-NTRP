@@ -1,5 +1,6 @@
 'use client'
 
+import { fieldMessageClass } from '@/components/common/field-class'
 import { useState } from 'react'
 import { Link } from '@/components/common/app-link'
 
@@ -49,6 +50,7 @@ type Props = {
 export function InviteJoinPanel({ token, matchType, hostName, takenKeys, guestNames, blocked, confirmed, claimOpen, claimDeadline, claimNext, me }: Props) {
     const run = useActionRun()
     const [open, setOpen] = useState(false)
+    const [pickError, setPickError] = useState<string | null>(null)
     const back = `/matches/join/${token}`
 
     if (me) return <InviteMeCard token={token} me={me} confirmed={confirmed} claimOpen={claimOpen} claimDeadline={claimDeadline} claimNext={claimNext} />
@@ -61,9 +63,10 @@ export function InviteJoinPanel({ token, matchType, hostName, takenKeys, guestNa
             <span className={cn(TYPO.body2, 'break-keep')}>이미 참가했나요? 내 이름을 누르세요</span>
             <span className="flex flex-wrap gap-1.5">
                 {guestNames.map((name) => (
-                    <ActionButton key={name} size="sm" onClick={() => run(() => pickInviteGuestAction(token, name))}>{name}</ActionButton>
+                    <ActionButton key={name} size="sm" onClick={async () => setPickError(await run(() => pickInviteGuestAction(token, name)))}>{name}</ActionButton>
                 ))}
             </span>
+            {pickError && <p role="alert" className={fieldMessageClass('destructive', 'basis-full')}>{pickError}</p>}
         </div>
     )
 

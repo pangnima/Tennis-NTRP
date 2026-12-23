@@ -85,14 +85,20 @@ export async function updateProfileAction(
     return { success: true }
 }
 
-export async function toggleStatsHiddenAction(hidden: boolean): Promise<void> {
+/**
+ * 전적 통계 공개 ↔ 비공개. **실패를 돌려준다**(12-24 — 그전에는 세션이 끊겼거나 DB가 거절해도 아무 말 없이 스위치만 돌아왔고,
+ * 「클릭해서 보기」는 공개로 바뀌지 않았는데도 블러가 풀려 보였다).
+ */
+export async function toggleStatsHiddenAction(hidden: boolean): Promise<ActionResult> {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return
+    if (!user) return { error: '로그인이 필요합니다.' }
 
-    await supabase.from('users').update({ stats_hidden: hidden }).eq('id', user.id)
+    const { error } = await supabase.from('users').update({ stats_hidden: hidden }).eq('id', user.id)
+    if (error) return { error: '공개 설정을 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.' }
     // 내 분석 화면(/profile/[userId])의 블러 모드 즉시 반영 — 지금 화면만(12-17 3단계)
     refresh()
+    return { error: null }
 }
 
 export async function updatePasswordAction(

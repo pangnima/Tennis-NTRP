@@ -1,5 +1,6 @@
 'use client'
 
+import { reachable } from '@/lib/feedback/reachable'
 import { useState, useEffect, useTransition } from 'react'
 import { ActionButton } from '@/components/common/action-button'
 import { Eye, EyeOff } from 'lucide-react'
@@ -44,7 +45,9 @@ export function StatsQuadGrid({
     function handleReveal() {
         setRevealed(true)
         startTransition(async () => {
-            await toggleStatsHiddenAction(false)
+            // 공개로 바꾸지 못했으면 블러를 되돌린다 — 풀린 채 두면 남에게도 보이는 줄 안다
+            const result = await reachable(() => toggleStatsHiddenAction(false))
+            if (result.error) setRevealed(false)
         })
     }
 

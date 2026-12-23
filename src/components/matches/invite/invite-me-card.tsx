@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+import { fieldMessageClass } from '@/components/common/field-class'
 import { Link } from '@/components/common/app-link'
 
 import { ActionButton } from '@/components/common/action-button'
@@ -36,12 +38,13 @@ type Props = {
  */
 export function InviteMeCard({ token, me, confirmed, claimOpen, claimDeadline, claimNext }: Props) {
     const run = useActionRun()
+    const [error, setError] = useState<string | null>(null)
     const back = encodeURIComponent(claimNext ?? `/matches/join/${token}`)
 
     return (
         <section aria-label="내 참가" className={cn(claimOpen ? CARD_EMPHASIS : CARD_BASE, 'space-y-3 p-4')}>
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <p role="status" className={cn(TYPO.body2, 'break-keep')}>
+                <p role="status" className={cn(TYPO.body2, 'min-w-0 break-keep wrap-anywhere')}>
                     <span className="font-semibold">{withHonorific(me.name)}</span>으로 {me.owner ? '참가 중입니다' : '보고 있습니다'}. 아래에서 내 게임이 표시됩니다.
                 </p>
                 {me.owner ? !confirmed && (
@@ -53,12 +56,13 @@ export function InviteMeCard({ token, me, confirmed, claimOpen, claimDeadline, c
                         참가 취소
                     </ConfirmButton>
                 ) : (
-                    <ActionButton size="sm" variant="ghost" onClick={() => run(() => pickInviteGuestAction(token, null))}>내가 아니에요</ActionButton>
+                    <ActionButton size="sm" variant="ghost" onClick={async () => setError(await run(() => pickInviteGuestAction(token, null)))}>내가 아니에요</ActionButton>
                 )}
             </div>
+            {error && <p role="alert" className={fieldMessageClass('destructive')}>{error}</p>}
             {claimOpen ? (
                 <div className="space-y-2">
-                    <p className={cn(TYPO.body2Strong, 'break-keep')}>{guestClaimCopy(me.name)}</p>
+                    <p className={cn(TYPO.body2Strong, 'break-keep wrap-anywhere')}>{guestClaimCopy(me.name)}</p>
                     <div className="flex flex-wrap gap-2">
                         <ActionButton size="lg" variant="solid" href={`/signup?next=${back}`} className="min-w-0 flex-1">가입하고 내 기록 가져오기</ActionButton>
                         <ActionButton size="lg" variant="outline" href={`/login?next=${back}`}>로그인</ActionButton>
