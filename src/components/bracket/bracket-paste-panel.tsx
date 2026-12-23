@@ -62,7 +62,7 @@ export function BracketPastePanel({ setup, sided, onClose }: { setup: BracketSet
                 </ul>
             )}
             <div className="flex flex-wrap items-center gap-2">
-                {sided && <SegmentedToggle ariaLabel="넣을 조" options={SIDE_OPTIONS} value={side} onValueChange={setSide} />}
+                {sided && <SegmentedToggle ariaLabel="넣을 조 · 팀" options={SIDE_OPTIONS} value={side} onValueChange={setSide} />}
                 <ActionButton size="sm" variant="solid" disabled={fresh.length === 0} onClick={add}>
                     {fresh.length > 0 ? `${fresh.length}명 추가` : '명단에 추가'}
                 </ActionButton>

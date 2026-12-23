@@ -63,7 +63,7 @@ export function BracketAddRow({ setup, showGender, showNtrp, sided }: Props) {
                     <div className="order-3 flex basis-full items-center gap-2 @xl:order-2 @xl:basis-auto">
                         {showGender && <SegmentedToggle<BracketGender | 'none'> ariaLabel="추가할 사람의 성별" options={GENDER_OPTIONS} value={gender} onValueChange={(next) => setGender(next === gender ? 'none' : next)} />}
                         {showNtrp && <BracketNtrpInput key={added} label="추가할 사람의 NTRP" value={ntrp} onChange={setNtrp} />}
-                        {sided && <SegmentedToggle ariaLabel="넣을 조" options={SIDE_OPTIONS} value={side} onValueChange={setSide} />}
+                        {sided && <SegmentedToggle ariaLabel="넣을 조 · 팀" options={SIDE_OPTIONS} value={side} onValueChange={setSide} />}
                     </div>
                 )}
             </div>

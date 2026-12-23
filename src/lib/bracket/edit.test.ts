@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { addPlayers, autoSplit, autoSplitHint, patchPlayer, removePlayer, roomLeft, withMode } from './edit'
+import { addPlayers, autoSplit, autoSplitHint, patchPlayer, removePlayer, roomLeft, withMode, withSideDefaults } from './edit'
 import { cleanName, cleanTitle, ntrpText, parseNtrpText, shownName, typed } from './text'
 import { BRACKET_MAX_PLAYERS, EMPTY_SETUP, NAME_MAX, TITLE_MAX, type BracketPlayer, type BracketSetup } from './types'
 
@@ -104,5 +104,19 @@ describe('글자 다듬기', () => {
         expect(parseNtrpText('7')).toBe(7)
         expect([parseNtrpText('0.5'), parseNtrpText('7.5'), parseNtrpText('삼'), parseNtrpText('12'), parseNtrpText('-3')]).toEqual([null, null, null, null, null])
         expect([ntrpText(undefined), ntrpText(3), ntrpText(2.5)]).toEqual(['', '3.0', '2.5'])
+    })
+})
+
+describe('빈 조 · 팀 이름은 기본 이름으로 읽는다(12-24)', () => {
+    it('빈 칸만 채우고 적은 이름은 지킨다 — 저장하는 값은 그대로', () => {
+        const base = { ...EMPTY_SETUP, mode: 'group' as const, sideNames: ['상급조', ' '] }
+        expect(withSideDefaults(base).sideNames).toEqual(['상급조', 'B조'])
+        expect(base.sideNames).toEqual(['상급조', ' '])
+        expect(withSideDefaults({ ...base, mode: 'interclub', sideNames: ['', ''] }).sideNames).toEqual(['A팀', 'B팀'])
+    })
+
+    it('빈 칸이 없으면 같은 설정을 돌려준다(다시 계산하지 않게)', () => {
+        const base = { ...EMPTY_SETUP, sideNames: ['A조', 'B조'] }
+        expect(withSideDefaults(base)).toBe(base)
     })
 })

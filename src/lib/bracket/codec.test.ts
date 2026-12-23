@@ -99,3 +99,12 @@ describe('로컬 저장 — 모양이 어긋난 값은 버린다', () => {
         expect(loose?.players).toEqual([{ id: 'p1', name: '가', gender: undefined, ntrp: undefined, side: 0 }])
     })
 })
+
+describe('조 이름 하나가 비어도 다른 이름은 지킨다(12-24)', () => {
+    it('빈 칸만 기본 이름이 된다', () => {
+        const players = Array.from({ length: 8 }, (_, i) => ({ id: `p${i}`, name: `선수${i}`, side: i % 2 }))
+        const base = { ...EMPTY_SETUP, mode: 'group' as const, sideNames: ['상급조', ''], players }
+        const opened = decodeShare(encodeShare(base, buildBracket({ ...base, sideNames: ['상급조', 'B조'] })))
+        expect(opened?.setup.sideNames).toEqual(['상급조', 'B조'])
+    })
+})

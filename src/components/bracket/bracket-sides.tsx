@@ -6,7 +6,7 @@ import { autoSplit, autoSplitHint } from '@/lib/bracket/edit'
 import { playersBySide } from '@/lib/bracket/players'
 import { setDraft } from '@/lib/bracket/store'
 import { typed } from '@/lib/bracket/text'
-import { SIDE_NAME_MAX, type BracketSetup } from '@/lib/bracket/types'
+import { defaultSideNames, SIDE_NAME_MAX, type BracketSetup } from '@/lib/bracket/types'
 import { TYPO } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
 
@@ -30,7 +30,7 @@ export function BracketSides({ setup }: { setup: BracketSetup }) {
                         <span className={cn(TYPO.body2Strong, 'w-4 shrink-0 text-center')}>{SIDE_LETTERS[side]}</span>
                         <input
                             aria-label={`${SIDE_LETTERS[side]}${unit} 이름`} className={fieldClass({ size: 'md', className: 'px-2' })} autoComplete="off"
-                            value={name}
+                            value={name} placeholder={defaultSideNames(setup.mode)[side]}
                             onChange={(e) => setDraft((prev) => ({ ...prev, sideNames: prev.sideNames.map((n, i) => (i === side ? typed(e.target.value, SIDE_NAME_MAX) : n)) }))}
                         />
                     </label>

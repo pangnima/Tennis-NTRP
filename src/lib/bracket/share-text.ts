@@ -42,8 +42,12 @@ export const isSingleFile = (result: Pick<BracketResult, 'rounds'>) => result.ro
 
 /** 게임 줄의 앞머리 — 여러 면이면 「1코트」(조별은 「1코트 [A조]」) */
 export function courtLabel(game: BracketGame, setup: BracketSetup): string {
-    const side = setup.mode === 'group' && game.side !== undefined ? ` [${setup.sideNames[game.side]}]` : ''
-    return `${game.court}코트${side}`
+    return `${game.court}코트${sideTag(game, setup, ' ')}`.trimEnd()
+}
+
+/** 조별 게임의 조 이름표 「[A조] 」 — 그 밖의 방식은 빈 글자 */
+function sideTag(game: BracketGame, setup: BracketSetup, before = ''): string {
+    return setup.mode === 'group' && game.side !== undefined ? `${before}[${setup.sideNames[game.side]}] ` : ''
 }
 
 /** 공정성 한 줄 — 조별 · 교류전은 조 · 팀마다 한 줄씩(「A조 1인당 3~4게임 · 휴식 0~1회」). 인원이 다른 팀 사이의 차이는 피할 수 없어 팀 안에서 본다 */
@@ -76,7 +80,8 @@ export function bracketShareText(setup: BracketSetup, result: Pick<BracketResult
     const head = [bracketTitle(setup), bracketSubtitle(setup, result), sidesLine(setup), teamSize(setup.event) === 2 ? '이름 순서는 포 · 백입니다.' : null]
     const body = result.rounds.flatMap((round, r) => {
         const rest = round.resting.length > 0 ? [`휴식 ${round.resting.map(nameOf).join(', ')}`] : []
-        if (single) return [`${r + 1}게임 ${round.games.map((g) => gameText(g, nameOf)).join('')}`, ...rest]
+        // 1면이어도 조별이면 어느 조의 게임인지 적는다(화면 · 이미지에는 있었다)
+        if (single) return [`${r + 1}게임 ${round.games.map((g) => `${sideTag(g, setup)}${gameText(g, nameOf)}`).join('')}`, ...rest]
         return ['', `${r + 1}라운드`, ...round.games.map((g) => `${courtLabel(g, setup)} ${gameText(g, nameOf)}`), ...rest]
     })
     const fairness = fairnessLines(setup, summarizeBracket(result))

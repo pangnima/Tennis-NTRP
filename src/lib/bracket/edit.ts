@@ -56,3 +56,13 @@ export function autoSplitHint(setup: Pick<BracketSetup, 'mode' | 'players'>): st
     if (setup.mode === 'group') return known ? 'NTRP가 높은 순으로 위 절반이 A가 됩니다.' : 'NTRP를 적지 않아 명단 순서대로 반씩 나눕니다.'
     return known ? '두 팀의 NTRP 합이 비슷해지게 나눕니다.' : 'NTRP를 적지 않아 명단 순서대로 번갈아 나눕니다.'
 }
+
+/**
+ * 조 · 팀 이름이 비어 있으면 **기본 이름으로 읽는다**(「A조」) — 칸을 지우는 동안 대진표와 경고에 「「」에 4명 이상」처럼 빈 이름이 서지 않게.
+ * 저장하는 값은 그대로 두고(지운 칸에 글자가 저절로 차면 고쳐 쓸 수 없다) 읽는 쪽만 채운다. 빈 칸이 없으면 같은 설정을 돌려준다.
+ */
+export function withSideDefaults(setup: BracketSetup): BracketSetup {
+    if (setup.sideNames.every((name) => name.trim() !== '')) return setup
+    const fallback = defaultSideNames(setup.mode)
+    return { ...setup, sideNames: setup.sideNames.map((name, i) => name.trim() || fallback[i]) }
+}

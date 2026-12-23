@@ -108,7 +108,8 @@ export function decodeShare(hash: string): { setup: BracketSetup; result: Bracke
     const list = players as BracketPlayer[]
 
     const names = sides.split(',').map(cleanSideName)
-    const sideNames = names.length === SIDE_COUNT && names.every(Boolean) ? names : defaultSideNames(mode)
+    // 한 칸만 비어도 다른 칸의 이름은 지킨다(전에는 둘 다 기본 이름으로 돌아갔다)
+    const sideNames = names.length === SIDE_COUNT ? names.map((name, i) => name || defaultSideNames(mode)[i]) : defaultSideNames(mode)
 
     const rounds = games === '' ? [] : games.split(';').map((round) => round.split(',').map((token) => decodeGame(token, list)))
     if (rounds.flat().length > BRACKET_MAX_GAMES || rounds.flat().some((g) => g === null)) return null

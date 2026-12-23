@@ -55,7 +55,7 @@ export function BracketPlayerRow({ player, index, showGender, showNtrp, sided }:
                         />
                     )}
                     {showNtrp && <BracketNtrpInput label={`${label} NTRP`} value={player.ntrp} onChange={(ntrp) => patch({ ntrp })} />}
-                    {sided && <SegmentedToggle ariaLabel={`${label} 조`} options={SIDE_OPTIONS} value={String(player.side)} onValueChange={(side) => patch({ side: Number(side) })} />}
+                    {sided && <SegmentedToggle ariaLabel={`${label} 조 · 팀`} options={SIDE_OPTIONS} value={String(player.side)} onValueChange={(side) => patch({ side: Number(side) })} />}
                 </div>
             )}
         </li>

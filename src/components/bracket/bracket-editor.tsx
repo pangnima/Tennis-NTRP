@@ -9,7 +9,8 @@ import { BracketRoster } from '@/components/bracket/bracket-roster'
 import { ActionButton } from '@/components/common/action-button'
 import { Notice } from '@/components/common/notice'
 import { buildBracket } from '@/lib/bracket/build'
-import { getDraft, getServerDraft, subscribeDraft } from '@/lib/bracket/store'
+import { withSideDefaults } from '@/lib/bracket/edit'
+import { clearHash, getDraft, getServerDraft, subscribeDraft } from '@/lib/bracket/store'
 import { TYPO } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
 
@@ -20,7 +21,9 @@ import { cn } from '@/lib/utils'
  */
 export function BracketEditor({ broken }: { broken: boolean }) {
     const setup = useSyncExternalStore(subscribeDraft, getDraft, getServerDraft)
-    const result = useMemo(() => buildBracket(setup), [setup])
+    // 조 · 팀 이름을 지우는 동안에도 대진표 · 경고에는 기본 이름이 선다 — 칸(`BracketRoster`)만 적은 그대로 본다
+    const shown = useMemo(() => withSideDefaults(setup), [setup])
+    const result = useMemo(() => buildBracket(shown), [shown])
     const resultRef = useRef<HTMLDivElement>(null)
 
     return (
@@ -29,9 +32,11 @@ export function BracketEditor({ broken }: { broken: boolean }) {
                 {broken && (
                     <Notice tone="spot" title="링크의 대진표를 읽지 못했습니다">
                         링크가 잘렸을 수 있습니다. 보낸 분께 링크를 다시 받아 주세요. 아래에서 새 대진표를 만들 수 있습니다.
+                        {/* 주소에 남은 꼬리를 걷는다 — 두지 않으면 새로 고쳐도 이 안내가 계속 선다 */}
+                        <ActionButton size="sm" className="mt-2" onClick={clearHash}>닫기</ActionButton>
                     </Notice>
                 )}
-                <BracketOptions setup={setup} result={result} />
+                <BracketOptions setup={shown} result={result} />
                 <BracketRoster setup={setup} />
                 <ActionButton
                     size="lg" variant="solid" className="w-full xl:hidden"
@@ -44,7 +49,7 @@ export function BracketEditor({ broken }: { broken: boolean }) {
                 </p>
             </div>
             <div ref={resultRef} className="scroll-mt-4 space-y-5">
-                <BracketResult setup={setup} result={result} editable />
+                <BracketResult setup={shown} result={result} editable />
                 <BracketCta />
             </div>
         </div>

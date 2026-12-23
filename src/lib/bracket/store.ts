@@ -11,6 +11,8 @@ const DRAFT_KEY = 'ntrp:bracket:v1'
 
 const draftListeners = new Set<() => void>()
 let draft: BracketSetup | null = null
+/** 마지막 쓰기가 저장소에 들어갔나 — 막힌 브라우저에서는 메모리의 값이 전부다 */
+let persisted = true
 
 function loadDraft(): BracketSetup {
     try {
@@ -33,7 +35,11 @@ export function subscribeDraft(listener: () => void): () => void {
     draftListeners.add(listener)
     return () => {
         draftListeners.delete(listener)
-        if (draftListeners.size === 0) window.removeEventListener('storage', onStorage)
+        if (draftListeners.size > 0) return
+        window.removeEventListener('storage', onStorage)
+        // 보는 화면이 없는 동안에는 다른 탭의 변경을 듣지 못한다 — 쥐고 있던 값을 놓아 돌아올 때 저장소에서 다시 읽는다
+        // (놓지 않으면 돌아와 처음 고칠 때 다른 탭이 고친 명단을 옛 값으로 덮는다). 저장이 막힌 브라우저에서는 쥔 값이 전부라 놓지 않는다
+        if (persisted) draft = null
     }
 }
 
@@ -51,7 +57,9 @@ export function setDraft(update: (prev: BracketSetup) => BracketSetup): void {
     draft = next
     try {
         window.localStorage.setItem(DRAFT_KEY, JSON.stringify(next))
+        persisted = true
     } catch {
+        persisted = false
         // 용량 초과 · 막힌 저장소 — 이번 방문 동안만 남는다
     }
     for (const listener of draftListeners) listener()

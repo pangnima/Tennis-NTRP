@@ -156,3 +156,27 @@ describe('[자동으로 나누기]', () => {
         expect(split.filter((p) => p.side === 0)).toHaveLength(4)
     })
 })
+
+describe('알아 둘 것 — 말없이 달라지지 않는다(12-24)', () => {
+    it('48게임 상한에 걸리면 1인당 게임 수가 줄었다고 말한다', () => {
+        const capped = buildBracket(setup({ mode: 'random', courts: 4, perPlayer: 8, players: roster(40) }))
+        expect(capped.warnings.some((line) => line.includes('48개까지'))).toBe(true)
+        const fits = buildBracket(setup({ mode: 'random', courts: 2, perPlayer: 4, players: roster(8) }))
+        expect(fits.warnings.some((line) => line.includes('48개까지'))).toBe(false)
+    })
+
+    it('같은 이름 · 빈 이름을 알린다', () => {
+        const twins = buildBracket(setup({ players: roster(5, (i) => (i < 2 ? { name: '홍길동' } : i === 2 ? { name: ' ' } : {})) }))
+        expect(twins.warnings.some((line) => line.includes('같은 이름'))).toBe(true)
+        expect(twins.warnings.some((line) => line.includes('이름이 빈'))).toBe(true)
+        expect(buildBracket(setup({ players: roster(5) })).warnings).toEqual([])
+    })
+
+    it('조별 1면의 문구에도 어느 조의 게임인지 적는다', () => {
+        const base = setup({ mode: 'group', courts: 1, perPlayer: 2, players: roster(8, (i) => ({ side: i % 2 })) })
+        const text = bracketShareText(base, buildBracket(base))
+        expect(text).toMatch(/1게임 \[[AB]조\] /)
+        expect(text).toContain('[A조]')
+        expect(text).toContain('[B조]')
+    })
+})

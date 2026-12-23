@@ -90,6 +90,13 @@ export function bracketNotes(setup: BracketSetup): string[] {
         if (known === 0) notes.push('NTRP를 적은 사람이 없어 무작위와 같은 대진이 됩니다.')
         else if (known < players.length) notes.push(`NTRP가 빈 ${players.length - known}명은 적은 사람들의 평균으로 계산합니다.`)
     }
+    // 상한에 걸리면 말한다 — 게임 수를 엔진에 넘기기 전에 잘라 엔진의 경고가 서지 않는다(조별은 `mode-group.ts`가 조 합계로 말한다)
+    if (setup.mode !== 'group' && players.length > 0 && Math.round((players.length * setup.perPlayer) / seatSize(setup.event)) > BRACKET_MAX_GAMES) {
+        notes.push(`한 번에 만들 수 있는 게임은 ${BRACKET_MAX_GAMES}개까지라 1인당 게임 수가 ${setup.perPlayer}게임보다 적습니다.`)
+    }
+    const names = players.map((p) => p.name.trim())
+    if (names.some((name) => name === '')) notes.push('이름이 빈 사람이 있습니다. 대진표에는 「이름 없음」으로 적힙니다.')
+    if (new Set(names.filter(Boolean)).size < names.filter(Boolean).length) notes.push('같은 이름이 둘 이상 있습니다. 대진표에서 구별되도록 이름을 고쳐 주세요.')
     if (setup.mode === 'group') {
         const sides = playersBySide(players, setup.sideNames.length)
         const seats = seatSize(setup.event)

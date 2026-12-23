@@ -69,3 +69,24 @@ describe('parseRoster — 카톡 명단을 너그럽게 읽는다', () => {
         expect(parseRoster(' , ,\n - ')).toEqual([])
     })
 })
+
+describe('카톡에서 긁은 글 — 사람이 아닌 것은 넣지 않는다(12-24)', () => {
+    const names = (text: string) => parseRoster(text).map((row) => row.name)
+
+    it('그림 글자 · 원문자 번호는 걷는다', () => {
+        expect(names('\u2705 홍길동\n\u2460박철수\u2B50\uFE0F 김영희 여 3.0'.replace('박철수', '박철수\n'))).toEqual(['홍길동', '박철수', '김영희'])
+    })
+
+    it('날짜 · 시각 · 요일이 든 줄은 제목이다', () => {
+        expect(names('12월 20일 참석명단\n토요일 19시 올림픽공원\n12/20 정모\n홍길동\n김영희')).toEqual(['홍길동', '김영희'])
+    })
+
+    it('제목에만 쓰는 말 · 기호뿐인 토큰은 이름이 아니다', () => {
+        expect(names('참석자\n홍길동 ~ 김영희\n명단 박철수')).toEqual(['홍길동', '김영희', '박철수'])
+    })
+
+    it('NTRP가 붙은 줄은 날짜로 보지 않는다', () => {
+        const rows = parseRoster('홍길동 3.5\n김영희 여/2.5')
+        expect(rows.map((row) => [row.name, row.ntrp])).toEqual([['홍길동', 3.5], ['김영희', 2.5]])
+    })
+})
