@@ -146,6 +146,12 @@ describe('그 밖의 한 곳 규칙', () => {
         expect(lineHits(/startsWith\(['"]\/['"]\)/, { skip: ['lib/auth/safe-next.ts'], comments: false })).toEqual([])
     })
 
+    it('브라우저용 Supabase 클라이언트는 쓸 때 받는다 — `client.ts`를 값으로 import하지 않는다(12-24, 첫 JS 62KB)', () => {
+        // `import type`은 된다(타입은 번들에 실리지 않는다). 값은 `lib/supabase/client-lazy.ts`의 `loadBrowserClient()`로
+        const hits = lineHits(/^import (?!type )[^\n]*from '@\/lib\/supabase\/client'/, { skip: ['lib/supabase/client-lazy.ts'], comments: false })
+        expect(hits, '`loadBrowserClient()`를 쓰세요 — 한 곳이라도 정적으로 import하면 그 화면의 첫 JS에 통째로 실린다').toEqual([])
+    })
+
     it('root layout은 canonical을 두지 않는다 — 공개 화면 다섯이 저마다 갖는다(12-16 · 대진표 작성기 12-24)', () => {
         expect(readRepo('src/app/layout.tsx')).not.toMatch(/canonical\s*:/)
         for (const rel of ['src/app/page.tsx', 'src/app/(legal)/guide/page.tsx', 'src/app/(legal)/terms/page.tsx', 'src/app/(legal)/privacy/page.tsx', 'src/app/(legal)/bracket/page.tsx']) {

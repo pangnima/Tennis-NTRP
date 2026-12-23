@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useRef, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { loadBrowserClient } from '@/lib/supabase/client-lazy'
 import type { OpponentCandidate } from '@/lib/queries/users'
 import { MIN_USER_SEARCH_LENGTH, normalizeUserSearchQuery } from '@/lib/profile/user-search'
 import { queryUsers } from './query-users'
@@ -18,6 +18,7 @@ type Lookup = {
 }
 
 const IDLE: Lookup = { query: '', status: 'idle', results: [], hasMore: false, error: null }
+const LOOKUP_UNREACHABLE = '검색하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.'
 
 /**
  * 회원을 **고르는** 자리의 명시 조회 — [검색] 버튼이나 Enter가 부른다(타이핑 중에는 조회하지 않는다).
@@ -39,7 +40,11 @@ export function useMemberLookup(selfUserId: string) {
         inFlight.current = query
         setState((prev) => ({ ...prev, query, status: 'loading', error: null }))
 
-        const res = await queryUsers(createClient(), query, selfUserId)
+        // 클라이언트를 받지 못하면(연결 끊김) 조회 실패로 — 던진 채 두면 `inFlight`가 풀리지 않아 같은 검색어를 다시 누를 수 없다
+        const res = await loadBrowserClient().then(
+            (supabase) => queryUsers(supabase, query, selfUserId),
+            () => ({ results: [], hasMore: false, error: LOOKUP_UNREACHABLE }),
+        )
         if (mySeq !== seq.current) return
         inFlight.current = null
         setState({ query, status: res.error ? 'error' : 'done', results: res.results, hasMore: res.hasMore, error: res.error })

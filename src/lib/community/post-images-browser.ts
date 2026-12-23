@@ -1,6 +1,6 @@
 import { imageOutputError, imageSourceError, POST_IMAGE_BUCKET, POST_IMAGE_EDGE, POST_IMAGE_QUALITY, postImagePath } from '@/lib/community/post-images'
 import { downscaleImage } from '@/lib/image/downscale-image'
-import { createClient } from '@/lib/supabase/client'
+import { loadBrowserClient } from '@/lib/supabase/client-lazy'
 
 const UPLOAD_FAILED = '사진을 올리지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
 
@@ -18,7 +18,9 @@ export async function preparePostImage(file: File): Promise<{ file: File; error?
 
 /** 줄인 사진들을 내 폴더에 올린다 — 하나라도 실패하면 올린 것을 지우고 이유를 돌려준다 */
 export async function uploadPostImages(userId: string, files: File[]): Promise<{ paths: string[]; error?: undefined } | { error: string }> {
-    const storage = createClient().storage.from(POST_IMAGE_BUCKET)
+    const client = await loadBrowserClient().catch(() => null)
+    if (!client) return { error: UPLOAD_FAILED }
+    const storage = client.storage.from(POST_IMAGE_BUCKET)
     const paths: string[] = []
     for (const file of files) {
         const path = postImagePath(userId, crypto.randomUUID(), file.type)
@@ -34,5 +36,7 @@ export async function uploadPostImages(userId: string, files: File[]): Promise<{
 
 /** 올렸지만 글에 붙지 못한 사진을 지운다(저장이 거절됐을 때) — 실패해도 조용히 넘어간다(아무도 읽지 못하는 파일이다) */
 export async function removePostImages(paths: string[]): Promise<void> {
-    if (paths.length > 0) await createClient().storage.from(POST_IMAGE_BUCKET).remove(paths)
+    if (paths.length === 0) return
+    const client = await loadBrowserClient().catch(() => null)
+    await client?.storage.from(POST_IMAGE_BUCKET).remove(paths)
 }

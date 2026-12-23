@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 
 import { courtKey, matchCourt, type CourtCandidate } from '@/lib/matches/court'
-import { createClient } from '@/lib/supabase/client'
+import { loadBrowserClient } from '@/lib/supabase/client-lazy'
 
 /** via = 공식 코트가 별칭으로 걸렸을 때 그 별칭(「다른 이름: 양시숲」) */
 export type CourtItem = { value: string; uses?: number; via?: string; isNew?: boolean }
@@ -25,7 +25,10 @@ export function useCourtSearch(query: string, recent: string[]) {
     useEffect(() => {
         let alive = true
         const timer = setTimeout(async () => {
-            const { data } = await createClient().rpc('search_court_names', { p_query: query, p_limit: 8 })
+            // 클라이언트는 여기서 받는다(첫 화면 JS에 싣지 않는다). 받지 못했거나 조회가 실패하면 후보 없이 그대로 쓴다
+            const supabase = await loadBrowserClient().catch(() => null)
+            if (!supabase) return
+            const { data } = await supabase.rpc('search_court_names', { p_query: query, p_limit: 8 })
             if (alive) setShared(data ?? [])
         }, DEBOUNCE_MS)
         return () => { alive = false; clearTimeout(timer) }

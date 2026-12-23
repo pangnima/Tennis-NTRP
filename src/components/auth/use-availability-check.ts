@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { loadBrowserClient, type BrowserClient } from '@/lib/supabase/client-lazy'
 
 type AvailabilityRpc = 'is_nickname_taken' | 'is_email_taken' | 'is_login_id_taken'
 
 /** 셋은 모양이 같다(text 하나 → boolean) — 생성 타입의 Args 이름만 달라 분기가 남는다 */
 function queryAvailability(
-    supabase: ReturnType<typeof createClient>,
+    supabase: BrowserClient,
     rpc: AvailabilityRpc,
     value: string,
     excludeUserId?: string
@@ -78,7 +78,8 @@ export function useAvailabilityCheck({
 
         let alive = true
         const timer = setTimeout(async () => {
-            const supabase = createClient()
+            const supabase = await loadBrowserClient().catch(() => null)
+            if (!supabase) return
             const { data, error } = await queryAvailability(supabase, rpc, value, excludeUserId)
             // 조회가 실패하면 막지 않는다 — 판정은 서버가 다시 한다. 잘못 막는 쪽이 더 나쁘다.
             if (!alive || error) return
