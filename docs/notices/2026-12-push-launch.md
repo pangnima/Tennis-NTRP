@@ -3,7 +3,7 @@
 > **쓰는 때**: 웹 푸시를 운영에 낸 날(`ROADMAP.md` 「PWA 2단계」 단계 6 — 방침 개정 시행 12-21 이후). **오너가 운영 커뮤니티에 직접 올린다**(말머리 「공지」 — 관리자만 고른다). prod DB에 `execute_sql`로 넣지 않는다.
 > **글자만**(커뮤니티는 이미지·마크다운을 그리지 않는다) — 아래 두 칸의 글을 그대로 붙여 넣는다. 제목 60자 · 본문 4000자 안.
 > **0137(다음 릴리스)이 운영에 나간 뒤에 올린다** — 아래 목록은 0137 기준이다. 그 전의 운영은 「매칭 확정」과 경기 기록 셋이 휴대폰으로 울리지 않으니 그때 올리면 「무엇이 오나요」의 마지막 두 줄을 빼고 「경기 기록·확정은 종에만」으로 바꾼다.
-> 문구가 화면과 어긋나지 않게: 켜는 곳 = 홈 안내 카드 [알림 켜기] · 내 정보 「이 기기 알림」(`docs/screens.md`), 휴대폰 알림 18종 = `PUSH_TYPES` + 한 건 단위 조건 `isPushNotification`(`lib/notifications/push.ts` · 표는 `docs/notifications.md`), 아이폰 순서 = `IOS_INSTALL_STEPS`, 개인정보 = 방침 1·3·4·5조(`lib/legal/privacy.ts`). 출시 전에 화면이 바뀌었으면 이 글도 고친다.
+> 문구가 화면과 어긋나지 않게: 켜는 곳 = 홈 안내 카드 [알림 켜기] · 내 정보 「이 기기 알림」(`docs/screens.md`), 휴대폰 알림 20종 = `PUSH_TYPES` + 한 건 단위 조건 `isPushNotification`(`lib/notifications/push.ts` · 표는 `docs/notifications.md`), 아이폰 순서 = `IOS_INSTALL_STEPS`, 개인정보 = 방침 1·3·4·5조(`lib/legal/privacy.ts`). 출시 전에 화면이 바뀌었으면 이 글도 고친다.
 
 ## 제목
 
