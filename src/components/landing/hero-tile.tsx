@@ -1,6 +1,8 @@
 import { BentoTile } from '@/components/landing/bento-tile'
 import { PhotoBackdrop } from '@/components/common/photo-backdrop'
+import { TileLinks } from '@/components/common/tile-links'
 import { TYPO } from '@/lib/design/tokens'
+import { NAV_LABEL } from '@/lib/nav-items'
 import { cn } from '@/lib/utils'
 
 /**
@@ -14,6 +16,7 @@ const SCRIM = cn(
 
 /**
  * 히어로 타일 — 클레이 코트 사진 위의 제목. 두 입구(로그인·회원가입)는 바로 옆(좁은 화면은 바로 아래)의 로그인 타일이 맡는다.
+ * 글자 링크 하나 — 가입 없이 쓰는 공개 도구 `/bracket`의 입구(12-24: 랜딩에는 푸터의 작은 링크뿐이었다). 버튼이 아니라 글자 링크라 두 입구보다 앞서지 않는다.
  * 등장 모션이 없다 — 첫 화면의 제목은 처음부터 보여야 한다. 사진은 이 화면에서 가장 큰 그림이라 먼저 받는다.
  */
 export function HeroTile({ className }: { className?: string }) {
@@ -36,6 +39,7 @@ export function HeroTile({ className }: { className?: string }) {
                 <p className={cn(TYPO.body, 'mt-4 max-w-md break-keep lg:mt-6')}>
                     친 게임의 스코어를 적으면 상대의 NTRP와 결과에 맞춰 내 NTRP가 게임마다 다시 매겨집니다. 함께 칠 사람은 매칭으로 모으세요.
                 </p>
+                <TileLinks links={[{ href: '/bracket', label: `가입 없이 ${NAV_LABEL.bracket}` }]} className="mt-2 lg:mt-3" />
             </div>
         </BentoTile>
     )
