@@ -4,6 +4,7 @@ import { refresh } from 'next/cache'
 
 import { callRpc, LOGIN_REQUIRED } from '@/lib/actions/call-rpc'
 import type { ActionResult } from '@/lib/actions/result'
+import { CLUBS_OPEN } from '@/lib/clubs/open'
 import { validatePost, type PostInput } from '@/lib/community/post'
 import { POST_IMAGE_BUCKET, postImagesError } from '@/lib/community/post-images'
 import { gameErrorMessage } from '@/lib/games/errors'
@@ -14,8 +15,13 @@ import { createClient } from '@/lib/supabase/server'
 /**
  * 글쓰기 — 저장하면 그 글로 간다(`postId`). `imagePaths` = 브라우저가 먼저 올려 둔 사진의 경로(0142).
  * 사진을 붙이지 못하면 방금 만든 글을 지우고 거절한다 — 사진 없는 글이 올라간 채 폼에 남으면 다시 눌러 글이 둘이 된다.
+ * `clubId`가 있으면 **클럽 글**(0153)이다 — 말머리는 일반 · 공지뿐이고 비밀글 · 매칭 붙이기가 없다(자격은 DB `create_club_post`가 본다).
+ * 오픈 스위치가 꺼진 배포에서는 거절한다(`lib/clubs/open.ts`).
  */
-export async function createPostAction(input: PostInput, imagePaths: string[], requestKey: string): Promise<ActionResult & { postId?: string }> {
+export async function createPostAction(
+    input: PostInput, imagePaths: string[], requestKey: string, clubId: string | null = null,
+): Promise<ActionResult & { postId?: string }> {
+    if (clubId && !CLUBS_OPEN) return { error: '클럽은 아직 열리지 않았습니다.' }
     const invalid = validatePost(input)
     if (invalid) return { error: invalid }
 
@@ -26,14 +32,10 @@ export async function createPostAction(input: PostInput, imagePaths: string[], r
     if (badImages) return { error: badImages }
 
     // 요청 키(0148) — 응답만 끊긴 [올리기]를 다시 눌러도 글은 하나다(두 번째는 처음 만든 글의 id가 온다)
-    const { data, error } = await supabase.rpc('create_post_once', {
-        p_request_key: requestKey,
-        p_category: input.category,
-        p_title: input.title.trim(),
-        p_body: input.body.trim(),
-        p_match_id: input.matchId,
-        p_password: input.secret ? input.password : null,
-    })
+    const text = { p_request_key: requestKey, p_category: input.category, p_title: input.title.trim(), p_body: input.body.trim() }
+    const { data, error } = clubId
+        ? await supabase.rpc('create_club_post_once', { ...text, p_club_id: clubId })
+        : await supabase.rpc('create_post_once', { ...text, p_match_id: input.matchId, p_password: input.secret ? input.password : null })
     if (error) return { error: gameErrorMessage(error.message, '글을 올리지 못했습니다.') }
     if (imagePaths.length > 0) {
         const images = await supabase.rpc('set_post_images', { p_post_id: data, p_paths: imagePaths })
@@ -80,7 +82,7 @@ export async function updatePostAction(postId: string, input: PostInput, wasSecr
     return { error: null }
 }
 
-/** 글 지우기 — 붙어 있던 사진 파일도 지운다(내 폴더의 것만 지워진다 — 관리자가 지운 남의 글의 파일은 남는다, 0142) */
+/** 글 지우기 — 붙어 있던 사진 파일도 지운다(내 폴더의 것만 지워진다 — 관리자 · 클럽 운영진이 지운 남의 글의 파일은 남는다, 0142 · 0153) */
 export async function deletePostAction(postId: string): Promise<ActionResult> {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()

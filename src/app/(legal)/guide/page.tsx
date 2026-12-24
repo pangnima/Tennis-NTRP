@@ -5,6 +5,7 @@ import { GuideFaq } from '@/components/guide/guide-faq'
 import { GuideFlowSection } from '@/components/guide/guide-flow-section'
 import { GuideHashScroll } from '@/components/guide/guide-hash-scroll'
 import { GuideToc } from '@/components/guide/guide-toc'
+import { CLUBS_OPEN } from '@/lib/clubs/open'
 import { GUIDE_OVERVIEW, guideFaq, guideFlows } from '@/lib/guide/content'
 
 /** 공개 페이지 — 정본 주소를 스스로 갖는다(12-16 — root layout은 canonical을 두지 않는다, 랜딩과 같은 규칙) */
@@ -20,7 +21,8 @@ export const metadata = {
 const PUSH = Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY)
 
 const FAQ = { id: 'faq', title: '자주 묻는 질문' }
-const SECTIONS = [GUIDE_OVERVIEW, ...guideFlows({ push: PUSH })]
+// 「클럽」 절과 질문은 클럽이 열린 배포에서만(`CLUBS_OPEN` — 빌드 때 박힌다)
+const SECTIONS = [GUIDE_OVERVIEW, ...guideFlows({ push: PUSH, clubs: CLUBS_OPEN })]
 const TOC = [...SECTIONS.map(({ id, title }) => ({ id, title })), FAQ]
 
 /**
@@ -48,7 +50,7 @@ export default function GuidePage() {
                 </div>
                 <div className="min-w-0 space-y-6">
                     {SECTIONS.map((flow) => <GuideFlowSection key={flow.id} flow={flow} />)}
-                    <GuideFaq id={FAQ.id} title={FAQ.title} items={guideFaq({ push: PUSH })} />
+                    <GuideFaq id={FAQ.id} title={FAQ.title} items={guideFaq({ push: PUSH, clubs: CLUBS_OPEN })} />
                     <GuideCta place="closing" />
                 </div>
             </div>

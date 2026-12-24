@@ -10,7 +10,7 @@ import { fieldMessageClass } from '@/components/common/field-class'
 import { FieldToggle } from '@/components/common/field-toggle'
 import { FormActions } from '@/components/common/form-actions'
 import { FormSectionCard } from '@/components/common/form-section-card'
-import { MatchAccessField } from '@/components/matches/match-access-field'
+import { MatchAccessField, type MatchAccessClub } from '@/components/matches/match-access-field'
 import { MatchFeeFields } from '@/components/matches/match-fee-fields'
 import { MatchInviteField } from '@/components/matches/match-invite-field'
 import { MatchEndField, MatchStartWarning } from '@/components/matches/match-schedule-fields'
@@ -19,6 +19,7 @@ import { useMatchForm, type MatchFormValues } from '@/components/matches/use-mat
 import { MatchMetaSection } from '@/components/personal-matches/form-sections/match-meta-section'
 import { NotesSection } from '@/components/personal-matches/form-sections/notes-section'
 import { createMatchAction, updateMatchAction, type MatchInput } from '@/lib/actions/matches'
+import { clubHref } from '@/lib/clubs/club'
 import { MATCH_TYPE_OPTIONS } from '@/lib/design/match-type-style'
 import type { MatchType } from '@/types'
 
@@ -30,6 +31,8 @@ type Props = {
     edit?: { matchId: string; typeLocked: boolean; wasPrivate: boolean }
     /** 있으면 대진표에서 가져오는 만들기(`/matches/new?from=bracket`) — `components/matches/bracket-import/` */
     importing?: MatchFormImport
+    /** 있으면 클럽 매칭(0152) — 공개 범위가 「클럽 회원만 │ 전체 공개」. 만들기는 `initial.clubId`가 꼬리표를 싣는다 */
+    club?: MatchAccessClub
 }
 
 export type MatchFormImport = {
@@ -50,13 +53,13 @@ export type MatchFormImport = {
  * 수정 화면은 날짜·시각을 바꿨을 때만. 수정 화면에는 회원 초대가 없다(매칭 화면의 [회원 초대]가 맡는다).
  * 대진표에서 가져올 때도 회원 초대 칸이 없다 — 사람은 대진표의 명단에서 오고, 회원은 만든 뒤 초대 링크로 그 자리를 이어받는다.
  */
-export function MatchForm({ viewerId, initial, recentCourtNames, edit, importing }: Props) {
+export function MatchForm({ viewerId, initial, recentCourtNames, edit, importing, club }: Props) {
     const router = useRouter()
     const navigate = useNavigate()
     const [isPending, startTransition] = useTransition()
     const [error, setError] = useState<string | null>(null)
     const { values: v, set, setMatchType, toInput } = useMatchForm(initial)
-    const back = edit ? `/matches/${edit.matchId}` : '/matches'
+    const back = edit ? `/matches/${edit.matchId}` : initial.clubId ? clubHref(initial.clubId) : '/matches'
     const scheduleChanged = v.playedAt !== initial.playedAt || v.playedTime !== initial.playedTime
 
     function submit() {
@@ -104,7 +107,7 @@ export function MatchForm({ viewerId, initial, recentCourtNames, edit, importing
             <FormSectionCard title="누구와" step="02" contentClassName="space-y-4">
                 <MatchAccessField
                     access={v.access} onAccessChange={set('access')} password={v.password} onPasswordChange={set('password')}
-                    passwordOptional={!!edit?.wasPrivate}
+                    passwordOptional={!!edit?.wasPrivate} club={club}
                 />
                 {!edit && !importing && <MatchInviteField viewerId={viewerId} picks={v.invitees} onChange={set('invitees')} />}
             </FormSectionCard>

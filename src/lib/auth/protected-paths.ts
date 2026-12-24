@@ -8,7 +8,7 @@
  * 인증 화면 다섯·`/invite/<token>`)은 여기 없다.
  */
 export const PROTECTED_PREFIXES = [
-    '/home', '/matches', '/games', '/record', '/ranking', '/profile', '/me', '/community', '/messages', '/admin', '/onboarding', '/weekly',
+    '/home', '/matches', '/games', '/record', '/ranking', '/profile', '/me', '/community', '/messages', '/admin', '/onboarding', '/weekly', '/clubs',
 ] as const
 
 /**
@@ -17,9 +17,15 @@ export const PROTECTED_PREFIXES = [
  * (검색에는 `/matches`와 함께 막힌다 — robots는 앞부분으로 거른다.)
  */
 export const INVITE_LANDING_PREFIX = '/matches/join/'
+/**
+ * 클럽 초대 링크(`/clubs/join/<token>`, 0151)도 같은 까닭으로 연다 — 비로그인에게 클럽 이름 · 지역 · 인원이 적힌 카드를
+ * 먼저 보이고, 로그인 · 가입 뒤 이 주소로 돌아와 [가입하기]를 누른다.
+ */
+export const CLUB_INVITE_PREFIX = '/clubs/join/'
+const OPEN_PREFIXES = [INVITE_LANDING_PREFIX, CLUB_INVITE_PREFIX] as const
 
 /** 이 경로가 로그인을 요구하나 — 앞부분 비교(robots의 막는 규칙과 같은 방식) */
 export function isProtectedPath(path: string): boolean {
-    if (path.startsWith(INVITE_LANDING_PREFIX)) return false
+    if (OPEN_PREFIXES.some((prefix) => path.startsWith(prefix))) return false
     return PROTECTED_PREFIXES.some((prefix) => path.startsWith(prefix))
 }

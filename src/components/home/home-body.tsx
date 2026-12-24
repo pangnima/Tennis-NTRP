@@ -24,6 +24,7 @@ import { fetchRecentPosts } from '@/lib/queries/community'
 import { fetchRackets, toUsageGames } from '@/lib/queries/rackets'
 import { buildRacketViews, primaryView } from '@/lib/rackets/view'
 import { fetchMatchFits, fitNtrp } from '@/lib/queries/fit'
+import { fetchMyClubIds } from '@/lib/queries/clubs'
 import { fetchFriendIds } from '@/lib/queries/friends'
 import { fetchUserGames } from '@/lib/queries/games'
 import { fetchMatchesByIds, fetchMatchHeadcounts, fetchMatchList } from '@/lib/queries/matches'
@@ -43,9 +44,9 @@ import { cn } from '@/lib/utils'
  * 「나에게 맞는 매칭」의 내 프로필은 ①의 전적으로 그 자리에서 만든다(따로 조회하지 않는다). 목록 둘은 내 참가 · 신청 조회를 함께 쓴다.
  */
 export async function HomeBody({ userId }: { userId: string }) {
-    const [me, games, myMatches, openMatches, recentPosts, pushDevice, { rackets, logs }, friendIds] = await Promise.all([
+    const [me, games, myMatches, openMatches, recentPosts, pushDevice, { rackets, logs }, friendIds, clubIds] = await Promise.all([
         fetchViewerProfile(userId), fetchUserGames(userId, userId), fetchMatchList(userId, 'mine'), fetchMatchList(userId, 'all'),
-        fetchRecentPosts(userId, 3), readPushDevice(userId), fetchRackets(), fetchFriendIds(userId),
+        fetchRecentPosts(userId, 3), readPushDevice(userId), fetchRackets(), fetchFriendIds(userId), fetchMyClubIds(userId),
     ])
     const today = todayIsoKst()
     // 주력 라켓의 줄 상태(0143) — 게임은 이미 받았다. 임박 · 권장일 때만 한 줄이 선다
@@ -57,7 +58,7 @@ export async function HomeBody({ userId }: { userId: string }) {
     const recentIds = [...new Set(recent.flatMap((g) => (g.matchId ? [g.matchId] : [])))]
     const [recentMatches, headcounts, fits] = await Promise.all([
         fetchMatchesByIds(recentIds), fetchMatchHeadcounts(recentIds),
-        fetchMatchFits(buildFitProfile(games, fitNtrp(me), today), openMatches, friendIds),
+        fetchMatchFits(buildFitProfile(games, fitNtrp(me), today), openMatches, { friendIds, clubIds }),
     ])
     const hosted = new Set([...recentMatches.values()].filter((m) => m.hostId === userId).map((m) => m.id))
     const sessions = groupGamesIntoSessions(recent, recentMatches, hosted, headcounts).slice(0, 3)

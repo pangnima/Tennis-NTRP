@@ -44,9 +44,11 @@ const nextConfig: NextConfig = {
     async redirects() {
         return [
             // 옛 라우트 — /dashboard·/clubs(Week 69에 UI 삭제, 태그 frozen-clubs-ui-2026-09-16)는 루트로.
-            // 미들웨어가 로그인 상태면 프로필로 보낸다. /clubs는 해동 가능성이 있어 permanent가 아니다.
+            // 미들웨어가 로그인 상태면 프로필로 보낸다.
             { source: '/dashboard', destination: '/', permanent: true },
-            { source: '/clubs/:path*', destination: '/', permanent: false },
+            // 클럽(P8, 12-24)은 오픈 스위치가 켜진 배포에서만 열린다 — 꺼진 배포(운영)는 지금까지처럼 루트로 돌린다
+            // (`src/lib/clubs/open.ts`와 같은 값. 이 파일은 앱 밖에서 읽혀 그 상수를 import하지 않는다)
+            ...(process.env.NEXT_PUBLIC_CLUBS_OPEN === '1' ? [] : [{ source: '/clubs/:path*', destination: '/', permanent: false }]),
             // Week 72 재구축 — 옛 경로의 북마크·알림 링크가 404 대신 새 화면에 닿게
             { source: '/match-rooms/new', destination: '/matches/new', permanent: false },
             { source: '/match-rooms/:path*', destination: '/matches', permanent: false },

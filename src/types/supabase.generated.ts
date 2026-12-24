@@ -16,6 +16,144 @@ export type Database = {
   }
   public: {
     Tables: {
+      club_applications: {
+        Row: {
+          club_id: string
+          created_at: string
+          note: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          club_id: string
+          created_at?: string
+          note?: string | null
+          user_id: string
+        }
+        Update: {
+          club_id?: string
+          created_at?: string
+          note?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_applications_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "club_applications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      club_members: {
+        Row: {
+          club_id: string
+          joined_at: string
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          club_id: string
+          joined_at?: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          club_id?: string
+          joined_at?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_members_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "club_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      club_secrets: {
+        Row: {
+          club_id: string
+          invite_token: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          club_id: string
+          invite_token?: string | null
+        }
+        Update: {
+          club_id?: string
+          invite_token?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_secrets_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: true
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clubs: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          hidden_at: string | null
+          id: string
+          intro: string | null
+          is_listed: boolean
+          member_count: number
+          name: string
+          region: string
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          intro?: string | null
+          is_listed?: boolean
+          member_count?: number
+          name: string
+          region: string
+          updated_at?: string | null
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          intro?: string | null
+          is_listed?: boolean
+          member_count?: number
+          name?: string
+          region?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       conversation_reads: {
         Row: {
           conversation_id: string
@@ -153,73 +291,6 @@ export type Database = {
           },
         ]
       }
-      game_edits: {
-        Row: {
-          action: string
-          actor_id: string | null
-          after: Json | null
-          before: NonNullable<Json>
-          court_name: string | null
-          court_no: string | null
-          created_at: string
-          game_id: string
-          id: string
-          match_id: string | null
-          match_type: string
-          member_ids: string[]
-          played_at: string
-          played_time: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          action: string
-          actor_id?: string | null
-          after?: Json | null
-          before: NonNullable<Json>
-          court_name?: string | null
-          court_no?: string | null
-          created_at?: string
-          game_id: string
-          id?: string
-          match_id?: string | null
-          match_type: string
-          member_ids?: string[]
-          played_at: string
-          played_time?: string | null
-        }
-        Update: {
-          action?: string
-          actor_id?: string | null
-          after?: Json | null
-          before?: NonNullable<Json>
-          court_name?: string | null
-          court_no?: string | null
-          created_at?: string
-          game_id?: string
-          id?: string
-          match_id?: string | null
-          match_type?: string
-          member_ids?: string[]
-          played_at?: string
-          played_time?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "game_edits_actor_id_fkey"
-            columns: ["actor_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "game_edits_match_id_fkey"
-            columns: ["match_id"]
-            isOneToOne: false
-            referencedRelation: "matches"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       friend_requests: {
         Row: {
           created_at: string
@@ -284,6 +355,73 @@ export type Database = {
             columns: ["user_low"]
             isOneToOne: false
             referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_edits: {
+        Row: {
+          action: string
+          actor_id: string | null
+          after: Json | null
+          before: NonNullable<Json>
+          court_name: string | null
+          court_no: string | null
+          created_at: string
+          game_id: string
+          id: string
+          match_id: string | null
+          match_type: string
+          member_ids: string[]
+          played_at: string
+          played_time: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          after?: Json | null
+          before: NonNullable<Json>
+          court_name?: string | null
+          court_no?: string | null
+          created_at?: string
+          game_id: string
+          id?: string
+          match_id?: string | null
+          match_type: string
+          member_ids?: string[]
+          played_at: string
+          played_time?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          after?: Json | null
+          before?: NonNullable<Json>
+          court_name?: string | null
+          court_no?: string | null
+          created_at?: string
+          game_id?: string
+          id?: string
+          match_id?: string | null
+          match_type?: string
+          member_ids?: string[]
+          played_at?: string
+          played_time?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_edits_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_edits_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
             referencedColumns: ["id"]
           },
         ]
@@ -701,6 +839,8 @@ export type Database = {
         Row: {
           capacity: number
           closed_at: string | null
+          club_id: string | null
+          club_only: boolean
           confirmed_at: string | null
           court_fee: number | null
           court_name: string | null
@@ -727,6 +867,8 @@ export type Database = {
         Insert: {
           capacity: number
           closed_at?: string | null
+          club_id?: string | null
+          club_only?: boolean
           confirmed_at?: string | null
           court_fee?: number | null
           court_name?: string | null
@@ -746,6 +888,8 @@ export type Database = {
         Update: {
           capacity?: number
           closed_at?: string | null
+          club_id?: string | null
+          club_only?: boolean
           confirmed_at?: string | null
           court_fee?: number | null
           court_name?: string | null
@@ -763,6 +907,13 @@ export type Database = {
           title?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "matches_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "matches_host_id_fkey"
             columns: ["host_id"]
@@ -1019,6 +1170,7 @@ export type Database = {
         Row: {
           author_id: string | null
           category: string
+          club_id: string | null
           comment_count: number
           created_at: string
           hidden_at: string | null
@@ -1033,6 +1185,7 @@ export type Database = {
         Insert: {
           author_id?: string | null
           category: string
+          club_id?: string | null
           comment_count?: number
           created_at?: string
           hidden_at?: string | null
@@ -1046,6 +1199,7 @@ export type Database = {
         Update: {
           author_id?: string | null
           category?: string
+          club_id?: string | null
           comment_count?: number
           created_at?: string
           hidden_at?: string | null
@@ -1062,6 +1216,13 @@ export type Database = {
             columns: ["author_id"]
             isOneToOne: false
             referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
             referencedColumns: ["id"]
           },
           {
@@ -1528,8 +1689,17 @@ export type Database = {
         Returns: undefined
       }
       admin_report_list: { Args: { p_status?: string }; Returns: Json }
+      apply_club: {
+        Args: { p_club_id: string; p_note?: string }
+        Returns: undefined
+      }
       apply_match: { Args: { p_match_id: string }; Returns: undefined }
       assert_can_write: { Args: Record<PropertyKey, never>; Returns: string }
+      assert_club_input: {
+        Args: { p_intro: string; p_name: string; p_region: string }
+        Returns: undefined
+      }
+      assert_club_room: { Args: { p_user_id: string }; Returns: undefined }
       assert_payment_not_settled: {
         Args: { p_guest_name: string; p_match_id: string; p_user_id: string }
         Returns: undefined
@@ -1550,13 +1720,17 @@ export type Database = {
       can_see_game: { Args: { p_game_id: string }; Returns: boolean }
       can_see_match: { Args: { p_match_id: string }; Returns: boolean }
       cancel_application: { Args: { p_match_id: string }; Returns: undefined }
+      cancel_club_application: {
+        Args: { p_club_id: string }
+        Returns: undefined
+      }
       cancel_friend_request: { Args: { p_user_id: string }; Returns: undefined }
       canonical_court_name: { Args: { p_name: string }; Returns: string }
-      claim_request_key: { Args: { p_request_key: string }; Returns: Json }
       claim_match_guest: {
         Args: { p_guest_id?: string; p_guest_name?: string; p_token: string }
         Returns: Json
       }
+      claim_request_key: { Args: { p_request_key: string }; Returns: Json }
       cleanup_notifications: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -1569,7 +1743,65 @@ export type Database = {
         Args: { p_keep_endpoint?: string }
         Returns: number
       }
+      club_payload: { Args: { p_club_id: string }; Returns: Json }
       court_key: { Args: { p: string }; Returns: string }
+      create_club: {
+        Args: {
+          p_intro: string
+          p_listed: boolean
+          p_name: string
+          p_region: string
+        }
+        Returns: string
+      }
+      create_club_match: {
+        Args: {
+          p_capacity?: number
+          p_club_id: string
+          p_club_only: boolean
+          p_court_fee?: number
+          p_court_name: string
+          p_court_no?: string
+          p_duration_minutes: number
+          p_invitee_ids?: string[]
+          p_match_type: string
+          p_notes: string
+          p_played_at: string
+          p_played_time: string
+          p_surface: string
+          p_title: string
+        }
+        Returns: string
+      }
+      create_club_once: {
+        Args: {
+          p_intro: string
+          p_listed: boolean
+          p_name: string
+          p_region: string
+          p_request_key: string
+        }
+        Returns: string
+      }
+      create_club_post: {
+        Args: {
+          p_body: string
+          p_category: string
+          p_club_id: string
+          p_title: string
+        }
+        Returns: string
+      }
+      create_club_post_once: {
+        Args: {
+          p_body: string
+          p_category: string
+          p_club_id: string
+          p_request_key: string
+          p_title: string
+        }
+        Returns: string
+      }
       create_match: {
         Args: {
           p_capacity?: number
@@ -1614,6 +1846,10 @@ export type Database = {
         Args: { p_approve: boolean; p_match_id: string; p_user_id: string }
         Returns: undefined
       }
+      decide_club_application: {
+        Args: { p_approve: boolean; p_club_id: string; p_user_id: string }
+        Returns: undefined
+      }
       delete_game: { Args: { p_game_id: string }; Returns: string[] }
       delete_match: { Args: { p_match_id: string }; Returns: undefined }
       delete_match_comment: {
@@ -1639,6 +1875,10 @@ export type Database = {
       }
       delete_racket: { Args: { p_racket_id: string }; Returns: undefined }
       delete_racket_log: { Args: { p_log_id: string }; Returns: undefined }
+      drop_club_member: {
+        Args: { p_club_id: string; p_user_id: string }
+        Returns: undefined
+      }
       drop_departed_lineups: {
         Args: { p_guest_name: string; p_match_id: string; p_user_id: string }
         Returns: undefined
@@ -1658,6 +1898,8 @@ export type Database = {
       }
       game_member_ids: { Args: { p_game_id: string }; Returns: string[] }
       game_snapshot: { Args: { p_game_id: string }; Returns: Json }
+      get_club_invite_token: { Args: { p_club_id: string }; Returns: string }
+      get_invited_club: { Args: { p_token: string }; Returns: Json }
       get_invited_match: {
         Args: { p_guest_id?: string; p_token: string }
         Returns: Json
@@ -1794,6 +2036,7 @@ export type Database = {
       }
       is_active_member: { Args: { p_user_id: string }; Returns: boolean }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_club_officer: { Args: { p_club_id: string }; Returns: boolean }
       is_conversation_member: {
         Args: { p_conversation_id: string }
         Returns: boolean
@@ -1810,6 +2053,7 @@ export type Database = {
         Returns: boolean
       }
       is_push_type: { Args: { p_type: string }; Returns: boolean }
+      join_club: { Args: { p_token: string }; Returns: string }
       join_match: {
         Args: { p_match_id?: string; p_password?: string; p_token?: string }
         Returns: Json
@@ -1828,12 +2072,17 @@ export type Database = {
         Args: { p_id: string; p_request_key: string }
         Returns: undefined
       }
+      leave_club: { Args: { p_club_id: string }; Returns: undefined }
       leave_match: { Args: { p_match_id: string }; Returns: undefined }
       leave_match_as_guest: {
         Args: { p_guest_id: string; p_token: string }
         Returns: undefined
       }
       link_friends: { Args: { p_a: string; p_b: string }; Returns: undefined }
+      lock_club_role: {
+        Args: { p_club_id: string; p_min: string }
+        Returns: string
+      }
       lock_editable_game: {
         Args: { p_game_id: string }
         Returns: {
@@ -1938,6 +2187,7 @@ export type Database = {
         Args: { p_names: string[]; p_official: string }
         Returns: Json
       }
+      my_club_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       normalize_game_sets: {
         Args: { p_allow_empty?: boolean; p_doubles: boolean; p_sets: Json }
         Returns: Json
@@ -1978,6 +2228,10 @@ export type Database = {
         }
         Returns: Json
       }
+      remove_club_member: {
+        Args: { p_club_id: string; p_user_id: string }
+        Returns: undefined
+      }
       remove_court_alias: { Args: { p_key: string }; Returns: undefined }
       remove_friend: { Args: { p_user_id: string }; Returns: undefined }
       remove_match_guest: { Args: { p_guest_id: string }; Returns: undefined }
@@ -2005,20 +2259,20 @@ export type Database = {
           snapshot: Json
         }[]
       }
+      request_friend: { Args: { p_user_id: string }; Returns: string }
       resolve_login_email: {
         Args: { p_login_id: string; p_subject: string }
         Returns: string
       }
-      request_friend: { Args: { p_user_id: string }; Returns: string }
       resolve_report: {
         Args: { p_action: string; p_report_id: string }
         Returns: undefined
       }
-      rewrite_court_records: { Args: { p_court_id: string }; Returns: Json }
       respond_friend_request: {
         Args: { p_accept: boolean; p_user_id: string }
         Returns: undefined
       }
+      rewrite_court_records: { Args: { p_court_id: string }; Returns: Json }
       run_match_jobs: { Args: Record<PropertyKey, never>; Returns: undefined }
       save_match_games: {
         Args: { p_deletes?: string[]; p_match_id: string; p_upserts: Json }
@@ -2066,6 +2320,14 @@ export type Database = {
           p_user_ids: string[]
         }
         Returns: number
+      }
+      set_club_invite: {
+        Args: { p_club_id: string; p_enabled: boolean }
+        Returns: string
+      }
+      set_club_role: {
+        Args: { p_club_id: string; p_role: string; p_user_id: string }
+        Returns: undefined
       }
       set_content_hidden: {
         Args: { p_hidden: boolean; p_kind: string; p_target_id: string }
@@ -2132,6 +2394,16 @@ export type Database = {
       unlock_post: {
         Args: { p_password: string; p_post_id: string }
         Returns: Json
+      }
+      update_club: {
+        Args: {
+          p_club_id: string
+          p_intro: string
+          p_listed: boolean
+          p_name: string
+          p_region: string
+        }
+        Returns: undefined
       }
       update_game: {
         Args: {

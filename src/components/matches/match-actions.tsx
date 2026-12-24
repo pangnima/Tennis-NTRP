@@ -3,6 +3,7 @@
 import { ActionButton } from '@/components/common/action-button'
 import { ConfirmButton } from '@/components/common/confirm-button'
 import { MatchApplyButton } from '@/components/matches/match-apply-button'
+import { MatchJoinButton } from '@/components/matches/match-join-button'
 import { useActionRun } from '@/components/matches/use-action-run'
 import { deleteMatchAction, leaveMatchAction, removeMatchMemberAction } from '@/lib/actions/matches'
 import { withHonorific } from '@/lib/profile/nickname'
@@ -10,7 +11,8 @@ import { withHonorific } from '@/lib/profile/nickname'
 /**
  * 매칭 상세의 행동 — **버튼은 자기가 다루는 것 옆에 놓인다**.
  *   · 제목 오른쪽(`MatchHeaderActions`, 36px): 매칭 자체 — 호스트의 [수정](+ 스코어가 없을 때 [매칭 삭제]) ·
- *     공개 매칭 비참가자의 [참가 신청]/[신청 취소](비공개 매칭은 본문의 비밀번호 카드가 입구다)
+ *     공개 매칭 비참가자의 [참가 신청]/[신청 취소](비공개 매칭은 본문의 비밀번호 카드가 입구다) ·
+ *     「클럽 회원만」 매칭(0152)의 클럽 회원은 [참가](신청 없이 바로 — `MatchJoinButton`)
  *   · 게임 보드 아래(`MatchConfirmBar`): 기록 — 호스트의 [최종 확정](12-17에 머리에서 옮겼다 — 스코어를 넣는 자리 옆에)
  *   · 「참가자」 제목 옆(`MatchHostTools`, 32px): 호스트만 — [모집 마감]/[마감 해제] · [회원 초대] · [초대 링크 복사] · [비밀번호 변경]
  *   · 참가자 표의 줄(32px): 내 줄 [나가기] · 호스트가 보는 남의 줄 [내보내기]
@@ -27,8 +29,10 @@ type HeaderProps = {
     scoredCount: number
     /** 내가 이 매칭에 참가 신청을 해 두었나(공개 매칭 비참가자) */
     hasApplied: boolean
-    /** 모집이 닫혔다 — 호스트의 모집 마감 · 경기 시작(`isRecruitmentClosed`) */
+    /** 모집이 닫혔다 — 호스트의 모집 마감 · 정원 · 공개 매칭은 경기 시작도(`showsClosedChip`) */
     applicationClosed: boolean
+    /** 「클럽 회원만」 매칭(0152) — 이 화면을 보는 비참가자는 클럽 회원이다(RLS). 신청이 아니라 [참가]로 바로 들어온다 */
+    clubOnly?: boolean
 }
 
 /**
@@ -38,11 +42,12 @@ type HeaderProps = {
  * 같은 모양으로 서 있어 스코어를 넣은 호스트가 찾지 못했고, 「게임 기록하기」 화면에는 아예 없었다.
  * 확정 뒤에는 아무 버튼도 없다 — 확정은 되돌릴 수 없다(0118, 지난 기록이 랭킹을 뒤늦게 흔들지 않게).
  */
-export function MatchHeaderActions({ matchId, isHost, isMember, isListed, confirmed, scoredCount, hasApplied, applicationClosed }: HeaderProps) {
+export function MatchHeaderActions({ matchId, isHost, isMember, isListed, confirmed, scoredCount, hasApplied, applicationClosed, clubOnly }: HeaderProps) {
     const run = useActionRun()
 
     if (!isMember) {
         if (confirmed || !isListed) return null
+        if (clubOnly) return <MatchJoinButton matchId={matchId} closed={applicationClosed} />
         return <MatchApplyButton matchId={matchId} hasApplied={hasApplied} closed={applicationClosed} />
     }
     if (!isHost || confirmed) return null

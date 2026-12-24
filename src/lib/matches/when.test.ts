@@ -172,4 +172,12 @@ describe('showsClosedChip — 「모집 마감」 칩(12-24)', () => {
     it('확정된 매칭에는 달지 않는다(「확정됨」이 말한다)', () => {
         expect(showsClosedChip({ ...base, isListed: true, confirmedAt: '2026-12-24T05:00:00Z' }, after, 4)).toBe(false)
     })
+    it('「클럽 회원만」 매칭(0152)은 신청이 없어 시작 시각을 보지 않는다 — 호스트 마감 · 정원만', () => {
+        const club = { ...base, isListed: true, clubOnly: true }
+        expect(showsClosedChip(club, after, 2)).toBe(false)
+        expect(showsClosedChip(club, after, 4)).toBe(true)
+        expect(showsClosedChip({ ...club, closedAt: '2026-12-23T00:00:00Z' }, before, 2)).toBe(true)
+        // 꼬리표만 단 「전체 공개」 매칭은 보통 공개 매칭이다
+        expect(showsClosedChip({ ...base, isListed: true, clubOnly: undefined }, after, 2)).toBe(true)
+    })
 })

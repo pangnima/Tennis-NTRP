@@ -70,16 +70,24 @@ async function fetchFriendJoinedIds(matchIds: string[], friendIds: ReadonlySet<s
     return new Set((data ?? []).map((row) => row.match_id))
 }
 
+/** 내 사이 — 친구의 id(0144) · 내 클럽의 id(0152). 둘 다 그것만으로 칩이 서는 신호다 */
+export type FitTies = { friendIds: ReadonlySet<string>; clubIds: ReadonlySet<string> }
+const NO_TIES: FitTies = { friendIds: new Set(), clubIds: new Set() }
+/** 맞출 재료가 있나 — [적합순] 토글을 그릴지 */
+export const hasFitTies = (ties: FitTies) => ties.friendIds.size > 0 || ties.clubIds.size > 0
+
 /**
  * 목록의 매칭 → 맞음 판정(매칭 id → `{ score, reasons, friend }`). **내가 새로 들어갈 수 있는 공개 매칭**(`isFitCandidate`)만 담는다.
  * 계산은 서버에서 끝낸다 — 브라우저로 가는 것은 점수와 까닭뿐이고 남의 NTRP 숫자는 가지 않는다.
- * **친구가 열었거나 참가한 매칭**(0144)은 프로필이 없어도(최근에 친 게임이 없어도) 판정한다 — 그때는 참가자 NTRP를 읽지 않는다.
- * 프로필도 친구도 없으면 빈 표(조회도 하지 않는다).
+ * **친구가 열었거나 참가한 매칭**(0144) · **내 클럽의 매칭**(0152)은 프로필이 없어도(최근에 친 게임이 없어도) 판정한다 — 그때는 참가자 NTRP를 읽지 않는다.
+ * 프로필도 친구도 클럽도 없으면 빈 표(조회도 하지 않는다).
  */
 export async function fetchMatchFits(
-    profile: FitProfile | null, matches: MatchListItem[], friendIds: ReadonlySet<string> = new Set(), now: Date = new Date(),
+    profile: FitProfile | null, matches: MatchListItem[], ties: FitTies = NO_TIES, now: Date = new Date(),
 ): Promise<Map<string, MatchFit>> {
-    const open = profile || friendIds.size > 0 ? matches.filter((m) => isFitCandidate(m, now)) : []
+    const { friendIds, clubIds } = ties
+    const inMyClub = (m: MatchListItem) => !!m.clubId && clubIds.has(m.clubId)
+    const open = profile || friendIds.size > 0 || clubIds.size > 0 ? matches.filter((m) => isFitCandidate(m, now)) : []
     if (open.length === 0) return new Map()
     const openIds = open.map((m) => m.id)
     const [ntrps, joined] = await Promise.all([
@@ -87,12 +95,12 @@ export async function fetchMatchFits(
         fetchFriendJoinedIds(openIds, friendIds),
     ])
     // 프로필이 없으면 친구 신호가 있는 매칭만 담는다(세 신호를 만들 재료가 없다)
-    const candidates = profile ? open : open.filter((m) => friendIds.has(m.hostId) || joined.has(m.id))
+    const candidates = profile ? open : open.filter((m) => friendIds.has(m.hostId) || joined.has(m.id) || inMyClub(m))
     return new Map(candidates.map((m) => [
         m.id,
         matchFit({
             memberNtrps: ntrps.get(m.id) ?? [], playedAt: m.playedAt, playedTime: m.playedTime, courtName: m.courtName,
-            hostIsFriend: friendIds.has(m.hostId), friendJoined: joined.has(m.id),
+            hostIsFriend: friendIds.has(m.hostId), friendJoined: joined.has(m.id), clubMatch: inMyClub(m),
         }, profile ?? EMPTY_FIT_PROFILE),
     ]))
 }

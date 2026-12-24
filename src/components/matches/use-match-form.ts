@@ -28,6 +28,8 @@ export type MatchFormValues = {
     access: MatchAccess
     password: string
     invitees: MemberPick[]
+    /** 클럽 매칭 만들기(0152 — `/matches/new?club=`)의 꼬리표. 폼이 고치지 않고 그대로 실어 보낸다 */
+    clubId?: string
 }
 
 /**
@@ -52,9 +54,12 @@ export function useMatchForm(initial: MatchFormValues) {
             courtFee: parseAmount(values.courtFee),
             capacity: parseAmount(values.capacity) ?? Number.NaN,
             notes: values.notes,
-            isListed: values.access === 'public',
+            // 「클럽 회원만」은 공개 매칭의 한 갈래다(0152) — 비공개만 `isListed`가 거짓이다
+            isListed: values.access !== 'private',
             password: values.password,
             inviteeIds: values.invitees.map((i) => i.userId),
+            clubId: values.clubId,
+            clubOnly: values.access === 'club',
         }
     }
 

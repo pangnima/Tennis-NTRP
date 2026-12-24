@@ -47,6 +47,13 @@ type FunctionOverrides = {
     report_content: Fix<'report_content', 'p_note'>
     // 라켓(0143) — id가 null이면 새 라켓, 줄 이름 · 텐션은 선택
     save_racket: Fix<'save_racket', 'p_racket_id' | 'p_string_name' | 'p_tension'>
+    // 클럽(0151) — 소개 · 가입 인사는 선택
+    create_club: Fix<'create_club', 'p_intro'>
+    create_club_once: Fix<'create_club_once', 'p_intro'>
+    update_club: Fix<'update_club', 'p_intro'>
+    apply_club: Fix<'apply_club', 'p_note'>
+    // 클럽 매칭(0152) — 매칭 만들기와 같은 선택 칸(비밀번호는 없다: 클럽 매칭은 공개 매칭의 한 갈래다)
+    create_club_match: Fix<'create_club_match', Exclude<MatchFormArgs, 'p_password'>>
     get_message_threads: Fix<'get_message_threads', never, 'peer_image' | 'last_body' | 'last_at'>
     clear_my_push_subscriptions: Fix<'clear_my_push_subscriptions', 'p_keep_endpoint'>
     get_push_jobs: Fix<'get_push_jobs', never, 'match_id' | 'game_id' | 'actor_user_id'>

@@ -4,7 +4,7 @@ import { buildSideItems, buildTabItems, isNavItemActive, isNavItemRoot, NAV_LABE
 
 const tabs = buildTabItems('u1')
 const active = (pathname: string) => tabs.filter((t) => isNavItemActive(t, pathname)).map((t) => t.label)
-const sideLabels = buildSideItems('u1').map((i) => i.label)
+const sideLabels = buildSideItems('u1', false).map((i) => i.label)
 
 describe('메뉴 활성 판정 — 한 경로에 탭은 하나만 켜진다', () => {
     it('하단 탭은 다섯 — 홈 · 매칭리스트 · 기록(가운데 시트) · 커뮤니티 · 통계(12-15)', () => {
@@ -45,6 +45,18 @@ describe('메뉴 활성 판정 — 한 경로에 탭은 하나만 켜진다', ()
 describe('사이드바 — 1뎁스', () => {
     it('홈 · 매칭 리스트 · 경기 결과 · 통계 · 랭킹 · 커뮤니티', () => {
         expect(sideLabels).toEqual([NAV_LABEL.home, NAV_LABEL.matches, NAV_LABEL.games, NAV_LABEL.stats, NAV_LABEL.ranking, NAV_LABEL.community])
+    })
+
+    it('클럽은 오픈 스위치가 켜졌을 때만 맨 끝에 선다(12-24) — 하단 탭에는 들지 않는다', () => {
+        const open = buildSideItems('u1', true)
+        expect(open.map((i) => i.label)).toEqual([...sideLabels, NAV_LABEL.clubs])
+        expect(sideLabels).not.toContain(NAV_LABEL.clubs)
+        expect(tabs.map((t) => t.label)).not.toContain(NAV_LABEL.clubs)
+        const club = open[open.length - 1]
+        expect(isNavItemActive(club, '/clubs')).toBe(true)
+        expect(isNavItemActive(club, '/clubs/abc')).toBe(true)
+        // 클럽 화면에서는 하단 탭이 하나도 켜지지 않는다
+        expect(active('/clubs/abc')).toEqual([])
     })
 
     it('구분선 아래 보조 메뉴는 둘 — 사용 가이드 · 대진표 만들기(12-24). 하단 탭 다섯에는 들지 않는다', () => {

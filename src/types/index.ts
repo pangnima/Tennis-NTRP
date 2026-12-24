@@ -66,7 +66,7 @@ export type PersonalMatch = {
 }
 
 // ── 알림 (0094 테이블 · 0096 타입, Week 72) ─────────────────────────────────────
-// DB `notifications.type` CHECK와 1:1(22종). 문구·링크는 lib/notifications/labels.ts가 단일 출처, 언제·누구에게는 docs/notifications.md.
+// DB `notifications.type` CHECK와 1:1(26종). 문구·링크는 lib/notifications/labels.ts가 단일 출처, 언제·누구에게는 docs/notifications.md.
 export const NOTIFICATION_TYPES = [
     'match_added', 'match_joined', 'match_left', 'match_confirmed', 'match_deleted', 'match_tomorrow',
     'match_applied', 'match_approved', 'match_declined', 'match_removed', 'match_commented', 'match_settlement',
@@ -79,6 +79,8 @@ export const NOTIFICATION_TYPES = [
     'weekly_report',
     // 친구(0144) — 요청이 왔다 · 내 요청을 수락했다. 갈 곳은 친구 화면 · 그 사람의 통계(`actorUserId`)
     'friend_requested', 'friend_accepted',
+    // 클럽(0151) — 가입 신청이 왔다 · 내 자격이 바뀌었다(가입 승인 · 운영진 · 클럽장) · 새 공지 · 새 클럽 매칭. 갈 곳은 `payload.clubId`
+    'club_applied', 'club_role', 'club_notice', 'club_match',
 ] as const
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 
@@ -128,6 +130,11 @@ export type NotificationPayload = {
     /** post_commented — 내 댓글에 달린 답글이다(0141). `commentId` = 그 답글(링크가 그 자리로 간다) */
     reply?: boolean
     commentId?: string
+    /** 클럽 알림 넷(0151) — 그 클럽. 이름은 스냅샷이라 클럽이 닫히거나 이름이 바뀌어도 문구가 선다 */
+    clubId?: string
+    clubName?: string
+    /** club_role — 내가 된 자격: `member` 가입 승인 · `officer` 운영진 지정 · `owner` 클럽장을 넘겨받았거나(actorName 있음) 이어받았다(없음) */
+    role?: 'member' | 'officer' | 'owner'
 }
 
 export type Notification = {
@@ -203,5 +210,11 @@ export type TennisMatch = {
     confirmedAt?: string   // 호스트 최종 확정 시각 — 있으면 게임이 잠긴다
     /** 모집 마감 시각(0101) — 매칭 상태가 아니라 모집 여부다. 있으면 신청·입장을 받지 않는다 */
     closedAt?: string
+    /** 클럽 매칭의 꼬리표(0152) — 없으면 클럽과 무관한 매칭 */
+    clubId?: string
+    /** 「클럽 회원만」(0152) — 클럽 회원과 참가자만 보고, 클럽 회원은 신청 없이 바로 참가한다. 공개 매칭의 한 갈래다(`isListed`는 참) */
+    clubOnly?: boolean
+    /** 클럽 이름 — 내가 볼 수 있는 클럽일 때만 온다(비공개 클럽의 이름은 클럽 밖 회원에게 가지 않는다) */
+    clubName?: string
     createdAt: string
 }

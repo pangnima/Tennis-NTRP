@@ -23,9 +23,14 @@ export type PostAuthor = {
     messageOpen: boolean
 }
 
+/** 클럽 글의 꼬리표(0153) — 그 클럽 회원에게만 오는 글이라 이름도 함께 온다 */
+export type PostClub = { id: string; name: string }
+
 export type PostListItem = {
     id: string
     category: PostCategory
+    /** 클럽 글이면 그 클럽 — null = 커뮤니티 게시판의 글 */
+    club: PostClub | null
     title: string
     isSecret: boolean
     /** 연결한 매칭 — 목록에는 「매칭」 칩만 선다 */

@@ -19,8 +19,9 @@ import { PostMatchField, type PostMatchOption } from '@/components/community/pos
 import { usePostImages } from '@/components/community/use-post-images'
 import { useRequestKey } from '@/components/common/use-request-key'
 import { createPostAction, updatePostAction } from '@/lib/actions/community'
-import { canLinkMatch, POST_CATEGORY_HINT, type PostCategory } from '@/lib/community/categories'
-import { POST_BODY_MAX, POST_TITLE_MAX, validatePost, type PostInput } from '@/lib/community/post'
+import { clubHref } from '@/lib/clubs/club'
+import { canLinkMatch, postCategoryHint, type PostCategory } from '@/lib/community/categories'
+import { POST_BODY_MAX, POST_TITLE_MAX, validatePost, type PostClub, type PostInput } from '@/lib/community/post'
 import type { PostImage } from '@/lib/community/post-images'
 
 /** 말머리 │ 제목 — 390px에서도 한 줄(말머리 칸은 두 글자로 줄어든다) */
@@ -38,14 +39,16 @@ type Props = {
     /** 사진을 올릴 폴더의 주인(나) · 이미 붙어 있는 사진(수정) */
     viewerId: string
     images?: PostImage[]
+    /** 클럽 글(0153) — 말머리는 「일반 │ 공지」, 공개 범위 · 매칭 붙이기가 없다. 취소하면 그 클럽의 글 탭으로 */
+    club?: PostClub
 }
 
 /**
  * 글쓰기·글 고치기 — **카드 한 장**. 글 설정은 위(말머리 │ 제목 한 줄 → 공개 범위 │ 매칭 붙이기 한 줄), 그 아래 내용,
- * 그 아래 사진(3장까지, 0142), **비밀번호만 맨 아래**(비밀글일 때)에서 받는다. 공지는 공개 범위·매칭이 없다.
+ * 그 아래 사진(3장까지, 0142), **비밀번호만 맨 아래**(비밀글일 때)에서 받는다. 공지 · 클럽 글은 공개 범위·매칭이 없다.
  * 칸은 전부 controlled라 서버 오류 뒤에도 적은 글이 남는다. 저장하면 그 글로 간다.
  */
-export function PostForm({ categories, matchOptions, initial, edit, viewerId, images = [] }: Props) {
+export function PostForm({ categories, matchOptions, initial, edit, viewerId, images = [], club }: Props) {
     const router = useRouter()
     const navigate = useNavigate()
     const [values, setValues] = useState<PostInput>(initial)
@@ -54,16 +57,19 @@ export function PostForm({ categories, matchOptions, initial, edit, viewerId, im
     const photos = usePostImages(viewerId, images)
     const set = (patch: Partial<PostInput>) => { setValues((prev) => ({ ...prev, ...patch })); setError(null) }
 
-    const linkable = canLinkMatch(values.category)
-    const isNotice = values.category === 'notice'
-    const showPassword = values.secret && !isNotice
-    const back = edit ? `/community/${edit.postId}` : '/community'
+    const inClub = club != null
+    // 공지와 클럽 글은 글 설정(공개 범위 · 매칭 붙이기)이 없다
+    const plain = inClub || values.category === 'notice'
+    const linkable = !plain && canLinkMatch(values.category)
+    const showPassword = values.secret && !plain
+    const home = club ? clubHref(club.id, 'posts') : '/community'
+    const back = edit ? `/community/${edit.postId}` : home
 
     const once = useRequestKey()
 
     function submit() {
         // 말머리를 바꿔 붙일 수 없게 된 매칭·비밀글은 보내지 않는다
-        const input: PostInput = { ...values, matchId: linkable ? values.matchId : null, secret: !isNotice && values.secret }
+        const input: PostInput = { ...values, matchId: linkable ? values.matchId : null, secret: !plain && values.secret }
         const invalid = validatePost(input, edit?.wasSecret)
         if (invalid) return setError(invalid)
         startTransition(async () => {
@@ -74,7 +80,7 @@ export function PostForm({ categories, matchOptions, initial, edit, viewerId, im
                 // 사진을 건드리지 않은 수정은 사진을 보내지 않는다(null = 그대로, 12-24) — 수정 화면이 서명 주소를 못 받아
                 // 사진이 비어 보인 채 글자만 고쳐 저장하면 「남길 사진 없음」으로 가 글의 사진이 파일째 지워졌다
                 ? updatePostAction(edit.postId, input, edit.wasSecret, photos.touched ? committed.paths : null)
-                : createPostAction(input, committed.paths, once.keyFor(JSON.stringify(input)))))
+                : createPostAction(input, committed.paths, once.keyFor(JSON.stringify([input, club?.id])), club?.id)))
             once.settle(result.error)
             if (result.error) {
                 // 응답만 끊긴 것이면 서버는 저장을 끝냈을 수 있다 — 그때 파일을 지우면 글에는 경로만 남고 사진이 빠진다. 거절이 확실할 때만 지운다
@@ -83,7 +89,7 @@ export function PostForm({ categories, matchOptions, initial, edit, viewerId, im
             }
             const id = edit?.postId ?? ('postId' in result ? result.postId : undefined)
             // 액션이 지금 화면을 다시 그린다(`refresh()`) — 클라이언트의 한 번 더는 겹친다(12-17 3단계)
-            router.push(id ? `/community/${id}` : '/community')
+            router.push(id ? `/community/${id}` : home)
         })
     }
 
@@ -93,15 +99,15 @@ export function PostForm({ categories, matchOptions, initial, edit, viewerId, im
                 <div>
                     {/* 두 칸의 높이가 어긋나지 않게 안내는 칸 아래가 아니라 줄 아래 한 줄로 */}
                     <div className={TOP_ROW}>
-                        <PostCategoryField categories={categories} value={values.category} onChange={(category) => set({ category })} />
+                        <PostCategoryField categories={categories} value={values.category} onChange={(category) => set({ category })} inClub={inClub} />
                         <TextField
                             id="post-title" label="제목 *" value={values.title} maxLength={POST_TITLE_MAX}
                             onChange={(e) => set({ title: e.target.value })} placeholder={`${POST_TITLE_MAX}자까지`}
                         />
                     </div>
-                    <p className={fieldMessageClass()}>{POST_CATEGORY_HINT[values.category]}</p>
+                    <p className={fieldMessageClass()}>{postCategoryHint(values.category, inClub)}</p>
                 </div>
-                {!isNotice && (
+                {!plain && (
                     <div className={SETTING_ROW}>
                         <PostAccessToggle secret={values.secret} onChange={(secret) => set({ secret })} />
                         {linkable && <PostMatchField options={matchOptions} value={values.matchId} onChange={(matchId) => set({ matchId })} />}

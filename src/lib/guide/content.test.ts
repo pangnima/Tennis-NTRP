@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { GUIDE_FLOWS, GUIDE_OVERVIEW, PUSH_GUIDE_ID, guideFaq, guideFlows, splitGuideText } from './content'
+import { CLUBS_GUIDE_ID, GUIDE_FLOWS, GUIDE_OVERVIEW, PUSH_GUIDE_ID, guideFaq, guideFlows, splitGuideText } from './content'
 
 const ALL_TEXT = [
     ...[GUIDE_OVERVIEW, ...GUIDE_FLOWS].flatMap((f) => [f.title, f.summary, ...f.steps.flatMap((s) => [s.title, s.body])]),
-    ...guideFaq({ push: true }).flatMap((f) => [f.q, f.a]),
+    ...guideFaq({ push: true, clubs: true }).flatMap((f) => [f.q, f.a]),
 ]
 
 /** 바로가기가 가리킬 수 있는 화면 — 로그인 뒤의 실제 주소 + 로그인 없이 열리는 대진표 작성기(`/bracket`) */
-const KNOWN_PATHS = new Set(['/matches', '/matches/new', '/record', '/games', '/profile', '/profile/settings', '/ranking', '/community', '/messages', '/bracket'])
+const KNOWN_PATHS = new Set(['/matches', '/matches/new', '/record', '/games', '/profile', '/profile/settings', '/ranking', '/community', '/messages', '/bracket', '/clubs'])
 
 describe('사용 가이드 문구', () => {
     it('절 id가 겹치지 않는다(목차 앵커)', () => {
@@ -48,6 +48,22 @@ describe('사용 가이드 문구', () => {
         const hidden = guideFaq({ push: false }).flatMap((f) => [f.q, f.a]).join('\n')
         expect(hidden).not.toMatch(/휴대폰 알림|이 기기 알림|앱 설치|홈 화면에 추가/)
         expect(guideFaq({ push: true }).length).toBeGreaterThan(guideFaq({ push: false }).length)
+    })
+})
+
+describe('클럽이 닫힌 배포', () => {
+    it('「클럽」 절과 질문을 가린다 — 켜면 선다', () => {
+        expect(guideFlows({ push: true }).map((f) => f.id)).not.toContain(CLUBS_GUIDE_ID)
+        expect(guideFlows({ push: false, clubs: true }).map((f) => f.id)).toContain(CLUBS_GUIDE_ID)
+        const closed = [...guideFlows({ push: true }).flatMap((f) => [f.title, f.summary, ...f.steps.map((s) => s.body)]), ...guideFaq({ push: true }).flatMap((f) => [f.q, f.a])].join('\n')
+        expect(closed).not.toContain('클럽')
+        expect(guideFaq({ push: true, clubs: true }).length).toBeGreaterThan(guideFaq({ push: true }).length)
+    })
+
+    it('클럽 절의 말 — 클럽 밖 사람을 비회원이라 부르지 않고, 방장 · 강퇴 · 탈퇴를 쓰지 않는다', () => {
+        const flow = GUIDE_FLOWS.find((f) => f.id === CLUBS_GUIDE_ID)
+        const text = [flow?.summary, ...(flow?.steps.map((s) => s.body) ?? [])].join('\n')
+        expect(text).not.toMatch(/비회원|방장|강퇴|탈퇴|수락/)
     })
 })
 

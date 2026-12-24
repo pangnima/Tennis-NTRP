@@ -45,9 +45,11 @@ export function MatchHeadline({ match, hostName, headcount, hideNotes = false, e
                     <span className={cn(chipClass(), CHIP_NEUTRAL)}>{MATCH_STATUS_LABEL[matchStatus(match)]}</span>
                     {closed && <span className={cn(chipClass(), CHIP_NEUTRAL)}>모집 마감</span>}
                     {!match.isListed && <span className={cn(chipClass(), CHIP_NEUTRAL)}><Lock className="size-3" aria-hidden />비공개</span>}
+                    {match.clubOnly && <span className={cn(chipClass(), CHIP_NEUTRAL)}>클럽 회원만</span>}
                 </span>
             }
-            info={[match.title && when, place, `호스트 ${hostName}`].filter(Boolean).join(' · ')}
+            // 클럽 이름(0152)은 내가 볼 수 있는 클럽일 때만 온다 — 초대 화면(비로그인)에는 싣지 않는다
+            info={[match.title && when, place, `호스트 ${hostName}`, match.clubName && `클럽 ${match.clubName}`].filter(Boolean).join(' · ')}
             note={
                 <div className="space-y-2">
                     <p className={cn(TYPO.body2, 'break-keep')}>{formatFeeLine(match, headcount)}</p>

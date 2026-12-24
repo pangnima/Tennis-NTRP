@@ -8,7 +8,8 @@ import { memberLabel } from '@/lib/profile/mask-name'
 import { createClient } from '@/lib/supabase/server'
 
 const AUTHOR = 'id, name, nickname, profile_image, deleted_at, message_policy'
-const POST_COLUMNS = `id, category, title, is_secret, match_id, comment_count, image_count, hidden_at, created_at, updated_at, author:users!posts_author_id_fkey(${AUTHOR})`
+// `club_id` · `club`(0153) — 클럽 글의 꼬리표. 클럽 글은 그 클럽 회원에게만 오므로(RLS) 이름도 함께 읽힌다
+const POST_COLUMNS = `id, category, title, is_secret, match_id, comment_count, image_count, hidden_at, created_at, updated_at, club_id, club:clubs(name), author:users!posts_author_id_fkey(${AUTHOR})`
 
 type AuthorRow = {
     id: string; name: string; nickname: string | null; profile_image: string | null; deleted_at: string | null; message_policy: string
@@ -16,6 +17,7 @@ type AuthorRow = {
 type PostRow = {
     id: string; category: string; title: string; is_secret: boolean; match_id: string | null; comment_count: number; image_count: number
     hidden_at: string | null; created_at: string; updated_at: string | null; author: AuthorRow
+    club_id: string | null; club: { name: string } | null
 }
 
 /**
@@ -40,6 +42,7 @@ function toPostItem(row: PostRow, viewerId: string): PostListItem {
     return {
         id: row.id,
         category: parseCategory(row.category) ?? 'free',
+        club: row.club_id ? { id: row.club_id, name: row.club?.name ?? '클럽' } : null,
         title: row.title,
         isSecret: row.is_secret,
         matchId: row.match_id,
@@ -56,12 +59,13 @@ function toPostItem(row: PostRow, viewerId: string): PostListItem {
 /**
  * 글 목록 — 최근 글부터 `limit`개 + 더 있는지. 「전체」(category = null)는 공지를 뺀다(공지는 맨 위 고정 줄과 「공지」 탭이 맡는다).
  * 숨긴 글·차단한(당한) 사람의 글은 RLS가 거른다. 비밀글도 제목까지는 온다.
+ * **게시판의 목록 셋(이것 · 고정 공지 · 홈의 최근 글)은 클럽 글을 뺀다**(`club_id is null`, 0153) — 클럽 회원에게는 RLS가 제 클럽의 글도 준다.
  */
 export async function fetchPostList(
     viewerId: string, filter: { category: PostCategory | null; q: string; limit: number },
 ): Promise<{ posts: PostListItem[]; hasMore: boolean }> {
     const supabase = await createClient()
-    let query = supabase.from('posts').select(POST_COLUMNS)
+    let query = supabase.from('posts').select(POST_COLUMNS).is('club_id', null)
     // 「전체」에서 **찾을 때는 공지도 건다**(12-24) — 검색 중에는 고정 공지 줄이 없어, 공지 제목의 낱말을 찾으면 「없습니다」였다
     if (filter.category) query = query.eq('category', filter.category)
     else if (!filter.q) query = query.neq('category', 'notice')
@@ -75,7 +79,7 @@ export async function fetchPostList(
 export async function fetchPinnedNotices(viewerId: string): Promise<PostListItem[]> {
     const supabase = await createClient()
     const { data } = await supabase
-        .from('posts').select(POST_COLUMNS).eq('category', 'notice')
+        .from('posts').select(POST_COLUMNS).is('club_id', null).eq('category', 'notice')
         .order('created_at', { ascending: false }).limit(PINNED_NOTICES)
     return ((data ?? []) as PostRow[]).map((r) => toPostItem(r, viewerId))
 }
@@ -83,8 +87,25 @@ export async function fetchPinnedNotices(viewerId: string): Promise<PostListItem
 /** 홈의 「커뮤니티 최근 글」 — 공지를 포함한 최근 글 몇 줄 */
 export async function fetchRecentPosts(viewerId: string, limit: number): Promise<PostListItem[]> {
     const supabase = await createClient()
-    const { data } = await supabase.from('posts').select(POST_COLUMNS).order('created_at', { ascending: false }).limit(limit)
+    const { data } = await supabase.from('posts').select(POST_COLUMNS).is('club_id', null).order('created_at', { ascending: false }).limit(limit)
     return ((data ?? []) as PostRow[]).map((r) => toPostItem(r, viewerId))
+}
+
+/**
+ * 클럽의 글 탭(0153) — 맨 위에 고정하는 최근 공지 + 그 아래 최근 글부터 `limit`개 + 더 있는지.
+ * 고정한 공지는 아래 목록에서 뺀다(같은 글을 두 번 세우지 않는다) — 지난 공지는 목록에 날짜순으로 섞여 남는다(공지 탭을 따로 두지 않는다).
+ * 클럽 회원이 아니면 RLS가 빈 목록을 준다. 두 조회는 한 물결이다(고정할 공지만큼 넉넉히 읽어 여기서 뺀다).
+ */
+export async function fetchClubPosts(
+    viewerId: string, clubId: string, limit: number,
+): Promise<{ notices: PostListItem[]; posts: PostListItem[]; hasMore: boolean }> {
+    const supabase = await createClient()
+    const list = () => supabase.from('posts').select(POST_COLUMNS).eq('club_id', clubId).order('created_at', { ascending: false })
+    const [pinned, recent] = await Promise.all([list().eq('category', 'notice').limit(PINNED_NOTICES), list().limit(limit + PINNED_NOTICES + 1)])
+    const notices = ((pinned.data ?? []) as PostRow[]).map((r) => toPostItem(r, viewerId))
+    const pinnedIds = new Set(notices.map((n) => n.id))
+    const rest = ((recent.data ?? []) as PostRow[]).filter((r) => !pinnedIds.has(r.id))
+    return { notices, posts: rest.slice(0, limit).map((r) => toPostItem(r, viewerId)), hasMore: rest.length > limit }
 }
 
 /**

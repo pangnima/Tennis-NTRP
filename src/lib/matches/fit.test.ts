@@ -111,6 +111,17 @@ describe('matchFit — 세 신호', () => {
         expect(matchFit({ ...base, hostIsFriend: true, friendJoined: true }, profile).friend).toBe('host')
     })
 
+    it('내 클럽의 매칭은 그것만으로 칩이 선다 — 친구 신호와 겹치면 클럽이 먼저고 점수는 한 번만 더한다(0152)', () => {
+        const alone = matchFit({ ...base, memberNtrps: [], playedTime: '20:00', courtName: '목동', clubMatch: true }, EMPTY_FIT_PROFILE)
+        expect(alone).toEqual({ score: 2, reasons: [], club: true })
+        expect(isFit(alone)).toBe(true)
+        expect(fitLabel(alone)).toBe('클럽 매칭')
+        const withFriend = matchFit({ ...base, clubMatch: true, hostIsFriend: true }, profile)
+        expect(withFriend).toEqual({ score: 5, reasons: ['skill', 'time', 'court'], friend: 'host', club: true })
+        expect(fitLabel(withFriend)).toBe('클럽 매칭 · 실력·시간·코트 맞음')
+        expect(matchFit({ ...base, clubMatch: false }, profile)).toEqual({ score: 3, reasons: ['skill', 'time', 'court'] })
+    })
+
     it('칩은 둘 이상 맞을 때만', () => {
         expect(isFit({ score: 1, reasons: ['skill'] })).toBe(false)
         expect(isFit({ score: 2, reasons: ['skill', 'time'] })).toBe(true)

@@ -53,7 +53,7 @@ export function isOwnRefresh(ownRefreshAt: number | null, now: number): boolean 
     return ownRefreshAt !== null && now - ownRefreshAt < OWN_REFRESH_WINDOW_MS
 }
 
-const READING_PATHS = new Set(['/home', '/matches', '/games', '/ranking', '/community', '/messages', '/me/notifications'])
+const READING_PATHS = new Set(['/home', '/matches', '/games', '/ranking', '/community', '/clubs', '/messages', '/me/notifications'])
 /** 통계(`/profile/<회원 id>`) — 내 정보(`/profile/settings`)는 입력 화면이라 아니다 */
 const STATS_PATH = /^\/profile\/(?!settings$)[^/]+$/
 

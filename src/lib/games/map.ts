@@ -95,7 +95,11 @@ export function mapGameRow(
     }
 }
 
-export function mapMatchRow(row: MatchRow): TennisMatch {
+/**
+ * 매칭 한 행. `club`은 `clubs(name)`을 함께 읽은 조회에만 있다 — 볼 수 없는 클럽이면 RLS가 null을 준다.
+ * 초대 링크의 행(`get_invited_match`)에는 클럽 칸이 없다(0152 — 비로그인에게 싣지 않는다).
+ */
+export function mapMatchRow(row: MatchRow & { club?: { name: string } | null }): TennisMatch {
     return {
         id: row.id,
         hostId: row.host_id,
@@ -113,6 +117,9 @@ export function mapMatchRow(row: MatchRow): TennisMatch {
         isListed: row.is_listed,
         confirmedAt: row.confirmed_at ?? undefined,
         closedAt: row.closed_at ?? undefined,
+        clubId: row.club_id ?? undefined,
+        clubOnly: row.club_only === true ? true : undefined,
+        clubName: row.club?.name ?? undefined,
         createdAt: row.created_at,
     }
 }

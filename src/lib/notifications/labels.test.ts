@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { clubHref } from '@/lib/clubs/club'
 import { NOTIFICATION_TYPES, type NotificationPayload } from '@/types'
 
 import { NOTIFICATION_LABEL, notificationHref, notificationLabel, notificationTitleLine } from './labels'
@@ -11,7 +12,8 @@ const SNAPSHOT: NotificationPayload = {
 
 // 노출 문구에서 물러난 어휘 — 사라진 흐름(확인·이의·수락)과 옛 이름(방·방장·강퇴)을 다시 말하지 않는다.
 // '승인'은 0099에서 돌아왔다(공개 매칭 참가 신청을 호스트가 승인한다 — 오너 결정). 내보낼 때는 '강퇴'가 아니라 '내보내기'.
-const RETIRED_WORDS = ['방장', '강퇴', '클럽', '이의', '수락', '대진표', '룸']
+// '클럽'은 0151에서 돌아왔다(P8 최소 클럽 — 오너 결정 12-24). 클럽의 우두머리는 '방장'이 아니라 '클럽장'이다.
+const RETIRED_WORDS = ['방장', '강퇴', '이의', '수락', '대진표', '룸']
 
 describe('NOTIFICATION_LABEL', () => {
     it('모든 타입에 제목·본문이 있다', () => {
@@ -96,6 +98,33 @@ describe('링크와 매칭 한 줄', () => {
         expect(notificationHref({ matchId: null, type: 'friend_accepted', payload: {}, actorUserId: 'u2' })).toBe('/profile/u2')
         expect(notificationHref({ matchId: null, type: 'friend_accepted', payload: {}, actorUserId: null })).toBe('/profile/friends')
         expect(notificationTitleLine({ postTitle: '토요일 대타 구합니다' })).toBe('토요일 대타 구합니다')
+    })
+
+    it('클럽 알림(0151) — 신청은 회원 탭으로 · 자격은 클럽으로 · 공지는 그 글로 · 매칭은 그 매칭으로', () => {
+        const at = (type: 'club_applied' | 'club_role' | 'club_notice' | 'club_match', payload: NotificationPayload, matchId: string | null = null) =>
+            notificationHref({ matchId, type, payload, actorUserId: 'u2' })
+        expect(at('club_applied', { clubId: 'c1' })).toBe(clubHref('c1', 'members'))
+        expect(at('club_role', { clubId: 'c1', role: 'member' })).toBe('/clubs/c1')
+        expect(at('club_notice', { clubId: 'c1', postId: 'p1' })).toBe('/community/p1')
+        expect(at('club_match', { clubId: 'c1' }, 'm1')).toBe('/matches/m1')
+        // 글 · 매칭이 지워졌으면 클럽으로, 클럽도 모르면 클럽 목록으로 — 「내 경기」로 떨어지지 않는다
+        expect(at('club_notice', { clubId: 'c1' })).toBe('/clubs/c1')
+        expect(at('club_match', { clubId: 'c1' })).toBe('/clubs/c1')
+        for (const type of ['club_applied', 'club_role', 'club_notice', 'club_match'] as const) expect(at(type, {}), type).toBe('/clubs')
+    })
+
+    it('클럽 자격 알림은 사건 셋을 payload.role로 가른다 — 이어받은 클럽장에게는 누가 나갔는지 말하지 않는다', () => {
+        const label = (payload: NotificationPayload) => notificationLabel({ type: 'club_role', payload })
+        expect(label({ clubName: '주말 테니스', role: 'member', actorName: '클럽지기' })).toEqual({ title: '클럽 가입 승인', body: '「주말 테니스」 가입이 승인됐습니다. 이제 클럽 회원입니다.' })
+        expect(label({ clubName: '주말 테니스', role: 'officer', actorName: '클럽지기' }).body).toContain('클럽지기님이 「주말 테니스」의 운영진으로 지정했습니다.')
+        expect(label({ clubName: '주말 테니스', role: 'owner', actorName: '클럽지기' }).body).toContain('클럽지기님이 「주말 테니스」의 클럽장을 넘겼습니다.')
+        const inherited = label({ clubName: '주말 테니스', role: 'owner' })
+        expect(inherited.title).toBe('클럽장이 됐습니다')
+        expect(inherited.body).toContain('「주말 테니스」의 클럽장을 이어받았습니다.')
+        expect(inherited.body).not.toContain('님이')
+        // 이름 스냅샷이 없어도 문장이 선다
+        expect(notificationLabel({ type: 'club_applied', payload: { actorName: '공치는곰' } }).body).toBe('공치는곰님이 클럽 가입을 신청했습니다. 클럽 화면에서 승인하거나 거절해 주세요.')
+        expect(notificationTitleLine({ clubName: '주말 테니스', postTitle: '12월 정모 안내' })).toBe('12월 정모 안내')
     })
 
     it('스냅샷이 있으면 일시 · 코트 · 종목 한 줄, 없으면 null', () => {

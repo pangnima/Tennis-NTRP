@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { after } from 'next/server'
 
 import type { BoardDiff, SavedRef } from '@/lib/games/board'
+import { CLUBS_OPEN } from '@/lib/clubs/open'
 import { gameErrorMessage } from '@/lib/games/errors'
 import { recomputePersonalNtrpFor } from '@/lib/games/recompute'
 import { validateMatchPassword } from '@/lib/matches/password'
@@ -42,6 +43,10 @@ export type MatchInput = {
     /** 비공개 매칭의 입장 비밀번호(공개면 무시). 수정에서 비공개를 유지할 때는 비우면 그대로 */
     password?: string
     inviteeIds: string[]
+    /** 클럽 매칭(0152) — 꼬리표. 있으면 `create_club_match`로 만든다(클럽 회원만 만들 수 있다) */
+    clubId?: string
+    /** 「클럽 회원만」 — `clubId`가 있을 때만 뜻이 있다. 거짓이면 꼬리표만 단 공개 매칭 */
+    clubOnly?: boolean
 }
 
 /** passwordOptional — 수정 화면에서 이미 비공개인 매칭을 비공개로 둘 때(비우면 지금 비밀번호를 그대로 쓴다) */
@@ -64,6 +69,10 @@ function validate(input: MatchInput, passwordOptional = false): string | null {
     return validateMatchPassword(input.password ?? '')
 }
 
+type JoinResult = { status?: string; matchId?: string } | null
+/** 클럽 스위치가 꺼진 배포 — 클럽 매칭의 쓰기는 거절한다(`lib/clubs/open.ts`) */
+const CLUBS_CLOSED: ActionResult = { error: '클럽은 아직 열리지 않았습니다.' }
+
 /**
  * 매칭 쓰기의 다시 그리기 — 지금 화면만(`refresh()`, 12-17 3단계 — `docs/perf/navigation-latency.md`).
  * 예전에는 `revalidatePath('/', 'layout')`으로 프리패치 캐시까지 통째로 버렸다(보이는 링크가 전부 다시 받고,
@@ -81,6 +90,7 @@ function recomputeAfterResponse(memberIds: string[] | undefined): void {
 
 /** 매칭 만들기 — 일정과 장소를 정하고 사람을 부른다. 초대한 회원은 곧바로 참가자가 된다(수락 단계 없음). */
 export async function createMatchAction(input: MatchInput): Promise<ActionResult & { matchId?: string }> {
+    if (input.clubId && !CLUBS_OPEN) return CLUBS_CLOSED
     const invalid = validate(input)
     if (invalid) return { error: invalid }
 
@@ -88,7 +98,7 @@ export async function createMatchAction(input: MatchInput): Promise<ActionResult
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: LOGIN_REQUIRED }
 
-    const { data, error } = await supabase.rpc('create_match', {
+    const common = {
         p_title: input.title.trim(),
         p_match_type: input.matchType,
         p_played_at: input.playedAt,
@@ -100,13 +110,31 @@ export async function createMatchAction(input: MatchInput): Promise<ActionResult
         p_court_fee: input.courtFee ?? null,
         p_capacity: input.capacity,
         p_notes: input.notes ?? null,
-        p_listed: input.isListed,
         p_invitee_ids: input.inviteeIds,
-        p_password: input.isListed ? null : input.password ?? null,
-    })
+    }
+    // 클럽 매칭(0152)은 새 겉 함수가 만든다 — 클럽 회원 확인 → `create_match` → 꼬리표 → 클럽 회원에게 알림
+    const { data, error } = input.clubId
+        ? await supabase.rpc('create_club_match', { ...common, p_club_id: input.clubId, p_club_only: input.clubOnly !== false })
+        : await supabase.rpc('create_match', { ...common, p_listed: input.isListed, p_password: input.isListed ? null : input.password ?? null })
     if (error) return { error: gameErrorMessage(error.message, '매칭을 만들지 못했습니다.') }
     redraw()
     return { error: null, matchId: data }
+}
+
+/**
+ * 「클럽 회원만」 매칭에 바로 참가(0152) — 클럽 회원은 신청 · 비밀번호 없이 들어온다(선착순). 정원 · 모집 마감 · 확정은 DB가 본다.
+ * 클럽 밖 회원에게는 없는 매칭이다(`match_not_found`). 다른 갈래의 매칭에 부르면 참가시키지 않는다(공개 = `use_application`, 비공개 = 비밀번호 없음).
+ */
+export async function joinClubMatchAction(matchId: string): Promise<ActionResult> {
+    if (!CLUBS_OPEN) return CLUBS_CLOSED
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: LOGIN_REQUIRED }
+    const { data, error } = await supabase.rpc('join_match', { p_match_id: matchId })
+    if (error) return { error: gameErrorMessage(error.message, '참가하지 못했습니다.') }
+    if ((data as JoinResult)?.status !== 'joined') return { error: '참가하지 못했습니다.' }
+    redraw()
+    return { error: null }
 }
 
 /** 공개 매칭에 참가 신청 — 호스트가 승인하면 참가자가 된다(0099). 호스트에게 알림이 간다 */
@@ -135,7 +163,6 @@ export async function setMatchPasswordAction(matchId: string, password: string):
     return callRpc((s) => s.rpc('set_match_password', { p_match_id: matchId, p_password: password }), '비밀번호를 바꾸지 못했습니다.')
 }
 
-type JoinResult = { status?: string; matchId?: string } | null
 
 /**
  * 비공개 매칭에 비밀번호로 입장 — 맞으면 바로 참가자. 틀린 비밀번호는 DB가 오류가 아니라 값으로 돌려준다

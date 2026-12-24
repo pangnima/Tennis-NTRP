@@ -16,7 +16,7 @@ import { isMatchFull } from '@/lib/matches/fee'
 import { guestLinkPath } from '@/lib/matches/guest-link'
 import { GUEST_CLAIMED_NOTICE } from '@/lib/matches/invite'
 import { buildMemberSettlement } from '@/lib/matches/settlement'
-import { confirmGuide, isRecruitmentClosed, matchAutoConfirmAt } from '@/lib/matches/when'
+import { confirmGuide, matchAutoConfirmAt, showsClosedChip } from '@/lib/matches/when'
 import { memberLabel } from '@/lib/profile/mask-name'
 import { PAY_UNAVAILABLE_NOTICE } from '@/lib/profile/payout-account'
 import { fetchMatchComments } from '@/lib/queries/comments'
@@ -35,7 +35,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ c?: stri
 
 /**
  * 매칭 상세 — 위에서 아래로 한 줄기: 언제·어디서 → (호스트) 참가 신청 → 참가자 → 게임 보드(대진 + 스코어).
- * 입구는 둘(0099): 공개 매칭은 제목 오른쪽 [참가 신청] → 호스트 승인, 비공개 매칭은 비밀번호 카드(맞으면 바로 참가).
+ * 입구는 둘(0099): 공개 매칭은 제목 오른쪽 [참가 신청] → 호스트 승인, 비공개 매칭은 비밀번호 카드(맞으면 바로 참가). 「클럽 회원만」(0152)은 클럽 회원의 [참가].
  * 비공개 매칭의 명단·게임은 참가자에게만 보인다. 상태는 둘뿐(확정 전/확정됨)이다.
  * 참가자는 회원 + **명단의 비회원**(0108) — 인원·정원·1인당 금액이 둘을 함께 센다.
  * 화면은 셋이다: 참가자 · 게임 보드 · 댓글. **정산(0121)은 참가자 표에 녹아 있다**(12-10 — 제목의 진행 상황, 줄의 「정산」 칸,
@@ -112,8 +112,8 @@ export default async function MatchDetailPage({ params, searchParams }: Props) {
                 actions={
                     <MatchHeaderActions
                         matchId={match.id} isHost={isHost} isMember={isMember} isListed={match.isListed} confirmed={confirmed}
-                        scoredCount={scoredCount} hasApplied={hasApplied}
-                        applicationClosed={isRecruitmentClosed(match, new Date(), headcount)}
+                        scoredCount={scoredCount} hasApplied={hasApplied} clubOnly={match.clubOnly}
+                        applicationClosed={showsClosedChip(match, new Date(), headcount)}
                     />
                 }
             />

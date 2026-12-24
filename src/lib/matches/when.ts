@@ -166,14 +166,16 @@ export function isRecruitmentClosed(
  * 「모집 마감」 **칩**을 다는가(목록 줄 · 상세 머리, 확정 전 매칭) — 공개 매칭은 [참가 신청] 자리와 같은 판정(`isRecruitmentClosed` — 경기 시작 포함)이다.
  * 칩은 호스트 마감 · 정원만 보던 때, 이미 시작한 공개 매칭이 목록 · 머리에는 칩이 없고 들어가면 버튼 자리에만 「모집 마감」이 섰다(12-24).
  * 비공개는 시작한 뒤에도 비밀번호 · 초대 링크로 들어오므로 시작 시각을 보지 않는다.
+ * **「클럽 회원만」 매칭(0152)도 같다** — 신청이 없고 클럽 회원이 바로 들어온다(DB `join_match`가 시작 시각을 보지 않는다).
+ * 상세의 [참가] 자리도 이 판정을 읽는다.
  */
 export function showsClosedChip(
-    m: Pick<TennisMatch, 'playedAt' | 'playedTime' | 'confirmedAt' | 'closedAt' | 'isListed'> & { capacity?: number },
+    m: Pick<TennisMatch, 'playedAt' | 'playedTime' | 'confirmedAt' | 'closedAt' | 'isListed' | 'clubOnly'> & { capacity?: number },
     now: Date,
     memberCount?: number | null,
 ): boolean {
     if (m.confirmedAt) return false
-    if (m.isListed) return isRecruitmentClosed(m, now, memberCount)
+    if (m.isListed && !m.clubOnly) return isRecruitmentClosed(m, now, memberCount)
     return !!m.closedAt || (m.capacity != null && isMatchFull(m.capacity, memberCount))
 }
 

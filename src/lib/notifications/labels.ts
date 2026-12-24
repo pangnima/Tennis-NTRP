@@ -1,3 +1,4 @@
+import { CLUBS_PATH, clubHref } from '@/lib/clubs/club'
 import { formatTally } from '@/lib/design/outcome'
 import { FRIENDS_PATH, FRIENDS_RECEIVED_PATH } from '@/lib/friends/friend'
 import { formatWon } from '@/lib/matches/fee'
@@ -27,6 +28,28 @@ function endedDeadline(p: NotificationPayload): string | null {
 }
 
 const CHANGED_LABEL = { when: '일시', court: '코트' } as const
+
+/** 클럽 이름 — 「주말 테니스」. 스냅샷에 이름이 없으면(옛 행) 그냥 「클럽」 */
+const club = (p: NotificationPayload) => (p.clubName ? `「${p.clubName}」` : '클럽')
+
+/**
+ * 내 클럽 자격이 바뀌었다(0151) — 사건 셋을 payload.role로 가른다(타입을 늘리지 않는다).
+ * 클럽장은 넘겨받았거나(보낸 사람이 있다) 이어받았다(앞의 클럽장이 나가 가장 오래된 운영진 · 회원이 잇는다 — 누가 나갔는지는 말하지 않는다).
+ */
+function clubRoleLabel(p: NotificationPayload): NotificationLabel {
+    if (p.role === 'owner') {
+        return {
+            title: '클럽장이 됐습니다',
+            body: p.actorName
+                ? `${who(p)}이 ${club(p)}의 클럽장을 넘겼습니다. 이제 클럽 정보를 고치고 운영진을 정할 수 있습니다.`
+                : `${club(p)}의 클럽장을 이어받았습니다. 이제 클럽 정보를 고치고 운영진을 정할 수 있습니다.`,
+        }
+    }
+    if (p.role === 'officer') {
+        return { title: '운영진이 됐습니다', body: `${who(p, '클럽장')}이 ${club(p)}의 운영진으로 지정했습니다. 가입 신청을 승인하고 초대 링크를 건넬 수 있습니다.` }
+    }
+    return { title: '클럽 가입 승인', body: `${club(p)} 가입이 승인됐습니다. 이제 클럽 회원입니다.` }
+}
 
 export const NOTIFICATION_LABEL: Record<NotificationType, (p: NotificationPayload) => NotificationLabel> = {
     match_added: (p) => ({ title: '매칭에 초대됐습니다', body: `${who(p, '호스트')}이 매칭에 추가했습니다. 원하지 않으면 매칭에서 나갈 수 있습니다.` }),
@@ -105,6 +128,12 @@ export const NOTIFICATION_LABEL: Record<NotificationType, (p: NotificationPayloa
     // 친구(0144) — 거절 · 취소 · 해제는 알리지 않는다. 물러난 어휘(「수락」 — 매칭 초대의 옛 단계)를 쓰지 않는다: 답하는 버튼은 [친구 맺기]다
     friend_requested: (p) => ({ title: '친구 요청', body: `${who(p, '회원')}이 친구 요청을 보냈습니다. 친구를 맺으면 서로의 친구 목록에 올라갑니다.` }),
     friend_accepted: (p) => ({ title: '친구가 됐습니다', body: `${who(p, '회원')}과 친구가 됐습니다.` }),
+    // 클럽(0151) — 거절 · 신청 취소 · 나가기 · 내보내기 · 운영진 해제 · 초대 링크 가입은 알리지 않는다(친구와 같은 결)
+    club_applied: (p) => ({ title: '클럽 가입 신청', body: `${who(p, '회원')}이 ${club(p)} 가입을 신청했습니다. 클럽 화면에서 승인하거나 거절해 주세요.` }),
+    club_role: clubRoleLabel,
+    // 공지의 제목 · 매칭의 일시는 알림 줄의 한 줄(스냅샷)이 말한다
+    club_notice: (p) => ({ title: '클럽 새 공지', body: `${club(p)}에 새 공지가 올라왔습니다.` }),
+    club_match: (p) => ({ title: '클럽 새 매칭', body: `${who(p, '회원')}이 ${club(p)}의 매칭을 열었습니다.` }),
 }
 
 /** 「NTRP +0.04」 · 「NTRP -0.03」 — 둘째 자리에서 0이면 「NTRP 변동 없음」, 값이 없으면 말하지 않는다 */
@@ -154,6 +183,14 @@ export function notificationHref(n: Pick<Notification, 'matchId'> & Partial<Pick
     // 친구(0144) — 요청은 받은 요청 목록으로, 수락은 그 사람의 통계로
     if (n.type === 'friend_requested') return FRIENDS_RECEIVED_PATH
     if (n.type === 'friend_accepted') return n.actorUserId ? `/profile/${n.actorUserId}` : FRIENDS_PATH
+    // 클럽(0151) — 신청 · 자격은 그 클럽으로, 공지는 그 글로, 매칭은 그 매칭으로. 글 · 매칭이 지워졌으면 클럽으로 간다
+    // (기본값이 「내 경기」라 갈래를 빠뜨리면 조용히 엉뚱한 곳으로 간다)
+    if (n.type === 'club_applied' || n.type === 'club_role' || n.type === 'club_notice' || n.type === 'club_match') {
+        if (n.type === 'club_notice' && n.payload?.postId) return `/community/${n.payload.postId}`
+        if (n.type === 'club_match' && n.matchId) return `/matches/${n.matchId}`
+        if (!n.payload?.clubId) return CLUBS_PATH
+        return clubHref(n.payload.clubId, n.type === 'club_applied' ? 'members' : undefined)
+    }
     if (!n.matchId) return '/games'
     // 댓글 알림은 댓글 자리로 — 매칭 화면은 길다(명단·보드 아래)
     if (n.type === 'match_commented') return `/matches/${n.matchId}#comments`

@@ -9,16 +9,16 @@ import { LinkTabs } from '@/components/common/link-tabs'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
 import { MATCH_HEAD, MatchCard } from '@/components/matches/match-card'
-import { TYPO } from '@/lib/design/tokens'
+import { MatchListSection } from '@/components/matches/match-list-section'
 import { sortByFit } from '@/lib/matches/fit'
 import { splitMatchesByEnd } from '@/lib/matches/when'
 import { NAV_LABEL } from '@/lib/nav-items'
 import { requestNow } from '@/lib/navigation/request-now'
-import { fetchFitProfile, fetchMatchFits } from '@/lib/queries/fit'
+import { fetchMyClubIds } from '@/lib/queries/clubs'
+import { fetchFitProfile, fetchMatchFits, hasFitTies } from '@/lib/queries/fit'
 import { fetchFriendIds } from '@/lib/queries/friends'
-import { fetchMatchList, type MatchListItem } from '@/lib/queries/matches'
+import { fetchMatchList } from '@/lib/queries/matches'
 import { getViewer } from '@/lib/auth/viewer'
-import { cn } from '@/lib/utils'
 
 export const metadata = { title: NAV_LABEL.matches }
 
@@ -48,13 +48,16 @@ export default async function MatchesPage({ searchParams }: Props) {
 
     const { tab, sort } = await searchParams
     const mine = tab === 'mine'
-    const [list, profile, friendIds] = await Promise.all([
-        fetchMatchList(user.id, mine ? 'mine' : 'all'), mine ? null : fetchFitProfile(user.id), mine ? new Set<string>() : fetchFriendIds(user.id),
+    const none = new Set<string>()
+    const [list, profile, friendIds, clubIds] = await Promise.all([
+        fetchMatchList(user.id, mine ? 'mine' : 'all'), mine ? null : fetchFitProfile(user.id),
+        mine ? none : fetchFriendIds(user.id), mine ? none : fetchMyClubIds(user.id),
     ])
     const { upcoming: soon, past: allPast } = splitMatchesByEnd(list)
-    const fits = await fetchMatchFits(profile, soon, friendIds)
-    // 적합순은 맞출 재료가 있을 때만 — 최근에 친 게임이 있거나 친구가 있다(0144 — 친구가 연 매칭이 앞에 선다)
-    const canSortByFit = !!profile || friendIds.size > 0
+    const ties = { friendIds, clubIds }
+    const fits = await fetchMatchFits(profile, soon, ties)
+    // 적합순은 맞출 재료가 있을 때만 — 최근에 친 게임이 있거나 친구(0144) · 클럽(0152)이 있다(친구가 연 매칭 · 내 클럽의 매칭이 앞에 선다)
+    const canSortByFit = !!profile || hasFitTies(ties)
     const byFit = canSortByFit && sort === 'fit'
     const upcoming = byFit ? sortByFit(soon, fits) : soon
     const past = mine ? allPast : []
@@ -91,24 +94,5 @@ export default async function MatchesPage({ searchParams }: Props) {
                 </div>
             )}
         </PageContainer>
-    )
-}
-
-/** [내 매칭]의 한 섹션 — 제목 「예정된 매칭 3건」 + 제 표. 비었으면 표 대신 한 줄 */
-function MatchListSection({ title, matches, empty }: { title: string; matches: MatchListItem[]; empty?: string }) {
-    return (
-        <section className="space-y-3">
-            <h2 className={cn(TYPO.h3, 'flex items-baseline gap-2')}>
-                {title}
-                <span className={cn(TYPO.caption, 'tabular-nums')}>{matches.length}건</span>
-            </h2>
-            {matches.length === 0
-                ? <p className={TYPO.caption}>{empty}</p>
-                : (
-                    <DataList head={MATCH_HEAD} compact table label="매칭 목록">
-                        {matches.map((m) => <MatchCard key={m.id} match={m} showJoined={false} />)}
-                    </DataList>
-                )}
-        </section>
     )
 }

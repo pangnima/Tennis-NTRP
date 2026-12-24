@@ -31,6 +31,32 @@ export const POST_CATEGORY_HINT: Record<PostCategory, string> = {
     notice: '운영자가 알리는 글입니다. 목록 맨 위에 고정됩니다.',
 }
 
+/**
+ * 클럽 글의 말머리(0153) — 둘뿐이다: 일반(DB `free`) · 공지(`notice`, 클럽장 · 운영진만). DB `posts_club_plain_check`의 거울.
+ * 값은 게시판과 같아도 클럽 안에서는 「자유」가 아니라 **「일반」**이라 부른다 — 이름은 `postCategoryLabel` 하나에서 읽는다.
+ */
+export const CLUB_POST_CATEGORIES = ['free', 'notice'] as const satisfies ReadonlyArray<PostCategory>
+
+const CLUB_POST_CATEGORY_HINT: Record<(typeof CLUB_POST_CATEGORIES)[number], string> = {
+    free: '클럽 회원만 읽습니다. 클럽 밖 회원에게는 보이지 않습니다.',
+    notice: '클럽 회원 모두에게 알림이 갑니다. 클럽의 글 탭 맨 위에 고정됩니다.',
+}
+
+/** 클럽 글쓰기에서 고를 수 있는 말머리 — 공지는 클럽장 · 운영진에게만 보인다 */
+export function clubWritableCategories(canNotice: boolean): PostCategory[] {
+    return CLUB_POST_CATEGORIES.filter((c) => c !== 'notice' || canNotice)
+}
+
+/** 말머리의 이름 — 클럽 글의 `free`만 「일반」이고 나머지는 게시판과 같다 */
+export function postCategoryLabel(category: PostCategory, inClub: boolean): string {
+    return inClub && category === 'free' ? '일반' : POST_CATEGORY_LABEL[category]
+}
+
+/** 글쓰기 폼의 한 줄 안내 — 클럽 글은 누가 읽는지를 말한다 */
+export function postCategoryHint(category: PostCategory, inClub: boolean): string {
+    return inClub && (category === 'free' || category === 'notice') ? CLUB_POST_CATEGORY_HINT[category] : POST_CATEGORY_HINT[category]
+}
+
 /** 매칭을 붙일 수 있는 말머리 — DB `posts_match_category_check`의 거울 */
 export const MATCH_LINK_CATEGORIES: ReadonlyArray<PostCategory> = ['sub', 'recruit']
 

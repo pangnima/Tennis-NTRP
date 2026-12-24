@@ -7,6 +7,7 @@
 -- 기록만 다시 넣고 싶으면 1) 대신:
 --   delete from public.notifications; delete from public.game_edits; delete from public.games; delete from public.matches;
 --   delete from public.reports; delete from public.posts; delete from public.conversations; delete from public.user_blocks;
+--   delete from public.clubs;   -- 명단 · 가입 신청 · 초대 토큰은 cascade로 함께
 --   update public.users set personal_ntrp = null;
 --
 -- 테이블에 직접 넣지 않고 **RPC를 회원 권한으로 부른다**(request.jwt.claims) — 화면과 같은 검증을 통과한 데이터만 들어간다.
@@ -325,6 +326,61 @@ begin
         perform public.send_message(pg_temp.uid('남자10'), '모레 오후 대타 가능하신가요? 양시숲 2시입니다.');
     end;
 
+    -- ── 클럽(0151~0153) ────────────────────────────────────────────────────
+    -- 견본 클럽 둘: 공개 「양재 새벽 테니스」(클럽장 남자10 · 운영진 여자03 · 회원 넷 · 가입 신청 둘 · 클럽 매칭 둘 · 공지 1 · 글 1 + 댓글)
+    --              비공개 「분당 주말 랠리」(클럽장 여자10 · 회원 셋(남자10 포함) · 「클럽 회원만」 매칭 1 · 공지 1).
+    -- 오픈 전의 `create_club`은 관리자만 통과한다 — 관리자가 만들고, 초대 링크로 회원을 들인 뒤 클럽장을 넘기고 나간다
+    -- (관리자는 매칭 · 게임에 들어가지 않는다 — 빈 계정 그대로). 오픈 뒤에는 클럽장이 바로 만들게 고친다.
+    declare
+        v_admin uuid := (select id from public.users where role = 'admin' and deleted_at is null limit 1);
+        v_club uuid;
+        v_token text;
+        v_post uuid;
+        v_name text;
+    begin
+        -- 공개 클럽
+        perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+        v_club := public.create_club('양재 새벽 테니스', '평일 새벽 6시, 양재 시민의숲에서 칩니다. NTRP 2.5~3.5 환영합니다.', 'seoul', true);
+        v_token := public.set_club_invite(v_club, true);
+        foreach v_name in array array['남자10', '여자03', '남자05', '남자07', '여자05', '남자12'] loop
+            perform pg_temp.act(v_name); perform public.join_club(v_token);
+        end loop;
+        perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+        perform public.set_club_role(v_club, pg_temp.uid('남자10'), 'owner');
+        perform public.leave_club(v_club);
+        perform pg_temp.act('남자10'); perform public.set_club_role(v_club, pg_temp.uid('여자03'), 'officer');
+        perform pg_temp.act('남자08'); perform public.apply_club(v_club, '주말 아침에 주로 칩니다. 잘 부탁드립니다!');
+        perform pg_temp.act('여자08'); perform public.apply_club(v_club);
+        -- 클럽 매칭 둘 — 「클럽 회원만」(클럽 회원은 [참가]로 바로) · 「전체 공개」(보통 공개 매칭)
+        perform pg_temp.act('남자10');
+        perform public.create_club_match(v_club, true, '새벽 정모 — 클럽 회원만', 'men_doubles', current_date + 3, '06:00', 120, 'hard', '양재시민의숲', null,
+            array[pg_temp.uid('남자05')], '2', 24000, 8);
+        perform pg_temp.act('여자03');
+        perform public.create_club_match(v_club, false, '토요일 혼복 — 게스트 환영', 'mixed_doubles', current_date + 6, '09:00', 120, 'hard', '양재시민의숲', '클럽 밖 분도 신청해 주세요.',
+            '{}', null, null, 6);
+        -- 클럽 글 — 공지(클럽장) · 일반 글(회원) + 댓글
+        perform pg_temp.act('남자10');
+        perform public.create_club_post(v_club, 'notice', '이번 달 정모는 매주 수요일 새벽 6시입니다', '코트는 양재시민의숲 2번입니다. 참석하실 분은 매칭 탭의 「새벽 정모」에 참가해 주세요. 볼은 클럽에서 준비합니다.');
+        perform pg_temp.act('남자05');
+        v_post := public.create_club_post(v_club, 'free', '수요일에 차 같이 타고 가실 분', '강남역에서 5시 30분에 출발합니다. 두 자리 남았어요.');
+        perform pg_temp.act('여자05'); perform public.add_post_comment(v_post, '저 한 자리 부탁드립니다!');
+
+        -- 비공개 클럽 — 찾기에 없다(초대 링크로만). 남자10은 여기서는 회원이다
+        perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+        v_club := public.create_club('분당 주말 랠리', '아는 사람끼리 주말에 치는 모임입니다.', 'gyeonggi', false);
+        v_token := public.set_club_invite(v_club, true);
+        foreach v_name in array array['여자10', '남자10', '여자12', '남자15'] loop
+            perform pg_temp.act(v_name); perform public.join_club(v_token);
+        end loop;
+        perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+        perform public.set_club_role(v_club, pg_temp.uid('여자10'), 'owner');
+        perform public.leave_club(v_club);
+        perform pg_temp.act('여자10');
+        perform public.create_club_match(v_club, true, '일요일 오후 혼복', 'mixed_doubles', current_date + 4, '14:00', 120, 'hard', '분당 수내', null,
+            array[pg_temp.uid('남자15')], null, null, 4);
+        perform public.create_club_post(v_club, 'notice', '다음 달부터 일요일 오후 2시로 옮깁니다', '코트 예약이 바뀌어 시간을 옮깁니다. 어려우신 분은 댓글로 알려 주세요.');
+    end;
+
     -- 예약 작업을 한 번 돌린다 — 오래된 매칭은 확정, 8일 넘은 직접 기록은 잠금(평소에는 30분마다 돈다)
     perform set_config('request.jwt.claims', '', true);
     perform public.run_match_jobs();
@@ -343,6 +399,10 @@ select (select count(*) from public.matches) as matches,
        (select count(*) from public.posts) as posts,
        (select count(*) from public.post_comments) as post_comments,
        (select count(*) from public.messages) as messages,
+       (select count(*) from public.clubs where closed_at is null) as clubs,
+       (select count(*) from public.club_members) as club_members,
+       (select count(*) from public.matches where club_id is not null) as club_matches,
+       (select count(*) from public.posts where club_id is not null) as club_posts,
        (select min(played_at) || ' ~ ' || max(played_at) from public.games where jsonb_array_length(sets) > 0) as game_range,
        (select string_agg(mon || ' ' || n, ' · ' order by mon) from (
             select to_char(played_at, 'YYYY-MM') as mon, count(*) as n from public.games where jsonb_array_length(sets) > 0 group by 1) t) as games_by_month,

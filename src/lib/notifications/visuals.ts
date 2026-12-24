@@ -1,6 +1,6 @@
 import {
-    Bell, CalendarCheck, CalendarClock, CalendarSync, CalendarX, ChartColumn, ClipboardList, ClipboardPen, DoorOpen, Hand, Hourglass, MailPlus,
-    Mail, MessageCircle, MessageSquareText, Trash2, UserRoundCheck, UserRoundMinus, UserRoundPlus, UserRoundX,
+    Bell, CalendarCheck, CalendarClock, CalendarPlus, CalendarSync, CalendarX, ChartColumn, ClipboardList, ClipboardPen, DoorOpen, Hand, Hourglass, MailPlus,
+    Mail, Megaphone, MessageCircle, MessageSquareText, ShieldCheck, Trash2, UserRoundCheck, UserRoundMinus, UserRoundPlus, UserRoundX, UsersRound,
 } from 'lucide-react'
 
 import type { EventVisual } from '@/lib/design/event-visual'
@@ -37,6 +37,11 @@ const VISUAL: Record<Exclude<NotificationType, 'match_settlement'>, EventVisual>
     // 친구(0144) — 요청은 내가 답할 일, 수락은 기다리던 일
     friend_requested: { icon: UserRoundPlus, tone: 'attention' },
     friend_accepted: { icon: UserRoundCheck, tone: 'done' },
+    // 클럽(0151) — 신청은 운영진이 답할 일, 자격은 기다리던 일(가입 승인 · 운영진 · 클럽장), 공지 · 매칭은 볼 일
+    club_applied: { icon: UsersRound, tone: 'attention' },
+    club_role: { icon: ShieldCheck, tone: 'done' },
+    club_notice: { icon: Megaphone, tone: 'attention' },
+    club_match: { icon: CalendarPlus, tone: 'attention' },
 }
 
 /** 모르는 타입(배포 순서가 어긋난 순간의 새 타입) — 화면을 깨지 않고 종으로 둔다 */

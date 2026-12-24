@@ -17,18 +17,21 @@ export type MatchMember = OpponentCandidate & { role: 'host' | 'player'; deleted
 /** 참가 신청자 — 호스트가 승인을 고를 때 보는 값(참가자 행과 같은 모양) */
 export type MatchApplicant = OpponentCandidate & { deleted: boolean; appliedAt: string }
 
-const PERSON_COLUMNS = 'id, name, nickname, profile_image, ntrp, personal_ntrp, personal_step, stats_hidden, dominant_hand, gender, deleted_at'
-type PersonRow = {
+/** 매칭 행 + 클럽 이름(0152 — 볼 수 없는 클럽이면 null) */
+const MATCH_COLUMNS = '*, club:clubs(name)'
+
+export const PERSON_COLUMNS = 'id, name, nickname, profile_image, ntrp, personal_ntrp, personal_step, stats_hidden, dominant_hand, gender, deleted_at'
+export type PersonRow = {
     id: string; name: string; nickname: string; profile_image: string | null; ntrp: number | null; personal_ntrp: number | null; personal_step: number | null
     stats_hidden: boolean; dominant_hand: string | null; gender: string | null; deleted_at: string | null
 }
 
 /**
- * 사람 한 명 — 참가자 표·신청 목록·대진 선수 풀·정산 명단이 같은 값을 읽는다. 성별은 이름 옆 '남'/'여'와 혼복 배치에 쓴다.
+ * 사람 한 명 — 참가자 표·신청 목록·대진 선수 풀·정산 명단 · 클럽 명단(`queries/clubs.ts`)이 같은 값을 읽는다. 성별은 이름 옆 '남'/'여'와 혼복 배치에 쓴다.
  * `name`은 **화면의 이름**(12-15 밤 — 남은 「닉네임(김*수)」, 나는 「닉네임(홍길동)」, 탈퇴는 「탈퇴한 회원」). 실명은 브라우저로 가지 않는다.
  * 게임에 넣을 때 DB는 회원 이름을 `users`에서 다시 읽으므로(`insert_game_players`) 이 값이 스냅샷이 되지 않는다.
  */
-function toPerson(u: PersonRow, viewerId: string): OpponentCandidate & { deleted: boolean } {
+export function toPerson(u: PersonRow, viewerId: string): OpponentCandidate & { deleted: boolean } {
     return {
         id: u.id,
         name: memberLabel({ name: u.name, nickname: u.nickname, deleted: u.deleted_at != null }, { self: u.id === viewerId }),
@@ -44,10 +47,13 @@ function toPerson(u: PersonRow, viewerId: string): OpponentCandidate & { deleted
     }
 }
 
-/** 매칭 한 건 — 로그인 회원이면 비공개 매칭도 행은 받는다(0099). 비공개의 명단·게임은 참가자에게만 보인다. */
+/**
+ * 매칭 한 건 — 로그인 회원이면 비공개 매칭도 행은 받는다(0099). 비공개의 명단·게임은 참가자에게만 보인다.
+ * **「클럽 회원만」 매칭(0152)은 클럽 회원과 참가자에게만 행이 온다** — 그 밖의 회원에게는 없는 매칭이다(RLS `matches_select`).
+ */
 export async function fetchMatchById(matchId: string): Promise<TennisMatch | null> {
     const supabase = await createClient()
-    const { data } = await supabase.from('matches').select('*').eq('id', matchId).maybeSingle()
+    const { data } = await supabase.from('matches').select(MATCH_COLUMNS).eq('id', matchId).maybeSingle()
     return data ? mapMatchRow(data) : null
 }
 
@@ -209,7 +215,7 @@ export async function fetchMatchList(viewerId: string, filter: 'all' | 'mine'): 
     return (data ?? []).map((row) => toMatchListItem(row, viewerId, myIds.has(row.id), appliedIds.has(row.id)))
 }
 
-const MATCH_LIST_COLUMNS = '*, host:users!matches_host_id_fkey(name, nickname, deleted_at), members:match_members(count), guests:match_guests(count)'
+const MATCH_LIST_COLUMNS = '*, club:clubs(name), host:users!matches_host_id_fkey(name, nickname, deleted_at), members:match_members(count), guests:match_guests(count)'
 
 type MatchListRow = Parameters<typeof mapMatchRow>[0] & {
     host: { name: string; nickname: string | null; deleted_at: string | null } | null
@@ -243,11 +249,27 @@ export async function fetchMatchListItem(viewerId: string, matchId: string): Pro
     return toMatchListItem(rowRes.data, viewerId, memberRes.data != null, appliedRes.data != null)
 }
 
-/** 내가 호스트인 **확정 전** 매칭 — 커뮤니티 글에 붙일 수 있는 것(DB `assert_post_input`의 거울). 가까운 일정부터 */
+/**
+ * 한 클럽의 매칭(0152) — 클럽 화면의 매칭 탭. 꼬리표가 그 클럽인 매칭을 최근 일정부터 100건(화면이 예정 / 지난으로 가른다).
+ * 「클럽 회원만」 매칭은 클럽 회원 · 참가자에게만 온다(RLS) — 여기서 따로 거르지 않는다.
+ */
+export async function fetchClubMatches(viewerId: string, clubId: string): Promise<MatchListItem[]> {
+    const supabase = await createClient()
+    const [{ myIds, appliedIds }, { data }] = await Promise.all([
+        fetchMyMatchIds(viewerId),
+        supabase.from('matches').select(MATCH_LIST_COLUMNS).eq('club_id', clubId).order('played_at', { ascending: false }).limit(100),
+    ])
+    return (data ?? []).map((row) => toMatchListItem(row, viewerId, myIds.has(row.id), appliedIds.has(row.id)))
+}
+
+/**
+ * 내가 호스트인 **확정 전** 매칭 — 커뮤니티 글에 붙일 수 있는 것(DB `assert_post_input`의 거울). 가까운 일정부터.
+ * 「클럽 회원만」 매칭은 뺀다(0152 — 모두가 읽는 글에 붙이지 않는다).
+ */
 export async function fetchMyOpenHostedMatches(viewerId: string): Promise<TennisMatch[]> {
     const supabase = await createClient()
     const { data } = await supabase
-        .from('matches').select('*').eq('host_id', viewerId).is('confirmed_at', null)
+        .from('matches').select('*').eq('host_id', viewerId).is('confirmed_at', null).eq('club_only', false)
         .gte('played_at', dayBefore(todayIsoKst())).order('played_at').order('played_time', { nullsFirst: true }).limit(30)
     return (data ?? []).map(mapMatchRow)
 }

@@ -4,7 +4,7 @@ import { ImageIcon, Lock } from 'lucide-react'
 import { CHIP_ATTENTION, CHIP_NEUTRAL, chipClass } from '@/components/common/chip-class'
 import { ROW_BOX, ROW_COMPACT, ROW_GRID, ROW_PAD } from '@/components/common/data-list'
 import { MemberName } from '@/components/common/member-identity'
-import { POST_CATEGORY_LABEL } from '@/lib/community/categories'
+import { postCategoryLabel } from '@/lib/community/categories'
 import type { PostListItem } from '@/lib/community/post'
 import { TYPO } from '@/lib/design/tokens'
 import { commentStamp } from '@/lib/matches/comments'
@@ -21,9 +21,13 @@ export const POST_HEAD = { cols: POST_COLS, labels: ['말머리', '제목', '글
  */
 const LINE_TITLE = '@max-4xl:flex @max-4xl:min-w-0 @max-4xl:items-start @max-4xl:gap-x-2 @4xl:contents'
 
-/** 말머리 칩 — 공지만 눈에 띄게(주의 톤), 나머지는 무채 */
-export function PostCategoryChip({ category, role }: { category: PostListItem['category']; role?: 'cell' }) {
-    return <span role={role} className={cn(chipClass(), 'self-start justify-self-start', category === 'notice' ? CHIP_ATTENTION : CHIP_NEUTRAL)}>{POST_CATEGORY_LABEL[category]}</span>
+/** 말머리 칩 — 공지만 눈에 띄게(주의 톤), 나머지는 무채. 클럽 글의 `free`는 「일반」이다(0153) */
+export function PostCategoryChip({ category, inClub = false, role }: { category: PostListItem['category']; inClub?: boolean; role?: 'cell' }) {
+    return (
+        <span role={role} className={cn(chipClass(), 'self-start justify-self-start', category === 'notice' ? CHIP_ATTENTION : CHIP_NEUTRAL)}>
+            {postCategoryLabel(category, inClub)}
+        </span>
+    )
 }
 
 /**
@@ -40,7 +44,7 @@ export function PostRow({ post }: { post: PostListItem }) {
     return (
         <div role="row" className={cn('relative flex flex-col transition-colors hover:bg-muted/50', ROW_GRID, ROW_PAD, ROW_BOX, ROW_COMPACT, POST_COLS)}>
             <div role="presentation" className={LINE_TITLE}>
-                <PostCategoryChip category={post.category} role="cell" />
+                <PostCategoryChip category={post.category} inClub={post.club != null} role="cell" />
                 {/* 좁은 자리에서는 칩·댓글 수가 제목 아래로 떨어지지 않는다(`flex-nowrap`) — 제목이 두 줄이면 줄 높이만 는다 */}
                 <div role="cell" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 @max-4xl:flex-1 @max-4xl:flex-nowrap">
                     <Link href={`/community/${post.id}`} className={cn(TYPO.body2Strong, "flex min-w-0 items-center gap-1.5 after:absolute after:inset-0 after:content-['']")}>

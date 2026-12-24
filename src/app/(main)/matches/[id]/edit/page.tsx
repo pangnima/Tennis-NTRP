@@ -17,7 +17,7 @@ type Props = { params: Promise<{ id: string }> }
 /**
  * 매칭 정보 수정 — 호스트만, 확정 전에만(아니면 매칭 화면으로). 만들기와 같은 폼을 지금 값으로 연다.
  * 게임이 있으면 종목을 잠근다(보드의 자리 수가 종목을 따른다 — DB `match_type_locked`). 비밀번호는 바꿀 때만 적는다.
- * 일시·표면·코트를 바꾸면 매칭 안 게임의 값도 따라간다(DB `update_match`).
+ * 일시·표면·코트를 바꾸면 매칭 안 게임의 값도 따라간다(DB `update_match`). 「클럽 회원만」 매칭(0152)은 공개 범위가 잠겨 있다.
  */
 export default async function EditMatchPage({ params }: Props) {
     const user = await getViewer()
@@ -34,7 +34,8 @@ export default async function EditMatchPage({ params }: Props) {
         title: match.title ?? '', matchType: match.matchType, playedAt: match.playedAt, playedTime: match.playedTime ?? '',
         duration: String(match.durationMinutes), surface: match.surface ?? '', courtName: match.courtName ?? '', courtNo: match.courtNo ?? '',
         courtFee: match.courtFee == null ? '' : formatAmountInput(String(match.courtFee)), capacity: String(match.capacity), notes: match.notes ?? '',
-        access: match.isListed ? 'public' : 'private', password: '', invitees: [],
+        // 「클럽 회원만」(0152)은 만든 뒤 바꾸지 않는다 — 칸은 잠긴 채 보인다. 꼬리표만 단 공개 매칭은 보통 매칭처럼 고친다
+        access: match.clubOnly ? 'club' : match.isListed ? 'public' : 'private', password: '', invitees: [],
     }
 
     return (
@@ -48,6 +49,7 @@ export default async function EditMatchPage({ params }: Props) {
                 <MatchForm
                     viewerId={user.id} initial={initial} recentCourtNames={defaults.recentCourtNames}
                     edit={{ matchId: id, typeLocked: games.length > 0, wasPrivate: !match.isListed }}
+                    club={match.clubOnly ? { fixed: true } : undefined}
                 />
             </div>
         </PageContainer>

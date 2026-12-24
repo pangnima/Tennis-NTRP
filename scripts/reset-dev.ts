@@ -87,6 +87,8 @@ async function main() {
     // 커뮤니티 · 쪽지 · 신고(0125~0128) — 본문·댓글·비밀번호·쪽지·읽음은 cascade로 함께 지워진다
     await must('신고', admin.from('reports').delete().not('id', 'is', null))
     await must('글', admin.from('posts').delete().not('id', 'is', null))
+    // 클럽(0151) — 명단 · 가입 신청 · 초대 토큰은 cascade로 함께 지워진다. 매칭 · 글(클럽 꼬리표)을 먼저 지운 뒤에
+    await must('클럽', admin.from('clubs').delete().not('id', 'is', null))
     await must('대화', admin.from('conversations').delete().not('id', 'is', null))
     await must('차단', admin.from('user_blocks').delete().not('blocker_id', 'is', null))
     await must('코트 별칭', admin.from('court_aliases').delete().neq('key', ''))

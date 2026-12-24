@@ -8,6 +8,7 @@
  * 신호가 둘 이상 맞을 때만 칩을 단다(`FIT_MIN_SCORE`) — 하나만 맞는 매칭까지 달면 목록이 칩으로 덮인다.
  * **친구가 연 매칭**(0144, 12-24)은 그것만으로 칩이 선다(「친구 매칭」) — 세 신호와 달리 내 버릇이 아니라 사실이라, 최근에 친 게임이 없어도 말한다.
  * **친구가 참가한 매칭**도 같다(「친구 참가」) — 호스트가 친구면 「친구 매칭」이 먼저다(한 칩에 둘을 말하지 않는다).
+ * **내 클럽의 매칭**(0152)도 그것만으로 칩이 선다(「클럽 매칭」) — 친구 신호와 겹치면 클럽이 먼저다.
  */
 import { courtKey } from '@/lib/matches/court'
 import { isRecruitmentClosed } from '@/lib/matches/when'
@@ -15,9 +16,15 @@ import { isRecruitmentClosed } from '@/lib/matches/when'
 export type FitReason = 'skill' | 'time' | 'court'
 /** `friend` = 내 친구가 열었다(`host`) · 참가했다(`member`)(0144). 점수에는 신호 둘만큼(`FIT_MIN_SCORE`) 더해져 있다 — 적합순에서 같은 신호 수의 매칭보다 앞선다 */
 export type FriendTie = 'host' | 'member'
-export type MatchFit = { score: number; reasons: FitReason[]; friend?: FriendTie }
+/** `club` = 내 클럽의 매칭이다(0152). 친구 신호와 같은 무게다 — 둘이 겹쳐도 한 번만 더한다 */
+export type MatchFit = { score: number; reasons: FitReason[]; friend?: FriendTie; club?: true }
 export type FitProfile = { ntrp: number | null; buckets: string[]; courts: string[] }
-export type FitSignals = { memberNtrps: number[]; playedAt: string; playedTime?: string; courtName?: string; hostIsFriend?: boolean; friendJoined?: boolean }
+export type FitSignals = {
+    memberNtrps: number[]; playedAt: string; playedTime?: string; courtName?: string
+    hostIsFriend?: boolean; friendJoined?: boolean
+    /** 꼬리표가 내 클럽인 매칭(0152) */
+    clubMatch?: boolean
+}
 /** 최근에 친 게임이 없는 회원의 프로필 — 세 신호는 만들지 않고 친구 신호만 본다 */
 export const EMPTY_FIT_PROFILE: FitProfile = { ntrp: null, buckets: [], courts: [] }
 /** 프로필의 재료 — 스코어가 들어간 내 게임(예정 게임은 친 것이 아니다) */
@@ -32,6 +39,7 @@ const COURT_TOP = 3
 const REASON_ORDER: FitReason[] = ['skill', 'time', 'court']
 const REASON_WORD: Record<FitReason, string> = { skill: '실력', time: '시간', court: '코트' }
 const FRIEND_WORD: Record<FriendTie, string> = { host: '친구 매칭', member: '친구 참가' }
+const CLUB_WORD = '클럽 매칭'
 
 /** 'YYYY-MM-DD'에서 며칠 옮긴 날 */
 function shiftDay(iso: string, days: number): string {
@@ -89,17 +97,21 @@ export function matchFit(signals: FitSignals, profile: FitProfile): MatchFit {
     if (bucket && profile.buckets.includes(bucket)) reasons.push('time')
     if (signals.courtName && profile.courts.includes(courtKey(signals.courtName))) reasons.push('court')
     const friend: FriendTie | null = signals.hostIsFriend ? 'host' : signals.friendJoined ? 'member' : null
-    if (friend) return { score: reasons.length + FIT_MIN_SCORE, reasons, friend }
-    return { score: reasons.length, reasons }
+    if (!friend && !signals.clubMatch) return { score: reasons.length, reasons }
+    return { score: reasons.length + FIT_MIN_SCORE, reasons, ...(friend ? { friend } : {}), ...(signals.clubMatch ? { club: true as const } : {}) }
 }
 
 export const isFit = (fit: MatchFit | undefined): fit is MatchFit => !!fit && fit.score >= FIT_MIN_SCORE
 
-/** 칩의 글자 — 까닭을 말한다: 「실력·시간 맞음」 · 「실력·시간·코트 맞음」 · 친구가 열었으면 「친구 매칭」 · 참가했으면 「친구 참가」(뒤에 「 · 실력·시간 맞음」) */
+/**
+ * 칩의 글자 — 까닭을 말한다: 「실력·시간 맞음」 · 「실력·시간·코트 맞음」 · 내 클럽의 매칭이면 「클럽 매칭」 ·
+ * 친구가 열었으면 「친구 매칭」 · 참가했으면 「친구 참가」(뒤에 「 · 실력·시간 맞음」). 사이는 하나만 말한다(클럽 → 친구)
+ */
 export function fitLabel(fit: MatchFit): string {
     const words = REASON_ORDER.filter((r) => fit.reasons.includes(r)).map((r) => REASON_WORD[r])
     const matched = words.length > 0 ? `${words.join('·')} 맞음` : ''
-    return fit.friend ? [FRIEND_WORD[fit.friend], matched].filter(Boolean).join(' · ') : matched
+    const tie = fit.club ? CLUB_WORD : fit.friend ? FRIEND_WORD[fit.friend] : ''
+    return [tie, matched].filter(Boolean).join(' · ')
 }
 
 type Candidate = {
