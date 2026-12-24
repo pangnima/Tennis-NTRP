@@ -36,6 +36,8 @@ type Props = {
     guestLinks?: Record<string, string>
     /** 호스트가 최근 함께 친 회원 — [회원 초대] 팝업의 칩(호스트 · 확정 전에만 온다) */
     recentPartners?: MemberPick[]
+    /** 호스트의 친구(0144) — 같은 팝업의 「친구」 칩(호스트 · 확정 전에만 온다) */
+    friends?: MemberPick[]
 }
 
 /**
@@ -48,7 +50,7 @@ type Props = {
  * 확정된 매칭에서는 명단을 바꾸지 않는다. 12명을 넘는 명단은 앞의 10명만 보이고 나머지는 [N명 더 보기] 뒤로 간다(RS-15).
  */
 export function MatchMembersSection({
-    matchId, matchType, viewerId, members, guests, isHost, isMember, confirmed, isListed, inviteToken, closed, applicantCount, capacity, settle, guestLinks, recentPartners = [],
+    matchId, matchType, viewerId, members, guests, isHost, isMember, confirmed, isListed, inviteToken, closed, applicantCount, capacity, settle, guestLinks, recentPartners = [], friends = [],
 }: Props) {
     const headcount = members.length + guests.length
     const actionOf = (m: MatchMember): MemberRowAction => {
@@ -96,7 +98,7 @@ export function MatchMembersSection({
                 hostTools={isHost && !confirmed && (
                     <MatchHostTools
                         matchId={matchId} viewerId={viewerId} memberIds={members.map((m) => m.id)} inviteToken={inviteToken}
-                        isListed={isListed} closed={closed} applicantCount={applicantCount} recentPartners={recentPartners}
+                        isListed={isListed} closed={closed} applicantCount={applicantCount} recentPartners={recentPartners} friends={friends}
                     />
                 )}
             />

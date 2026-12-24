@@ -33,6 +33,7 @@ type FunctionOverrides = {
     create_match: Fix<'create_match', MatchFormArgs>
     update_match: Fix<'update_match', MatchFormArgs>
     record_game: Fix<'record_game', GameInfoArgs>
+    record_game_once: Fix<'record_game_once', GameInfoArgs>
     update_game: Fix<'update_game', GameInfoArgs>
     get_my_account: Fix<'get_my_account', never, 'phone' | 'login_id'>
     get_member_rankings: Fix<'get_member_rankings', never, 'profile_image' | 'rating' | 'step'>

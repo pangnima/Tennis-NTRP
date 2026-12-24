@@ -8,8 +8,11 @@ import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { useActionRun } from '@/components/matches/use-action-run'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { setUserBlockAction } from '@/lib/actions/blocks'
+import { requestFriendAction } from '@/lib/actions/friends'
 import { BLOCKED_TOAST, blockConfirm } from '@/lib/community/block'
 import { notify } from '@/lib/feedback/notify'
+import { reachable } from '@/lib/feedback/reachable'
+import { requestedToast } from '@/lib/friends/friend'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -29,7 +32,7 @@ type Props = {
 const ITEM = 'cursor-pointer px-3 py-2 text-body2 pointer-coarse:min-h-11'
 
 /**
- * 회원 이름 메뉴 — 이름을 누르면 그 자리에 **사람에게 하는 일**이 뜬다: 「쪽지 보내기」 · 「차단하기」.
+ * 회원 이름 메뉴 — 이름을 누르면 그 자리에 **사람에게 하는 일**이 뜬다: 「쪽지 보내기」 · 「친구 요청」(0144) · 「차단하기」.
  * 글에 하는 일(신고 · 수정 · 삭제)은 여기 넣지 않는다 — 그 글 옆의 버튼이 맡는다(docs/design-system.md §7).
  * 차단은 한 번 묻는다. 메뉴 항목을 누르면 메뉴가 닫히므로 확인 팝업의 여닫기는 메뉴 밖(여기)에 둔다.
  */
@@ -46,6 +49,13 @@ export function MemberMenu({ userId, label, name, messageHref, afterBlock, class
         return failed
     }
 
+    // 친구 요청(0144) — 메뉴에는 오류 한 줄을 세울 자리가 없어 결과를 알림으로 말한다(이미 친구면 「서로 친구입니다」)
+    async function requestFriend() {
+        const result = await reachable(() => requestFriendAction(userId))
+        if (result.error) notify.info(result.error)
+        else notify.success(requestedToast('status' in result ? result.status : null))
+    }
+
     return (
         <>
             <DropdownMenu>
@@ -55,6 +65,7 @@ export function MemberMenu({ userId, label, name, messageHref, afterBlock, class
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-auto min-w-36">
                     {messageHref && <DropdownMenuItem className={ITEM} onClick={() => navigate(messageHref)}>쪽지 보내기</DropdownMenuItem>}
+                    <DropdownMenuItem className={ITEM} onClick={requestFriend}>친구 요청</DropdownMenuItem>
                     <DropdownMenuItem className={ITEM} variant="destructive" onClick={() => setConfirming(true)}>차단하기</DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>

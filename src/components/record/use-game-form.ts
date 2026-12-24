@@ -1,11 +1,12 @@
 'use client'
 
 import { reachable } from '@/lib/feedback/reachable'
-import { useMemo, useState, useTransition } from 'react'
+import { useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useNavigate } from '@/components/common/navigation-feedback'
 
 import { recordGameAction } from '@/lib/actions/games'
+import { requestKeyFor, type RequestKey } from '@/lib/games/request-key'
 import { FIRST_ROW_KEY, emptyRow, isPlanned, rowUpsert, setScore, setSlot, swapTeam, validateRow, type BoardRow, type PoolPlayer } from '@/lib/games/board'
 import { isDoubles, MAX_RECORD_GAMES, seatCount, validateRecordInput, type RecordInput } from '@/lib/games/input'
 import { DEFAULT_DURATION_MINUTES } from '@/lib/matches/when'
@@ -28,6 +29,8 @@ export type GameFormDefaults = {
     duration?: number
     courtNo?: string
     members?: PoolPlayer[]
+    /** 내 친구(0144) — 참가자 추가의 「친구」 줄. 검색 없이 한 번에 올린다 */
+    friends?: PoolPlayer[]
     guests?: PoolPlayer[]
     slots?: (string | null)[]
     /** 이어 적는 중 — 지금까지 그 자리에 적은 게임 수(폼이 「경기 정보」·「누구와」를 접는다) */
@@ -86,6 +89,8 @@ export function useGameForm(d: GameFormDefaults) {
         setRows((prev) => fillFirst(prev.map((r) => ({ ...r, slots: r.slots.map((s) => (s && keys.includes(s) ? s : null)) })), keys, size))
     }
 
+    const lastRequest = useRef<RequestKey | null>(null)
+
     function submit() {
         const reasons = Object.fromEntries(rows.flatMap((r) => {
             const reason = validateRow(r, pool) ?? (isPlanned(r) ? '스코어를 적어 주세요.' : null)
@@ -106,8 +111,11 @@ export function useGameForm(d: GameFormDefaults) {
         const invalid = validateRecordInput(input, d.viewerId)
         if (invalid) return setError(invalid)
         setError(null)
+        // 요청 키(0145) — 같은 내용을 다시 보내면 같은 키라 서버가 한 번만 저장한다(응답만 끊긴 저장을 다시 눌러도 두 번 들어가지 않는다)
+        const request = requestKeyFor(lastRequest.current, JSON.stringify(input))
+        lastRequest.current = request
         startTransition(async () => {
-            const result = await reachable(() => recordGameAction(input))
+            const result = await reachable(() => recordGameAction(input, request.key))
             if (result.error) return setError(result.error)
             router.push(d.returnTo)
         })
@@ -128,6 +136,14 @@ export function useGameForm(d: GameFormDefaults) {
         addMember: (c: OpponentCandidate) => {
             if (c.id === d.viewerId || members.length >= MEMBER_MAX || members.some((m) => m.key === c.id)) return
             const next = [...members, { key: c.id, userId: c.id, name: c.name, ntrp: derivePublicNtrp(c), hand: c.dominantHand, gender: c.gender, isMember: true }]
+            setMembers(next)
+            syncRows(next, guests)
+        },
+        /** 「친구」 줄의 칩 — 이미 풀의 모양이라 그대로 올린다 */
+        friends: d.friends ?? [],
+        addFriend: (friend: PoolPlayer) => {
+            if (friend.key === d.viewerId || members.length >= MEMBER_MAX || members.some((m) => m.key === friend.key)) return
+            const next = [...members, friend]
             setMembers(next)
             syncRows(next, guests)
         },

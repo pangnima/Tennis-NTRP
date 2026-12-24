@@ -220,6 +220,74 @@ export type Database = {
           },
         ]
       }
+      friend_requests: {
+        Row: {
+          created_at: string
+          from_id: string
+          to_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          from_id: string
+          to_id: string
+        }
+        Update: {
+          created_at?: string
+          from_id?: string
+          to_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friend_requests_from_id_fkey"
+            columns: ["from_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friend_requests_to_id_fkey"
+            columns: ["to_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      friendships: {
+        Row: {
+          created_at: string
+          user_high: string
+          user_low: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_high: string
+          user_low: string
+        }
+        Update: {
+          created_at?: string
+          user_high?: string
+          user_low?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendships_user_high_fkey"
+            columns: ["user_high"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_user_low_fkey"
+            columns: ["user_low"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_players: {
         Row: {
           game_id: string
@@ -1212,6 +1280,36 @@ export type Database = {
           },
         ]
       }
+      request_keys: {
+        Row: {
+          created_at: string
+          key: string
+          result: Json | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          key: string
+          result?: Json | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          key?: string
+          result?: Json | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "request_keys_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rpc_rate_limits: {
         Row: {
           bucket: string
@@ -1437,6 +1535,7 @@ export type Database = {
       can_see_game: { Args: { p_game_id: string }; Returns: boolean }
       can_see_match: { Args: { p_match_id: string }; Returns: boolean }
       cancel_application: { Args: { p_match_id: string }; Returns: undefined }
+      cancel_friend_request: { Args: { p_user_id: string }; Returns: undefined }
       canonical_court_name: { Args: { p_name: string }; Returns: string }
       claim_match_guest: {
         Args: { p_guest_id?: string; p_guest_name?: string; p_token: string }
@@ -1692,6 +1791,7 @@ export type Database = {
         Args: { p_guest_id: string; p_token: string }
         Returns: undefined
       }
+      link_friends: { Args: { p_a: string; p_b: string }; Returns: undefined }
       lock_editable_game: {
         Args: { p_game_id: string }
         Returns: {
@@ -1821,7 +1921,23 @@ export type Database = {
         }
         Returns: Json
       }
+      record_game_once: {
+        Args: {
+          p_court_name: string
+          p_court_no: string
+          p_duration_minutes: number
+          p_games: Json
+          p_match_type: string
+          p_notes: string
+          p_played_at: string
+          p_played_time: string
+          p_request_key: string
+          p_surface: string
+        }
+        Returns: Json
+      }
       remove_court_alias: { Args: { p_key: string }; Returns: undefined }
+      remove_friend: { Args: { p_user_id: string }; Returns: undefined }
       remove_match_guest: { Args: { p_guest_id: string }; Returns: undefined }
       remove_match_member: {
         Args: { p_match_id: string; p_user_id: string }
@@ -1851,11 +1967,16 @@ export type Database = {
         Args: { p_login_id: string; p_subject: string }
         Returns: string
       }
+      request_friend: { Args: { p_user_id: string }; Returns: string }
       resolve_report: {
         Args: { p_action: string; p_report_id: string }
         Returns: undefined
       }
       rewrite_court_records: { Args: { p_court_id: string }; Returns: Json }
+      respond_friend_request: {
+        Args: { p_accept: boolean; p_user_id: string }
+        Returns: undefined
+      }
       run_match_jobs: { Args: Record<PropertyKey, never>; Returns: undefined }
       save_match_games: {
         Args: { p_deletes?: string[]; p_match_id: string; p_upserts: Json }

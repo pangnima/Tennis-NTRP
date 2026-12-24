@@ -20,17 +20,19 @@ type Props = {
     memberIds: string[]
     /** 최근 함께 친 회원(최근순) — 검색 위에 칩으로 선다. 없으면 그 줄이 없다 */
     recentPartners: MemberPick[]
+    /** 내 친구(0144, 닉네임순) — 그 아래 한 줄. 없으면 그 줄이 없다 */
+    friends: MemberPick[]
     /** 여닫기는 부르는 쪽이 쥔다 — 넓은 화면의 버튼과 좁은 화면의 「⋯ 관리」 메뉴가 같은 팝업을 연다 */
     open: boolean
     onOpenChange: (open: boolean) => void
 }
 
 /**
- * [회원 초대]의 팝업 — 「최근 함께 친 사람」을 누르거나 검색해 여러 명을 고르면 바로 참가자가 된다(수락 단계 없음, 싫으면 본인이 나간다).
+ * [회원 초대]의 팝업 — 「최근 함께 친 사람」 · 「친구」(0144)를 누르거나 검색해 여러 명을 고르면 바로 참가자가 된다(수락 단계 없음, 싫으면 본인이 나간다).
  * 고르는 길이 둘이어도 고른 사람은 `picks` 한 배열이다(상한 50명).
  * 여닫기를 밖에서 쥐는(controlled) 이유: 여는 손이 둘이다(넓은 화면의 버튼 · 좁은 화면의 「⋯ 관리」 메뉴).
  */
-export function MatchInviteDialog({ matchId, viewerId, memberIds, recentPartners, open, onOpenChange }: Props) {
+export function MatchInviteDialog({ matchId, viewerId, memberIds, recentPartners, friends, open, onOpenChange }: Props) {
     const [picks, setPicks] = useState<MemberPick[]>([])
     const [error, setError] = useState<string | null>(null)
     const [isPending, startTransition] = useTransition()
@@ -62,6 +64,7 @@ export function MatchInviteDialog({ matchId, viewerId, memberIds, recentPartners
             }
         >
             <RecentPartnersPicker partners={recentPartners} picks={picks} onChange={setPicks} max={MAX_PICKS} disabledIds={memberIds} />
+            <RecentPartnersPicker label="친구" partners={friends} picks={picks} onChange={setPicks} max={MAX_PICKS} disabledIds={memberIds} />
             <MemberMultiPicker selfUserId={viewerId} picks={picks} onChange={setPicks} max={MAX_PICKS} disabledIds={memberIds} picksLabel="초대할 회원" />
             {error && <p role="alert" className={fieldMessageClass('destructive')}>{error}</p>}
         </AppDialog>

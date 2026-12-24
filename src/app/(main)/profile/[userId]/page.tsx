@@ -20,6 +20,7 @@ import { requestNow } from '@/lib/navigation/request-now'
 import { memberLabel } from '@/lib/profile/mask-name'
 import { fetchAnalyticsBundle } from '@/lib/queries/analytics'
 import { fetchIsBlockedByMe } from '@/lib/queries/blocks'
+import { fetchFriendState } from '@/lib/queries/friends'
 import { fetchUserById } from '@/lib/queries/users'
 import { replayPersonalRatings } from '@/lib/rating/personal-rating'
 import { weeklyHref } from '@/lib/reports/weekly'
@@ -62,24 +63,24 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
     const authUser = await getViewer()
     if (!authUser) redirect('/login')
 
-    const { userId } = await params
-    const { notice } = await searchParams
+    const [{ userId }, { notice }] = await Promise.all([params, searchParams])
     // ① 회원 행 · 전적 번들 · 내가 건 차단을 한꺼번에(12-17 4단계 — 예전에는 행 → 번들 → 차단이 차례로 이어졌다).
     //    통계 비공개·탈퇴는 번들이 스스로 빈 배열을 준다(`get_user_games`의 판정) — 먼저 받아 두어도 새는 값은 없다.
-    const [found, bundle, blocked] = await Promise.all([
+    const [found, bundle, blocked, friendState] = await Promise.all([
         fetchUserById(userId),
         fetchAnalyticsBundle(userId, authUser.id),
         fetchIsBlockedByMe(userId),
+        fetchFriendState(authUser.id, userId),
     ])
     if (!found) notFound()
     // 화면의 이름(12-15 밤) — 남은 「닉네임(김*수)」, 나는 「닉네임(홍길동)」. 실명은 머리·통계 카드로 가지 않는다
     const target = { ...found, name: memberLabel({ name: found.name, nickname: found.nickname, deleted: !!found.deletedAt }, { self: found.id === authUser.id }) }
 
     const isSelf = authUser.id === userId
-    // 남의 프로필의 [쪽지]·[차단] — 내가 한 차단만 안다(상대가 나를 차단했는지는 보내 봐야 안다)
+    // 남의 프로필의 친구 버튼(0144)·[쪽지]·[차단] — 내가 한 차단만 안다(상대가 나를 차단했는지는 보내 봐야 안다)
     const peerActions = isSelf || target.deletedAt
         ? undefined
-        : <ProfilePeerActions userId={target.id} name={target.nickname || target.name} blocked={blocked} messageOpen={target.messageOpen} />
+        : <ProfilePeerActions userId={target.id} name={target.nickname || target.name} blocked={blocked} messageOpen={target.messageOpen} friendState={friendState} />
 
     // 탈퇴한 회원의 URL — 익명화된 행이라 통계도 메타도 없다. 헤더만 배지와 함께 그린다
     if (target.deletedAt) {

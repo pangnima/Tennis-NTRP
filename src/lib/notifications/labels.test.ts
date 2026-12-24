@@ -91,6 +91,10 @@ describe('링크와 매칭 한 줄', () => {
         expect(NOTIFICATION_LABEL.post_commented({ reply: true, actorName: '공치는곰' }).title).toBe('내 댓글에 새 답글')
         expect(notificationHref({ matchId: null, type: 'message_received', payload: {}, actorUserId: 'u2' })).toBe('/messages/u2')
         expect(notificationHref({ matchId: null, type: 'message_received', payload: {}, actorUserId: null })).toBe('/messages')
+        // 친구(0144) — 요청은 받은 요청 탭으로, 수락은 그 사람의 통계로
+        expect(notificationHref({ matchId: null, type: 'friend_requested', payload: {}, actorUserId: 'u2' })).toBe('/profile/friends?tab=received')
+        expect(notificationHref({ matchId: null, type: 'friend_accepted', payload: {}, actorUserId: 'u2' })).toBe('/profile/u2')
+        expect(notificationHref({ matchId: null, type: 'friend_accepted', payload: {}, actorUserId: null })).toBe('/profile/friends')
         expect(notificationTitleLine({ postTitle: '토요일 대타 구합니다' })).toBe('토요일 대타 구합니다')
     })
 

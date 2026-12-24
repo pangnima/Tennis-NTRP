@@ -27,6 +27,8 @@ type Props = {
     applicantCount: number
     /** 최근 함께 친 회원 — [회원 초대] 팝업 맨 위의 한 번에 고르는 칩 */
     recentPartners: MemberPick[]
+    /** 내 친구(0144) — 같은 팝업의 「친구」 칩 줄 */
+    friends: MemberPick[]
 }
 
 /** 메뉴 항목 — `MemberMenu`와 같은 모양(글자만 · 손가락 기기에서 44px) */
@@ -41,7 +43,7 @@ const ITEM = 'cursor-pointer px-3 py-2 text-body2 pointer-coarse:min-h-11'
  * 여는 팝업(회원 초대·비밀번호 변경·모집 마감 확인)은 한 벌만 두고 두 자리(버튼 · 메뉴 항목)가 함께 연다.
  * 정산의 [계좌 복사]·[정산 시작/금액 변경]은 여기 없다 — 사람을 다루는 손이 아니라 돈을 다루는 손이라 제자리에 그대로 선다.
  */
-export function MatchHostTools({ matchId, viewerId, memberIds, inviteToken, isListed, closed, applicantCount, recentPartners }: Props) {
+export function MatchHostTools({ matchId, viewerId, memberIds, inviteToken, isListed, closed, applicantCount, recentPartners, friends }: Props) {
     const run = useActionRun()
     const [pending, startTransition] = useTransition()
     const [inviteOpen, setInviteOpen] = useState(false)
@@ -97,7 +99,7 @@ export function MatchHostTools({ matchId, viewerId, memberIds, inviteToken, isLi
                 </DropdownMenu>
             </div>
 
-            <MatchInviteDialog matchId={matchId} viewerId={viewerId} memberIds={memberIds} recentPartners={recentPartners} open={inviteOpen} onOpenChange={setInviteOpen} />
+            <MatchInviteDialog matchId={matchId} viewerId={viewerId} memberIds={memberIds} recentPartners={recentPartners} friends={friends} open={inviteOpen} onOpenChange={setInviteOpen} />
             <PasswordChangeDialog matchId={matchId} open={passwordOpen} onOpenChange={setPasswordOpen} />
             <ConfirmDialog
                 open={confirmClose} onOpenChange={setConfirmClose} finalFocus={menuButton}

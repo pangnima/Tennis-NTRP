@@ -19,6 +19,7 @@ import { formatNtrp } from '@/lib/rating/display'
 /**
  * 직접 기록의 **참가자** — 넣는 방법은 둘(회원 검색 · 비회원)이지만 **들어가는 곳은 하나**다.
  *   · 위 「참가자 N명」: 나·회원·비회원이 같은 모양의 칩으로 선다(회원은 NTRP, 비회원은 「비회원」, 누르면 뺀다)
+ *   · 가운데 「친구」(0144 — 친구가 있을 때만): 칩을 누르면 검색 없이 위 목록에 올라간다
  *   · 아래 「참가자 추가」: 회원 검색 결과의 줄 끝 **[추가]**를 누르면 위 목록에 올라가고 그 줄은 「추가됨」이 된다.
  *     회원이 아닌 사람은 [+ 비회원]으로 이름·NTRP·주력손을 적어 [추가]
  * 예전에는 회원이 검색 결과의 체크와 그 아래 다른 모양의 칩으로만 남아 "등록됐는지"가 보이지 않았다(11-26 피드백).
@@ -49,6 +50,22 @@ export function RecordPoolField({ s, viewerId, viewerName }: { s: GameFormState;
                     ))}
                 </ul>
             </div>
+
+            {s.friends.length > 0 && (
+                <div>
+                    <p className={FIELD_LABEL}>친구</p>
+                    <ul className="flex flex-wrap items-center gap-1.5">
+                        {s.friends.map((f) => (
+                            <li key={f.key} className="min-w-0 max-w-full">
+                                <ActionButton size="sm" disabled={added.has(f.key)} aria-label={added.has(f.key) ? `${f.name} 추가됨` : `${f.name} 참가자로 추가`} onClick={() => s.addFriend(f)} className="max-w-full">
+                                    {!added.has(f.key) && <Plus className="size-3 shrink-0" aria-hidden />}
+                                    <span className="truncate">{f.name}</span>
+                                </ActionButton>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
 
             <div className="space-y-2">
                 <p className={FIELD_LABEL}>참가자 추가</p>

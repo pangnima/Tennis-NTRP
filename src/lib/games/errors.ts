@@ -107,6 +107,13 @@ export const GAME_ERROR_MESSAGES: ReadonlyArray<ErrorMapEntry> = [
     ['cannot_message_self', '나에게는 쪽지를 보낼 수 없습니다.'],
     ['invalid_message', '쪽지를 1~1,000자로 적어 주세요.'],
     ['message_not_allowed', '이 회원에게는 쪽지를 보낼 수 없습니다.'],
+    // 친구(0144) — 탈퇴 · 차단은 한 문구다(차단 사실이 드러나지 않게)
+    ['friend_not_allowed', '이 회원에게는 친구 요청을 보낼 수 없습니다.'],
+    ['friend_self', '나 자신에게는 요청할 수 없습니다.'],
+    ['friend_limit', '친구는 300명까지 둘 수 있습니다.'],
+    ['friend_request_not_found', '이미 처리됐거나 취소된 요청입니다.'],
+    // 직접 기록의 요청 키(0145)
+    ['invalid_request_key', '경기를 저장하지 못했습니다. 화면을 새로 고친 뒤 다시 시도해 주세요.'],
     ['message_disabled_self', '「쪽지 받기」를 꺼 두어 쪽지를 보낼 수 없습니다. 내 정보에서 켜 주세요.'],
     ['message_awaiting_reply', '답장을 받기 전에는 세 통까지 보낼 수 있습니다.'],
     // 하루 새 상대 10명(0136 — 10분 30통은 그대로 rate_limited)

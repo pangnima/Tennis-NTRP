@@ -20,10 +20,10 @@ const SNAPSHOT: NotificationPayload = {
 }
 
 describe('PUSH_TYPES', () => {
-    it('알림 타입 안에 있다 · 겹치지 않는다 · 18종(0137 — 매칭 확정 · 경기 기록 셋 · 0139 — 주간 리포트)', () => {
+    it('알림 타입 안에 있다 · 겹치지 않는다 · 20종(0137 — 매칭 확정 · 경기 기록 셋 · 0139 — 주간 리포트 · 0144 — 친구 요청 · 수락)', () => {
         for (const t of PUSH_TYPES) expect(NOTIFICATION_TYPES).toContain(t)
         expect(new Set(PUSH_TYPES).size).toBe(PUSH_TYPES.length)
-        expect(PUSH_TYPES).toHaveLength(18)
+        expect(PUSH_TYPES).toHaveLength(20)
     })
 
     it('참가·나감은 울리지 않고, 확정과 경기 기록은 울린다(0137)', () => {

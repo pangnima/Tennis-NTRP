@@ -1,4 +1,5 @@
 import { formatTally } from '@/lib/design/outcome'
+import { FRIENDS_PATH, FRIENDS_RECEIVED_PATH } from '@/lib/friends/friend'
 import { formatWon } from '@/lib/matches/fee'
 import { DEFAULT_DURATION_MINUTES, formatDeadline, matchAutoConfirmAt, matchTitle } from '@/lib/matches/when'
 import { withHonorific } from '@/lib/profile/nickname'
@@ -101,6 +102,9 @@ export const NOTIFICATION_LABEL: Record<NotificationType, (p: NotificationPayloa
         const tally = formatTally({ games: p.games, wins: p.wins ?? 0, losses: p.losses ?? 0, draws: p.draws ?? 0 })
         return { title: '지난주 테니스 리포트', body: `지난주 ${[tally, weeklyNtrpChange(p.ntrpDelta)].filter(Boolean).join(' · ')}` }
     },
+    // 친구(0144) — 거절 · 취소 · 해제는 알리지 않는다. 물러난 어휘(「수락」 — 매칭 초대의 옛 단계)를 쓰지 않는다: 답하는 버튼은 [친구 맺기]다
+    friend_requested: (p) => ({ title: '친구 요청', body: `${who(p, '회원')}이 친구 요청을 보냈습니다. 친구를 맺으면 서로의 친구 목록에 올라갑니다.` }),
+    friend_accepted: (p) => ({ title: '친구가 됐습니다', body: `${who(p, '회원')}과 친구가 됐습니다.` }),
 }
 
 /** 「NTRP +0.04」 · 「NTRP -0.03」 — 둘째 자리에서 0이면 「NTRP 변동 없음」, 값이 없으면 말하지 않는다 */
@@ -147,6 +151,9 @@ export function notificationHref(n: Pick<Notification, 'matchId'> & Partial<Pick
     if (n.type === 'message_received') return n.actorUserId ? `/messages/${n.actorUserId}` : '/messages'
     // 주간 리포트는 그 알림이 말한 주로(옛 알림을 눌러도 그 주가 열린다)
     if (n.type === 'weekly_report') return weeklyHref(n.payload?.weekStart)
+    // 친구(0144) — 요청은 받은 요청 목록으로, 수락은 그 사람의 통계로
+    if (n.type === 'friend_requested') return FRIENDS_RECEIVED_PATH
+    if (n.type === 'friend_accepted') return n.actorUserId ? `/profile/${n.actorUserId}` : FRIENDS_PATH
     if (!n.matchId) return '/games'
     // 댓글 알림은 댓글 자리로 — 매칭 화면은 길다(명단·보드 아래)
     if (n.type === 'match_commented') return `/matches/${n.matchId}#comments`

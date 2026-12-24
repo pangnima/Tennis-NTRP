@@ -39,9 +39,9 @@ function asIds(value: unknown): string[] {
 /**
  * 경기 기록(직접 기록 — 매칭 없이 친 경기). 공통 정보 + **게임 배열**을 한 번에 받아 게임마다 한 줄로 넣는다(0105 —
  * 한 게임 = 스코어 하나, 게임마다 대진이 다를 수 있다). 저장되는 순간 참가 회원 전원의 전적·통계에 반영된다
- * (확인 단계 없음, 틀리면 참가자 누구나 고친다). 매칭 안의 게임은 `saveMatchBoardAction`(save_match_games).
+ * (확인 단계 없음, 틀리면 참가자 누구나 고친다). **같은 요청 키는 한 번만 저장된다**(0145 — 폼이 내용마다 키를 만든다). 매칭 안의 게임은 `saveMatchBoardAction`(save_match_games).
  */
-export async function recordGameAction(input: RecordInput): Promise<ActionResult & { gameIds?: string[] }> {
+export async function recordGameAction(input: RecordInput, requestKey: string): Promise<ActionResult & { gameIds?: string[] }> {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: LOGIN_REQUIRED }
@@ -49,7 +49,9 @@ export async function recordGameAction(input: RecordInput): Promise<ActionResult
     const invalid = validateRecordInput(input, user.id)
     if (invalid) return { error: invalid }
 
-    const { data, error } = await supabase.rpc('record_game', {
+    // 요청 키(0145) — 저장됐는데 응답만 끊긴 뒤 다시 눌러도 한 번만 저장된다(두 번째는 처음의 결과가 그대로 온다)
+    const { data, error } = await supabase.rpc('record_game_once', {
+        p_request_key: requestKey,
         p_match_type: input.matchType,
         p_played_at: input.playedAt ?? null,
         p_played_time: input.playedTime ?? null,

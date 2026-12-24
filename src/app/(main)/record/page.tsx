@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/common/page-header'
 import { GameForm } from '@/components/record/game-form'
 import { RecordLiveMatch } from '@/components/record/record-live-match'
 import { recentCourtNames, recordDefaults } from '@/lib/games/defaults'
+import { fetchFriendPool } from '@/lib/queries/friends'
 import { continueDefaults, parseRecordMode, pickLiveSession } from '@/lib/games/live'
 import { NAV_LABEL } from '@/lib/nav-items'
 import { fetchUserGames } from '@/lib/queries/games'
@@ -37,10 +38,10 @@ export default async function RecordPage({ searchParams }: Props) {
     const liveMatch = auto ? await fetchMyLiveMatch(user.id) : null
     if (liveMatch) return <RecordLiveMatch match={liveMatch} viewerId={user.id} />
 
-    const [me, games] = await Promise.all([fetchUserById(user.id), fetchUserGames(user.id, user.id)])
+    const [me, games, friends] = await Promise.all([fetchUserById(user.id), fetchUserGames(user.id, user.id), fetchFriendPool(user.id)])
     const session = auto ? pickLiveSession(games, now) : null
     const continued = session ? continueDefaults(session, user.id) : null
-    const base = { viewerId: user.id, viewerName: me?.name ?? '나', returnTo: '/games' }
+    const base = { viewerId: user.id, viewerName: me?.name ?? '나', returnTo: '/games', friends }
     return (
         <PageContainer>
             <PageHeader

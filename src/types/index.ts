@@ -65,7 +65,7 @@ export type PersonalMatch = {
 }
 
 // ── 알림 (0094 테이블 · 0096 타입, Week 72) ─────────────────────────────────────
-// DB `notifications.type` CHECK와 1:1(20종). 문구·링크는 lib/notifications/labels.ts가 단일 출처, 언제·누구에게는 docs/notifications.md.
+// DB `notifications.type` CHECK와 1:1(22종). 문구·링크는 lib/notifications/labels.ts가 단일 출처, 언제·누구에게는 docs/notifications.md.
 export const NOTIFICATION_TYPES = [
     'match_added', 'match_joined', 'match_left', 'match_confirmed', 'match_deleted', 'match_tomorrow',
     'match_applied', 'match_approved', 'match_declined', 'match_removed', 'match_commented', 'match_settlement',
@@ -76,6 +76,8 @@ export const NOTIFICATION_TYPES = [
     'post_commented', 'message_received',
     // 주간 리포트(0139) — 매칭도 보낸 사람도 없다. payload의 숫자가 문구의 재료다
     'weekly_report',
+    // 친구(0144) — 요청이 왔다 · 내 요청을 수락했다. 갈 곳은 친구 화면 · 그 사람의 통계(`actorUserId`)
+    'friend_requested', 'friend_accepted',
 ] as const
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 

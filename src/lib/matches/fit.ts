@@ -6,14 +6,18 @@
  *   · 코트: 내 최근 90일 게임의 코트(같은 코트 판정 `courtKey`) 위 셋에 드는 코트
  * **세는 단위는 게임**이다(오너 결정 12-23 — 하루에 여러 게임을 쳐도 있는 그대로 센다. 날 단위로 접거나 상한을 두지 않는다).
  * 신호가 둘 이상 맞을 때만 칩을 단다(`FIT_MIN_SCORE`) — 하나만 맞는 매칭까지 달면 목록이 칩으로 덮인다.
+ * **친구가 연 매칭**(0144, 12-24)은 그것만으로 칩이 선다(「친구 매칭」) — 세 신호와 달리 내 버릇이 아니라 사실이라, 최근에 친 게임이 없어도 말한다.
  */
 import { courtKey } from '@/lib/matches/court'
 import { isRecruitmentClosed } from '@/lib/matches/when'
 
 export type FitReason = 'skill' | 'time' | 'court'
-export type MatchFit = { score: number; reasons: FitReason[] }
+/** `friend` = 호스트가 내 친구다(0144). 점수에는 신호 둘만큼(`FIT_MIN_SCORE`) 더해져 있다 — 적합순에서 같은 신호 수의 매칭보다 앞선다 */
+export type MatchFit = { score: number; reasons: FitReason[]; friend?: boolean }
 export type FitProfile = { ntrp: number | null; buckets: string[]; courts: string[] }
-export type FitSignals = { memberNtrps: number[]; playedAt: string; playedTime?: string; courtName?: string }
+export type FitSignals = { memberNtrps: number[]; playedAt: string; playedTime?: string; courtName?: string; hostIsFriend?: boolean }
+/** 최근에 친 게임이 없는 회원의 프로필 — 세 신호는 만들지 않고 친구 신호만 본다 */
+export const EMPTY_FIT_PROFILE: FitProfile = { ntrp: null, buckets: [], courts: [] }
 /** 프로필의 재료 — 스코어가 들어간 내 게임(예정 게임은 친 것이 아니다) */
 export type FitGame = { playedAt: string; playedTime?: string; courtName?: string }
 
@@ -81,14 +85,17 @@ export function matchFit(signals: FitSignals, profile: FitProfile): MatchFit {
     const bucket = timeBucket(signals.playedAt, signals.playedTime)
     if (bucket && profile.buckets.includes(bucket)) reasons.push('time')
     if (signals.courtName && profile.courts.includes(courtKey(signals.courtName))) reasons.push('court')
+    if (signals.hostIsFriend) return { score: reasons.length + FIT_MIN_SCORE, reasons, friend: true }
     return { score: reasons.length, reasons }
 }
 
 export const isFit = (fit: MatchFit | undefined): fit is MatchFit => !!fit && fit.score >= FIT_MIN_SCORE
 
-/** 칩의 글자 — 까닭을 말한다: 「실력·시간 맞음」 · 「실력·시간·코트 맞음」 */
+/** 칩의 글자 — 까닭을 말한다: 「실력·시간 맞음」 · 「실력·시간·코트 맞음」 · 친구가 열었으면 「친구 매칭」 · 「친구 매칭 · 실력·시간 맞음」 */
 export function fitLabel(fit: MatchFit): string {
-    return `${REASON_ORDER.filter((r) => fit.reasons.includes(r)).map((r) => REASON_WORD[r]).join('·')} 맞음`
+    const words = REASON_ORDER.filter((r) => fit.reasons.includes(r)).map((r) => REASON_WORD[r])
+    const matched = words.length > 0 ? `${words.join('·')} 맞음` : ''
+    return fit.friend ? ['친구 매칭', matched].filter(Boolean).join(' · ') : matched
 }
 
 type Candidate = {

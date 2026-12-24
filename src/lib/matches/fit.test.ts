@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildFitProfile, fitLabel, fitWindowStart, isFit, isFitCandidate, matchFit, sortByFit, timeBucket, type FitGame, type FitProfile, type MatchFit } from './fit'
+import { buildFitProfile, fitLabel, fitWindowStart, isFit, isFitCandidate, EMPTY_FIT_PROFILE, matchFit, sortByFit, timeBucket, type FitGame, type FitProfile, type MatchFit } from './fit'
 
 const TODAY = '2026-12-23' // 수요일
 const game = (playedAt: string, playedTime?: string, courtName?: string): FitGame => ({ playedAt, playedTime, courtName })
@@ -90,6 +90,17 @@ describe('matchFit — 세 신호', () => {
         const fit = matchFit({ ...base, playedTime: '20:00', courtName: '목동' }, profile)
         expect(fit).toEqual({ score: 1, reasons: ['skill'] })
         expect(matchFit({ ...base, playedTime: undefined, courtName: undefined }, profile).reasons).toEqual(['skill'])
+    })
+
+    it('친구가 연 매칭은 그것만으로 칩이 선다 — 다른 신호와 함께면 뒤에 붙는다(0144)', () => {
+        const alone = matchFit({ ...base, memberNtrps: [], playedTime: '20:00', courtName: '목동', hostIsFriend: true }, EMPTY_FIT_PROFILE)
+        expect(alone).toEqual({ score: 2, reasons: [], friend: true })
+        expect(isFit(alone)).toBe(true)
+        expect(fitLabel(alone)).toBe('친구 매칭')
+        const both = matchFit({ ...base, hostIsFriend: true }, profile)
+        expect(both.score).toBe(5)
+        expect(fitLabel(both)).toBe('친구 매칭 · 실력·시간·코트 맞음')
+        expect(fitLabel(matchFit(base, profile))).toBe('실력·시간·코트 맞음')
     })
 
     it('칩은 둘 이상 맞을 때만', () => {

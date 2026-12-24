@@ -9,6 +9,8 @@ import { readPushDevice } from '@/lib/notifications/push-device'
 import { PayoutAccountCard } from '@/components/profile/payout-account-card'
 import { RacketSummaryCard } from '@/components/profile/racket-summary-card'
 import { fetchRackets } from '@/lib/queries/rackets'
+import { FriendsSummaryCard } from '@/components/friends/friends-summary-card'
+import { fetchFriendIds, fetchReceivedRequestCount } from '@/lib/queries/friends'
 import { PasswordChangeForm } from '@/components/profile/password-change-form'
 import { SocialAccountNotice } from '@/components/profile/social-account-notice'
 import { hasPasswordIdentity, PASSWORD_PROVIDER, socialProviderLabel } from '@/lib/auth/account-providers'
@@ -23,13 +25,13 @@ import { cn } from '@/lib/utils'
 
 /**
  * 내 정보의 본문 카드들 — **제목이 먼저 뜨고 이것이 도착하는 대로** 채워진다(12-17 스트리밍).
- * 조회 여섯(내 행 · 계정 · 정산 계좌 · 차단한 회원 · 이 기기 알림 · 내 라켓)을 한 물결에 받는다.
+ * 조회 일곱(내 행 · 계정 · 정산 계좌 · 차단한 회원 · 이 기기 알림 · 내 라켓 · 친구)을 한 물결에 받는다.
  * 로그인 정보(이메일·연결된 로그인)의 재료는 토큰에서 온 `viewer`다 — Auth 서버 왕복이 없다(`getViewerAccount`).
  */
 export async function ProfileSettingsBody({ viewer }: { viewer: ViewerAccount }) {
     const supabase = await createClient()
     // 연락처·아이디는 컬럼 권한으로 가려져 있어(0110) 본인 것도 RPC로 읽는다
-    const [{ data: row }, { data: account }, { data: payout }, { data: payLink }, blockedMembers, pushDevice, { rackets }] = await Promise.all([
+    const [{ data: row }, { data: account }, { data: payout }, { data: payLink }, blockedMembers, pushDevice, { rackets }, friendIds, receivedCount] = await Promise.all([
         supabase
             .from('users')
             .select('name, nickname, gender, dominant_hand, tennis_start_date, ntrp, racket_brand, racket_model, profile_image, stats_hidden, message_policy, role')
@@ -44,6 +46,9 @@ export async function ProfileSettingsBody({ viewer }: { viewer: ViewerAccount })
         readPushDevice(viewer.id),
         // 내 라켓(0143) — 카드는 주력 라켓과 줄을 간 날만 말한다
         fetchRackets(),
+        // 친구(0144) — 카드는 수만 말한다
+        fetchFriendIds(viewer.id),
+        fetchReceivedRequestCount(viewer.id),
     ])
     if (!row) return null
     const data = { ...row, phone: account?.phone ?? null }
@@ -72,6 +77,7 @@ export async function ProfileSettingsBody({ viewer }: { viewer: ViewerAccount })
             )}
             {/* 내 라켓 · 스트링은 맨 위에(12-24 실기기 — 긴 프로필 폼과 정산 계좌 아래에 묻혀 찾지 못했다) */}
             <RacketSummaryCard rackets={rackets} />
+            <FriendsSummaryCard friendCount={friendIds.size} receivedCount={receivedCount} />
             <ProfileSettingsForm initialProfile={data} userId={viewer.id} />
             <PayoutAccountCard initial={payout ? { bank: payout.bank, accountNumber: payout.account_number, holder: payout.holder, payLink: payLink ?? '' } : null} />
             {/* 휴대폰 알림(PWA 2단계) — 공개 키가 없는 배포(출시 전 Production)에는 카드가 없다 */}

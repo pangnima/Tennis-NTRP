@@ -15,6 +15,7 @@ import { splitMatchesByEnd } from '@/lib/matches/when'
 import { NAV_LABEL } from '@/lib/nav-items'
 import { requestNow } from '@/lib/navigation/request-now'
 import { fetchFitProfile, fetchMatchFits } from '@/lib/queries/fit'
+import { fetchFriendIds } from '@/lib/queries/friends'
 import { fetchMatchList, type MatchListItem } from '@/lib/queries/matches'
 import { getViewer } from '@/lib/auth/viewer'
 import { cn } from '@/lib/utils'
@@ -47,10 +48,14 @@ export default async function MatchesPage({ searchParams }: Props) {
 
     const { tab, sort } = await searchParams
     const mine = tab === 'mine'
-    const [list, profile] = await Promise.all([fetchMatchList(user.id, mine ? 'mine' : 'all'), mine ? null : fetchFitProfile(user.id)])
+    const [list, profile, friendIds] = await Promise.all([
+        fetchMatchList(user.id, mine ? 'mine' : 'all'), mine ? null : fetchFitProfile(user.id), mine ? new Set<string>() : fetchFriendIds(user.id),
+    ])
     const { upcoming: soon, past: allPast } = splitMatchesByEnd(list)
-    const fits = await fetchMatchFits(profile, soon)
-    const byFit = !!profile && sort === 'fit'
+    const fits = await fetchMatchFits(profile, soon, friendIds)
+    // 적합순은 맞출 재료가 있을 때만 — 최근에 친 게임이 있거나 친구가 있다(0144 — 친구가 연 매칭이 앞에 선다)
+    const canSortByFit = !!profile || friendIds.size > 0
+    const byFit = canSortByFit && sort === 'fit'
     const upcoming = byFit ? sortByFit(soon, fits) : soon
     const past = mine ? allPast : []
     const create = <ActionButton href="/matches/new" variant="solid" size="md">+ 매칭 만들기</ActionButton>
@@ -66,7 +71,7 @@ export default async function MatchesPage({ searchParams }: Props) {
             />
             <LinkTabs
                 items={TABS} activeKey={mine ? 'mine' : 'all'} ariaLabel="매칭 범위"
-                trailing={profile && <LinkSegments items={SORTS} activeKey={byFit ? 'fit' : 'soon'} ariaLabel="매칭 순서" />}
+                trailing={canSortByFit && <LinkSegments items={SORTS} activeKey={byFit ? 'fit' : 'soon'} ariaLabel="매칭 순서" />}
             />
             {upcoming.length + past.length === 0 ? (
                 <EmptyState
