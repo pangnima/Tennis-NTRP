@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
 import { fieldClass, fieldMessageClass } from '@/components/common/field-class'
+import { useRequestKey } from '@/components/common/use-request-key'
 import { useActionRun } from '@/components/matches/use-action-run'
 import { addMatchCommentAction } from '@/lib/actions/comments'
 import { TYPO } from '@/lib/design/tokens'
@@ -16,6 +17,7 @@ import { cn } from '@/lib/utils'
  */
 export function MatchCommentForm({ matchId }: { matchId: string }) {
     const run = useActionRun()
+    const once = useRequestKey()
     const [body, setBody] = useState('')
     const [error, setError] = useState<string | null>(null)
     const [pending, startTransition] = useTransition()
@@ -25,7 +27,9 @@ export function MatchCommentForm({ matchId }: { matchId: string }) {
         const invalid = validateComment(body)
         if (invalid) return setError(invalid)
         startTransition(async () => {
-            const failed = await run(() => addMatchCommentAction(matchId, body))
+            const key = once.keyFor(body.trim())
+            const failed = await run(() => addMatchCommentAction(matchId, body, key))
+            once.settle(failed)
             setError(failed)
             if (!failed) setBody('')
         })

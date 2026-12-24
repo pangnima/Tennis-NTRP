@@ -42,6 +42,7 @@ type FunctionOverrides = {
     // 송금 링크(0140) — null = 지우기
     set_my_pay_link: Fix<'set_my_pay_link', 'p_pay_link'>
     create_post: Fix<'create_post', 'p_match_id' | 'p_password'>
+    create_post_once: Fix<'create_post_once', 'p_match_id' | 'p_password'>
     update_post: Fix<'update_post', 'p_match_id' | 'p_password'>
     report_content: Fix<'report_content', 'p_note'>
     // 라켓(0143) — id가 null이면 새 라켓, 줄 이름 · 텐션은 선택

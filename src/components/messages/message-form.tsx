@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
 import { fieldClass, fieldMessageClass } from '@/components/common/field-class'
+import { useRequestKey } from '@/components/common/use-request-key'
 import { useActionRun } from '@/components/matches/use-action-run'
 import { sendMessageAction } from '@/lib/actions/messages'
 import { TYPO } from '@/lib/design/tokens'
@@ -19,6 +20,7 @@ import { cn } from '@/lib/utils'
  */
 export function MessageForm({ toUserId, draft = '' }: { toUserId: string; draft?: string }) {
     const run = useActionRun()
+    const once = useRequestKey()
     const [body, setBody] = useState(draft)
     const [error, setError] = useState<string | null>(null)
     const [pending, startTransition] = useTransition()
@@ -28,7 +30,9 @@ export function MessageForm({ toUserId, draft = '' }: { toUserId: string; draft?
         const invalid = validateMessage(body)
         if (invalid) return setError(invalid)
         startTransition(async () => {
-            const failed = await run(() => sendMessageAction(toUserId, body))
+            const key = once.keyFor(body.trim())
+            const failed = await run(() => sendMessageAction(toUserId, body, key))
+            once.settle(failed)
             setError(failed)
             if (!failed) setBody('')
         })

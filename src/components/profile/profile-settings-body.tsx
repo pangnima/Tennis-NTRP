@@ -10,6 +10,7 @@ import { PayoutAccountCard } from '@/components/profile/payout-account-card'
 import { RacketSummaryCard } from '@/components/profile/racket-summary-card'
 import { fetchRackets } from '@/lib/queries/rackets'
 import { FriendsSummaryCard } from '@/components/friends/friends-summary-card'
+import { FriendPolicyCard } from '@/components/friends/friend-policy-card'
 import { fetchFriendIds, fetchReceivedRequestCount } from '@/lib/queries/friends'
 import { PasswordChangeForm } from '@/components/profile/password-change-form'
 import { SocialAccountNotice } from '@/components/profile/social-account-notice'
@@ -34,7 +35,7 @@ export async function ProfileSettingsBody({ viewer }: { viewer: ViewerAccount })
     const [{ data: row }, { data: account }, { data: payout }, { data: payLink }, blockedMembers, pushDevice, { rackets }, friendIds, receivedCount] = await Promise.all([
         supabase
             .from('users')
-            .select('name, nickname, gender, dominant_hand, tennis_start_date, ntrp, racket_brand, racket_model, profile_image, stats_hidden, message_policy, role')
+            .select('name, nickname, gender, dominant_hand, tennis_start_date, ntrp, racket_brand, racket_model, profile_image, stats_hidden, message_policy, friend_policy, role')
             .eq('id', viewer.id)
             .single(),
         supabase.rpc('get_my_account').maybeSingle(),
@@ -85,6 +86,7 @@ export async function ProfileSettingsBody({ viewer }: { viewer: ViewerAccount })
             {/* 앱 설치(12-15) — 설치할 수 있는 기기·아이폰 사파리에만 카드가 선다(판정은 클라이언트) */}
             <InstallAppCard />
             <MessagePolicyCard initialOpen={data.message_policy !== 'none'} />
+            <FriendPolicyCard initialOpen={data.friend_policy !== 'none'} />
             <BlockedMembersCard members={blockedMembers} />
             <AccountLoginCard
                 loginId={account?.login_id ?? null} email={account?.email ?? viewer.email ?? null}

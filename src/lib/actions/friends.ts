@@ -38,3 +38,14 @@ export async function cancelFriendRequestAction(userId: string): Promise<ActionR
 export async function removeFriendAction(userId: string): Promise<ActionResult> {
     return callRpc((s) => s.rpc('remove_friend', { p_user_id: userId }), '친구에서 빼지 못했습니다.')
 }
+
+/** 내 정보의 「친구 요청 받기」(0147) — 끄면 새 요청을 받지 않는다(내가 보내는 요청 · 이미 온 요청 · 친구 사이는 그대로) */
+export async function setFriendPolicyAction(open: boolean): Promise<ActionResult> {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: LOGIN_REQUIRED }
+    const { error } = await supabase.from('users').update({ friend_policy: open ? 'all' : 'none' }).eq('id', user.id)
+    if (error) return { error: '설정을 바꾸지 못했습니다.' }
+    refresh()
+    return { error: null }
+}

@@ -1411,6 +1411,7 @@ export type Database = {
           deleted_at: string | null
           dominant_hand: string | null
           email: string
+          friend_policy: string
           gender: string | null
           id: string
           login_id: string | null
@@ -1434,6 +1435,7 @@ export type Database = {
           deleted_at?: string | null
           dominant_hand?: string | null
           email: string
+          friend_policy?: string
           gender?: string | null
           id: string
           login_id?: string | null
@@ -1456,6 +1458,7 @@ export type Database = {
           deleted_at?: string | null
           dominant_hand?: string | null
           email?: string
+          friend_policy?: string
           gender?: string | null
           id?: string
           login_id?: string | null
@@ -1484,6 +1487,10 @@ export type Database = {
         Args: { p_body: string; p_match_id: string }
         Returns: string
       }
+      add_match_comment_once: {
+        Args: { p_body: string; p_match_id: string; p_request_key: string }
+        Returns: string
+      }
       add_match_guest: {
         Args: {
           p_gender?: string
@@ -1502,8 +1509,16 @@ export type Database = {
         Args: { p_body: string; p_post_id: string }
         Returns: string
       }
+      add_post_comment_once: {
+        Args: { p_body: string; p_post_id: string; p_request_key: string }
+        Returns: string
+      }
       add_post_reply: {
         Args: { p_body: string; p_parent_id: string }
+        Returns: string
+      }
+      add_post_reply_once: {
+        Args: { p_body: string; p_parent_id: string; p_request_key: string }
         Returns: string
       }
       add_racket_lesson: { Args: { p_racket_id: string }; Returns: string }
@@ -1537,6 +1552,7 @@ export type Database = {
       cancel_application: { Args: { p_match_id: string }; Returns: undefined }
       cancel_friend_request: { Args: { p_user_id: string }; Returns: undefined }
       canonical_court_name: { Args: { p_name: string }; Returns: string }
+      claim_request_key: { Args: { p_request_key: string }; Returns: Json }
       claim_match_guest: {
         Args: { p_guest_id?: string; p_guest_name?: string; p_token: string }
         Returns: Json
@@ -1579,6 +1595,17 @@ export type Database = {
           p_category: string
           p_match_id?: string
           p_password?: string
+          p_title: string
+        }
+        Returns: string
+      }
+      create_post_once: {
+        Args: {
+          p_body: string
+          p_category: string
+          p_match_id?: string
+          p_password?: string
+          p_request_key: string
           p_title: string
         }
         Returns: string
@@ -1785,6 +1812,10 @@ export type Database = {
           p_token: string
         }
         Returns: Json
+      }
+      keep_request_result: {
+        Args: { p_id: string; p_request_key: string }
+        Returns: undefined
       }
       leave_match: { Args: { p_match_id: string }; Returns: undefined }
       leave_match_as_guest: {
@@ -2009,6 +2040,10 @@ export type Database = {
         }[]
       }
       send_message: { Args: { p_body: string; p_to: string }; Returns: string }
+      send_message_once: {
+        Args: { p_body: string; p_request_key: string; p_to: string }
+        Returns: string
+      }
       send_notifications: {
         Args: {
           p_actor: string

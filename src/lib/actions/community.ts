@@ -15,7 +15,7 @@ import { createClient } from '@/lib/supabase/server'
  * 글쓰기 — 저장하면 그 글로 간다(`postId`). `imagePaths` = 브라우저가 먼저 올려 둔 사진의 경로(0142).
  * 사진을 붙이지 못하면 방금 만든 글을 지우고 거절한다 — 사진 없는 글이 올라간 채 폼에 남으면 다시 눌러 글이 둘이 된다.
  */
-export async function createPostAction(input: PostInput, imagePaths: string[] = []): Promise<ActionResult & { postId?: string }> {
+export async function createPostAction(input: PostInput, imagePaths: string[], requestKey: string): Promise<ActionResult & { postId?: string }> {
     const invalid = validatePost(input)
     if (invalid) return { error: invalid }
 
@@ -25,7 +25,9 @@ export async function createPostAction(input: PostInput, imagePaths: string[] = 
     const badImages = postImagesError(imagePaths, user.id)
     if (badImages) return { error: badImages }
 
-    const { data, error } = await supabase.rpc('create_post', {
+    // 요청 키(0148) — 응답만 끊긴 [올리기]를 다시 눌러도 글은 하나다(두 번째는 처음 만든 글의 id가 온다)
+    const { data, error } = await supabase.rpc('create_post_once', {
+        p_request_key: requestKey,
         p_category: input.category,
         p_title: input.title.trim(),
         p_body: input.body.trim(),
@@ -115,17 +117,17 @@ export async function unlockPostAction(postId: string, password: string): Promis
     return { error: null }
 }
 
-export async function addPostCommentAction(postId: string, body: string): Promise<ActionResult> {
+export async function addPostCommentAction(postId: string, body: string, requestKey: string): Promise<ActionResult> {
     const invalid = validateComment(body)
     if (invalid) return { error: invalid }
-    return callRpc((s) => s.rpc('add_post_comment', { p_post_id: postId, p_body: body.trim() }), '댓글을 등록하지 못했습니다.')
+    return callRpc((s) => s.rpc('add_post_comment_once', { p_request_key: requestKey, p_post_id: postId, p_body: body.trim() }), '댓글을 등록하지 못했습니다.')
 }
 
 /** 답글 — 원댓글에만 단다(한 단계, 0141). 원댓글을 볼 수 없으면 DB가 `comment_not_found`로 막는다 */
-export async function addPostReplyAction(parentId: string, body: string): Promise<ActionResult> {
+export async function addPostReplyAction(parentId: string, body: string, requestKey: string): Promise<ActionResult> {
     const invalid = validateComment(body)
     if (invalid) return { error: invalid }
-    return callRpc((s) => s.rpc('add_post_reply', { p_parent_id: parentId, p_body: body.trim() }), '답글을 등록하지 못했습니다.')
+    return callRpc((s) => s.rpc('add_post_reply_once', { p_request_key: requestKey, p_parent_id: parentId, p_body: body.trim() }), '답글을 등록하지 못했습니다.')
 }
 
 export async function deletePostCommentAction(commentId: string): Promise<ActionResult> {

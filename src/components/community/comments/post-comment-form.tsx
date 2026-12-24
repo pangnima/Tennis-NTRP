@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
 import { fieldClass, fieldMessageClass } from '@/components/common/field-class'
+import { useRequestKey } from '@/components/common/use-request-key'
 import { useActionRun } from '@/components/matches/use-action-run'
 import { addPostCommentAction } from '@/lib/actions/community'
 import { TYPO } from '@/lib/design/tokens'
@@ -13,6 +14,7 @@ import { cn } from '@/lib/utils'
 /** 댓글 입력 — 여러 줄 칸 + [등록]. controlled라 서버 오류 뒤에도 적은 글이 남고, 성공했을 때만 비운다 */
 export function PostCommentForm({ postId }: { postId: string }) {
     const run = useActionRun()
+    const once = useRequestKey()
     const [body, setBody] = useState('')
     const [error, setError] = useState<string | null>(null)
     const [pending, startTransition] = useTransition()
@@ -22,7 +24,9 @@ export function PostCommentForm({ postId }: { postId: string }) {
         const invalid = validateComment(body)
         if (invalid) return setError(invalid)
         startTransition(async () => {
-            const failed = await run(() => addPostCommentAction(postId, body))
+            const key = once.keyFor(body.trim())
+            const failed = await run(() => addPostCommentAction(postId, body, key))
+            once.settle(failed)
             setError(failed)
             if (!failed) setBody('')
         })

@@ -15,6 +15,7 @@ export type User = {
     createdAt: string
     statsHidden: boolean  // true면 승률·승무패를 타인에게 비공개
     messageOpen: boolean  // 쪽지 받기(0127 — `message_policy`가 'none'이 아니면 true). 끄면 받지도 보내지도 않는다
+    friendOpen: boolean   // 친구 요청 받기(0147 — `friend_policy`가 'none'이 아니면 true). 꺼도 내가 보내는 요청은 된다
     deletedAt?: string | null  // 탈퇴 시각(soft delete). 있으면 화면은 이름·메타·NTRP 대신 '탈퇴한 회원'과 배지만
 }
 

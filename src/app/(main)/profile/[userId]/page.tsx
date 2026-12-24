@@ -80,7 +80,7 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
     // 남의 프로필의 친구 버튼(0144)·[쪽지]·[차단] — 내가 한 차단만 안다(상대가 나를 차단했는지는 보내 봐야 안다)
     const peerActions = isSelf || target.deletedAt
         ? undefined
-        : <ProfilePeerActions userId={target.id} name={target.nickname || target.name} blocked={blocked} messageOpen={target.messageOpen} friendState={friendState} />
+        : <ProfilePeerActions userId={target.id} name={target.nickname || target.name} blocked={blocked} messageOpen={target.messageOpen} friendState={friendState} friendOpen={target.friendOpen} />
 
     // 탈퇴한 회원의 URL — 익명화된 행이라 통계도 메타도 없다. 헤더만 배지와 함께 그린다
     if (target.deletedAt) {

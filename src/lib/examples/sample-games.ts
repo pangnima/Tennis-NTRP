@@ -27,7 +27,7 @@ const P = {
 function toUser(p: Person): User {
     return {
         id: p.id, name: p.name, nickname: p.name, role: 'member', gender: 'male', dominantHand: p.hand, ntrp: p.ntrp,
-        tennisStartDate: '2024-01-01', createdAt: '2026-01-01T00:00:00Z', statsHidden: false, messageOpen: true,
+        tennisStartDate: '2024-01-01', createdAt: '2026-01-01T00:00:00Z', statsHidden: false, messageOpen: true, friendOpen: true,
     }
 }
 

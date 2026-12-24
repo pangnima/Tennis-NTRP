@@ -11,7 +11,7 @@ import type { User } from '@/types'
  * email·phone·login_id는 여기 없다(본인 것만 `get_my_account()`로 읽는다). `select('*')`는 권한 오류가 난다.
  */
 export const PUBLIC_USER_COLUMNS =
-    'id, name, nickname, role, profile_image, gender, dominant_hand, ntrp, personal_ntrp, personal_step, tennis_start_date, racket_brand, racket_model, stats_hidden, message_policy, deleted_at, created_at'
+    'id, name, nickname, role, profile_image, gender, dominant_hand, ntrp, personal_ntrp, personal_step, tennis_start_date, racket_brand, racket_model, stats_hidden, message_policy, friend_policy, deleted_at, created_at'
 
 type UserRow = Omit<Database['public']['Tables']['users']['Row'], 'email' | 'phone' | 'login_id'>
 
@@ -36,6 +36,7 @@ export function mapUserRow(row: UserRow): User {
         createdAt: row.created_at,
         statsHidden: row.stats_hidden ?? false,
         messageOpen: row.message_policy !== 'none',
+        friendOpen: row.friend_policy !== 'none',
         deletedAt: row.deleted_at ?? null,
     }
 }

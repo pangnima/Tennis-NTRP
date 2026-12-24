@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
 import { fieldClass, fieldMessageClass } from '@/components/common/field-class'
+import { useRequestKey } from '@/components/common/use-request-key'
 import { useActionRun } from '@/components/matches/use-action-run'
 import { addPostReplyAction } from '@/lib/actions/community'
 import { TYPO } from '@/lib/design/tokens'
@@ -16,6 +17,7 @@ import { cn } from '@/lib/utils'
  */
 export function PostReplyForm({ parentId, authorName }: { parentId: string; authorName: string }) {
     const run = useActionRun()
+    const once = useRequestKey()
     const [open, setOpen] = useState(false)
     const [body, setBody] = useState('')
     const [error, setError] = useState<string | null>(null)
@@ -27,7 +29,9 @@ export function PostReplyForm({ parentId, authorName }: { parentId: string; auth
         const invalid = validateComment(body)
         if (invalid) return setError(invalid)
         startTransition(async () => {
-            const failed = await run(() => addPostReplyAction(parentId, body))
+            const key = once.keyFor(body.trim())
+            const failed = await run(() => addPostReplyAction(parentId, body, key))
+            once.settle(failed)
             setError(failed)
             if (!failed) { setBody(''); setOpen(false) }
         })

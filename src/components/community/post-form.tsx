@@ -17,6 +17,7 @@ import { PostCategoryField } from '@/components/community/post-category-field'
 import { PostImagePicker } from '@/components/community/post-image-picker'
 import { PostMatchField, type PostMatchOption } from '@/components/community/post-match-field'
 import { usePostImages } from '@/components/community/use-post-images'
+import { useRequestKey } from '@/components/common/use-request-key'
 import { createPostAction, updatePostAction } from '@/lib/actions/community'
 import { canLinkMatch, POST_CATEGORY_HINT, type PostCategory } from '@/lib/community/categories'
 import { POST_BODY_MAX, POST_TITLE_MAX, validatePost, type PostInput } from '@/lib/community/post'
@@ -58,6 +59,8 @@ export function PostForm({ categories, matchOptions, initial, edit, viewerId, im
     const showPassword = values.secret && !isNotice
     const back = edit ? `/community/${edit.postId}` : '/community'
 
+    const once = useRequestKey()
+
     function submit() {
         // 말머리를 바꿔 붙일 수 없게 된 매칭·비밀글은 보내지 않는다
         const input: PostInput = { ...values, matchId: linkable ? values.matchId : null, secret: !isNotice && values.secret }
@@ -71,7 +74,8 @@ export function PostForm({ categories, matchOptions, initial, edit, viewerId, im
                 // 사진을 건드리지 않은 수정은 사진을 보내지 않는다(null = 그대로, 12-24) — 수정 화면이 서명 주소를 못 받아
                 // 사진이 비어 보인 채 글자만 고쳐 저장하면 「남길 사진 없음」으로 가 글의 사진이 파일째 지워졌다
                 ? updatePostAction(edit.postId, input, edit.wasSecret, photos.touched ? committed.paths : null)
-                : createPostAction(input, committed.paths)))
+                : createPostAction(input, committed.paths, once.keyFor(JSON.stringify(input)))))
+            once.settle(result.error)
             if (result.error) {
                 // 응답만 끊긴 것이면 서버는 저장을 끝냈을 수 있다 — 그때 파일을 지우면 글에는 경로만 남고 사진이 빠진다. 거절이 확실할 때만 지운다
                 if (result.error !== UNREACHABLE_MESSAGE) await photos.discard(committed.uploaded)

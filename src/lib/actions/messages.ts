@@ -7,11 +7,11 @@ import type { ActionResult } from '@/lib/actions/result'
 import { validateMessage } from '@/lib/messages/message'
 import { createClient } from '@/lib/supabase/server'
 
-/** 쪽지 보내기 — 받는 쪽에 알림 1건(대화마다 안 읽은 것 하나) */
-export async function sendMessageAction(toUserId: string, body: string): Promise<ActionResult> {
+/** 쪽지 보내기 — 받는 쪽에 알림 1건(대화마다 안 읽은 것 하나). 같은 요청 키는 한 번만 보낸다(0148) */
+export async function sendMessageAction(toUserId: string, body: string, requestKey: string): Promise<ActionResult> {
     const invalid = validateMessage(body)
     if (invalid) return { error: invalid }
-    return callRpc((s) => s.rpc('send_message', { p_to: toUserId, p_body: body.trim() }), '쪽지를 보내지 못했습니다.')
+    return callRpc((s) => s.rpc('send_message_once', { p_request_key: requestKey, p_to: toUserId, p_body: body.trim() }), '쪽지를 보내지 못했습니다.')
 }
 
 /**

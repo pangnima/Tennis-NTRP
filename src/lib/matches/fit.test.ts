@@ -94,13 +94,21 @@ describe('matchFit — 세 신호', () => {
 
     it('친구가 연 매칭은 그것만으로 칩이 선다 — 다른 신호와 함께면 뒤에 붙는다(0144)', () => {
         const alone = matchFit({ ...base, memberNtrps: [], playedTime: '20:00', courtName: '목동', hostIsFriend: true }, EMPTY_FIT_PROFILE)
-        expect(alone).toEqual({ score: 2, reasons: [], friend: true })
+        expect(alone).toEqual({ score: 2, reasons: [], friend: 'host' })
         expect(isFit(alone)).toBe(true)
         expect(fitLabel(alone)).toBe('친구 매칭')
         const both = matchFit({ ...base, hostIsFriend: true }, profile)
         expect(both.score).toBe(5)
         expect(fitLabel(both)).toBe('친구 매칭 · 실력·시간·코트 맞음')
         expect(fitLabel(matchFit(base, profile))).toBe('실력·시간·코트 맞음')
+    })
+
+    it('친구가 참가한 매칭은 「친구 참가」 — 호스트도 친구면 「친구 매칭」이 먼저다', () => {
+        const joined = matchFit({ ...base, memberNtrps: [], playedTime: '20:00', courtName: '목동', friendJoined: true }, EMPTY_FIT_PROFILE)
+        expect(joined).toEqual({ score: 2, reasons: [], friend: 'member' })
+        expect(fitLabel(joined)).toBe('친구 참가')
+        expect(fitLabel(matchFit({ ...base, friendJoined: true }, profile))).toBe('친구 참가 · 실력·시간·코트 맞음')
+        expect(matchFit({ ...base, hostIsFriend: true, friendJoined: true }, profile).friend).toBe('host')
     })
 
     it('칩은 둘 이상 맞을 때만', () => {
