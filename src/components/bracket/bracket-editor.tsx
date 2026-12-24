@@ -51,7 +51,7 @@ export function BracketEditor({ broken }: { broken: boolean }) {
             </div>
             <div ref={resultRef} className="scroll-mt-4 space-y-5">
                 <BracketResult setup={shown} result={result} editable />
-                <BracketCta />
+                <BracketCta setup={shown} result={result} />
             </div>
         </div>
     )

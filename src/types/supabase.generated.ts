@@ -1752,15 +1752,26 @@ export type Database = {
         Returns: boolean
       }
       hash_match_password: { Args: { p_password: string }; Returns: string }
-      insert_game_players: {
-        Args: {
-          p_doubles: boolean
-          p_game_id: string
-          p_players: Json
-          p_prev?: Json
-        }
-        Returns: string[]
-      }
+      insert_game_players:
+        | {
+            Args: {
+              p_doubles: boolean
+              p_game_id: string
+              p_players: Json
+              p_prev?: Json
+            }
+            Returns: string[]
+          }
+        | {
+            Args: {
+              p_doubles: boolean
+              p_game_id: string
+              p_players: Json
+              p_prev: Json
+              p_require_member: boolean
+            }
+            Returns: string[]
+          }
       insert_match_guest: {
         Args: {
           p_added_by: string

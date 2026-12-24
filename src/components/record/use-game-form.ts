@@ -7,7 +7,7 @@ import { useNavigate } from '@/components/common/navigation-feedback'
 
 import { recordGameAction } from '@/lib/actions/games'
 import { requestKeyFor, type RequestKey } from '@/lib/games/request-key'
-import { FIRST_ROW_KEY, emptyRow, isPlanned, rowUpsert, setScore, setSlot, swapTeam, validateRow, type BoardRow, type PoolPlayer } from '@/lib/games/board'
+import { FIRST_ROW_KEY, emptyRow, isPlanned, memberMissing, rowUpsert, setScore, setSlot, swapTeam, validateRow, type BoardRow, type PoolPlayer } from '@/lib/games/board'
 import { isDoubles, MAX_RECORD_GAMES, seatCount, validateRecordInput, type RecordInput } from '@/lib/games/input'
 import { DEFAULT_DURATION_MINUTES } from '@/lib/matches/when'
 import { derivePublicNtrp } from '@/lib/personal-matches/ntrp'
@@ -93,7 +93,8 @@ export function useGameForm(d: GameFormDefaults) {
 
     function submit() {
         const reasons = Object.fromEntries(rows.flatMap((r) => {
-            const reason = validateRow(r, pool) ?? (isPlanned(r) ? '스코어를 적어 주세요.' : null)
+            // 직접 기록은 게임마다 회원이 한 명은 있어야 한다(매칭 게임만 풀렸다 — 0149)
+            const reason = validateRow(r) ?? memberMissing(r, pool) ?? (isPlanned(r) ? '스코어를 적어 주세요.' : null)
             return reason ? [[r.key, reason] as const] : []
         }))
         setRowErrors(reasons)

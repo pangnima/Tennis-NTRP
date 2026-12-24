@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildSideItems, buildTabItems, isNavItemActive, isNavItemRoot, NAV_LABEL, RECORD_PATH } from './nav-items'
+import { buildSideItems, buildTabItems, isNavItemActive, isNavItemRoot, NAV_LABEL, RECORD_PATH, utilityNavItems } from './nav-items'
 
 const tabs = buildTabItems('u1')
 const active = (pathname: string) => tabs.filter((t) => isNavItemActive(t, pathname)).map((t) => t.label)
@@ -45,6 +45,15 @@ describe('메뉴 활성 판정 — 한 경로에 탭은 하나만 켜진다', ()
 describe('사이드바 — 1뎁스', () => {
     it('홈 · 매칭 리스트 · 경기 결과 · 통계 · 랭킹 · 커뮤니티', () => {
         expect(sideLabels).toEqual([NAV_LABEL.home, NAV_LABEL.matches, NAV_LABEL.games, NAV_LABEL.stats, NAV_LABEL.ranking, NAV_LABEL.community])
+    })
+
+    it('구분선 아래 보조 메뉴는 둘 — 사용 가이드 · 대진표 만들기(12-24). 하단 탭 다섯에는 들지 않는다', () => {
+        expect(utilityNavItems.map((i) => [i.label, i.href])).toEqual([[NAV_LABEL.guide, '/guide'], [NAV_LABEL.bracket, '/bracket']])
+        expect(tabs).toHaveLength(5)
+        expect(tabs.map((t) => t.href)).not.toContain('/bracket')
+        expect(sideLabels).not.toContain(NAV_LABEL.bracket)
+        expect(utilityNavItems.filter((i) => isNavItemActive(i, '/bracket')).map((i) => i.label)).toEqual([NAV_LABEL.bracket])
+        expect(active('/bracket')).toEqual([])
     })
 
     it('기록(CTA가 맡는다)과 내 정보(헤더의 아바타가 맡는다)는 사이드바에 없다', () => {

@@ -62,16 +62,16 @@ describe('RLS 정책은 auth.uid()를 한 번만 부른다(CLAUDE.md 「Supabase
 })
 
 describe('생성 타입이 DB를 따라온다(CLAUDE.md 「작업 완료 후 체크리스트」)', () => {
-    /** 예외 — 생성기가 내보내지 않는 함수 */
-    const ALLOW: Record<string, string> = {
-        throttle_hit: 'service_role 전용 두 벌 오버로드(0113) — 앱이 부르지 않고 생성기도 내보내지 않는다',
-    }
+    /** 예외 — 생성기가 내보내지 않는 함수. 지금은 없다(두 벌 오버로드는 `generatedNames`가 읽는다 — `throttle_hit`의 예외를 12-24에 걷었다) */
+    const ALLOW: Record<string, string> = {}
 
     it('살아 있는 함수(트리거 제외)마다 supabase.generated.ts에 있다 — DB를 바꾸면 타입을 다시 만든다', () => {
         const live = new Map<string, boolean>()
         for (const file of MIGRATIONS) for (const e of functionEvents(file)) live.set(e.name, !e.drop && !e.trigger)
         const generated = new Set(generatedNames('Functions'))
         expect(generated.size, '생성 타입의 함수 수').toBeGreaterThan(100)
+        // 이름표가 둘인 함수도 읽는다 — 읽지 못하면 아래 검사가 「없는 함수」로 잘못 말한다
+        expect(['insert_game_players', 'throttle_hit'].filter((name) => !generated.has(name)), '오버로드 표기를 읽지 못했다').toEqual([])
         expect([...live].filter(([name, alive]) => alive && !ALLOW[name] && !generated.has(name)).map(([name]) => name)).toEqual([])
     })
 })

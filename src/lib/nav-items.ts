@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, CalendarDays, ClipboardList, Home, MessagesSquare, Trophy } from 'lucide-react'
+import { BarChart3, BookOpen, CalendarDays, ClipboardList, Home, MessagesSquare, Table2, Trophy } from 'lucide-react'
 
 import { TennisBallMark } from '@/components/common/tennis-ball-mark'
 
@@ -6,7 +6,7 @@ import { TennisBallMark } from '@/components/common/tennis-ball-mark'
  * 메뉴의 단일 출처(Week 72 재구축).
  *
  * 모바일은 하단 탭 다섯(**홈 · 매칭리스트 · 기록(가운데 — 테니스공을 얹은 솟은 원) · 커뮤니티 · 통계**, 12-15),
- * PC 사이드바는 **1뎁스 목록**이다: 홈 · 매칭 리스트 · 경기 결과 · 통계 · 랭킹 · 커뮤니티(+ 구분선 아래 사용 가이드).
+ * PC 사이드바는 **1뎁스 목록**이다: 홈 · 매칭 리스트 · 경기 결과 · 통계 · 랭킹 · 커뮤니티(+ 구분선 아래 보조 메뉴 둘: 사용 가이드 · 대진표 만들기).
  * 묶음 제목은 두지 않는다 — 항목이 여섯이라 갈래를 나누면 오히려 읽을 것이 는다(이름이 갈래를 말하게 한다: 「매칭 리스트」「경기 결과」).
  *
  * **가운데 칸은 페이지가 아니라 시트를 연다**(12-15 오너 결정): 테니스공을 누르면 아래에서 시트가 올라와
@@ -34,6 +34,8 @@ export const NAV_LABEL = {
     messages: '쪽지',
     settings: '내 정보',
     guide: '사용 가이드',
+    /** 비회원도 쓰는 공개 도구(`/bracket`) — 사이드바 · 서랍의 구분선 아래 보조 메뉴(하단 탭에는 없다) */
+    bracket: '대진표 만들기',
 } as const
 
 /** 로그인 직후·로고·랜딩 리다이렉트의 착지 — 한 곳만 본다 */
@@ -86,6 +88,10 @@ const stats = (userId: string): NavItem =>
     ({ href: statsHref(userId), label: NAV_LABEL.stats, icon: BarChart3, prefixes: ['/profile/'], exclude: [SETTINGS_PATH], prefetchFull: true })
 
 export const guideNavItem: NavItem = { href: '/guide', label: NAV_LABEL.guide, icon: BookOpen, prefixes: ['/guide'] }
+/** 대진표 작성기 — 로그인 없이도 열리는 공개 화면이라 셸 밖(`(legal)` 틀)에 선다. 로그인한 회원이 다시 찾는 길이 이 메뉴다(12-24) */
+export const bracketNavItem: NavItem = { href: '/bracket', label: NAV_LABEL.bracket, icon: Table2, prefixes: ['/bracket'] }
+/** 구분선 아래의 **보조 메뉴** — 사이드바 · 서랍이 같은 목록을 그린다. 하단 탭 다섯은 그대로다 */
+export const utilityNavItems: readonly NavItem[] = [guideNavItem, bracketNavItem]
 
 /** 모바일 하단 탭 — 정확히 다섯: 홈 · 매칭리스트 · **기록(가운데 시트)** · 커뮤니티 · 통계(12-15) */
 export function buildTabItems(userId: string): NavItem[] {

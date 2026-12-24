@@ -1,12 +1,15 @@
 import { AuthShell } from '@/components/auth/auth-shell'
+import { BracketImportNotice } from '@/components/auth/bracket-import-notice'
 import { LoginForm } from '@/components/auth/login-form'
 import { SocialLoginButtons } from '@/components/auth/social-login-buttons'
+import { Link } from '@/components/common/app-link'
 import { FormError } from '@/components/common/form-error'
 import { Notice } from '@/components/common/notice'
 import { mapAuthQueryError, mapAuthQueryNotice } from '@/lib/auth/auth-error-messages'
 import { readRequestBrowser } from '@/lib/auth/request-browser'
 import { isSafeNext } from '@/lib/auth/safe-next'
-import { TYPO } from '@/lib/design/tokens'
+import { TYPO, UNDERLINE_LINK } from '@/lib/design/tokens'
+import { NAV_LABEL } from '@/lib/nav-items'
 
 /** 탭 제목 — 루트 템플릿(`%s · ntrp.me`)이 뒤에 붙는다 */
 export const metadata = { title: '로그인' }
@@ -29,11 +32,18 @@ export default async function LoginPage({
             <h1 className={TYPO.h2}>다시 만나서 반가워요</h1>
             <div className="mt-8 space-y-5">
                 {noticeMessage && <Notice variant="inline" tone="win">{noticeMessage}</Notice>}
+                <BracketImportNotice next={safeNext} />
                 <FormError>{errorMessage}</FormError>
                 <LoginForm
                     next={safeNext}
                     social={<SocialLoginButtons next={safeNext} inApp={browser.inApp} currentUrl={browser.currentUrl} />}
                 />
+                {/* 로그인하지 않고 쓰는 공개 도구의 입구(12-24) — 폼(`LoginForm`)은 랜딩 타일과 함께 써서 여기 페이지에 둔다 */}
+                <p className={`${TYPO.body2Muted} text-center break-keep`}>
+                    <Link href="/bracket" className={`text-foreground transition-colors hover:text-primary ${UNDERLINE_LINK}`}>
+                        로그인 없이 {NAV_LABEL.bracket}
+                    </Link>
+                </p>
             </div>
         </AuthShell>
     )

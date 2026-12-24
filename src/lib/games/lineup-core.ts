@@ -1,6 +1,7 @@
 // 대진 배치 코어 — 순수 규칙. 옛 매칭 룸 자동 대진표(Week 40, `pre-rebuild-2026-11` 태그의 lineup-core.ts)를
 // 새 구조에 맞게 줄였다: 성별은 언제나 선호(soft — 모인 사람은 다 뛴다), 가중치는 균형 하나, 회원 규칙은
-// "게임마다 회원 최소 1명"(DB `record_game`·`save_match_games`의 `no_member_player`와 같은 눈높이) 하나.
+// "게임마다 회원 최소 1명" 하나 — 다만 **지금 이 규칙을 켜는 호출은 없다**(0149): DB가 회원을 요구하는 것은 직접 기록
+// (`record_game`의 `no_member_player`)뿐이고, 매칭 보드 · 대진표 작성기는 전원을 `isMember: true`로 넘긴다.
 
 import type { MatchType } from '@/types'
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Game } from '@/types'
 
 import {
-    FIRST_ROW_KEY, applyLineup, applySaved, diffBoard, emptyRow, fromGames, guestKey, isPlanned, isRowDirty, rowMode, rowUpsert, rowWinner, scoreEntryDone, setScore, setSlot, setWinner, staleKeys, swapTeam,
+    FIRST_ROW_KEY, applyLineup, applySaved, diffBoard, emptyRow, fromGames, guestKey, isPlanned, isRowDirty, memberMissing, rowMode, rowUpsert, rowWinner, scoreEntryDone, setScore, setSlot, setWinner, staleKeys, swapTeam,
     syncBoard, validateBoard, validateRow, type PoolPlayer,
 } from './board'
 import type { LineupPlayer } from './lineup'
@@ -61,17 +61,24 @@ describe('applyLineup — 점수 있는 게임은 둔다', () => {
 })
 
 describe('validateBoard', () => {
-    const v = (slots: (string | null)[], t1 = '', t2 = '') => validateBoard([{ ...emptyRow(4, slots), score: { t1, t2 } }], [...MEMBERS, { key: 'guest:x', name: 'x', isMember: false }])
+    const v = (slots: (string | null)[], t1 = '', t2 = '') => validateBoard([{ ...emptyRow(4, slots), score: { t1, t2 } }])
     it('통과 — 예정(빈 점수)과 점수 둘 다', () => {
         expect(v(['a', 'b', 'c', 'd'])).toBeNull()
         expect(v(['a', 'b', 'c', 'd'], '6', '4')).toBeNull()
     })
-    it('빈 자리 · 중복 · 회원 없음 · 한쪽 점수 · 0:0을 막는다', () => {
+    it('빈 자리 · 중복 · 한쪽 점수 · 0:0을 막는다', () => {
         expect(v(['a', null, 'c', 'd'])).toContain('자리를 모두')
         expect(v(['a', 'a', 'c', 'd'])).toContain('두 자리')
-        expect(validateBoard([emptyRow(2, ['guest:x', 'guest:y'])], [{ key: 'guest:x', name: 'x', isMember: false }, { key: 'guest:y', name: 'y', isMember: false }])).toContain('회원이')
         expect(v(['a', 'b', 'c', 'd'], '6', '')).toContain('양쪽')
         expect(v(['a', 'b', 'c', 'd'], '0', '0')).toContain('0:0')
+    })
+    it('매칭 게임은 비회원끼리도 통과한다(0149) — 예정도, 스코어도. 직접 기록만 `memberMissing`으로 막는다', () => {
+        const guests: PoolPlayer[] = [{ key: 'guest:x', name: 'x', isMember: false }, { key: 'guest:y', name: 'y', isMember: false }]
+        const planned = emptyRow(2, ['guest:x', 'guest:y'])
+        expect(validateBoard([planned])).toBeNull()
+        expect(validateBoard([{ ...planned, score: { t1: '6', t2: '4' } }])).toBeNull()
+        expect(memberMissing(planned, guests)).toContain('회원이')
+        expect(memberMissing(emptyRow(2, ['a', 'guest:x']), [...MEMBERS, ...guests])).toBeNull()
     })
 })
 
@@ -244,9 +251,9 @@ describe('게임별 저장 — 줄 하나만 저장해도 다른 줄의 입력�
     })
 
     it('validateRow — 줄 아래에 보일 이유(게임 번호 없이)', () => {
-        expect(validateRow(emptyRow(4), MEMBERS)).toBe('선수 자리를 모두 채워 주세요.')
-        expect(validateRow({ ...emptyRow(4, ['a', 'b', 'c', 'd']), score: { t1: '6', t2: '' } }, MEMBERS)).toBe('스코어를 양쪽 다 넣거나 둘 다 비워 주세요.')
-        expect(validateRow(emptyRow(4, ['a', 'b', 'c', 'd']), MEMBERS)).toBeNull()
+        expect(validateRow(emptyRow(4))).toBe('선수 자리를 모두 채워 주세요.')
+        expect(validateRow({ ...emptyRow(4, ['a', 'b', 'c', 'd']), score: { t1: '6', t2: '' } })).toBe('스코어를 양쪽 다 넣거나 둘 다 비워 주세요.')
+        expect(validateRow(emptyRow(4, ['a', 'b', 'c', 'd']))).toBeNull()
     })
 })
 describe('이긴 쪽 — 보기 모드의 강조', () => {

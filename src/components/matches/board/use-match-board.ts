@@ -104,7 +104,7 @@ export function useMatchBoard(input: Input) {
      * 다음 줄로 포커스를 옮긴다(`useCourtFocus`). 서버가 거절하면 `onFail`(포커스를 그 줄로 되돌린다)
      */
     function saveRow(row: BoardRow, onFail?: () => void): boolean {
-        const invalid = validateRow(row, pool)
+        const invalid = validateRow(row)
         setRowError(row.key, invalid)
         if (invalid) return false
         if (sending.current.has(row.key) || sending.current.has(ALL)) return false
@@ -124,7 +124,7 @@ export function useMatchBoard(input: Input) {
     }
 
     function saveAll() {
-        const invalid = validateBoard(state.rows, pool)
+        const invalid = validateBoard(state.rows)
         if (invalid) return setError(invalid)
         if (sending.current.size > 0) return
         const sent = state.rows.filter((r) => isRowDirty(state.loaded, r))

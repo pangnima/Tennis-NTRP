@@ -45,7 +45,8 @@ export function BracketSharedView({ setup, result }: { setup: BracketSetup; resu
                 {/* 링크만 걷는다 — 이 기기에서 만들던 것이 있으면 그 대진표가, 없으면 빈 화면이 열린다 */}
                 <ActionButton size="lg" onClick={clearHash}>{mine.players.length > 0 ? '내 대진표로 돌아가기' : '새 대진표 만들기'}</ActionButton>
             </div>
-            <BracketCta />
+            {/* 받은 대진표도 그대로 매칭으로 가져간다 — 링크에 담긴 대진이지 이 기기의 엔진을 다시 돌린 것이 아니다 */}
+            <BracketCta setup={setup} result={result} />
         </div>
     )
 }

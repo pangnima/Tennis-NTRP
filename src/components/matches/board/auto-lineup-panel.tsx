@@ -50,7 +50,8 @@ export function AutoLineupPanel({ pool, matchType, durationMinutes, hasScored, o
     const tooFew = picked.length < need
 
     function build(nextSeed: number) {
-        const result = buildLineup(toLineupPlayers(picked.map((p) => ({ ...p, isMember: p.isMember }))), { matchType, games: total, seed: nextSeed, courts })
+        // 전원을 회원으로 넘긴다(0149) — 매칭 게임은 비회원끼리도 저장되므로 엔진이 회원을 매 게임 세울 까닭이 없다(출전 편차가 회원에게도 지켜진다)
+        const result = buildLineup(toLineupPlayers(picked.map((p) => ({ ...p, isMember: true }))), { matchType, games: total, seed: nextSeed, courts })
         setWarnings(result.games.length === 0 && result.warnings.length === 0
             ? ['이 조건으로는 대진을 만들 수 없습니다. 참가자나 1인당 게임 수를 바꿔 보세요.']
             : result.warnings)

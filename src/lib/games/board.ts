@@ -165,11 +165,14 @@ export function applyLineup(rows: BoardRow[], games: LineupGame[], size: number)
     return [...kept, ...fresh]
 }
 
-/** 줄 하나의 검증 — 이유를 돌려준다(없으면 null). 게임 번호는 붙이지 않는다(줄 아래에 그대로 보여 준다) */
-export function validateRow(r: BoardRow, pool: PoolPlayer[]): string | null {
+/**
+ * 줄 하나의 검증 — 이유를 돌려준다(없으면 null). 게임 번호는 붙이지 않는다(줄 아래에 그대로 보여 준다).
+ * **회원이 있는지는 여기서 보지 않는다**(0149, 오너 결정 12-24) — 매칭 게임은 비회원끼리도 저장된다(명단의 비회원이 나중에 가입해
+ * 그 자리를 이어받는다). 직접 기록만 회원 한 명을 요구한다 — 그 폼이 `memberMissing`을 따로 부른다.
+ */
+export function validateRow(r: BoardRow): string | null {
     if (r.slots.some((s) => !s)) return '선수 자리를 모두 채워 주세요.'
     if (new Set(r.slots).size !== r.slots.length) return '같은 사람이 두 자리에 있습니다.'
-    if (!r.slots.some((s) => pool.find((p) => p.key === s)?.isMember)) return '회원이 한 명은 있어야 합니다.'
     if (isPlanned(r)) return null
     const s = r.score
     if (s.t1 === '' || s.t2 === '') return '스코어를 양쪽 다 넣거나 둘 다 비워 주세요.'
@@ -178,10 +181,15 @@ export function validateRow(r: BoardRow, pool: PoolPlayer[]): string | null {
     return null
 }
 
+/** 직접 기록의 줄에 회원이 없다 — 그 까닭(있으면 null). 매칭 보드는 부르지 않는다(DB `record_game`의 `no_member_player` 거울) */
+export function memberMissing(r: BoardRow, pool: PoolPlayer[]): string | null {
+    return r.slots.some((s) => pool.find((p) => p.key === s)?.isMember) ? null : '회원이 한 명은 있어야 합니다.'
+}
+
 /** 저장 전 검증 — 처음 걸린 줄의 이유 하나를 「N게임: 이유」로 돌려준다(없으면 null) */
-export function validateBoard(rows: BoardRow[], pool: PoolPlayer[]): string | null {
+export function validateBoard(rows: BoardRow[]): string | null {
     for (const [i, r] of rows.entries()) {
-        const reason = validateRow(r, pool)
+        const reason = validateRow(r)
         if (reason) return `${i + 1}게임: ${reason}`
     }
     return null

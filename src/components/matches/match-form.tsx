@@ -2,7 +2,7 @@
 
 import { reachable } from '@/lib/feedback/reachable'
 import { FORM_SPAN, FORM_TWO_COL } from '@/lib/design/tokens'
-import { useState, useTransition } from 'react'
+import { useState, useTransition, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { useNavigate } from '@/components/common/navigation-feedback'
 
@@ -18,8 +18,9 @@ import { MatchTitleField } from '@/components/matches/match-title-field'
 import { useMatchForm, type MatchFormValues } from '@/components/matches/use-match-form'
 import { MatchMetaSection } from '@/components/personal-matches/form-sections/match-meta-section'
 import { NotesSection } from '@/components/personal-matches/form-sections/notes-section'
-import { createMatchAction, updateMatchAction } from '@/lib/actions/matches'
+import { createMatchAction, updateMatchAction, type MatchInput } from '@/lib/actions/matches'
 import { MATCH_TYPE_OPTIONS } from '@/lib/design/match-type-style'
+import type { MatchType } from '@/types'
 
 type Props = {
     viewerId: string
@@ -27,6 +28,19 @@ type Props = {
     recentCourtNames: string[]
     /** 있으면 수정 화면 — typeLocked = 게임이 있어 종목을 바꿀 수 없다, wasPrivate = 지금 비공개(비밀번호는 바꿀 때만) */
     edit?: { matchId: string; typeLocked: boolean; wasPrivate: boolean }
+    /** 있으면 대진표에서 가져오는 만들기(`/matches/new?from=bracket`) — `components/matches/bracket-import/` */
+    importing?: MatchFormImport
+}
+
+export type MatchFormImport = {
+    /** 폼 맨 위의 「대진표에서 가져옴」 카드 — 정원 칸을 함께 본다(「명단에서 나」를 바꾸면 인원이 달라진다) */
+    top: (form: { capacity: string; setCapacity: (value: string) => void }) => ReactNode
+    /** 종목 선택지 — 대진의 자리 수와 같은 종목만 */
+    typeOptions: { value: MatchType; label: string }[]
+    /** 만들기 전에 — 막는 까닭(없으면 null). 만든 뒤에 막히면 빈 매칭이 남는다 */
+    check: (input: MatchInput) => string | null
+    /** 매칭을 만든 뒤 — `stay`면 매칭 화면으로 가지 않는다(가져오기가 실패해 다시 시도하는 화면이 선다) */
+    afterCreate: (matchId: string, input: MatchInput) => Promise<'go' | 'stay'>
 }
 
 /**
@@ -34,8 +48,9 @@ type Props = {
  * 「매칭 정보」: 종목 → 날짜(2칸) │ 시작 │ 종료 → 표면 → 코트명 │ 코트 번호 → 코트 비용 │ 인원 → **방 제목** → 메모(선택). 「누구와」: 공개 범위 → 회원 초대.
  * 칸은 모두 칸 규칙(`field-class`, 44px). 이미 시작한 시각을 고르면 일정 줄 아래에 주의 한 줄(막지는 않는다) —
  * 수정 화면은 날짜·시각을 바꿨을 때만. 수정 화면에는 회원 초대가 없다(매칭 화면의 [회원 초대]가 맡는다).
+ * 대진표에서 가져올 때도 회원 초대 칸이 없다 — 사람은 대진표의 명단에서 오고, 회원은 만든 뒤 초대 링크로 그 자리를 이어받는다.
  */
-export function MatchForm({ viewerId, initial, recentCourtNames, edit }: Props) {
+export function MatchForm({ viewerId, initial, recentCourtNames, edit, importing }: Props) {
     const router = useRouter()
     const navigate = useNavigate()
     const [isPending, startTransition] = useTransition()
@@ -45,11 +60,15 @@ export function MatchForm({ viewerId, initial, recentCourtNames, edit }: Props) 
     const scheduleChanged = v.playedAt !== initial.playedAt || v.playedTime !== initial.playedTime
 
     function submit() {
-        setError(null)
+        const input = toInput()
+        const blocked = importing?.check(input) ?? null
+        setError(blocked)
+        if (blocked) return
         startTransition(async () => {
-            const result = await reachable(() => (edit ? updateMatchAction(edit.matchId, toInput(), edit.wasPrivate) : createMatchAction(toInput())))
-            const id = edit ? edit.matchId : 'matchId' in result ? result.matchId : undefined
+            const result = await reachable(() => (edit ? updateMatchAction(edit.matchId, input, edit.wasPrivate) : createMatchAction(input)))
+            const id = edit ? edit.matchId : 'matchId' in result && typeof result.matchId === 'string' ? result.matchId : undefined
             if (result.error || !id) return setError(result.error ?? '저장하지 못했습니다.')
+            if (importing && (await importing.afterCreate(id, input)) === 'stay') return
             // 액션이 지금 화면을 다시 그린다(`refresh()`) — 목적지는 동적 경로라 옮겨 갈 때 새로 받는다(12-17 3단계)
             router.push(`/matches/${id}`)
         })
@@ -57,9 +76,10 @@ export function MatchForm({ viewerId, initial, recentCourtNames, edit }: Props) 
 
     return (
         <form className={FORM_TWO_COL} onSubmit={(e) => { e.preventDefault(); submit() }}>
+            {importing && <div className={FORM_SPAN}>{importing.top({ capacity: v.capacity, setCapacity: set('capacity') })}</div>}
             <FormSectionCard title="매칭 정보" step="01" contentClassName="space-y-4">
                 <div>
-                    <FieldToggle label="종목" required options={MATCH_TYPE_OPTIONS} value={v.matchType} onChange={setMatchType} disabled={edit?.typeLocked} />
+                    <FieldToggle label="종목" required options={importing?.typeOptions ?? MATCH_TYPE_OPTIONS} value={v.matchType} onChange={setMatchType} disabled={edit?.typeLocked} />
                     {edit?.typeLocked && <p className={fieldMessageClass()}>게임이 있는 매칭은 종목을 바꿀 수 없습니다(대진의 자리 수가 종목을 따릅니다).</p>}
                 </div>
                 <MatchMetaSection
@@ -86,7 +106,7 @@ export function MatchForm({ viewerId, initial, recentCourtNames, edit }: Props) 
                     access={v.access} onAccessChange={set('access')} password={v.password} onPasswordChange={set('password')}
                     passwordOptional={!!edit?.wasPrivate}
                 />
-                {!edit && <MatchInviteField viewerId={viewerId} picks={v.invitees} onChange={set('invitees')} />}
+                {!edit && !importing && <MatchInviteField viewerId={viewerId} picks={v.invitees} onChange={set('invitees')} />}
             </FormSectionCard>
 
             {error && <p role="alert" className={`text-body2 text-destructive ${FORM_SPAN}`}>{error}</p>}

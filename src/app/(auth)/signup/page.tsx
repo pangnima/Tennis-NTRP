@@ -1,5 +1,6 @@
 import { Link } from '@/components/common/app-link'
 import { AuthDivider } from '@/components/auth/auth-divider'
+import { BracketImportNotice } from '@/components/auth/bracket-import-notice'
 import { SignupForm } from '@/components/auth/signup-form'
 import { SocialLoginButtons } from '@/components/auth/social-login-buttons'
 import { readRequestBrowser } from '@/lib/auth/request-browser'
@@ -35,6 +36,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
 
             {/* 소셜 버튼은 폼 **밖**에 둔다 — Server Action에 제출하는 자체 form이라 중첩할 수 없다 */}
             <div className="mb-6 space-y-5">
+                <BracketImportNotice next={safeNext} />
                 <SocialLoginButtons next={safeNext} inApp={browser.inApp} currentUrl={browser.currentUrl} />
                 <AuthDivider>또는 아이디로 가입</AuthDivider>
             </div>

@@ -10,7 +10,7 @@ import { useNavPath } from '@/components/common/navigation-feedback'
 import { useSidebar } from '@/components/common/sidebar-context'
 import { SidebarNavRow } from '@/components/common/sidebar-nav-row'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
-import { buildSideItems, guideNavItem, HOME_PATH, isNavItemActive } from '@/lib/nav-items'
+import { buildSideItems, HOME_PATH, isNavItemActive, utilityNavItems } from '@/lib/nav-items'
 import { cn } from '@/lib/utils'
 
 type SidebarProps = { userId?: string | null }
@@ -18,7 +18,7 @@ type SidebarProps = { userId?: string | null }
 /**
  * PC 사이드바(md 이상) — 모바일은 하단 탭(`MobileTabBar`)이 같은 메뉴를 맡는다.
  * 1280px 미만에서는 rail(아이콘 64px)만 자리를 차지하고, 펼치면 본문 위에 겹쳐 뜬다(RS-7 — 바깥 누름·Esc·화면 이동으로 닫힌다).
- * 맨 위에 버튼 둘(노란 「게임 기록하기」 · 테두리 「매칭 만들기」), 그 아래는 1뎁스 목록, 구분선 아래 사용 가이드.
+ * 맨 위에 버튼 둘(노란 「게임 기록하기」 · 테두리 「매칭 만들기」), 그 아래는 1뎁스 목록, 구분선 아래 보조 메뉴(사용 가이드 · 대진표 만들기 — `utilityNavItems`).
  */
 export function Sidebar({ userId }: SidebarProps) {
     const pathname = useNavPath()
@@ -52,7 +52,9 @@ export function Sidebar({ userId }: SidebarProps) {
                         <SidebarNavRow key={item.href} item={item} active={isNavItemActive(item, pathname)} collapsed={collapsed} />
                     ))}
                     <div className={cn(items.length > 0 && cn('mt-2 border-t pt-2', divider))}>
-                        <SidebarNavRow item={guideNavItem} active={isNavItemActive(guideNavItem, pathname)} collapsed={collapsed} />
+                        {utilityNavItems.map((item) => (
+                            <SidebarNavRow key={item.href} item={item} active={isNavItemActive(item, pathname)} collapsed={collapsed} />
+                        ))}
                     </div>
                 </nav>
 

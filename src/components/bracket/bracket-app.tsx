@@ -6,6 +6,7 @@ import { BracketEditor } from '@/components/bracket/bracket-editor'
 import { BracketSharedView } from '@/components/bracket/bracket-shared-view'
 import { Toaster } from '@/components/common/toaster'
 import { decodeShare, isShareHash } from '@/lib/bracket/codec'
+import { sweepHandoff } from '@/lib/bracket/handoff-store'
 import { getHash, getServerHash, subscribeHash } from '@/lib/bracket/store'
 
 /**
@@ -42,6 +43,8 @@ function usePrintLight() {
 export function BracketApp() {
     const hash = useSyncExternalStore(subscribeHash, getHash, getServerHash)
     usePrintLight()
+    // 매칭으로 넘기려다 쓰지 않고 떠난 꾸러미 — 30분이 지났으면 이 화면을 다시 열 때 지운다(`lib/bracket/handoff-store.ts`)
+    useEffect(sweepHandoff, [])
     const shared = useMemo(() => (isShareHash(hash) ? decodeShare(hash) : null), [hash])
     return (
         <>

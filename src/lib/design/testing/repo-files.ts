@@ -54,11 +54,15 @@ export function lastDefinition(name: string): { file: string; sql: string } {
     return { file, sql: readRepo(file) }
 }
 
-/** 생성 타입(`supabase.generated.ts`)의 한 덩어리(`Tables`·`Functions`)에 든 이름 */
+/**
+ * 생성 타입(`supabase.generated.ts`)의 한 덩어리(`Tables`·`Functions`)에 든 이름.
+ * 이름표가 둘인 함수(오버로드)는 생성기가 `이름:` 뒤에서 줄을 바꿔 `| { … } | { … }`로 적는다 — 그 모양도 읽는다
+ * (0149 `insert_game_players` · 0113 `throttle_hit`. 전에는 `이름: {`만 읽어 있는 함수를 없다고 봤다).
+ */
 export function generatedNames(block: 'Tables' | 'Functions'): string[] {
     const gen = readRepo('src/types/supabase.generated.ts')
     const start = gen.indexOf(`    ${block}: {`)
     const end = gen.indexOf(block === 'Tables' ? '    Views:' : '    Enums:', start)
     if (start < 0 || end < 0) throw new Error(`생성 타입에서 ${block} 덩어리를 찾지 못했다`)
-    return [...gen.slice(start, end).matchAll(/^ {6}([a-z_0-9]+): /gm)].map((m) => m[1])
+    return [...gen.slice(start, end).matchAll(/^ {6}([a-z_0-9]+):(?: |$)/gm)].map((m) => m[1])
 }
