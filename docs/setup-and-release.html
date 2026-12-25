@@ -263,7 +263,7 @@ li:has(> input[type=checkbox]){list-style:none;margin-left:-20px}
 <tr>
 <td>그 외</td>
 <td>서버에서만 읽는 값</td>
-<td><code>SUPABASE_SERVICE_ROLE_KEY</code>(가장 위험) · <code>CRON_SECRET</code> · <code>VAPID_PRIVATE_KEY</code> · <code>PUSH_DISPATCH_SECRET</code> — <strong>비밀은 이 넷</strong>. 절대 <code>NEXT_PUBLIC_</code>을 붙이지 않는다</td>
+<td><code>SUPABASE_SERVICE_ROLE_KEY</code>(가장 위험) · <code>CRON_SECRET</code> · <code>VAPID_PRIVATE_KEY</code> · <code>PUSH_DISPATCH_SECRET</code> · <code>KAKAO_ADMIN_KEY</code> — <strong>비밀은 이 다섯</strong>. 절대 <code>NEXT_PUBLIC_</code>을 붙이지 않는다</td>
 </tr>
 </tbody></table></div>
 <blockquote class="warn"><p>⚠ <strong>실제로 있었던 사고(2026-11-27)</strong> — 「<code>NEXT_PUBLIC_</code>은 넣으면 안 된다」고 잘못 이해해 Vercel에서 <code>NEXT_PUBLIC_SUPABASE_URL</code>·<code>_ANON_KEY</code>를 지웠더니 <strong>실서비스의 모든 페이지가 500</strong>이 됐다(<code>MIDDLEWARE_INVOCATION_FAILED</code>). 올바른 규칙은 「<strong>비밀값에</strong> <code>NEXT_PUBLIC_</code>을 붙이지 않는다」이다. 공개 값은 <code>NEXT_PUBLIC_</code>이 맞다.</p>
@@ -334,6 +334,20 @@ li:has(> input[type=checkbox]){list-style:none;margin-left:-20px}
 <td>프로젝트 <strong>[Connect]</strong> → Direct connection. <code>[YOUR-PASSWORD]</code>는 DB 비밀번호(모르면 Project Settings → Database → Reset database password)</td>
 <td>로컬 <code>.env.local</code>(선택, dev 것만)</td>
 <td>비밀</td>
+</tr>
+<tr>
+<td><code>KAKAO_ADMIN_KEY</code></td>
+<td><strong>카카오 어드민 키</strong>(12-25) — 카카오로 가입한 회원이 탈퇴할 때 카카오에 「연결 해제」를 요청한다(카카오 문서: 탈퇴 과정에 반드시 포함). <strong>없으면 연결 해제만 건너뛰고 탈퇴는 그대로 된다</strong>(다시 가입할 때 카카오 동의 화면이 생략된다)</td>
+<td>Kakao Developers → 내 애플리케이션 → 앱 → <strong>앱 키 → 어드민 키</strong></td>
+<td>Vercel Production · Preview(같은 카카오 앱이면 같은 값). 로컬은 비운다</td>
+<td>비밀</td>
+</tr>
+<tr>
+<td>Kakao REST API 키 / Client Secret</td>
+<td>「카카오 로그인」의 열쇠</td>
+<td>Kakao Developers → 앱 키(REST API 키) · 카카오 로그인 → 보안(Client Secret)</td>
+<td><strong>코드·<code>.env</code>에는 없다.</strong> Supabase 대시보드 Authentication → Sign In / Providers → Kakao에 넣는다(+ <strong>Allow users without an email</strong> 켜기)</td>
+<td>Secret은 비밀</td>
 </tr>
 <tr>
 <td>Google Client ID / Secret</td>
@@ -712,7 +726,7 @@ git checkout dev
 <p><a href="https://ntrp.me" target="_blank" rel="noopener">https://ntrp.me</a> 에서:</p>
 <ul>
 <li><input disabled="" type="checkbox"> 첫 화면이 뜬다(500·흰 화면이 아니다)</li>
-<li><input disabled="" type="checkbox"> [Google로 계속하기] 로그인 → 홈</li>
+<li><input disabled="" type="checkbox"> [카카오 로그인] · [Google로 계속하기] 로그인 → 홈</li>
 <li><input disabled="" type="checkbox"> 매칭 목록·경기 결과·통계가 열린다</li>
 <li><input disabled="" type="checkbox"> 이번에 바꾼 기능을 한 번 눌러 본다(실데이터가 생기면 끝나고 앱 화면에서 지운다)</li>
 </ul>
@@ -776,6 +790,12 @@ git checkout dev
 <td><code>CRON_SECRET</code></td>
 <td>✅ 긴 무작위 문자열 — <strong>주간 리포트(0139)가 나가려면 꼭</strong></td>
 <td>비움</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>KAKAO_ADMIN_KEY</code></td>
+<td>(선택) 카카오 어드민 키 — 탈퇴 때 카카오 연결 해제</td>
+<td>(선택) 같은 값</td>
 <td>—</td>
 </tr>
 <tr>

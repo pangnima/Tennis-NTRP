@@ -105,7 +105,7 @@
 | 이름 모양 | 뜻 | 이 프로젝트에서 |
 |---|---|---|
 | `NEXT_PUBLIC_…` | **공개해도 되는 값**에 붙이는 이름표. 브라우저(사용자 PC)까지 전달된다. **빌드할 때 코드 안에 박힌다** | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL` — 앞의 둘은 **꼭 있어야 한다**(`NEXT_PUBLIC_SITE_URL`은 Production에만 — 로컬·Preview는 비운다) |
-| 그 외 | 서버에서만 읽는 값 | `SUPABASE_SERVICE_ROLE_KEY`(가장 위험) · `CRON_SECRET` · `VAPID_PRIVATE_KEY` · `PUSH_DISPATCH_SECRET` — **비밀은 이 넷**. 절대 `NEXT_PUBLIC_`을 붙이지 않는다 |
+| 그 외 | 서버에서만 읽는 값 | `SUPABASE_SERVICE_ROLE_KEY`(가장 위험) · `CRON_SECRET` · `VAPID_PRIVATE_KEY` · `PUSH_DISPATCH_SECRET` · `KAKAO_ADMIN_KEY` — **비밀은 이 다섯**. 절대 `NEXT_PUBLIC_`을 붙이지 않는다 |
 
 > ⚠ **실제로 있었던 사고(2026-11-27)** — 「`NEXT_PUBLIC_`은 넣으면 안 된다」고 잘못 이해해 Vercel에서 `NEXT_PUBLIC_SUPABASE_URL`·`_ANON_KEY`를 지웠더니 **실서비스의 모든 페이지가 500**이 됐다(`MIDDLEWARE_INVOCATION_FAILED`). 올바른 규칙은 「**비밀값에** `NEXT_PUBLIC_`을 붙이지 않는다」이다. 공개 값은 `NEXT_PUBLIC_`이 맞다.
 
@@ -121,6 +121,8 @@
 | `CRON_SECRET` | 예약 작업 둘의 열쇠 — 매일 1회 prod DB를 깨우는 `/api/keepalive`와 **월요일 아침 주간 리포트 알림 `/api/weekly-report`**(0139). **주간 리포트는 이 값이 없으면 보내지 않는다**(503 — 알림을 만드는 주소라 열쇠 없이는 닫아 둔다). 깨우기는 없어도 돈다 | 아무 긴 무작위 문자열(직접 만든다 — 예: `openssl rand -hex 32`). 넣은 뒤 **재배포** | **Vercel Production에 꼭**(로컬·Preview는 비운다) | 비밀 |
 | `NEXT_PUBLIC_CLUBS_OPEN` | **클럽을 여는 스위치**(12-24). 값이 `1`인 배포에서만 클럽 메뉴 · 화면 · 액션이 열린다. 없으면 `/clubs/*`는 랜딩으로 가고 클럽은 어디에도 보이지 않는다(12-25 오픈 전의 운영이 이랬다) | 값은 `1` — 대시보드에서 찾는 값이 아니다 | **오픈 전에는 Vercel Preview와 로컬에만.** Production에도 12-25 오픈부터 들어 있다(빌드 때 박히므로 바꾸면 Redeploy) | 공개 |
 | `DATABASE_URL` | DB 직접 연결 문자열 — `scripts/db-history.ts` 같은 도구 전용. 앱은 쓰지 않는다 | 프로젝트 **[Connect]** → Direct connection. `[YOUR-PASSWORD]`는 DB 비밀번호(모르면 Project Settings → Database → Reset database password) | 로컬 `.env.local`(선택, dev 것만) | 비밀 |
+| `KAKAO_ADMIN_KEY` | **카카오 어드민 키**(12-25) — 카카오로 가입한 회원이 탈퇴할 때 카카오에 「연결 해제」를 요청한다(카카오 문서: 탈퇴 과정에 반드시 포함). **없으면 연결 해제만 건너뛰고 탈퇴는 그대로 된다**(다시 가입할 때 카카오 동의 화면이 생략된다) | Kakao Developers → 내 애플리케이션 → 앱 → **앱 키 → 어드민 키** | Vercel Production · Preview(같은 카카오 앱이면 같은 값). 로컬은 비운다 | 비밀 |
+| Kakao REST API 키 / Client Secret | 「카카오 로그인」의 열쇠 | Kakao Developers → 앱 키(REST API 키) · 카카오 로그인 → 보안(Client Secret) | **코드·`.env`에는 없다.** Supabase 대시보드 Authentication → Sign In / Providers → Kakao에 넣는다(+ **Allow users without an email** 켜기) | Secret은 비밀 |
 | Google Client ID / Secret | 「Google로 계속하기」의 열쇠 | Google Cloud Console → Credentials → OAuth 2.0 클라이언트 | **코드·`.env`에는 없다.** Supabase 대시보드 Authentication → Sign In / Providers → Google에 넣는다 | Secret은 비밀 |
 
 > 💡 Supabase [Connect] 화면은 키 이름을 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`로 보여 줄 수 있다. **값만** 가져오고 이름은 우리 것(`NEXT_PUBLIC_SUPABASE_ANON_KEY`)으로 쓴다. 이름이 다르면 앱이 키를 못 찾는다.
@@ -512,7 +514,7 @@ git checkout main && git pull && git merge dev && git push origin main && git ch
 
 https://ntrp.me 에서:
 - [ ] 첫 화면이 뜬다(500·흰 화면이 아니다)
-- [ ] [Google로 계속하기] 로그인 → 홈
+- [ ] [카카오 로그인] · [Google로 계속하기] 로그인 → 홈
 - [ ] 매칭 목록·경기 결과·통계가 열린다
 - [ ] 이번에 바꾼 기능을 한 번 눌러 본다(실데이터가 생기면 끝나고 앱 화면에서 지운다)
 
@@ -549,6 +551,7 @@ https://ntrp.me 에서:
 | `SUPABASE_JWKS` | ✅ prod의 공개 키 묶음(없어도 동작 — 2장) | ✅ dev의 공개 키 묶음 | — |
 | `NEXT_PUBLIC_SITE_URL` | ✅ `https://ntrp.me`(12-10에 처음 등록 — 그 전에는 없어서 코드 폴백 `DEFAULT_SITE_URL`이 쓰였다) | 비움 | — |
 | `CRON_SECRET` | ✅ 긴 무작위 문자열 — **주간 리포트(0139)가 나가려면 꼭** | 비움 | — |
+| `KAKAO_ADMIN_KEY` | (선택) 카카오 어드민 키 — 탈퇴 때 카카오 연결 해제 | (선택) 같은 값 | — |
 | `NEXT_PUBLIC_CLUBS_OPEN` | **비움**(클럽 오픈 날 `1`) | `1`(클럽을 미리 본다) | — |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | ✅ prod 공개 키 — **출시일에**(§7.7) | ✅ dev 공개 키 | — |
 | `VAPID_PRIVATE_KEY` | ✅ prod 비밀 키 | ✅ dev 비밀 키 | — |

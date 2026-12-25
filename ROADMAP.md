@@ -693,17 +693,25 @@ DB · 새 의존성 없이 있는 데이터로 「다시 오게 하는」 넷. �
   - [x] dev에서 실제 구글 로그인으로 확인(12-11 — 아이디 기록을 붙인 구글 계정은 `/login?error=id_account` + 안내, 되돌린 구글 전용 계정은 그대로 로그인)
   - 다시 생각할 때: 오타 이메일·남용이 실제로 보이면 가입 확인을 얹는다(초대 링크의 `next`를 확인 메일 링크까지 들고 가는 일이 가장 크다)
 
-## 카카오 붙이는 날 (자리는 준비됨 — `lib/auth/account-providers.ts`의 `enabled` 한 줄)
+## 카카오 붙이는 날 (12-25 — `dev`에서 실계정 검증까지 끝 · **`main` 병합과 어드민 키가 남았다**)
 
-- [ ] **카카오 개발자 콘솔**: 앱 만들기 → REST API 키(= Client ID) → 카카오 로그인 ON → Redirect URI에 **dev·prod 두 Supabase 콜백** → Client Secret 생성 후 「사용함」 → 동의항목: 닉네임·프로필 사진
-- [ ] **이메일**: 개인 개발자도 본인인증 → 비즈 앱 전환을 하면 이메일을 동의항목으로 받을 수 있다(사업자 번호가 없을 때 심사가 붙는지는 그날 확인). 못 받으면 Supabase 카카오 설정에서 **Allow users without an email**을 dev·prod 각각 켠다(그런 계정은 「로그인 정보」에 「이메일 없음」으로 보이고 아이디 찾기로는 찾을 수 없다)
-- [ ] Supabase dev·prod에 Client ID·Secret — **prod 대시보드가 먼저**다(`enabled`는 코드 상수라 dev·prod가 함께 켜진다)
-- [ ] **dev 실측**: 로그인해 `raw_user_meta_data` 키를 본다. 트리거 `handle_new_user`는 `nickname`·`phone`·`gender` 키를 가입 폼 값으로 읽는다 — 카카오가 같은 이름의 키를 넣으면 가입이 통째로 롤백될 수 있다. 이메일 동의항목을 켜지 않았는데 Supabase가 이메일 권한을 요청하면 카카오가 KOE205를 낸다 — 그러면 `signInWithOAuthAction`에 provider별 `scopes`
-- [ ] `SOCIAL_PROVIDERS`의 카카오 `enabled: true` · 버튼 색·문구를 카카오 디자인 가이드로 확인(`provider-marks.tsx`)
-- [ ] **탈퇴 때 연결 끊기**: `delete_my_account` 전에 identity의 회원번호로 `POST https://kapi.kakao.com/v1/user/unlink`(헤더 `KakaoAK <어드민 키>` · `target_id_type=user_id` · `target_id`). 끊지 않으면 재가입 때 동의 화면이 생략된다. 키는 서버 env `KAKAO_ADMIN_KEY`(`NEXT_PUBLIC_` 금지). 정책상 필수인지 확인
-- [ ] 카카오톡 안 브라우저의 [다른 브라우저로 열기](`kakaotalk://web/openExternal`)가 실기기에서 열리는지 — 12-01에는 화면 분기만 확인했다. 안 열리면 버튼을 빼고 안내 문구만
-- [ ] 약관 3조 · 방침 1조(카카오가 주는 항목) · 4조(카카오는 국내 사업자라 국외 이전 문장에 묶지 않는다) — 문구는 오너 확인, 시행 7일 전 공지
-- [ ] E2E: 카카오 시나리오(신규 가입 → 완성 화면 · 재로그인 · 이메일 없는 계정 · 탈퇴 후 재가입)
+- [x] **카카오 개발자 콘솔**(오너 12-25): 앱 · REST API 키(= Client ID) · 카카오 로그인 ON · Redirect URI에 dev·prod 두 Supabase 콜백 · Client Secret 「사용함」 · 동의항목 닉네임 · 프로필 사진(선택 동의)
+- [x] **이메일**: 받지 않는다(비즈 앱 전환 전) — Supabase 카카오 설정의 **Allow users without an email**을 dev·prod 각각 켰다(오너 12-25). 그런 계정은 「로그인 정보」에 「이메일 없음」으로 보이고 아이디 찾기로는 찾을 수 없다
+- [x] Supabase **dev**에 Client ID·Secret(오너 12-25) — dev `auth/v1/settings`의 `external.kakao: true` 확인
+- [x] Supabase **prod**에도 켰다(오너 12-25 — 13시 실측에서는 꺼져 있었고 오너가 다시 저장한 뒤 `external.kakao: true` · `/authorize?provider=kakao`가 `kauth.kakao.com`으로 302, scope는 `profile_nickname profile_image`). **Allow users without an email**이 켜졌는지는 밖에서 읽을 수 없다 — 운영 첫 카카오 로그인이 「소셜 로그인에 실패했습니다」면 이 스위치다
+- [x] **KOE205**: Supabase는 카카오에 늘 `account_email`까지 요청한다(인가 주소 실측 `scope=account_email+profile_image+profile_nickname`) — 이메일 동의항목이 없는 우리 앱은 카카오가 KOE205(invalid_scope)로 막는다. `scopes` 옵션은 덧붙이기만 해서(실측) 인가 주소의 **`scope` 쿼리를 갈아 끼웠다**(`SocialProvider.scope` → `signInWithOAuthAction`의 `queryParams`. 실측 `scope=profile_nickname+profile_image` → 카카오 로그인 화면까지 오류 없이 도착)
+- [x] **트리거 `handle_new_user`**: 카카오 모양의 메타데이터(이메일 없음 · `name`·`full_name`·`user_name`·`preferred_username`·`avatar_url`·`picture`·`provider_id`·`sub`)로 dev 롤백 스모크 — 가입 성공 · `email` = `<uuid>@no-email.local` · `ntrp` null · `nickname`·`phone`·`gender` 키 충돌 없음. 임시 닉네임이 계정 id 조각이라 완성 화면의 닉네임 칸은 비운다(`onboardingNicknameDefault`). 마이그레이션은 필요 없었다
+- [x] **실계정 로그인 1회**(오너 12-25, dev) — KOE 오류 없이 동의 → 완성 화면 → 프로필 저장. 실제 키 열 개에 `email`·`nickname`·`phone`·`gender`가 없다 · `users.email` = `<uuid>@no-email.local`. 사진 주소가 `http://`로 와서 콜백이 https로 바꿔 둔다(`secureAvatarUrl`). 기록은 `docs/social-login.md` §5 ③
+- [x] 눈 확인(오너 12-25, dev): 완성 화면의 이름 · 닉네임 칸 비어 있음 · 사진은 카카오 것 그대로 · 내 정보 「받은 이메일이 없습니다」 · 재로그인은 바로 홈 · 탈퇴 → 재가입(새 계정 · 사진 주소 https)
+- [x] `SOCIAL_PROVIDERS`의 카카오 `enabled: true` · 버튼을 카카오 디자인 가이드 원문으로 맞췄다 — 레이블 **「카카오 로그인」**(가이드의 허용 레이블은 「카카오 로그인」·「로그인」뿐 — 옛 「카카오로 계속하기」는 목록에 없다) · 면 `#FEE500` · 글자 검정 85% · 모서리 12px · hover에도 면 색 그대로
+- [x] **탈퇴 때 연결 해제**: 카카오 문서가 「반드시 탈퇴 과정에 연결 해제 요청을 포함」하라고 한다. `deleteAccountAction`이 탈퇴가 끝난 뒤 `POST https://kapi.kakao.com/v1/user/unlink`(어드민 키 · `target_id_type=user_id`)를 부른다(`lib/auth/kakao-unlink.ts` — 키가 없거나 실패해도 탈퇴는 그대로)
+- [x] 카카오 어드민 키를 Vercel `KAKAO_ADMIN_KEY`에 넣었다(오너 12-25 — 값이 빌드가 아니라 실행 때 읽히지만 **env를 넣은 뒤의 배포부터** 적용된다)
+- [ ] 배포 뒤 확인: 카카오 계정 탈퇴 → 재가입에서 **카카오 동의 화면이 다시 뜨는지**(연결 해제가 된 증거 — 안 뜨면 키 값 · 넣은 환경을 본다)
+- [ ] 카카오톡 안 브라우저의 [다른 브라우저로 열기](`kakaotalk://web/openExternal`)가 실기기에서 열리는지 · **카카오톡 안에서 [카카오 로그인]이 되는지**(가이드 FAQ가 「카카오 로그인은 그대로 됩니다」라고 말한다 — 실기기 확인 전)
+- [x] 약관 3 · 7조 · 방침 1 · 3 · 4조에 카카오를 적었다(카카오가 주는 항목 = 닉네임 · 프로필 사진 주소 · 회원번호, 이메일 · 비밀번호는 받지 않는다 · 카카오는 국내 사업자라 국외 이전 문장에서 뺐다). **시행일은 2026-12-25 그대로** — 옮길지는 오너
+- [x] E2E 실계정(dev): 신규 가입 → 완성 화면 → 홈 · 재로그인 · 이메일 없는 계정 · 탈퇴 후 재가입(`docs/e2e/runs.md`)
+- [ ] 오너 승인 → `main` 병합 · 배포 → 운영에서 카카오 로그인 1회(prod의 Allow users without an email 확인을 겸한다)
+- [ ] (나중) 이메일 동의항목을 켜는 날 — `SocialProvider.scope`에 `account_email`을 더한다. 그때부터 카카오 계정에도 이메일이 생겨 **아이디 계정과의 자동 연결 거절**(`isSocialOnPasswordAccount`)이 카카오에도 걸린다 · 안내 문구 `id_account`의 「구글로는」을 함께 고친다
 
 ## 후보 (순서 미정 — 권장 시점)
 
@@ -728,7 +736,7 @@ DB · 새 의존성 없이 있는 데이터로 「다시 오게 하는」 넷. �
 | 대타 요청 | 나가는 참가자가 [대타 구함] → 모집 재개 + 커뮤니티 글 | P7과 함께 |
 | ~~일정 내보내기(.ics)~~ | **홈의 「내 일정」 달력으로 대신했다**(오너 결정 12-11 — 내보내기보다 앱 안에서 한눈에. `components/home/home-calendar.tsx`). 폰 캘린더로 내보내기가 다시 필요해지면 그때 | 끝 |
 | 매너·노쇼 기록 | 공개 매칭의 신뢰 — 기다리는 단계 없이 경기 뒤 한 번 | 오너 판단 |
-| 카카오 로그인 | 자리는 준비됨(12-01) — 위 「카카오 붙이는 날」 | 오픈 전 |
+| 카카오 로그인 | 12-25 `dev`에 켰다 — 남은 것은 위 「카카오 붙이는 날」의 빈 칸 | 오픈 전 |
 | 목록 페이지네이션(`/matches` 100건) · 초대 링크 재발급 | 기존 잔여 | P1~P3 사이 |
 | ~~비회원 기록을 가입 계정과 잇기~~ | **끝** — 매칭의 비회원 자리는 0130~0133 `claim_match_guest`로 가입 계정에 승계된다(12-16 릴리스). 매칭 없이 직접 기록한 비회원은 이어지지 않는다 | 끝 |
 | NTRP 표시의 남은 어긋남 셋(12-01 조사) | ① ~~자동 대진표의 선수 칩은 가입 NTRP를 보이는데 배치는 개인 NTRP로 한다(`lineup-pool-picker.tsx`)~~ → 12-14에 칩도 `derivePublicNtrp`(명단과 같은 값)를 읽게 통일했다 ② ~~참가자 표에서 숫자는 반올림(「3.0」)·티어는 반올림 전 값(골드)이라 경계에서 어긋난다~~ → 12-11 티어 구간을 가입 값 가운데로 옮겨 없어졌다(3.0 = 플래티넘 2) ③ 홈은 상대 스냅샷이 빈 게임에서 상대 회원의 가입 NTRP로 메우는 단계가 빠져 통계와 값이 갈릴 수 있다(`components/home/home-body.tsx` — 공유 카드 `games/share/[gameId]/route.ts`도 같은 모양이다. 12-24 재확인: 회원 스냅샷은 DB가 `users`에서 늘 채우므로 실제로 비는 게임은 사실상 없다 — 고치려면 홈에 조회 하나가 는다) | 작음, 아무 때나 |
