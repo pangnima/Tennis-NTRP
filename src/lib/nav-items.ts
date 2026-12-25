@@ -1,16 +1,18 @@
-import { BarChart3, BookOpen, CalendarDays, ClipboardList, Home, MessagesSquare, Table2, Trophy, Users } from 'lucide-react'
+import { BarChart3, BookOpen, CalendarDays, ClipboardList, Contact, Home, MessagesSquare, Table2, Trophy, Users } from 'lucide-react'
 
 import { TennisBallMark } from '@/components/common/tennis-ball-mark'
 import { CLUBS_PATH } from '@/lib/clubs/club'
 import { CLUBS_OPEN } from '@/lib/clubs/open'
+import { FRIENDS_PATH } from '@/lib/friends/friend'
 
 /**
  * 메뉴의 단일 출처(Week 72 재구축).
  *
  * 모바일은 하단 탭 다섯(**홈 · 매칭리스트 · 기록(가운데 — 테니스공을 얹은 솟은 원) · 커뮤니티 · 통계**, 12-15),
- * PC 사이드바는 **1뎁스 목록**이다: 홈 · 매칭 리스트 · 경기 결과 · 통계 · 랭킹 · 커뮤니티(+ 구분선 아래 보조 메뉴 둘: 사용 가이드 · 대진표 만들기).
- * 묶음 제목은 두지 않는다 — 항목이 여섯이라 갈래를 나누면 오히려 읽을 것이 는다(이름이 갈래를 말하게 한다: 「매칭 리스트」「경기 결과」).
- * **클럽**(P8, 12-24)은 오픈 스위치가 켜진 배포에서만 커뮤니티 아래 일곱째로 선다(`lib/clubs/open.ts`) — 하단 탭 다섯은 그대로다.
+ * PC 사이드바는 **1뎁스 목록**이다: 홈 · 매칭 리스트 · 경기 결과 · 통계 · 랭킹 · 커뮤니티 · 친구(+ 구분선 아래 보조 메뉴 둘: 사용 가이드 · 대진표 만들기).
+ * 묶음 제목은 두지 않는다 — 항목이 일곱이라 갈래를 나누면 오히려 읽을 것이 는다(이름이 갈래를 말하게 한다: 「매칭 리스트」「경기 결과」).
+ * **친구**(12-25, 0157)는 커뮤니티 아래 일곱째다 — 그 전에는 메뉴가 없어 내 정보의 카드로만 들어갔다. 하단 탭 다섯은 그대로다.
+ * **클럽**(P8, 12-24)은 오픈 스위치가 켜진 배포에서만 맨 끝(친구 아래)에 선다(`lib/clubs/open.ts`) — 하단 탭 다섯은 그대로다.
  *
  * **가운데 칸은 페이지가 아니라 시트를 연다**(12-15 오너 결정): 테니스공을 누르면 아래에서 시트가 올라와
  * 「현재 진행 중인 매칭 기록」(치는 중일 때만) · 「개인 기록 등록」 · 「매칭 등록」 셋 중 하나를 고른다
@@ -33,6 +35,8 @@ export const NAV_LABEL = {
     stats: '통계',
     ranking: '랭킹',
     community: '커뮤니티',
+    /** 사이드바 · 서랍에만 선다(하단 탭에는 없다) — 화면은 `/profile/friends`(12-25) */
+    friends: '친구',
     /** 사이드바 · 서랍에만 선다(하단 탭에는 없다) — 오픈 스위치가 켜진 배포에서만(`lib/clubs/open.ts`) */
     clubs: '클럽',
     /** 메뉴 목록의 항목은 아니다 — 헤더의 종 옆 아이콘과 화면 제목 */
@@ -89,9 +93,11 @@ const recordAction: NavItem = { href: RECORD_PATH, label: NAV_LABEL.record, tabL
 const games: NavItem = { href: '/games', label: NAV_LABEL.games, icon: ClipboardList, prefixes: ['/games'] }
 const ranking: NavItem = { href: '/ranking', label: NAV_LABEL.ranking, icon: Trophy, prefixes: ['/ranking'] }
 const community: NavItem = { href: COMMUNITY_PATH, label: NAV_LABEL.community, icon: MessagesSquare, prefixes: [COMMUNITY_PATH], prefetchFull: true }
+/** 주소는 `/profile` 아래지만 통계가 아니다 — 통계 칸의 `exclude`가 이 경로를 뺀다(두 칸이 함께 켜지지 않게) */
+const friends: NavItem = { href: FRIENDS_PATH, label: NAV_LABEL.friends, icon: Contact, prefixes: [FRIENDS_PATH] }
 const clubs: NavItem = { href: CLUBS_PATH, label: NAV_LABEL.clubs, icon: Users, prefixes: [CLUBS_PATH] }
 const stats = (userId: string): NavItem =>
-    ({ href: statsHref(userId), label: NAV_LABEL.stats, icon: BarChart3, prefixes: ['/profile/'], exclude: [SETTINGS_PATH], prefetchFull: true })
+    ({ href: statsHref(userId), label: NAV_LABEL.stats, icon: BarChart3, prefixes: ['/profile/'], exclude: [SETTINGS_PATH, FRIENDS_PATH], prefetchFull: true })
 
 export const guideNavItem: NavItem = { href: '/guide', label: NAV_LABEL.guide, icon: BookOpen, prefixes: ['/guide'] }
 /** 대진표 작성기 — 로그인 없이도 열리는 공개 화면이라 셸 밖(`(legal)` 틀)에 선다. 로그인한 회원이 다시 찾는 길이 이 메뉴다(12-24) */
@@ -106,10 +112,10 @@ export function buildTabItems(userId: string): NavItem[] {
 
 /**
  * PC 사이드바·모바일 서랍 — 1뎁스. 기록은 맨 위 CTA가, 내 정보는 헤더의 아바타가 맡아 여기 없다.
- * 클럽은 오픈 스위치가 켜졌을 때만 맨 끝에 선다(둘째 인자는 테스트가 두 경우를 모두 보려고 받는다).
+ * 친구는 커뮤니티 아래, 클럽은 오픈 스위치가 켜졌을 때만 맨 끝에 선다(둘째 인자는 테스트가 두 경우를 모두 보려고 받는다).
  */
 export function buildSideItems(userId: string, clubsOpen: boolean = CLUBS_OPEN): NavItem[] {
-    return [home, matches, games, stats(userId), ranking, community, ...(clubsOpen ? [clubs] : [])]
+    return [home, matches, games, stats(userId), ranking, community, friends, ...(clubsOpen ? [clubs] : [])]
 }
 
 export function isNavItemActive(item: NavItem, pathname: string): boolean {

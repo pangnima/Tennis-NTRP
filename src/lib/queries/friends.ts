@@ -1,9 +1,9 @@
 import 'server-only'
 
-import type { FriendState } from '@/lib/friends/friend'
+import { playedTogetherNote, type FriendCandidate, type FriendState } from '@/lib/friends/friend'
 import type { PoolPlayer } from '@/lib/games/board'
 import { derivePublicNtrp } from '@/lib/personal-matches/ntrp'
-import { hostLabel, maskName } from '@/lib/profile/mask-name'
+import { hostLabel, maskName, memberLabel } from '@/lib/profile/mask-name'
 import { createClient } from '@/lib/supabase/server'
 
 /** 친구 화면 · 초대 팝업의 회원 한 줄 — 이름은 서버가 가린 라벨이다(「닉네임(김*수)」) */
@@ -64,6 +64,19 @@ export async function fetchFriendIds(viewerId: string): Promise<Set<string>> {
     const supabase = await createClient()
     const { data } = await supabase.from('friendships').select('user_low, user_high')
     return new Set((data ?? []).map((r) => (r.user_low === viewerId ? r.user_high : r.user_low)))
+}
+
+/**
+ * 「함께 친 회원」(0157) — 최근 180일에 나와 같은 게임에 있던 회원 가운데 [친구 요청]을 보낼 수 있는 사람(10명까지, 최근에 친 순).
+ * 친구 · 오가는 요청 · 차단한 사이 · 탈퇴 · 요청을 받지 않는 회원은 DB가 뺀다. 이름은 여기서 가린다(「닉네임(김*수)」).
+ */
+export async function fetchFriendSuggestions(): Promise<FriendCandidate[]> {
+    const supabase = await createClient()
+    const { data } = await supabase.rpc('suggest_friends_from_matches')
+    return (data ?? []).map((row): FriendCandidate => ({
+        id: row.user_id, label: memberLabel({ name: row.name, nickname: row.nickname }), nickname: row.nickname ?? '',
+        profileImage: row.profile_image ?? undefined, state: 'none', accepts: true, note: playedTogetherNote(row.games),
+    }))
 }
 
 /** 받은 요청 수 — 내 정보의 「친구」 카드가 말한다 */

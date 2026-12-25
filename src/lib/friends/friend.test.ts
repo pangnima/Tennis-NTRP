@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import { lastDefinition } from '@/lib/design/testing/repo-files'
-import { FRIENDS_MAX, FRIENDS_PATH, FRIENDS_RECEIVED_PATH, friendTabHref, parseFriendTab, requestedToast, unfriendConfirm } from './friend'
+import {
+    FRIEND_SEARCH_LIMIT, FRIEND_SEARCH_MIN, FRIENDS_MAX, FRIENDS_PATH, FRIENDS_RECEIVED_PATH, friendSearchError, friendSearchNote, friendTabHref,
+    parseFriendState, parseFriendTab, playedTogetherNote, requestedToast, unfriendConfirm,
+} from './friend'
 
 describe('친구 화면의 탭', () => {
     it('모르는 값 · 배열은 「친구」 탭이다', () => {
@@ -29,7 +32,36 @@ describe('친구 문구', () => {
     })
 })
 
+describe('친구 찾기(0157)', () => {
+    it('검색어는 두 글자부터 — 공백만 늘린 글자는 세지 않는다', () => {
+        expect(friendSearchError('김')).toContain('2글자')
+        expect(friendSearchError(' 김  ')).toContain('2글자')
+        expect(friendSearchError('김민')).toBeNull()
+        expect(friendSearchError('a b')).toBeNull()
+    })
+    it('결과가 없거나 상한에 걸리면 한 줄로 말한다', () => {
+        expect(friendSearchNote(0)).toContain('찾는 회원이 없습니다')
+        expect(friendSearchNote(3)).toBeNull()
+        expect(friendSearchNote(FRIEND_SEARCH_LIMIT)).toContain('15명까지만')
+    })
+    it('모르는 사이 글자는 「사이 없음」이다', () => {
+        expect(parseFriendState('friends')).toBe('friends')
+        expect(parseFriendState('sent')).toBe('sent')
+        expect(parseFriendState('received')).toBe('received')
+        expect(parseFriendState('blocked_policy')).toBe('none')
+        expect(parseFriendState(null)).toBe('none')
+    })
+    it('추천 줄의 까닭은 게임 수다', () => {
+        expect(playedTogetherNote(3)).toBe('함께 3게임')
+    })
+})
+
 describe('DB의 거울', () => {
+    it('검색의 최소 글자 · 상한은 search_friends_candidates의 수와 같다', () => {
+        const { sql } = lastDefinition('search_friends_candidates')
+        expect(sql).toContain(`char_length(v_query) < ${FRIEND_SEARCH_MIN} then`)
+        expect(sql).toContain(`limit ${FRIEND_SEARCH_LIMIT};`)
+    })
     it('친구 상한은 request_friend의 수와 같다', () => {
         const { sql } = lastDefinition('request_friend')
         expect(sql).toContain(`>= ${FRIENDS_MAX} then`)

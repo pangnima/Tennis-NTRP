@@ -43,8 +43,19 @@ describe('메뉴 활성 판정 — 한 경로에 탭은 하나만 켜진다', ()
 })
 
 describe('사이드바 — 1뎁스', () => {
-    it('홈 · 매칭 리스트 · 경기 결과 · 통계 · 랭킹 · 커뮤니티', () => {
-        expect(sideLabels).toEqual([NAV_LABEL.home, NAV_LABEL.matches, NAV_LABEL.games, NAV_LABEL.stats, NAV_LABEL.ranking, NAV_LABEL.community])
+    it('홈 · 매칭 리스트 · 경기 결과 · 통계 · 랭킹 · 커뮤니티 · 친구', () => {
+        expect(sideLabels).toEqual([NAV_LABEL.home, NAV_LABEL.matches, NAV_LABEL.games, NAV_LABEL.stats, NAV_LABEL.ranking, NAV_LABEL.community, NAV_LABEL.friends])
+    })
+
+    it('친구(12-25)는 사이드바 · 서랍에만 선다 — 주소가 `/profile` 아래여도 통계와 함께 켜지지 않는다', () => {
+        const side = buildSideItems('u1', false)
+        const on = (pathname: string) => side.filter((i) => isNavItemActive(i, pathname)).map((i) => i.label)
+        expect(on('/profile/friends')).toEqual([NAV_LABEL.friends])
+        expect(on('/profile/friends/groups')).toEqual([NAV_LABEL.friends])
+        expect(on('/profile/u1')).toEqual([NAV_LABEL.stats])
+        // 하단 탭에는 친구가 없다 — 친구 화면에서는 어느 탭도 켜지지 않는다(내 정보와 같다)
+        expect(tabs.map((t) => t.label)).not.toContain(NAV_LABEL.friends)
+        expect(active('/profile/friends')).toEqual([])
     })
 
     it('클럽은 오픈 스위치가 켜졌을 때만 맨 끝에 선다(12-24) — 하단 탭에는 들지 않는다', () => {

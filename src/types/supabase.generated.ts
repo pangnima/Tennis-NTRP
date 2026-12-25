@@ -2304,6 +2304,17 @@ export type Database = {
           via: string
         }[]
       }
+      search_friends_candidates: {
+        Args: { p_query: string }
+        Returns: {
+          accepts: boolean
+          name: string
+          nickname: string
+          profile_image: string
+          state: string
+          user_id: string
+        }[]
+      }
       send_message: { Args: { p_body: string; p_to: string }; Returns: string }
       send_message_once: {
         Args: { p_body: string; p_request_key: string; p_to: string }
@@ -2375,6 +2386,17 @@ export type Database = {
       start_match_settlement: {
         Args: { p_amount: number; p_match_id: string }
         Returns: undefined
+      }
+      suggest_friends_from_matches: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          games: number
+          last_played_at: string
+          name: string
+          nickname: string
+          profile_image: string
+          user_id: string
+        }[]
       }
       throttle_hit:
         | {

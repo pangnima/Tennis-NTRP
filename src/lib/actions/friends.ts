@@ -4,7 +4,9 @@ import { refresh } from 'next/cache'
 
 import { callRpc, LOGIN_REQUIRED } from '@/lib/actions/call-rpc'
 import type { ActionResult } from '@/lib/actions/result'
+import { parseFriendState, type FriendCandidate } from '@/lib/friends/friend'
 import { gameErrorMessage } from '@/lib/games/errors'
+import { memberLabel } from '@/lib/profile/mask-name'
 import { createClient } from '@/lib/supabase/server'
 
 /**
@@ -19,6 +21,24 @@ export async function requestFriendAction(userId: string): Promise<ActionResult 
     if (error) return { error: gameErrorMessage(error.message, '친구 요청을 보내지 못했습니다.') }
     refresh()
     return { error: null, status: data ?? undefined }
+}
+
+/**
+ * 친구 찾기(0157) — 닉네임 · 이름으로 회원을 찾는다(2자 이상 · 15건 · 10분에 60번). 본인 · 탈퇴 · 차단한 사이는 결과에 없다.
+ * **읽기인데 액션인 까닭**: 이름을 서버에서 가려 「닉네임(김*수)」만 브라우저로 보낸다(브라우저가 직접 조회하면 응답에 실명이 남는다).
+ * 화면을 다시 그리지 않는다 — 결과는 부른 쪽의 상태다.
+ */
+export async function searchFriendCandidatesAction(query: string): Promise<ActionResult & { candidates?: FriendCandidate[] }> {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: LOGIN_REQUIRED }
+    const { data, error } = await supabase.rpc('search_friends_candidates', { p_query: query })
+    if (error) return { error: gameErrorMessage(error.message, '회원을 검색하지 못했습니다.') }
+    const candidates = (data ?? []).map((row): FriendCandidate => ({
+        id: row.user_id, label: memberLabel({ name: row.name, nickname: row.nickname }), nickname: row.nickname ?? '',
+        profileImage: row.profile_image ?? undefined, state: parseFriendState(row.state), accepts: row.accepts,
+    }))
+    return { error: null, candidates }
 }
 
 /** 받은 요청에 답한다 — 수락이면 서로 친구(요청한 사람에게 알림), 거절이면 요청만 지운다(알리지 않는다) */

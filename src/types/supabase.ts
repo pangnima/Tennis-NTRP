@@ -38,6 +38,9 @@ type FunctionOverrides = {
     get_my_account: Fix<'get_my_account', never, 'phone' | 'login_id'>
     get_member_rankings: Fix<'get_member_rankings', never, 'profile_image' | 'rating' | 'step'>
     search_court_names: Fix<'search_court_names', never, 'via'>
+    // 친구 찾기(0157) — 닉네임이 없는 옛 행 · 사진을 올리지 않은 회원
+    search_friends_candidates: Fix<'search_friends_candidates', never, 'nickname' | 'profile_image'>
+    suggest_friends_from_matches: Fix<'suggest_friends_from_matches', never, 'nickname' | 'profile_image'>
     set_match_payment: Fix<'set_match_payment', 'p_user_id' | 'p_guest_name'>
     // 송금 링크(0140) — null = 지우기
     set_my_pay_link: Fix<'set_my_pay_link', 'p_pay_link'>
