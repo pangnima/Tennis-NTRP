@@ -8,7 +8,7 @@ import { durationText, summarizeBracket } from '@/lib/bracket/rounds'
 import { setDraft } from '@/lib/bracket/store'
 import { typed } from '@/lib/bracket/text'
 import {
-    EVENT_LABEL, EVENT_ORDER, MODE_HINT, MODE_LABEL, MODE_ORDER, TITLE_MAX, isSided,
+    EVENT_HINT, EVENT_LABEL, EVENT_ORDER, MODE_HINT, MODE_LABEL, MODE_ORDER, TITLE_MAX, isSided,
     type BracketBasis, type BracketEvent, type BracketMode, type BracketResult, type BracketSetup,
 } from '@/lib/bracket/types'
 import { CARD_BASE, TYPO } from '@/lib/design/tokens'
@@ -57,7 +57,7 @@ export function BracketOptions({ setup, result }: { setup: BracketSetup; result:
                     label="종목" options={EVENTS} value={setup.event}
                     onChange={(event) => setDraft((prev) => ({ ...prev, event }))}
                 />
-                {setup.event === 'mixed_doubles' && <p className={cn(TYPO.caption, 'mt-1.5 break-keep')}>혼복은 명단에서 성별을 받아 팀마다 1남 1녀로 짝을 맞춥니다.</p>}
+                {EVENT_HINT[setup.event] && <p className={cn(TYPO.caption, 'mt-1.5 break-keep')}>{EVENT_HINT[setup.event]}</p>}
             </div>
             <FieldToggle
                 label="코트" options={COURTS} value={String(setup.courts)}

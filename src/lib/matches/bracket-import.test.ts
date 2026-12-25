@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { buildBracket } from '@/lib/bracket/build'
 import type { Handoff } from '@/lib/bracket/handoff'
-import { BRACKET_MAX_GAMES, BRACKET_MAX_PLAYERS, EMPTY_SETUP, type BracketGame, type BracketPlayer, type BracketSetup } from '@/lib/bracket/types'
+import { BRACKET_MAX_GAMES, BRACKET_MAX_PLAYERS, EMPTY_SETUP, EVENT_HINT, type BracketGame, type BracketPlayer, type BracketSetup } from '@/lib/bracket/types'
 
 import {
     IMPORT_FILL_NTRP, IMPORT_ME, ODD_MIXED_LABEL, importBlockers, importDefaults, importMatchType, importSummary, importTypeOptions, isOddMixed, missingNtrpCount,
@@ -17,6 +17,13 @@ const choice = (over: Partial<ImportChoice> = {}): ImportChoice => ({ meId: null
 const gender = (pattern: string) => (i: number): Partial<BracketPlayer> => ({ gender: pattern[i] === 'm' ? 'male' : pattern[i] === 'f' ? 'female' : undefined })
 
 describe('종목 — 대진표의 종목을 매칭의 종목으로', () => {
+    it('대진표의 「복식」 안내가 말하는 대로다 — 성별을 받지 않아 혼복(잡)에서 시작하고 복식 셋으로 바꿀 수 있다', () => {
+        const plain = setup({ event: 'doubles', players: roster(4) })
+        expect(EVENT_HINT.doubles).toContain(ODD_MIXED_LABEL)
+        expect(importMatchType(plain)).toBe('mixed_doubles')
+        expect(isOddMixed(plain)).toBe(true)
+        expect(importTypeOptions(plain).map((o) => o.value)).toEqual(expect.arrayContaining(['men_doubles', 'women_doubles', 'mixed_doubles']))
+    })
     it('혼복 · 남복 · 여복 · 단식은 그대로', () => {
         for (const event of ['mixed_doubles', 'men_doubles', 'women_doubles', 'singles'] as const) {
             expect(importMatchType(setup({ event, players: roster(4) }))).toBe(event)
