@@ -89,11 +89,12 @@ export function clubListHref(tab: ClubListTab, filter: { q?: string; region?: st
     return `${CLUBS_PATH}?${params.toString()}`
 }
 
-/** 클럽 화면의 탭 — 첫 탭이 기본이다(주소에 꼬리가 없다). 매칭(0152) · 글(0153) · 회원 */
+/** 클럽 화면의 탭 — 첫 탭이 기본이다(주소에 꼬리가 없다). 매칭(0152) · 글(0153) · 회원 · 랭킹(0159 — `lib/clubs/ranking.ts`) */
 export const CLUB_TABS = [
     { key: 'matches', label: '매칭' },
     { key: 'posts', label: '글' },
     { key: 'members', label: '회원' },
+    { key: 'ranking', label: '랭킹' },
 ] as const
 export type ClubTab = (typeof CLUB_TABS)[number]['key']
 const DEFAULT_CLUB_TAB: ClubTab = CLUB_TABS[0].key
@@ -125,6 +126,13 @@ export function clubPostsHref(clubId: string, shown = 0, page = 0): string {
 export function clubPostNewHref(clubId: string): string {
     return `/community/new?club=${encodeURIComponent(clubId)}`
 }
+
+/** 이 클럽의 알림 끄기(0159) — 끄면 받지 않는 것은 새 매칭 · 새 공지 둘뿐이다(가입 신청 · 내 자격이 바뀐 것은 그대로 온다) */
+export const CLUB_MUTE_LABEL = { on: '알림 끄기', off: '알림 켜기' } as const
+export const CLUB_MUTE_DONE = {
+    muted: '이 클럽의 새 매칭 · 새 공지 알림을 껐습니다',
+    unmuted: '이 클럽의 새 매칭 · 새 공지 알림을 켰습니다',
+} as const
 
 /** 초대 링크의 주소 — 비로그인에게도 열린다(`lib/auth/protected-paths.ts`의 예외) */
 export function clubJoinPath(token: string): string {

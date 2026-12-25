@@ -26,10 +26,11 @@ export type ReportAction = 'hide' | 'dismiss' | 'restore'
 /**
  * 신고한 순간의 글자 — 종류마다 있는 키가 다르다(전부 선택).
  * 클럽이면 제목 = 이름 · 본문 = 소개 · 쓴 사람 = 클럽장이고, 클럽 글 · 댓글이면 `clubName`이 어느 클럽의 것인지 말한다(0155).
+ * `logoPath`는 신고한 순간의 클럽 로고(0159) — 공개 버킷의 경로다. 그 뒤 로고를 바꿨으면 파일이 지워져 그림은 뜨지 않는다.
  */
 export type ReportSnapshot = {
     title?: string; body?: string; category?: string; postId?: string; imageCount?: number
-    clubId?: string; clubName?: string; region?: string; memberCount?: number
+    clubId?: string; clubName?: string; region?: string; memberCount?: number; logoPath?: string
     authorName?: string; authorNickname?: string
 }
 

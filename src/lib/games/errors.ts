@@ -138,6 +138,8 @@ export const GAME_ERROR_MESSAGES: ReadonlyArray<ErrorMapEntry> = [
     ['invalid_club_intro', '소개는 200자까지 쓸 수 있습니다.'],
     ['invalid_club_region', '지역을 선택해 주세요.'],
     ['invalid_club_note', '가입 인사는 100자까지 쓸 수 있습니다.'],
+    // 클럽 로고(0159) — 모양이 틀리거나 이 클럽의 폴더에 없는 파일
+    ['invalid_logo_path', '올릴 수 없는 그림입니다. 다시 골라 주세요.'],
     ['invalid_club_role', '역할을 다시 골라 주세요.'],
     // 직접 기록의 요청 키(0145)
     ['invalid_request_key', '경기를 저장하지 못했습니다. 화면을 새로 고친 뒤 다시 시도해 주세요.'],

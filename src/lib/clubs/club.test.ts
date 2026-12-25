@@ -81,8 +81,9 @@ describe('주소', () => {
         expect(clubJoinPath('a/b')).toBe('/clubs/join/a%2Fb')
     })
 
-    it('클럽 화면의 탭은 매칭(기본) · 글 · 회원이다 — 클럽 매칭 만들기는 매칭 만들기 폼에 클럽을 실어 보낸다(0152)', () => {
-        expect(CLUB_TABS.map((t) => t.key)).toEqual(['matches', 'posts', 'members'])
+    it('클럽 화면의 탭은 매칭(기본) · 글 · 회원 · 랭킹(0159)이다 — 클럽 매칭 만들기는 매칭 만들기 폼에 클럽을 실어 보낸다(0152)', () => {
+        expect(CLUB_TABS.map((t) => t.key)).toEqual(['matches', 'posts', 'members', 'ranking'])
+        expect(clubHref('abc', 'ranking')).toBe('/clubs/abc?tab=ranking')
         expect(parseClubTab(undefined)).toBe('matches')
         expect(clubHref('abc', 'matches')).toBe('/clubs/abc')
         expect(clubHref('abc', 'members')).toBe('/clubs/abc?tab=members')

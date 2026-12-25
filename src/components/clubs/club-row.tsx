@@ -21,7 +21,7 @@ export function ClubRow({ club, badge }: { club: Club; badge?: ClubRowBadge | nu
     return (
         <li>
             <Link href={clubHref(club.id)} className={cn(CARD_HOVER, 'flex min-h-14 items-center gap-3 px-4 py-3 md:px-5')}>
-                <ClubAvatar clubId={club.id} name={club.name} />
+                <ClubAvatar clubId={club.id} name={club.name} logoUrl={club.logoUrl} />
                 <span className="min-w-0 flex-1">
                     <span className="flex min-w-0 items-center gap-1.5">
                         <span className={cn(TYPO.body2Strong, 'min-w-0 truncate')}>{club.name}</span>

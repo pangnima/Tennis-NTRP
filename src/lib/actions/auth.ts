@@ -7,6 +7,8 @@ import { headers } from 'next/headers'
 import { randomAvatarPath } from '@/lib/default-images'
 import { ACCOUNT_DELETED_NOTICE, DELETED_ACCOUNT_MESSAGE, INVALID_CREDENTIALS_MESSAGE, isRateLimited, lookupFailureMessage, mapAuthError, OAUTH_ERROR_PARAM, RATE_LIMITED_MESSAGE } from '@/lib/auth/auth-error-messages'
 import { unlinkKakaoUser } from '@/lib/auth/kakao-unlink'
+import { clearLastOwnerLogos } from '@/lib/clubs/logo-cleanup'
+import { CLUBS_OPEN } from '@/lib/clubs/open'
 import { isEnabledSocialProvider, kakaoUserIdOf, PASSWORD_PROVIDER, socialAuthQueryParams } from '@/lib/auth/account-providers'
 import { isSafeNext } from '@/lib/auth/safe-next'
 import { parseProfileBasics, resolveRacketBrand, normalizeRacketModel } from '@/lib/profile/signup-fields'
@@ -235,6 +237,8 @@ export async function deleteAccountAction(currentPassword?: string): Promise<{ e
 
     // 올린 프로필 사진 — 로그인 계정이 지워진 뒤에는 토큰이 통할지 알 수 없어 RPC 앞에 둔다. 실패해도 탈퇴는 계속한다
     await supabase.storage.from('avatars').remove(AVATAR_EXTENSIONS.map((ext) => `${user.id}/avatar.${ext}`))
+    // 나 혼자 남은 클럽은 탈퇴와 함께 닫힌다 — 그 로고 파일도 같은 까닭으로 RPC 앞에서 치운다(0159)
+    if (CLUBS_OPEN) await clearLastOwnerLogos(supabase, user.id).catch(() => undefined)
 
     // 카카오 회원번호는 로그인 계정이 지워지기 전에 읽어 둔다(identity가 함께 지워진다)
     const kakaoUserId = kakaoUserIdOf(user.identities)

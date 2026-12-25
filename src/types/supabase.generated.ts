@@ -57,6 +57,7 @@ export type Database = {
         Row: {
           club_id: string
           joined_at: string
+          muted_notifications: boolean
           role: string
           user_id: string
         }
@@ -64,12 +65,14 @@ export type Database = {
         Insert: {
           club_id: string
           joined_at?: string
+          muted_notifications?: boolean
           role?: string
           user_id: string
         }
         Update: {
           club_id?: string
           joined_at?: string
+          muted_notifications?: boolean
           role?: string
           user_id?: string
         }
@@ -122,6 +125,7 @@ export type Database = {
           id: string
           intro: string | null
           is_listed: boolean
+          logo_path: string | null
           member_count: number
           name: string
           region: string
@@ -135,6 +139,7 @@ export type Database = {
           id?: string
           intro?: string | null
           is_listed?: boolean
+          logo_path?: string | null
           member_count?: number
           name: string
           region: string
@@ -147,6 +152,7 @@ export type Database = {
           id?: string
           intro?: string | null
           is_listed?: boolean
+          logo_path?: string | null
           member_count?: number
           name?: string
           region?: string
@@ -2007,6 +2013,25 @@ export type Database = {
       game_member_ids: { Args: { p_game_id: string }; Returns: string[] }
       game_snapshot: { Args: { p_game_id: string }; Returns: Json }
       get_club_invite_token: { Args: { p_club_id: string }; Returns: string }
+      get_club_rankings: {
+        Args: {
+          p_club_id: string
+          p_kind?: string
+          p_min_games?: number
+          p_since?: string
+        }
+        Returns: {
+          games: number
+          losses: number
+          name: string
+          nickname: string
+          profile_image: string
+          rating: number
+          step: number
+          user_id: string
+          wins: number
+        }[]
+      }
       get_friend_invite: { Args: { p_token: string }; Returns: Json }
       get_invited_club: { Args: { p_token: string }; Returns: Json }
       get_invited_match: {
@@ -2068,6 +2093,7 @@ export type Database = {
           phone: string
         }[]
       }
+      get_my_club_mute: { Args: { p_club_id: string }; Returns: boolean }
       get_my_friend_invite: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -2149,6 +2175,7 @@ export type Database = {
       }
       is_active_member: { Args: { p_user_id: string }; Returns: boolean }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_club_logo_owner: { Args: { p_name: string }; Returns: boolean }
       is_club_officer: { Args: { p_club_id: string }; Returns: boolean }
       is_conversation_member: {
         Args: { p_conversation_id: string }
@@ -2472,6 +2499,14 @@ export type Database = {
       set_club_invite: {
         Args: { p_club_id: string; p_enabled: boolean }
         Returns: string
+      }
+      set_club_logo: {
+        Args: { p_club_id: string; p_path: string }
+        Returns: string
+      }
+      set_club_muted: {
+        Args: { p_club_id: string; p_muted: boolean }
+        Returns: undefined
       }
       set_club_role: {
         Args: { p_club_id: string; p_role: string; p_user_id: string }

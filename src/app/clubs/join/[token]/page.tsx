@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 
 import { ActionButton } from '@/components/common/action-button'
 import { PageHeader } from '@/components/common/page-header'
+import { ClubTitle } from '@/components/clubs/club-avatar'
 import { ClubInviteJoin } from '@/components/clubs/club-invite-join'
 import { getViewer } from '@/lib/auth/viewer'
 import { CLUBS_PATH, clubHref, clubJoinPath, clubListHref, clubMemberCountLabel } from '@/lib/clubs/club'
@@ -21,7 +22,7 @@ const CARD_WIDTH = 'mx-auto w-full max-w-xl space-y-5'
 type Props = { params: Promise<{ token: string }> }
 
 /**
- * 클럽 초대 링크(0151) — **비로그인도 열린다**. 보이는 것은 이름 · 지역 · 회원 수 · 소개뿐이다(회원 이름은 없다).
+ * 클럽 초대 링크(0151) — **비로그인도 열린다**. 보이는 것은 로고(0159) · 이름 · 지역 · 회원 수 · 소개뿐이다(회원 이름은 없다).
  *   · 로그인한 회원: [가입하기] — 신청 · 승인 없이 바로 클럽 회원이 된다. 이미 클럽 회원이면 그 클럽으로 보낸다
  *   · 비로그인: [로그인하고 가입] · [회원가입] — 마치면 이 주소로 돌아온다(`next`)
  *   · 프로필을 아직 완성하지 않은 소셜 가입자: 완성 화면으로(`next`를 싣고) — 완성 뒤 여기로 돌아온다
@@ -54,7 +55,7 @@ export default async function ClubJoinPage({ params }: Props) {
     return (
         <div className={CARD_WIDTH}>
             <PageHeader
-                eyebrow="클럽 초대" title={club.name} info={`${clubRegionLabel(club.region)} · ${clubMemberCountLabel(club.memberCount)}`}
+                eyebrow="클럽 초대" title={<ClubTitle clubId={club.id} name={club.name} logoUrl={club.logoUrl} />} info={`${clubRegionLabel(club.region)} · ${clubMemberCountLabel(club.memberCount)}`}
                 note={club.intro && <p className={cn(TYPO.body2, 'whitespace-pre-line break-keep wrap-anywhere')}>{club.intro}</p>}
             />
             <section aria-label="클럽 가입" className={cn(CARD_BASE, 'space-y-4 p-5')}>

@@ -1,12 +1,16 @@
 import 'server-only'
 
 import { CLUB_ROLE_ORDER, isClubRole, type ClubRole, type ClubStanding } from '@/lib/clubs/club'
+import { clubLogoUrl } from '@/lib/clubs/logo'
 import { CLUBS_OPEN } from '@/lib/clubs/open'
+import { clubRankingMinGames, clubRankingSince, type ClubRankingKind, type ClubRankingPeriod } from '@/lib/clubs/ranking'
 import type { ClubRegion } from '@/lib/clubs/regions'
 import { titlePattern } from '@/lib/community/post'
 import { PERSON_COLUMNS, toPerson, type PersonRow } from '@/lib/queries/matches'
 import type { OpponentCandidate } from '@/lib/queries/users'
+import { supabaseEnv } from '@/lib/supabase/env'
 import { createClient } from '@/lib/supabase/server'
+import type { Database } from '@/types/supabase'
 
 /**
  * 클럽(0151)의 읽기 — 가르는 것은 RLS다: 클럽 행은 「닫히지 않음 ∧ ((공개 ∧ 숨김 아님) ∨ 내 클럽)」, 명단은 같은 클럽 회원만,
@@ -22,13 +26,18 @@ export type Club = {
     memberCount: number
     /** 관리자가 숨겼다 — 클럽 회원에게만 보이고 새 회원을 받지 않는다 */
     hidden: boolean
+    /** 로고의 공개 주소(0159) — 없으면 null(이름 첫 글자로 그린다) */
+    logoUrl: string | null
 }
 
-const CLUB_COLUMNS = 'id, name, intro, region, is_listed, member_count, hidden_at'
-type ClubRow = { id: string; name: string; intro: string | null; region: string; is_listed: boolean; member_count: number; hidden_at: string | null }
+const CLUB_COLUMNS = 'id, name, intro, region, is_listed, member_count, hidden_at, logo_path'
+type ClubRow = { id: string; name: string; intro: string | null; region: string; is_listed: boolean; member_count: number; hidden_at: string | null; logo_path: string | null }
 
 function mapClub(row: ClubRow): Club {
-    return { id: row.id, name: row.name, intro: row.intro, region: row.region, listed: row.is_listed, memberCount: row.member_count, hidden: row.hidden_at != null }
+    return {
+        id: row.id, name: row.name, intro: row.intro, region: row.region, listed: row.is_listed, memberCount: row.member_count,
+        hidden: row.hidden_at != null, logoUrl: clubLogoUrl(row.logo_path, supabaseEnv().url),
+    }
 }
 
 /** 클럽 한 곳 — 볼 수 없는 클럽(비공개인데 회원이 아님 · 닫힘 · 주소가 틀림)은 가르지 않고 null */
@@ -134,8 +143,8 @@ export async function fetchClubInviteToken(clubId: string): Promise<string | nul
     return error ? null : (data ?? null)
 }
 
-/** 초대 링크로 읽는 클럽 — 이름 · 소개 · 지역 · 인원뿐이다. `id`와 `joined`는 로그인한 사람에게만 온다 */
-export type InvitedClub = { id: string | null; name: string; intro: string | null; region: string; memberCount: number; full: boolean; joined: boolean }
+/** 초대 링크로 읽는 클럽 — 이름 · 소개 · 지역 · 인원 · 로고(0159)뿐이다. `id`와 `joined`는 로그인한 사람에게만 온다 */
+export type InvitedClub = { id: string | null; name: string; intro: string | null; region: string; memberCount: number; full: boolean; joined: boolean; logoUrl: string | null }
 
 /** 초대 카드 — **비로그인도 읽는다**(열쇠는 32자 토큰). 없는 · 꺼진 링크, 닫힌 · 숨긴 클럽은 null */
 export async function fetchInvitedClub(token: string): Promise<InvitedClub | null> {
@@ -150,5 +159,28 @@ export async function fetchInvitedClub(token: string): Promise<InvitedClub | nul
         id: text(data.id), name, intro: text(data.intro), region,
         memberCount: typeof data.memberCount === 'number' ? data.memberCount : 0,
         full: data.full === true, joined: data.joined === true,
+        logoUrl: clubLogoUrl(text(data.logoPath), supabaseEnv().url),
     }
+}
+
+/** 클럽 랭킹의 한 줄(0159) — 전체 랭킹(`get_member_rankings`)과 같은 열. 이름은 가리기 전의 값이라 서버에서만 다룬다 */
+export type ClubRankingRow = Database['public']['Functions']['get_club_rankings']['Returns'][number]
+
+/**
+ * 클럽 랭킹 — 클럽 회원끼리의 순위(`lib/clubs/ranking.ts`). 기간이 「전체」면 티어 순 · 5게임 이상, 「이번 달」이면 그달의 승 → 승률 → 게임 수 순 · 1게임 이상.
+ * 클럽 회원이 아니면 DB가 빈 목록을 준다. 통계를 비공개로 둔 회원은 오르지 않는다.
+ */
+export async function fetchClubRankings(clubId: string, kind: ClubRankingKind, period: ClubRankingPeriod): Promise<ClubRankingRow[]> {
+    const supabase = await createClient()
+    const { data } = await supabase.rpc('get_club_rankings', {
+        p_club_id: clubId, p_kind: kind, p_since: clubRankingSince(period), p_min_games: clubRankingMinGames(period),
+    })
+    return data ?? []
+}
+
+/** 내가 이 클럽의 알림을 껐는가(0159) — 본인만 안다(같은 클럽 회원도 남의 값은 읽지 못한다). 클럽 회원이 아니면 false */
+export async function fetchClubMuted(clubId: string): Promise<boolean> {
+    const supabase = await createClient()
+    const { data } = await supabase.rpc('get_my_club_mute', { p_club_id: clubId })
+    return data === true
 }

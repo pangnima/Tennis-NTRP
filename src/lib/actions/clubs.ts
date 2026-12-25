@@ -5,6 +5,8 @@ import { refresh } from 'next/cache'
 import { callRpc, LOGIN_REQUIRED } from '@/lib/actions/call-rpc'
 import type { ActionResult } from '@/lib/actions/result'
 import { CLUB_NOTE_MAX, isClubRole, validateClubInput, type ClubInput } from '@/lib/clubs/club'
+import { CLUB_LOGO_BUCKET, isClubLogoPath } from '@/lib/clubs/logo'
+import { clearLastOwnerLogos } from '@/lib/clubs/logo-cleanup'
 import { CLUBS_OPEN } from '@/lib/clubs/open'
 import { gameErrorMessage } from '@/lib/games/errors'
 import { createClient } from '@/lib/supabase/server'
@@ -92,6 +94,8 @@ export async function leaveClubAction(clubId: string): Promise<ActionResult> {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: LOGIN_REQUIRED }
+    // 내가 마지막 회원이면 클럽이 닫힌다 — 닫힌 뒤에는 아무도 로고 파일을 지울 수 없어 나가기 전에 치운다(0159)
+    await clearLastOwnerLogos(supabase, user.id, clubId).catch(() => undefined)
     const { error } = await supabase.rpc('leave_club', { p_club_id: clubId })
     return { error: error ? gameErrorMessage(error.message, '클럽에서 나가지 못했습니다.') : null }
 }
@@ -117,4 +121,27 @@ export async function setClubInviteAction(clubId: string, enabled: boolean): Pro
     if (error) return { error: gameErrorMessage(error.message, enabled ? '초대 링크를 만들지 못했습니다.' : '초대 링크를 끄지 못했습니다.') }
     refresh()
     return { error: null, token: data ?? null }
+}
+
+/**
+ * 로고 정하기 · 떼기(0159) — **클럽장만**. `path`는 브라우저가 방금 이 클럽의 폴더에 올린 파일의 경로이고, null이면 로고를 뗀다.
+ * DB가 자격과 「이 클럽 폴더의 실제 파일」인지를 다시 본다. 바뀌기 전의 파일은 여기서 지운다(best-effort — 로고는 이미 바뀌었다).
+ */
+export async function setClubLogoAction(clubId: string, path: string | null): Promise<ActionResult> {
+    if (!CLUBS_OPEN) return CLOSED
+    if (path !== null && !isClubLogoPath(path, clubId)) return { error: '올릴 수 없는 그림입니다. 다시 골라 주세요.' }
+
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: LOGIN_REQUIRED }
+    const { data: old, error } = await supabase.rpc('set_club_logo', { p_club_id: clubId, p_path: path })
+    if (error) return { error: gameErrorMessage(error.message, '로고를 바꾸지 못했습니다.') }
+    if (old) await supabase.storage.from(CLUB_LOGO_BUCKET).remove([old])
+    refresh()
+    return { error: null }
+}
+
+/** 이 클럽의 알림 끄기 · 켜기(0159) — 클럽 회원 누구나 제 것만. 끄면 새 매칭 · 새 공지 알림을 받지 않는다(아무에게도 알리지 않는다) */
+export async function setClubMutedAction(clubId: string, muted: boolean): Promise<ActionResult> {
+    return clubRpc((s) => s.rpc('set_club_muted', { p_club_id: clubId, p_muted: muted }), '알림 설정을 바꾸지 못했습니다.')
 }

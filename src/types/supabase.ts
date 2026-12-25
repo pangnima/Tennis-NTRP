@@ -37,6 +37,9 @@ type FunctionOverrides = {
     update_game: Fix<'update_game', GameInfoArgs>
     get_my_account: Fix<'get_my_account', never, 'phone' | 'login_id'>
     get_member_rankings: Fix<'get_member_rankings', never, 'profile_image' | 'rating' | 'step'>
+    // 클럽 랭킹(0159) — 전체 랭킹과 같은 열. 기간(p_since)이 없으면 전체, 로고 경로가 null이면 로고를 뗀다
+    get_club_rankings: Fix<'get_club_rankings', 'p_since', 'profile_image' | 'rating' | 'step'>
+    set_club_logo: Fix<'set_club_logo', 'p_path'>
     search_court_names: Fix<'search_court_names', never, 'via'>
     // 친구 찾기(0157) — 닉네임이 없는 옛 행 · 사진을 올리지 않은 회원
     search_friends_candidates: Fix<'search_friends_candidates', never, 'nickname' | 'profile_image'>
