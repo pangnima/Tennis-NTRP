@@ -38,7 +38,7 @@ const INLINE_TONE: Record<NoticeTone, string> = {
 export function Notice({ tone = 'spot', variant = 'card', icon, title, children, className }: Props) {
     if (variant === 'inline') {
         return (
-            <div className={cn('flex items-start gap-2.5 rounded-lg border px-3 py-2.5', INLINE_TONE[tone], className)}>
+            <div className={cn('flex items-start gap-2.5 rounded-md border px-3 py-2.5', INLINE_TONE[tone], className)}>
                 {icon}
                 <p className="text-caption text-muted-foreground break-keep">{children}</p>
             </div>

@@ -45,6 +45,9 @@
   --color-spot: var(--spot);
   --color-spot-solid: var(--spot-solid);
   --color-spot-foreground: var(--spot-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-line: var(--brand-line);
   --color-win: var(--win);
   --color-win-solid: var(--win-solid);
   --color-win-foreground: var(--win-foreground);
@@ -93,15 +96,18 @@
   --color-tier-master: var(--tier-master);
   --color-tier-challenger: var(--tier-challenger);
 
-  /* radius: 단계 넷 + full (docs/design-system.md §5) */
-  --radius-xs: 0.125rem; /* 2px — (ui 내부) */
-  --radius-sm: 0.25rem;  /* 4px — 칩·뱃지 */
-  --radius-md: 0.375rem; /* 6px — 버튼·토글 */
-  --radius-lg: 0.5rem;   /* 8px — 칸·카드·패널 */
-  --radius-xl: 0.75rem;  /* 12px — 팝업 */
-  --radius-2xl: 0.75rem;
-  --radius-3xl: 1rem;    /* 16px — 벤토 타일(랜딩 `/`만) */
-  --radius-4xl: 1rem;
+  /* radius — Clean Court 3-A(12-25): 카드 14 · 버튼/칸 10 · 칩은 pill(`chipClass`가 `rounded-full`로) (docs/design-system.md §5) */
+  --radius-xs: 0.125rem;  /* 2px — (ui 내부) */
+  --radius-sm: 0.375rem;  /* 6px — 작은 정사각(결과 칸·히트맵)·xs 버튼·세그먼트 안쪽 */
+  --radius-md: 0.625rem;  /* 10px — 버튼·토글·입력 칸 */
+  --radius-lg: 0.875rem;  /* 14px — 카드·패널 */
+  --radius-xl: 1.125rem;  /* 18px — 팝업·시트 */
+  --radius-2xl: 1.25rem;  /* 20px — 사진 띠 */
+  --radius-3xl: 1.5rem;   /* 24px — 벤토 타일(랜딩 `/`만) */
+  --radius-4xl: 1.5rem;
+
+  /* 그림자는 하나 — 카드의 얕은 그림자(라이트만. 값은 `--card-shadow`) */
+  --shadow-card: var(--card-shadow);
 }
 
 /* ── 타이포 스케일 (docs/design-system.md §3) ──────────────────────────────
@@ -182,30 +188,30 @@
 
 /* ── L1 팔레트 ──────────────────────────────────────────────────────── */
 :root {
-  /* ink — 푸른빛 쿨 그레이(면·글자·경계) */
+  /* ink — 초록빛이 살짝 도는 그레이(면·글자·경계). Clean Court(12-25) */
   --palette-ink-0: #ffffff;
-  --palette-ink-50: #f4f7f9;
-  --palette-ink-100: #e6edf2;
-  --palette-ink-200: #d3dde4;
-  --palette-ink-400: #a9b9c1;
-  --palette-ink-500: #7c8f9c;
-  --palette-ink-600: #647985;
-  --palette-ink-700: #435562;
-  --palette-ink-750: #344854;
-  --palette-ink-800: #1d2d35;
-  --palette-ink-900: #15222b;
-  --palette-ink-950: #0b1319;
-  /* 브랜드 — 블루(라이트 행동) · 민트(다크 행동·승) · 코랄(패·위험) · 옐로우(채움 CTA·주의) */
-  --palette-blue-700: #0e7695;   /* 사양 #118AB2를 흰 글씨 AA로 조정 */
+  --palette-ink-50: #f6f8f7;
+  --palette-ink-100: #ecf0ee;
+  --palette-ink-200: #d9e1dd;
+  --palette-ink-400: #a6b7ae;
+  --palette-ink-500: #76877e;
+  --palette-ink-600: #63756b;
+  --palette-ink-700: #415048;
+  --palette-ink-750: #2b3c34;
+  --palette-ink-800: #1f2e27;
+  --palette-ink-900: #111a16;   /* 잉크 — 라이트의 글자 · 다크의 카드 · 볼트 위의 글자 */
+  --palette-ink-950: #0b120f;
+  /* 브랜드 — 코트 그린(행동·승) · 볼트(테니스공 — 브랜드의 얼굴) · 브릭(패·위험) / 블루(정보) · 옐로우(주의·대기) */
+  --palette-court-700: #0d7a53;  /* 딥 코트 그린 — 흰 글자 ≈5.3:1 */
+  --palette-court-400: #2cc98d;
+  --palette-volt-300: #d8f23b;   /* 테니스볼 볼트 — 위의 글자는 언제나 잉크(≈14:1) */
+  --palette-brick-700: #c23b2e;  /* 클레이 레드 */
+  --palette-brick-400: #ff6b57;
+  --palette-blue-700: #0e7695;
   --palette-blue-400: #2cb1db;
-  --palette-mint-700: #07805f;
-  --palette-mint-400: #06d6a0;   /* 사양 원본 */
-  --palette-coral-700: #b85335;
-  --palette-coral-400: #ff7f50;  /* 사양 원본 */
-  --palette-coral-300: #ff9470;
   --palette-yellow-700: #8a6a0f; /* 옐로우 계열 딥 골드 — 밝은 면 위 글자용 */
-  --palette-yellow-300: #ffd166; /* 사양 원본 */
-  /* 분류 — 결과색(민트·코랄)·행동색과 떨어진 색 */
+  --palette-yellow-300: #ffd166;
+  /* 분류 — 결과색(그린·브릭)·행동색과 떨어진 색 */
   --palette-cobalt-600: #2f6fa8;
   --palette-cobalt-300: #7fb3e8;
   --palette-violet-600: #6e4fc4;
@@ -240,52 +246,58 @@
 }
 
 /* ── L2 역할 + L3 도메인 — 라이트 ─────────────────────────────────────
-   쿨 그레이 바탕: background < secondary/muted < card. 깊이는 그림자 없이 1px 보더로.
+   밝은 그레이 바탕: background < secondary/muted < card. 깊이는 1px 보더 + 카드의 아주 얕은 그림자(`--card-shadow`)로.
    악센트는 3역할 — `--X`(면 위 글자·테두리, AA) / `--X-solid`(비비드 채움, 글자를 얹지 않는 바·링) / `--X-foreground`(채움 위 글자). */
 :root {
   --background: var(--palette-ink-50);
-  --foreground: var(--palette-ink-800);       /* 배경 대비 ≈13:1 */
+  --foreground: var(--palette-ink-900);       /* 잉크 — 배경 대비 ≈16:1 */
   --card: var(--palette-ink-0);
-  --card-foreground: var(--palette-ink-800);
+  --card-foreground: var(--palette-ink-900);
   --popover: var(--palette-ink-0);
-  --popover-foreground: var(--palette-ink-800);
+  --popover-foreground: var(--palette-ink-900);
   --secondary: var(--palette-ink-100);
-  --secondary-foreground: var(--palette-ink-800);
+  --secondary-foreground: var(--palette-ink-900);
   --muted: var(--palette-ink-100);
-  --muted-foreground: var(--palette-ink-700); /* 보조 글자(이름표·도움말) — 카드 ≈7.7:1 · 회색 바탕 ≈6.5:1 */
+  --muted-foreground: var(--palette-ink-700); /* 보조 글자(이름표·도움말) — 카드 ≈8.5:1 · 회색 바탕 ≈7.4:1 */
   --accent: var(--palette-ink-100);
-  --accent-foreground: var(--palette-ink-800);
+  --accent-foreground: var(--palette-ink-900);
   --border: var(--palette-ink-200);
   --border-subtle: color-mix(in srgb, var(--foreground) 5%, transparent); /* 헤더·사이드바·탭 바 같은 셸의 가장자리 */
-  --input: var(--palette-ink-500);            /* 입력 경계 — 카드 대비 ≈3.4:1 (WCAG 1.4.11) */
+  --input: var(--palette-ink-500);            /* 입력 경계 — 카드 대비 ≈3.8:1 (WCAG 1.4.11) */
   --field: var(--background);                 /* 입력 칸 바탕 */
   --ring: var(--primary);
+  --card-shadow: 0 1px 3px color-mix(in srgb, var(--palette-ink-900) 4%, transparent); /* 카드의 얕은 그림자 — 다크에는 없다 */
 
   /* 행동·상태 */
-  --primary: var(--palette-blue-700);         /* 링크·포커스·눌린 행동. 흰 글씨 ≈5.2:1 */
+  --primary: var(--palette-court-700);        /* 링크·포커스·채움 버튼(ActionButton solid). 흰 글씨 ≈5.3:1 */
   --primary-foreground: var(--palette-ink-0);
   --spot: var(--palette-yellow-700);          /* 주의·대기 글자(「신청 중」) */
-  --spot-solid: var(--palette-yellow-300);    /* 채움 CTA(ActionButton solid)·하단 탭 가운데·알림 수 */
-  --spot-foreground: var(--palette-ink-800);
-  --win: var(--palette-mint-700);
-  --win-solid: var(--palette-mint-400);
+  --spot-solid: var(--palette-yellow-300);    /* 주의·대기의 채움(달력의 예정 점 · 「교체 임박」 막대 · 강조 카드의 면) — 브랜드색이 아니다 */
+  --spot-foreground: var(--palette-ink-900);
+  --win: var(--palette-court-700);
+  --win-solid: var(--palette-court-400);
   --win-foreground: var(--palette-ink-0);
-  --loss: var(--palette-coral-700);
-  --loss-solid: var(--palette-coral-400);
+  --loss: var(--palette-brick-700);
+  --loss-solid: var(--palette-brick-400);
   --loss-foreground: var(--palette-ink-0);
-  --info: var(--palette-blue-700);            /* 보조 정보 — 라이트에선 primary와 같은 블루(의도된 공유) */
+  --info: var(--palette-blue-700);            /* 보조 정보 — 행동색(그린)과 갈린다 */
   --info-foreground: var(--palette-ink-0);
-  --destructive: var(--loss);                 /* 위험 행동·오류 = 패와 같은 코랄(구분은 자리·모양이 맡는다) */
+  --destructive: var(--loss);                 /* 위험 행동·오류 = 패와 같은 브릭(구분은 자리·모양이 맡는다) */
   --destructive-foreground: var(--palette-ink-0);
 
-  /* 관계·선택·데이터 — 지금은 primary·spot과 같은 값이지만 **역할이 달라** 따로 둔다 */
-  --self: var(--palette-blue-700);            /* 내 것 — 내 이름·내가 만든 매칭·내 게임 */
-  --selected: var(--palette-blue-700);        /* 고른 것(틴트) — 고른 회원 칩·눌린 토글 */
-  --selected-solid: var(--palette-yellow-300);/* 고른 것(채움) — 폼의 택일 토글(FieldToggle·애드/듀스) */
-  --selected-foreground: var(--palette-ink-800);
-  --data: var(--palette-mint-700);            /* 순차 데이터(활동량 히트맵) — 결과색이 아니다 */
-  --holiday: var(--palette-red-700);          /* 달력의 빨간날(일요일·공휴일) 숫자 — 패·오류(코랄)가 아니다 */
-  --live: var(--palette-red-700);             /* 「지금 진행 중」 — 하단 기록 탭의 라이브 점(면이 노란 공이라 결과색 코랄로는 묻힌다. 바깥 강조 링은 12-16에 걷었다) */
+  /* 브랜드 — 테니스볼 볼트. **테마와 무관하게 같은 값**이다(공 · 로고 · 알림 수 · 안 읽은 점). 행동·주의의 색이 아니다 */
+  --brand: var(--palette-volt-300);
+  --brand-foreground: var(--palette-ink-900); /* 볼트 위의 글자는 언제나 잉크 */
+  --brand-line: var(--palette-court-700);     /* 볼트 위의 선(공의 실밥 · 점의 테두리) — 글자가 아니다(≈4.3:1) */
+
+  /* 관계·선택·데이터 — 지금은 primary와 같은 값이지만 **역할이 달라** 따로 둔다 */
+  --self: var(--palette-court-700);           /* 내 것 — 내 이름·내가 만든 매칭·내 게임 */
+  --selected: var(--palette-court-700);       /* 고른 것(틴트) — 고른 회원 칩·눌린 토글 */
+  --selected-solid: var(--palette-court-700); /* 고른 것(채움) — 폼의 택일 토글(FieldToggle·애드/듀스). 볼트는 흰 면 위 1.3:1이라 못 쓴다 */
+  --selected-foreground: var(--palette-ink-0);
+  --data: var(--palette-court-700);           /* 순차 데이터(활동량 히트맵) — 결과색이 아니다 */
+  --holiday: var(--palette-red-700);          /* 달력의 빨간날(일요일·공휴일) 숫자 — 패·오류(브릭)가 아니다 */
+  --live: var(--palette-red-700);             /* 「지금 진행 중」 — 하단 기록 탭의 라이브 점(면이 볼트 공이라 또렷한 빨강이어야 선다) */
 
   /* L3 도메인 */
   --match-singles: var(--palette-pink-700);
@@ -318,11 +330,11 @@
   --tier-master: var(--palette-purple-700);
   --tier-challenger: var(--palette-red-700);
 
-  --radius: 0.5rem;
+  --radius: 0.875rem;
 }
 
 /* ── L2 역할 + L3 도메인 — 다크 ───────────────────────────────────────
-   야간 코트 조명 톤. 행동색이 블루에서 민트로 바뀐다(사양) — 민트는 다크 카드 위 ≈8.6:1이라 글자로도 쓴다. */
+   야간 코트 조명 톤. 행동색은 밝은 코트 그린 — 다크 카드 위 ≈8:1이라 글자로도 쓴다. 볼트(brand)는 라이트와 같은 값이다. */
 .dark {
   --background: var(--palette-ink-950);
   --foreground: var(--palette-ink-100);
@@ -342,27 +354,29 @@
   --field: color-mix(in srgb, var(--input) 30%, transparent);
   --ring: var(--primary);
 
-  --primary: var(--palette-mint-400);
+  --card-shadow: none;
+
+  --primary: var(--palette-court-400);
   --primary-foreground: var(--palette-ink-950);
   --spot: var(--palette-yellow-300);
   --spot-solid: var(--palette-yellow-300);
   --spot-foreground: var(--palette-ink-950);
-  --win: var(--palette-mint-400);
-  --win-solid: var(--palette-mint-400);
+  --win: var(--palette-court-400);
+  --win-solid: var(--palette-court-400);
   --win-foreground: var(--palette-ink-950);
-  --loss: var(--palette-coral-300);
-  --loss-solid: var(--palette-coral-400);
+  --loss: var(--palette-brick-400);
+  --loss-solid: var(--palette-brick-400);
   --loss-foreground: var(--palette-ink-950);
   --info: var(--palette-blue-400);
   --info-foreground: var(--palette-ink-950);
   --destructive: var(--loss);
   --destructive-foreground: var(--loss-foreground);
 
-  --self: var(--palette-mint-400);
-  --selected: var(--palette-mint-400);
-  --selected-solid: var(--palette-yellow-300);
+  --self: var(--palette-court-400);
+  --selected: var(--palette-court-400);
+  --selected-solid: var(--palette-court-400);
   --selected-foreground: var(--palette-ink-950);
-  --data: var(--palette-mint-400);
+  --data: var(--palette-court-400);
   --holiday: var(--palette-red-400);
   --live: var(--palette-red-400);
 
@@ -504,7 +518,7 @@ html[data-splash="off"] .ntrp-splash {
   color: var(--palette-ink-50);
 }
 .ntrp-splash-word-accent {
-  color: var(--palette-yellow-300);
+  color: var(--palette-volt-300);
 }
 .ntrp-splash-bar {
   width: 112px;
@@ -518,7 +532,7 @@ html[data-splash="off"] .ntrp-splash {
   width: 42%;
   height: 100%;
   border-radius: inherit;
-  background-color: var(--palette-yellow-300);
+  background-color: var(--palette-volt-300);
   /* 한 번만 — 판이 0.64초 뒤 걷히므로 끝없이 돌릴 까닭이 없다(가려진 채 도는 애니메이션을 남기지 않는다) */
   animation: ntrp-splash-bar 1.15s ease-in-out 1 both;
 }

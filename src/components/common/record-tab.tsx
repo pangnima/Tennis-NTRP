@@ -113,7 +113,7 @@ function SheetItem({ href, icon: Icon, title, description, emphasis, onNavigate 
             href={href}
             onClick={onNavigate}
             className={cn(
-                'flex min-h-14 items-center gap-3 rounded-lg px-3 py-2 transition-colors',
+                'flex min-h-14 items-center gap-3 rounded-md px-3 py-2 transition-colors',
                 emphasis ? 'border border-spot bg-spot-solid/15' : 'hover:bg-muted',
             )}
         >

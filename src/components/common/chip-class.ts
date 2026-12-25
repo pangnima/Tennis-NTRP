@@ -18,7 +18,7 @@ const SIZE: Record<ChipSize, string> = {
     sm: cn(PRESS_HEIGHT.sm, 'px-3 text-caption'),
 }
 
-const BASE = 'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-sm border'
+const BASE = 'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border'
 
 export function chipClass({ size = 'chip', className }: { size?: ChipSize; className?: string } = {}): string {
     return cn(BASE, SIZE[size], className)

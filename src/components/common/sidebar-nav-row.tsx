@@ -23,7 +23,7 @@ export function SidebarNavRow({ item, active, collapsed, dot = false }: SidebarN
             aria-current={active ? 'page' : undefined}
             aria-label={collapsed ? (dot ? `${label} · 안 읽은 쪽지 있음` : label) : undefined}
             className={cn(
-                PRESS_HEIGHT.md, 'relative flex items-center rounded-lg text-body2 font-medium transition-colors',
+                PRESS_HEIGHT.md, 'relative flex items-center rounded-md text-body2 font-medium transition-colors',
                 collapsed ? 'gap-0 justify-center px-0 w-9 mx-auto' : 'gap-3 px-3',
                 active ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
             )}

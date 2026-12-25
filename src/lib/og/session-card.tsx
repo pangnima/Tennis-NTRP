@@ -20,7 +20,7 @@ export const SESSION_CARD_SIZE = { width: 1080, height: 1350 } as const
 
 const PAD = 72
 const OUTCOME_TONE: Record<ShareOutcome, { background: string; color: string }> = {
-    win: { background: OG.spot, color: OG.spotForeground },
+    win: { background: OG.brand, color: OG.brandForeground },
     loss: { background: OG.background, color: OG.muted },
     draw: { background: OG.background, color: OG.muted },
 }
@@ -34,7 +34,7 @@ export type SessionCardRating = { after: string; delta: string; direction: 'up' 
 function Triangle({ up }: { up: boolean }) {
     return (
         <svg width={22} height={20} viewBox="0 0 22 20">
-            <path d={up ? 'M11 1 L21 19 L1 19 Z' : 'M1 1 L21 1 L11 19 Z'} fill={up ? OG.spot : OG.muted} />
+            <path d={up ? 'M11 1 L21 19 L1 19 Z' : 'M1 1 L21 1 L11 19 Z'} fill={up ? OG.brand : OG.muted} />
         </svg>
     )
 }
@@ -78,10 +78,10 @@ export function SessionCard({ card, rating }: { card: ShareCard; rating: Session
         <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: PAD, background: OG.background, color: OG.foreground, fontFamily: 'Pretendard' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-                    <OgSymbol size={52} color={OG.spot} />
+                    <OgSymbol size={52} color={OG.brand} />
                     <OgWordmark height={30} color={OG.foreground} />
                 </div>
-                <div style={{ display: 'flex', padding: '12px 32px', borderRadius: 999, fontSize: 40, border: `3px solid ${OG.spot}`, background: OG.tile, color: OG.spot }}>{card.typeLabel}</div>
+                <div style={{ display: 'flex', padding: '12px 32px', borderRadius: 999, fontSize: 40, border: `3px solid ${OG.brand}`, background: OG.tile, color: OG.brand }}>{card.typeLabel}</div>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -91,7 +91,7 @@ export function SessionCard({ card, rating }: { card: ShareCard; rating: Session
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <div style={{ display: 'flex', fontSize: d.tally, lineHeight: 1.1, letterSpacing: -2, color: OG.spot }}>{card.tally}</div>
+                <div style={{ display: 'flex', fontSize: d.tally, lineHeight: 1.1, letterSpacing: -2, color: OG.brand }}>{card.tally}</div>
                 {rating && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 34 }}>
                         <div style={{ display: 'flex', color: OG.muted }}>NTRP</div>
@@ -101,7 +101,7 @@ export function SessionCard({ card, rating }: { card: ShareCard; rating: Session
                             : (
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                     <Triangle up={rating.direction === 'up'} />
-                                    <div style={{ display: 'flex', color: rating.direction === 'up' ? OG.spot : OG.muted }}>{rating.delta}</div>
+                                    <div style={{ display: 'flex', color: rating.direction === 'up' ? OG.brand : OG.muted }}>{rating.delta}</div>
                                 </div>
                             )}
                     </div>
@@ -120,7 +120,7 @@ export function SessionCard({ card, rating }: { card: ShareCard; rating: Session
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}>
                     <div style={{ display: 'flex', fontSize: d.host, lineHeight: 1.15, letterSpacing: -0.5, color: OG.foreground }}>{SHARE_HOST}</div>
                     <div style={{ display: 'flex', fontSize: d.intro, lineHeight: 1.2, color: OG.muted }}>{SHARE_INTRO}</div>
-                    <div style={{ display: 'flex', marginTop: 4, padding: '8px 26px', borderRadius: 999, fontSize: d.cta, lineHeight: 1.2, background: OG.spot, color: OG.spotForeground }}>{SHARE_CTA}</div>
+                    <div style={{ display: 'flex', marginTop: 4, padding: '8px 26px', borderRadius: 999, fontSize: d.cta, lineHeight: 1.2, background: OG.brand, color: OG.brandForeground }}>{SHARE_CTA}</div>
                 </div>
                 <OgQr value={SHARE_URL} size={d.qr} />
             </div>

@@ -51,7 +51,7 @@ export function GuideTile({ enter, className }: Props) {
                 <span className={cn(TYPO.h4, 'block group-hover:underline')}>사용 가이드</span>
                 <span className={cn(TYPO.body2Muted, 'mt-1 block break-keep')}>기록·매칭·통계 쓰는 법을 화면별로 안내합니다</span>
             </span>
-            <ArrowRight className="size-6 shrink-0 text-spot motion-safe:transition-transform motion-safe:group-hover:translate-x-1" aria-hidden />
+            <ArrowRight className="size-6 shrink-0 text-primary motion-safe:transition-transform motion-safe:group-hover:translate-x-1" aria-hidden />
         </Link>
     )
 }

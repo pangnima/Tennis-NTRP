@@ -8,8 +8,9 @@ import { cn } from '@/lib/utils'
 type Swatch = { name: string; bg: string; use: string }
 
 const ROLE: Swatch[] = [
-    { name: 'primary', bg: 'bg-primary', use: '행동 — 링크·포커스·눌린 탭' },
-    { name: 'spot-solid', bg: 'bg-spot-solid', use: '채움 CTA·하단 탭 가운데·알림 수' },
+    { name: 'primary', bg: 'bg-primary', use: '행동 — 채움 버튼·링크·포커스·눌린 탭' },
+    { name: 'brand', bg: 'bg-brand', use: '브랜드(볼트) — 기록 공·로고·알림 수·안 읽은 점' },
+    { name: 'spot-solid', bg: 'bg-spot-solid', use: '주의의 채움 — 예정 점·교체 임박 막대' },
     { name: 'spot', bg: 'bg-spot', use: '주의 글자 — 신청 중' },
     { name: 'self', bg: 'bg-self', use: '내 것 — 내 이름·내 줄·내 매칭' },
     { name: 'selected', bg: 'bg-selected', use: '고른 것(틴트) — 고른 칩·눌린 토글' },

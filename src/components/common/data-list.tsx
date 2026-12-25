@@ -72,10 +72,10 @@ export const CARD_HEAD_ACTION = '@max-4xl:col-start-2 @max-4xl:row-start-1'
  * 한다(`auto`를 쓰면 내용 길이에 따라 행마다 칸이 어긋난다 — 한 번 겪은 정렬 문제의 원인).
  * 카드 전용 장식은 행이 `@max-4xl:`로만 건다: 표 모드에서 "걸었다가 지우는" 클래스 쌍을 두지 않는다.
  */
-const LIST_BOX = '@4xl:overflow-hidden @4xl:rounded-lg @4xl:border @4xl:border-border @4xl:bg-card'
+const LIST_BOX = '@4xl:overflow-hidden @4xl:rounded-lg @4xl:border @4xl:border-border @4xl:bg-card @4xl:shadow-card'
 const LIST_TABLE = `@4xl:gap-0 @4xl:divide-y @4xl:divide-border ${LIST_BOX}`
 /** `compact` — 표 모드의 상자를 좁은 자리에도 그대로 세운다(간격 0 · 얇은 구분선 · 한 테두리) */
-const LIST_COMPACT = '@max-4xl:gap-0 @max-4xl:divide-y @max-4xl:divide-border @max-4xl:overflow-hidden @max-4xl:rounded-lg @max-4xl:border @max-4xl:border-border @max-4xl:bg-card'
+const LIST_COMPACT = '@max-4xl:gap-0 @max-4xl:divide-y @max-4xl:divide-border @max-4xl:overflow-hidden @max-4xl:rounded-lg @max-4xl:border @max-4xl:border-border @max-4xl:bg-card @max-4xl:shadow-card'
 
 export function DataList({ head, children, className, grouped = false, compact = false, label, table: asTable = false }: Props) {
     // 표로 읽는 것은 **요청한 목록만**이다 — 열 제목이 있고(`head`), 묶음 목록이 아니고, 행이 역할을 단 목록

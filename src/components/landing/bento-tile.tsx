@@ -12,7 +12,7 @@ export type TileSurface = 'ink' | 'spot' | 'card'
 
 const SURFACE: Record<TileSurface, string> = {
     ink: 'bg-secondary text-foreground',
-    spot: 'bg-spot-solid text-spot-foreground [--ring:var(--spot-foreground)]',
+    spot: 'bg-brand text-brand-foreground [--ring:var(--brand-foreground)]',
     card: 'border border-border bg-card text-foreground',
 }
 

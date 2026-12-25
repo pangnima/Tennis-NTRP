@@ -116,8 +116,8 @@ export function ProfileSettingsSkeleton() {
             {[0, 1, 2].map((i) => (
                 <div key={i} className="space-y-3 rounded-xl border border-border p-5 sm:p-6">
                     <div className="h-5 w-28 rounded-md bg-muted" />
-                    <div className="h-10 rounded-lg bg-muted" />
-                    <div className="h-10 rounded-lg bg-muted" />
+                    <div className="h-10 rounded-md bg-muted" />
+                    <div className="h-10 rounded-md bg-muted" />
                 </div>
             ))}
         </div>

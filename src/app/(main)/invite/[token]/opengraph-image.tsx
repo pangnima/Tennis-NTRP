@@ -24,7 +24,7 @@ export const contentType = 'image/png'
 
 const PAD = 64
 const BADGE_TONE = {
-    spot: { background: OG.spot, color: OG.spotForeground },
+    spot: { background: OG.brand, color: OG.brandForeground },
     neutral: { background: OG.tile, color: OG.foreground },
 } as const
 
@@ -33,7 +33,7 @@ function TopRow({ state }: { state?: InviteShareState }) {
     return (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-                <OgSymbol size={48} color={OG.spot} />
+                <OgSymbol size={48} color={OG.brand} />
                 <OgWordmark height={28} color={OG.foreground} />
             </div>
             {state && (

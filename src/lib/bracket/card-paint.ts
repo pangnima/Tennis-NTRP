@@ -28,7 +28,7 @@ function readTheme(): Theme {
     const read = (name: string) => style.getPropertyValue(name).trim()
     const theme: Theme = {
         background: read('--background'), foreground: read('--foreground'), muted: read('--muted-foreground'),
-        tile: read('--secondary'), spot: read('--spot-solid'), onSpot: read('--spot-foreground'),
+        tile: read('--secondary'), spot: read('--brand'), onSpot: read('--brand-foreground'),
     }
     probe.remove()
     return theme

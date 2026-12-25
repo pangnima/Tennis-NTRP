@@ -30,7 +30,7 @@ export default async function BracketOpengraphImage() {
                 <div style={{ ...TILE, width: SIDE, flexDirection: 'column', justifyContent: 'center', gap: 22, padding: 22 }}>
                     {ROUNDS.map((round) => (
                         <div key={round.label} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                            <div style={{ display: 'flex', fontSize: 20, color: OG.spot }}>{round.label}</div>
+                            <div style={{ display: 'flex', fontSize: 20, color: OG.brand }}>{round.label}</div>
                             {round.games.map(([left, right]) => (
                                 <div key={left} style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '12px 14px', borderRadius: 14, background: OG.background, fontSize: 19, color: OG.foreground }}>
                                     <div style={{ display: 'flex' }}>{left}</div>
@@ -44,9 +44,9 @@ export default async function BracketOpengraphImage() {
                     ))}
                 </div>
 
-                <div style={{ ...TILE, flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 40, background: OG.spot }}>
-                    <OgSymbol size={236} color={OG.spotForeground} />
-                    <OgWordmark height={62} color={OG.spotForeground} />
+                <div style={{ ...TILE, flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 40, background: OG.brand }}>
+                    <OgSymbol size={236} color={OG.brandForeground} />
+                    <OgWordmark height={62} color={OG.brandForeground} />
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: GAP, width: SIDE }}>
@@ -54,7 +54,7 @@ export default async function BracketOpengraphImage() {
                         <div style={{ display: 'flex', flexDirection: 'column', fontSize: 50, lineHeight: 1.22, letterSpacing: -1, color: OG.foreground }}>
                             {HEADLINE.map((line) => <div key={line}>{line}</div>)}
                         </div>
-                        <div style={{ display: 'flex', fontSize: 26, color: OG.spot }}>가입 없이 30초</div>
+                        <div style={{ display: 'flex', fontSize: 26, color: OG.brand }}>가입 없이 30초</div>
                     </div>
                     <div style={{ ...TILE, flexDirection: 'column', justifyContent: 'center', gap: 6, height: 150, padding: '0 30px', fontSize: 23, color: OG.muted }}>
                         <div style={{ display: 'flex' }}>무작위 · NTRP 균형</div>

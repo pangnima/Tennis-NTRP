@@ -49,13 +49,13 @@ const TEXT: Record<ActionSize, string> = {
     sm: 'gap-1 rounded-md px-3 text-caption',
     md: 'gap-1.5 rounded-md px-3.5 text-body2',
     lg: 'gap-1.5 rounded-md px-4 text-body2',
-    xl: 'gap-2 rounded-lg px-5 text-body',
+    xl: 'gap-2 rounded-md px-5 text-body',
 }
 /** 아이콘 전용 — 폭 = 높이 */
-const SQUARE: Record<ActionSize, string> = { xs: 'w-7 rounded-sm', sm: 'w-8 rounded-md', md: 'w-9 rounded-md', lg: 'w-11 rounded-md', xl: 'w-14 rounded-lg' }
+const SQUARE: Record<ActionSize, string> = { xs: 'w-7 rounded-sm', sm: 'w-8 rounded-md', md: 'w-9 rounded-md', lg: 'w-11 rounded-md', xl: 'w-14 rounded-md' }
 
 const VARIANT: Record<ActionVariant, string> = {
-    solid: 'bg-spot-solid text-spot-foreground hover:bg-spot-solid/90',
+    solid: 'bg-primary text-primary-foreground hover:bg-primary/90',
     outline: 'border border-border bg-card text-foreground hover:border-input',
     ghost: 'text-muted-foreground hover:bg-muted hover:text-foreground',
     danger: 'text-destructive hover:bg-destructive/10',

@@ -195,7 +195,8 @@ const SOLID_PAIRS: [string, string][] = [
     ['loss-foreground', 'loss'],
     ['info-foreground', 'info'],
     ['destructive-foreground', 'destructive'],
-    ['spot-foreground', 'spot-solid'], // ActionButton solid
+    ['spot-foreground', 'spot-solid'], // 기록 시트의 진행 중 줄(주의 채움 위 글자)
+    ['brand-foreground', 'brand'], // 볼트 위 글자 — 기록 공의 「진행 중」 · 종의 알림 수 · 랜딩 색 타일
     ['selected-foreground', 'selected-solid'], // FieldToggle·애드/듀스의 켜진 칸
     ['primary-foreground', 'selected'], // 회원 검색 결과의 체크 표시
 ]
@@ -236,6 +237,14 @@ describe.each([
         expect(contrast(resolve(tokens, fg), resolve(tokens, bg))).toBeGreaterThanOrEqual(4.5)
     })
 
+    it('볼트 위의 선(--brand-line)은 볼트(--brand) 대비 3:1 이상이다 — 공의 실밥 · 점의 테두리(글자가 아닌 그림, WCAG 1.4.11)', () => {
+        expect(contrast(resolve(tokens, 'brand-line'), resolve(tokens, 'brand'))).toBeGreaterThanOrEqual(3)
+    })
+
+    it('볼트(--brand)는 테마와 무관하게 같은 값이다 — 브랜드의 얼굴은 모드를 따라 바뀌지 않는다', () => {
+        for (const name of ['brand', 'brand-foreground', 'brand-line'] as const) expect(resolve(tokens, name)).toBe(resolve(LIGHT, name))
+    })
+
     it('입력 경계(--input)는 카드 대비 3:1 이상이다 (WCAG 1.4.11)', () => {
         expect(contrast(resolve(tokens, 'input'), resolve(tokens, 'card'))).toBeGreaterThanOrEqual(3)
     })
@@ -254,7 +263,7 @@ describe.each([
         // 혼복 칩이 「신청 중」(spot)과, 단식 칩이 정보 블루(info)와 같은 hex였다(Week 72 이전)
         const MATCH = ['match-singles', 'match-mens', 'match-womens', 'match-mixed']
         for (const m of MATCH) {
-            for (const role of ['spot', 'spot-solid', 'info', 'primary', 'self', 'win', 'loss'] as const) {
+            for (const role of ['spot', 'spot-solid', 'brand', 'info', 'primary', 'self', 'win', 'loss'] as const) {
                 expect(distance(resolve(tokens, m), resolve(tokens, role)), `${m} vs ${role}`).toBeGreaterThan(30)
             }
         }
@@ -357,8 +366,8 @@ describe('OG 이미지 미러 값 (Satori는 CSS 변수 미지원)', () => {
         ['foreground', 'foreground'],
         ['muted', 'muted-foreground'],
         ['tile', 'secondary'],
-        ['spot', 'spot-solid'],
-        ['spotForeground', 'spot-foreground'],
+        ['brand', 'brand'],
+        ['brandForeground', 'brand-foreground'],
     ] as const
 
     it.each(MIRROR)('OG.%s는 다크 토큰 --%s와 같다', (ogKey, token) => {

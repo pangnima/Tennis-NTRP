@@ -19,7 +19,7 @@ export function TileLinks({ links, className }: { links: readonly TileLink[]; cl
                 <li key={link.href}>
                     <Link href={link.href} prefetch={false} className={cn(TYPO.bodyStrong, 'group inline-flex min-h-11 items-center gap-1.5 hover:underline')}>
                         {link.label}
-                        <ArrowRight className="size-4 text-spot motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden />
+                        <ArrowRight className="size-4 text-primary motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden />
                     </Link>
                 </li>
             ))}

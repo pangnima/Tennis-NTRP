@@ -18,7 +18,7 @@ import { formatCourt } from '@/lib/matches/court'
 import { cn } from '@/lib/utils'
 
 /** 묶음 하나가 카드 한 장 — 넓은 자리에서도 묶음끼리 떨어져 있다(`DataList grouped`). 한 테두리에 붙이면 어디서 묶음이 바뀌는지 안 보인다 */
-const CARD = 'overflow-hidden rounded-lg border border-border bg-card'
+const CARD = 'overflow-hidden rounded-lg border border-border bg-card shadow-card'
 
 /** 머리 줄의 덩어리 사이 세로선 — 넓은 자리(한 줄)에서만. 좁은 자리는 줄바꿈되어 간격이 가른다 */
 function HeadRule() {

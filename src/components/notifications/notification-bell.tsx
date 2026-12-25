@@ -70,7 +70,7 @@ export function NotificationBell({ inbox }: Props) {
                     <span
                         className={cn(
                             'absolute -top-0.5 -right-0.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full',
-                            'bg-spot-solid text-spot-foreground text-micro font-semibold leading-[1.125rem] text-center tabular-nums',
+                            'bg-brand text-brand-foreground text-micro font-semibold leading-[1.125rem] text-center tabular-nums',
                         )}
                     >
                         {unreadCount > 9 ? '9+' : unreadCount}

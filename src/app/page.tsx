@@ -30,7 +30,7 @@ export const metadata: Metadata = { alternates: { canonical: '/' } }
  */
 export default function LandingPage() {
     return (
-        <div className="dark min-h-screen overflow-x-clip [color-scheme:dark] bg-background text-foreground selection:bg-spot-solid selection:text-spot-foreground">
+        <div className="dark min-h-screen overflow-x-clip [color-scheme:dark] bg-background text-foreground selection:bg-brand selection:text-brand-foreground">
             <LandingNav />
             <main className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 pb-10 lg:grid-cols-12 lg:gap-4 lg:px-6 lg:pb-16">
                 <HeroTile className="col-span-2 lg:col-span-7 xl:col-span-8" />

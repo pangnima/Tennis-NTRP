@@ -24,8 +24,8 @@ export function PageSkeleton() {
 
                 {/* 거르는 축(탭) · 새로 만들기 버튼 */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="h-9 w-64 max-w-full rounded-lg bg-muted" />
-                    <div className="h-9 w-28 rounded-lg bg-muted" />
+                    <div className="h-9 w-64 max-w-full rounded-md bg-muted" />
+                    <div className="h-9 w-28 rounded-md bg-muted" />
                 </div>
 
                 {/* 한 줄에 하나인 목록 — 넓은 자리의 표와 좁은 자리의 카드가 같은 골격을 쓴다 */}

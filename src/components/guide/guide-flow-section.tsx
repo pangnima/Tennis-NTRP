@@ -20,7 +20,7 @@ export function GuideFlowSection({ flow }: { flow: GuideFlow }) {
             <ol className="divide-y divide-border px-5 lg:px-6">
                 {flow.steps.map((step, i) => (
                     <li key={step.title} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 py-4 sm:grid-cols-[1.75rem_8.5rem_minmax(0,1fr)] sm:gap-x-4">
-                        <span aria-hidden className={cn(TYPO.h4, 'text-spot tabular-nums')}>{i + 1}</span>
+                        <span aria-hidden className={cn(TYPO.h4, 'text-primary tabular-nums')}>{i + 1}</span>
                         <h3 className={cn(TYPO.bodyStrong, 'break-keep')}>{step.title}</h3>
                         <p className={cn(TYPO.body2, 'col-start-2 mt-1 leading-relaxed break-keep sm:col-start-3 sm:mt-0.5')}>
                             <GuideText text={step.body} />

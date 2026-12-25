@@ -24,7 +24,7 @@ export const FIELD_SCALE: ReadonlyArray<{ size: FieldSize; px: number; use: stri
 ]
 
 const BASE = cn(
-    'w-full min-w-0 rounded-lg border border-input bg-field px-3 text-body text-foreground',
+    'w-full min-w-0 rounded-md border border-input bg-field px-3 text-body text-foreground',
     'placeholder:text-muted-foreground transition-colors focus:border-ring focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring',
     'disabled:cursor-not-allowed disabled:opacity-50',
 )
@@ -38,7 +38,7 @@ export function fieldClass({ size = 'lg', multiline = false, className }: FieldS
 
 /** 바꿀 수 없는 값을 칸 모양으로 보여 줄 때(프로필의 이름·아이디·NTRP) — 같은 높이, 회색 바탕, 값은 기본색 */
 export const FIELD_READONLY = cn(
-    'flex w-full min-w-0 items-center rounded-lg border border-input bg-muted/50 px-3 text-body text-foreground',
+    'flex w-full min-w-0 items-center rounded-md border border-input bg-muted/50 px-3 text-body text-foreground',
     FIELD_HEIGHT.lg,
 )
 
@@ -54,6 +54,6 @@ export function fieldMessageClass(tone: FieldTone = 'muted', className?: string)
 
 /** `EnumSelect`(shadcn Select 트리거)를 칸과 같은 높이·모양으로 — `data-[size=default]`가 트리거 기본 높이를 덮는다 */
 export const FIELD_SELECT_TRIGGER = cn(
-    'w-full rounded-lg border-input bg-field px-3 text-body focus:border-ring',
+    'w-full rounded-md border-input bg-field px-3 text-body focus:border-ring',
     FIELD_HEIGHT.lg, 'data-[size=default]:h-11',
 )

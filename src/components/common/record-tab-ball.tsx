@@ -2,13 +2,13 @@ import { TennisBallMark } from '@/components/common/tennis-ball-mark'
 import { cn } from '@/lib/utils'
 
 /**
- * 하단 기록 탭의 **노란 공**(48px, 줄 위로 16px 솟는다) — 누르면 살짝 눌렸다 튀고(`group-active`), 시트가 열려 있는 동안(`open`)
+ * 하단 기록 탭의 **볼트 공**(48px, 줄 위로 16px 솟는다 — 면 `brand` · 실밥 `brand-line` 코트 그린, 테마와 무관하게 같은 색) — 누르면 살짝 눌렸다 튀고(`group-active`), 시트가 열려 있는 동안(`open`)
  * -12도 돌아가 있다. 손맛의 표시라 `prefers-reduced-motion`이면 움직이지 않는다.
  *
  * **지금 치는 매칭이 있는 동안(`live`) 공이 「지금 눌러서 기록하세요」 하고 부른다**(12-16 — 겉에서도 바로 알 수 있게):
  * ① 공 **오른쪽 위 라이브 점**(`live` 빨강 · `animate-ping` · `aria-hidden` — 뜻은 공 안의 글자와 버튼 이름이 말한다).
  *    점의 퍼짐은 **계속 돈다**(오너 12-16 — 아래 「앞 절반만」은 공의 튐·파동의 규칙이다)
- * ② 공 **안쪽 가운데 「진행 중」** — 11px 굵은 글자를 실밥 사이에 앉히고 글자 뒤를 `bg-spot-solid/90` 알약으로 받쳐
+ * ② 공 **안쪽 가운데 「진행 중」** — 11px 굵은 글자를 실밥 사이에 앉히고 글자(잉크 `brand-foreground`) 뒤를 `bg-brand/90` 알약으로 받쳐
  *    실밥이 글자를 스치지 않게 한다(`whitespace-nowrap`)
  * ③ 공이 **2.8초에 한 번 통통 튄다**(`animate-ball-nudge` 3px · 착지에 살짝 납작해진다) + 같은 순간 **공 둘레로 파동 한 줄**이
  *    번지며 사라진다(`animate-ball-wave` 1.5배 · `border-live/40` — 라이트 테마에서 링이 돌아온 것처럼 보이지 않게 진하기를 눌렀다).
@@ -23,7 +23,7 @@ export function RecordTabBall({ live, open }: { live: boolean; open: boolean }) 
     return (
         <span
             className={cn(
-                'relative flex size-12 -translate-y-4 items-center justify-center rounded-full bg-spot-solid text-spot-foreground ring-4 ring-card',
+                'relative flex size-12 -translate-y-4 items-center justify-center rounded-full bg-brand text-brand-line ring-4 ring-card',
                 'transition-transform duration-300 ease-out group-active:scale-90 motion-reduce:transition-none',
                 live && !open && 'animate-ball-nudge motion-reduce:animate-none',
                 open && '-rotate-12',
@@ -38,7 +38,7 @@ export function RecordTabBall({ live, open }: { live: boolean; open: boolean }) 
             )}
             {live && (
                 <span className="absolute inset-0 flex items-center justify-center">
-                    <span className="rounded-full bg-spot-solid/90 px-0.5 py-0.5 text-micro font-bold whitespace-nowrap text-spot-foreground">
+                    <span className="rounded-full bg-brand/90 px-0.5 py-0.5 text-micro font-bold whitespace-nowrap text-brand-foreground">
                         진행 중
                     </span>
                 </span>

@@ -27,7 +27,7 @@ describe('actionButtonClass', () => {
 
     it('모양 — 표에 적힌 다섯 가지가 모두 클래스를 낸다', () => {
         expect(ACTION_VARIANTS).toHaveLength(5)
-        expect(actionButtonClass({ variant: 'solid' })).toContain('bg-spot-solid')
+        expect(actionButtonClass({ variant: 'solid' })).toContain('bg-primary')
         expect(actionButtonClass({ variant: 'danger' })).toContain('text-destructive')
         expect(actionButtonClass({ variant: 'danger' })).not.toContain('bg-destructive/10 ')
         expect(actionButtonClass({ variant: 'dangerFill' })).toContain('bg-destructive/10')

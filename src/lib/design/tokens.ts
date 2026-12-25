@@ -1,11 +1,12 @@
-export const CARD_BASE = 'rounded-lg border border-border bg-card'
+/** 카드 한 장 — 14px 둥글기 · 1px 보더 · 얕은 그림자(라이트만, `--card-shadow`) */
+export const CARD_BASE = 'rounded-lg border border-border bg-card shadow-card'
 export const CARD_HOVER = 'hover:bg-muted/50 transition-colors'
 /**
  * 강조 카드 — 「지금 이것부터」 한 장(홈의 현재 진행 중인 매칭 · 초대 화면의 내 이름 고르기). 한 화면에 하나만 선다.
  * `CARD_BASE`와 같은 틀에 테두리·면만 주의색(spot)이다 — 자리마다 `cn(CARD_BASE, 'border-spot/… bg-spot…/…')`으로
  * 농도를 손으로 적지 않고 이 상수를 읽는다(`CARD_BASE`와 함께 쓰지 않는다 — 테두리·면이 겹친다).
  */
-export const CARD_EMPHASIS = 'rounded-lg border border-spot/60 bg-spot-solid/10'
+export const CARD_EMPHASIS = 'rounded-lg border border-spot/60 bg-spot-solid/10 shadow-card'
 
 /**
  * 시맨틱 타이포 스케일 — 9레벨 + 배지 예외 (docs/design-system.md §3).
@@ -90,7 +91,7 @@ export const NOTICE_LINK = `font-medium text-foreground ${UNDERLINE_LINK}`
 // 빈 상태도 데이터 카드(CARD_BASE)와 동일한 채워진 surface로 표시 — 라이트 모드 시인성.
 // break-keep: 한글이 글자 단위가 아닌 어절(띄어쓰기) 단위로 줄바꿈되도록.
 export const EMPTY_BLOCK =
-    'rounded-lg border border-border bg-card text-muted-foreground text-body2 text-center py-8 px-4 break-keep'
+    'rounded-lg border border-border bg-card shadow-card text-muted-foreground text-body2 text-center py-8 px-4 break-keep'
 
 export const TEXT_MUTED = 'text-muted-foreground'
 
@@ -121,7 +122,7 @@ export const FORM_TWO_COL = 'flex flex-col gap-5 xl:grid xl:grid-cols-2 xl:items
 export const FORM_SPAN = 'xl:col-span-2'
 
 /**
- * 폼·팝업 하단 액션 줄 — 저장(옐로우, ActionButton `solid`) 왼쪽 / 취소 오른쪽, 우측 정렬.
+ * 폼·팝업 하단 액션 줄 — 저장(코트 그린, ActionButton `solid`) 왼쪽 / 취소 오른쪽, 우측 정렬.
  * 직접 기록 폼의 치수가 정본이고 모든 저장형 팝업과 매칭 만들기가 이것을 그대로 쓴다.
  * 좁은 화면에서는 저장이 폭을 채우고(flex-1), lg부터 고정 폭으로 우측에 붙는다.
  */

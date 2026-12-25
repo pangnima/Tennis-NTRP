@@ -9,8 +9,8 @@ import type { MetadataRoute } from 'next'
  * 색은 화면 토큰과 같은 값이다 — `theme_color`는 안드로이드 상태 표시줄, `background_color`는
  * 실행 직후 스플래시의 바탕(globals.css L1 `--palette-ink-950` = `viewport.themeColor`의 다크 값).
  * 앱의 기본 테마가 다크라(`ThemeProvider defaultTheme`) 둘 다 다크로 둔다.
- * 아이콘은 하드코트 블루(#163a5f) 바탕에 노란 n·테니스공과 흰 베이스라인(`src/app/icon.png` 512에서 만든다).
- * `maskable`은 같은 그림을 `#163a5f` 바탕에 여백을 두어 안전 영역(가운데 80% 원) 안으로 줄인 판이다 —
+ * 아이콘은 딥 코트 그린 바탕에 볼트 n·테니스공과 흰 베이스라인(12-25 — `node scripts/build-icons.mjs`가 굽는다).
+ * `maskable`은 같은 그림을 같은 바탕에 여백을 두어 안전 영역(가운데 80% 원) 안으로 줄인 판이다 —
  * 원형·스퀘어클 마스크에서도 심볼과 베이스라인이 잘리지 않는다(`public/icons/`).
  */
 export default function manifest(): MetadataRoute.Manifest {
@@ -28,8 +28,8 @@ export default function manifest(): MetadataRoute.Manifest {
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#0b1319',
-        background_color: '#0b1319',
+        theme_color: '#0b120f',
+        background_color: '#0b120f',
         icons: [
             { src: '/icons/icon-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
             { src: '/icons/icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

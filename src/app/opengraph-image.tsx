@@ -31,9 +31,9 @@ export default async function OpengraphImage() {
                     <img src={clay} alt="" width={SIDE} height={INNER_HEIGHT} style={{ objectFit: 'cover' }} />
                 </div>
 
-                <div style={{ ...TILE, flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 40, background: OG.spot }}>
-                    <OgSymbol size={236} color={OG.spotForeground} />
-                    <OgWordmark height={62} color={OG.spotForeground} />
+                <div style={{ ...TILE, flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 40, background: OG.brand }}>
+                    <OgSymbol size={236} color={OG.brandForeground} />
+                    <OgWordmark height={62} color={OG.brandForeground} />
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: GAP, width: SIDE }}>
@@ -41,7 +41,7 @@ export default async function OpengraphImage() {
                         <div style={{ display: 'flex', flexDirection: 'column', fontSize: 38, lineHeight: 1.26, letterSpacing: -1, color: OG.foreground }}>
                             {HEADLINE.map((line) => <div key={line}>{line}</div>)}
                         </div>
-                        <div style={{ display: 'flex', fontSize: 24, color: OG.spot }}>매칭 · 기록 · 통계</div>
+                        <div style={{ display: 'flex', fontSize: 24, color: OG.brand }}>매칭 · 기록 · 통계</div>
                     </div>
                     <div style={{ ...TILE, height: PHOTO_HEIGHT }}>
                         {/* 위와 같다 — <img> */}

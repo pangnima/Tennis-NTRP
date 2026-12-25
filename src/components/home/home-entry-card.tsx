@@ -7,7 +7,7 @@ type Tone = 'record' | 'match'
 
 /** 색은 아이콘 원에만 — 두 카드는 크기·모양이 같고, 무엇을 하는 길인지는 제목과 설명이 말한다 */
 const ICON_TONE: Record<Tone, string> = {
-    record: 'bg-spot-solid text-spot-foreground',
+    record: 'bg-brand text-brand-foreground',
     match: 'bg-primary text-primary-foreground',
 }
 

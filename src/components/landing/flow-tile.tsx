@@ -21,7 +21,7 @@ export function FlowTile({ enter, className }: Props) {
                         key={step.title}
                         className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1 py-3.5 last:pb-0 lg:grid-cols-[1.75rem_9rem_minmax(0,1fr)] lg:gap-x-4"
                     >
-                        <span aria-hidden className={cn(TYPO.h3, 'text-spot tabular-nums')}>{i + 1}</span>
+                        <span aria-hidden className={cn(TYPO.h3, 'text-primary tabular-nums')}>{i + 1}</span>
                         <h3 className={cn(TYPO.bodyStrong, 'break-keep')}>{step.title}</h3>
                         <p className={cn(TYPO.body2Muted, 'col-start-2 break-keep lg:col-start-3')}>{step.body}</p>
                     </li>
