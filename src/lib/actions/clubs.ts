@@ -8,6 +8,7 @@ import { CLUB_NOTE_MAX, isClubRole, validateClubInput, type ClubInput } from '@/
 import { CLUB_LOGO_BUCKET, isClubLogoPath } from '@/lib/clubs/logo'
 import { clearLastOwnerLogos } from '@/lib/clubs/logo-cleanup'
 import { CLUBS_OPEN } from '@/lib/clubs/open'
+import { recurringInputError, type ClubRecurringInput } from '@/lib/clubs/recurring'
 import { gameErrorMessage } from '@/lib/games/errors'
 import { createClient } from '@/lib/supabase/server'
 
@@ -144,4 +145,26 @@ export async function setClubLogoAction(clubId: string, path: string | null): Pr
 /** 이 클럽의 알림 끄기 · 켜기(0159) — 클럽 회원 누구나 제 것만. 끄면 새 매칭 · 새 공지 알림을 받지 않는다(아무에게도 알리지 않는다) */
 export async function setClubMutedAction(clubId: string, muted: boolean): Promise<ActionResult> {
     return clubRpc((s) => s.rpc('set_club_muted', { p_club_id: clubId, p_muted: muted }), '알림 설정을 바꾸지 못했습니다.')
+}
+
+/**
+ * 정기 모임 저장(0160) — 클럽장 · 운영진. 클럽당 하나라 다시 저장하면 그 틀을 고친다.
+ * 틀은 매칭 만들기 폼의 기본값일 뿐이다 — 저장해도 매칭이 생기지 않고 아무에게도 알리지 않는다.
+ */
+export async function saveClubRecurringAction(clubId: string, input: ClubRecurringInput): Promise<ActionResult> {
+    const invalid = recurringInputError(input)
+    if (invalid) return { error: invalid }
+    return clubRpc(
+        (s) => s.rpc('save_club_recurring', {
+            p_club_id: clubId, p_weekday: input.weekday, p_start_time: input.startTime, p_duration_minutes: input.durationMinutes,
+            p_match_type: input.matchType, p_surface: input.surface, p_court_name: input.courtName.trim(), p_court_no: input.courtNo?.trim() || null,
+            p_capacity: input.capacity, p_court_fee: input.courtFee, p_title: input.title.trim(), p_notes: input.notes?.trim() || null,
+        }),
+        '정기 모임을 저장하지 못했습니다.',
+    )
+}
+
+/** 정기 모임 지우기 — 클럽장 · 운영진. 이미 만든 매칭은 그대로다 */
+export async function deleteClubRecurringAction(clubId: string): Promise<ActionResult> {
+    return clubRpc((s) => s.rpc('delete_club_recurring', { p_club_id: clubId }), '정기 모임을 지우지 못했습니다.')
 }

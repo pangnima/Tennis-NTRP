@@ -93,6 +93,79 @@ export type Database = {
           },
         ]
       }
+      club_recurring_templates: {
+        Row: {
+          capacity: number
+          club_id: string
+          court_fee: number | null
+          court_name: string
+          court_no: string | null
+          created_at: string
+          duration_minutes: number
+          id: string
+          match_type: string
+          notes: string | null
+          start_time: string
+          surface: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          capacity: number
+          club_id: string
+          court_fee?: number | null
+          court_name: string
+          court_no?: string | null
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          match_type: string
+          notes?: string | null
+          start_time: string
+          surface: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          weekday: number
+        }
+        Update: {
+          capacity?: number
+          club_id?: string
+          court_fee?: number | null
+          court_name?: string
+          court_no?: string | null
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          match_type?: string
+          notes?: string | null
+          start_time?: string
+          surface?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_recurring_templates_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: true
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "club_recurring_templates_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       club_secrets: {
         Row: {
           club_id: string
@@ -1962,6 +2035,7 @@ export type Database = {
         Args: { p_approve: boolean; p_club_id: string; p_user_id: string }
         Returns: undefined
       }
+      delete_club_recurring: { Args: { p_club_id: string }; Returns: undefined }
       delete_friend_group: { Args: { p_group_id: string }; Returns: undefined }
       delete_game: { Args: { p_game_id: string }; Returns: string[] }
       delete_match: { Args: { p_match_id: string }; Returns: undefined }
@@ -2438,6 +2512,23 @@ export type Database = {
       }
       rewrite_court_records: { Args: { p_court_id: string }; Returns: Json }
       run_match_jobs: { Args: Record<PropertyKey, never>; Returns: undefined }
+      save_club_recurring: {
+        Args: {
+          p_capacity: number
+          p_club_id: string
+          p_court_fee: number
+          p_court_name: string
+          p_court_no: string
+          p_duration_minutes: number
+          p_match_type: string
+          p_notes: string
+          p_start_time: string
+          p_surface: string
+          p_title: string
+          p_weekday: number
+        }
+        Returns: string
+      }
       save_match_games: {
         Args: { p_deletes?: string[]; p_match_id: string; p_upserts: Json }
         Returns: Json

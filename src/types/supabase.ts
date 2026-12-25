@@ -40,6 +40,8 @@ type FunctionOverrides = {
     // 클럽 랭킹(0159) — 전체 랭킹과 같은 열. 기간(p_since)이 없으면 전체, 로고 경로가 null이면 로고를 뗀다
     get_club_rankings: Fix<'get_club_rankings', 'p_since', 'profile_image' | 'rating' | 'step'>
     set_club_logo: Fix<'set_club_logo', 'p_path'>
+    // 클럽 정기 모임(0160) — 코트 번호 · 코트 비용 · 메모는 선택
+    save_club_recurring: Fix<'save_club_recurring', 'p_court_no' | 'p_court_fee' | 'p_notes'>
     search_court_names: Fix<'search_court_names', never, 'via'>
     // 친구 찾기(0157) — 닉네임이 없는 옛 행 · 사진을 올리지 않은 회원
     search_friends_candidates: Fix<'search_friends_candidates', never, 'nickname' | 'profile_image'>

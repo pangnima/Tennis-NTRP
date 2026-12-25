@@ -3,6 +3,7 @@ import 'server-only'
 import { CLUB_ROLE_ORDER, isClubRole, type ClubRole, type ClubStanding } from '@/lib/clubs/club'
 import { clubLogoUrl } from '@/lib/clubs/logo'
 import { CLUBS_OPEN } from '@/lib/clubs/open'
+import type { ClubRecurring } from '@/lib/clubs/recurring'
 import { clubRankingMinGames, clubRankingSince, type ClubRankingKind, type ClubRankingPeriod } from '@/lib/clubs/ranking'
 import type { ClubRegion } from '@/lib/clubs/regions'
 import { titlePattern } from '@/lib/community/post'
@@ -10,6 +11,7 @@ import { PERSON_COLUMNS, toPerson, type PersonRow } from '@/lib/queries/matches'
 import type { OpponentCandidate } from '@/lib/queries/users'
 import { supabaseEnv } from '@/lib/supabase/env'
 import { createClient } from '@/lib/supabase/server'
+import type { CourtSurface, MatchType } from '@/types'
 import type { Database } from '@/types/supabase'
 
 /**
@@ -183,4 +185,21 @@ export async function fetchClubMuted(clubId: string): Promise<boolean> {
     const supabase = await createClient()
     const { data } = await supabase.rpc('get_my_club_mute', { p_club_id: clubId })
     return data === true
+}
+
+const RECURRING_COLUMNS = 'id, club_id, weekday, start_time, duration_minutes, match_type, surface, court_name, court_no, capacity, court_fee, title, notes'
+
+/**
+ * 클럽의 정기 모임 틀(0160) — 클럽당 하나, 없으면 null. 클럽 회원만 읽는다(RLS — 클럽 밖 회원에게는 행째 없다).
+ * 시각은 DB의 'HH:MM:SS'에서 앞 다섯 글자만 쓴다(폼 · 매칭의 시각과 같은 모양).
+ */
+export async function fetchClubRecurring(clubId: string): Promise<ClubRecurring | null> {
+    const supabase = await createClient()
+    const { data } = await supabase.from('club_recurring_templates').select(RECURRING_COLUMNS).eq('club_id', clubId).maybeSingle()
+    if (!data) return null
+    return {
+        id: data.id, clubId: data.club_id, weekday: data.weekday, startTime: data.start_time.slice(0, 5), durationMinutes: data.duration_minutes,
+        matchType: data.match_type as MatchType, surface: data.surface as CourtSurface, courtName: data.court_name, courtNo: data.court_no,
+        capacity: data.capacity, courtFee: data.court_fee, title: data.title, notes: data.notes,
+    }
 }

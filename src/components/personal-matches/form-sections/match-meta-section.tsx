@@ -35,6 +35,8 @@ type MatchMetaSectionProps = {
     courtRequired?: boolean
     /** 넘기면 코트명(3칸) │ 코트 번호(1칸, 선택) 한 줄 — 매칭 폼만 */
     courtNo?: { value: string; onChange: (v: string) => void }
+    /** 넘기면 날짜 칸 자리에 이것이 선다 — 클럽 정기 모임은 날짜 대신 요일을 받는다(0160). 날짜 값 · 핸들러는 쓰이지 않는다 */
+    dateField?: ReactNode
 }
 
 /**
@@ -44,7 +46,7 @@ type MatchMetaSectionProps = {
 export function MatchMetaSection({
     playedAt, onPlayedAtChange, playedTime, onPlayedTimeChange, surface, onSurfaceChange,
     courtName, onCourtNameChange, recentCourtNames, scheduleExtra, scheduleNote, timeLabel = '경기 시각',
-    courtRequired = false, courtNo,
+    courtRequired = false, courtNo, dateField,
 }: MatchMetaSectionProps) {
     const court = (
         <Field id="court-name" label="코트명" required={courtRequired} optional={!courtRequired} className={courtNo ? 'col-span-3' : undefined}>
@@ -56,9 +58,11 @@ export function MatchMetaSection({
             <div>
                 {/* 종료 칸이 붙으면 4칸 — 칸 사이도 토글(FieldToggle)과 같은 6px라 날짜·시작·종료가 위 토글의 열에 정확히 선다 */}
                 <div className={scheduleExtra ? 'grid grid-cols-2 gap-x-1.5 gap-y-3 sm:grid-cols-4' : 'grid grid-cols-2 gap-3'}>
-                    <Field id="played-at" label="경기 날짜" required className={scheduleExtra ? 'col-span-2' : undefined}>
-                        <input id="played-at" type="date" value={playedAt} onChange={(e) => onPlayedAtChange(e.target.value)} className={fieldClass()} required />
-                    </Field>
+                    {dateField ?? (
+                        <Field id="played-at" label="경기 날짜" required className={scheduleExtra ? 'col-span-2' : undefined}>
+                            <input id="played-at" type="date" value={playedAt} onChange={(e) => onPlayedAtChange(e.target.value)} className={fieldClass()} required />
+                        </Field>
+                    )}
                     <Field label={timeLabel} required>
                         <EnumSelect value={playedTime} onValueChange={onPlayedTimeChange} options={HOUR_OPTIONS} placeholder="시각 선택" ariaLabel={timeLabel} />
                     </Field>

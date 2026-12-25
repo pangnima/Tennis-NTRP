@@ -360,6 +360,10 @@ begin
         v_post := public.create_club_post(v_club, 'free', '수요일에 차 같이 타고 가실 분', '강남역에서 5시 30분에 출발합니다. 두 자리 남았어요.');
         perform pg_temp.act('여자05'); perform public.add_post_comment(v_post, '저 한 자리 부탁드립니다!');
 
+        -- 정기 모임(0160) — 매주 수요일 새벽 6시의 틀. 매칭 탭 맨 위 한 줄과 [이번 주 매칭 만들기]를 본다(매칭은 저절로 생기지 않는다)
+        perform pg_temp.act('남자10');
+        perform public.save_club_recurring(v_club, 3, '06:00', 120, 'men_doubles', 'hard', '양재시민의숲', '2', 8, 24000, '수요 새벽 정모', '볼은 클럽에서 준비합니다.');
+
         -- 비공개 클럽 — 찾기에 없다(초대 링크로만). 남자10은 여기서는 회원이다
         perform pg_temp.act('여자10');
         v_club := public.create_club('분당 주말 랠리', '아는 사람끼리 주말에 치는 모임입니다.', 'gyeonggi', false);
@@ -371,6 +375,21 @@ begin
         perform public.create_club_match(v_club, true, '일요일 오후 혼복', 'mixed_doubles', current_date + 4, '14:00', 120, 'hard', '분당 수내', null,
             array[pg_temp.uid('남자15')], null, null, 4);
         perform public.create_club_post(v_club, 'notice', '다음 달부터 일요일 오후 2시로 옮깁니다', '코트 예약이 바뀌어 시간을 옮깁니다. 어려우신 분은 댓글로 알려 주세요.');
+    end;
+
+    -- 친구 · 친구 그룹(0144 · 0158) — 주인공 남자10의 친구 셋(요청 → 맺기)과 그룹 「화요 모임」(둘). 친구 탭의 그룹 칩 · 매칭 초대의 「친구 그룹」 칩을 본다
+    declare
+        v_group uuid;
+        v_name text;
+    begin
+        foreach v_name in array array['남자05', '남자07', '여자03'] loop
+            perform pg_temp.act('남자10'); perform public.request_friend(pg_temp.uid(v_name));
+            perform pg_temp.act(v_name); perform public.respond_friend_request(p_user_id => pg_temp.uid('남자10'), p_accept => true);
+        end loop;
+        perform pg_temp.act('남자10');
+        v_group := public.create_friend_group('화요 모임');
+        perform public.set_friend_groups(pg_temp.uid('남자05'), array[v_group]);
+        perform public.set_friend_groups(pg_temp.uid('남자07'), array[v_group]);
     end;
 
     -- 예약 작업을 한 번 돌린다 — 오래된 매칭은 확정, 8일 넘은 직접 기록은 잠금(평소에는 30분마다 돈다)

@@ -14,12 +14,14 @@ import { ClubMemberList } from '@/components/clubs/club-member-list'
 import { ClubMemberTools } from '@/components/clubs/club-member-tools'
 import { ClubPosts } from '@/components/clubs/club-posts'
 import { ClubRanking, ClubRankingFilters } from '@/components/clubs/club-ranking'
+import { ClubRecurringBar } from '@/components/clubs/club-recurring-bar'
 import { getViewer } from '@/lib/auth/viewer'
 import { CLUB_MAX_MEMBERS, CLUB_TABS, clubHref, isClubMember, isClubOfficer, parseClubTab } from '@/lib/clubs/club'
 import { CLUBS_OPEN } from '@/lib/clubs/open'
 import { parseClubRankingKind, parseClubRankingPeriod } from '@/lib/clubs/ranking'
+import { findRecurringMatch } from '@/lib/clubs/recurring'
 import { parseShown } from '@/lib/community/post'
-import { fetchClub, fetchClubApplicants, fetchClubInviteToken, fetchClubMembers, fetchClubMuted, fetchClubRankings, fetchClubStanding } from '@/lib/queries/clubs'
+import { fetchClub, fetchClubApplicants, fetchClubInviteToken, fetchClubMembers, fetchClubMuted, fetchClubRankings, fetchClubRecurring, fetchClubStanding } from '@/lib/queries/clubs'
 import { fetchClubPosts } from '@/lib/queries/community'
 import { fetchClubMatches } from '@/lib/queries/matches'
 
@@ -31,7 +33,7 @@ const NO_POSTS = { notices: [], posts: [], hasMore: false }
 
 /**
  * 클럽 한 곳(0151) — 머리(이름 · 지역 · 회원 수 · 소개 · 버튼) + 그 아래.
- *   · **클럽 회원**: 탭 넷 — **매칭**(기본, 0152 — 이 클럽의 매칭을 예정 / 지난으로 + [클럽 매칭 만들기]) ·
+ *   · **클럽 회원**: 탭 넷 — **매칭**(기본, 0152 — 맨 위 「정기 모임」 한 줄(0160) + 이 클럽의 매칭을 예정 / 지난으로 + [클럽 매칭 만들기]) ·
  *     **글**(0153 — 클럽 회원만 읽는 글: 최근 공지 고정 + 최근 글부터 + [글쓰기]) ·
  *     **회원**(명단: 클럽장 → 운영진 → 회원. 클럽장 · 운영진에게는 그 위에 「가입 신청」) ·
  *     **랭킹**(0159 — 클럽 회원끼리의 순위: 탭 줄 오른쪽의 토글 둘 「종목」 · 「기간」).
@@ -73,7 +75,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
     const shown = parseShown(query.n)
     const kind = parseClubRankingKind(query.kind)
     const period = parseClubRankingPeriod(query.period)
-    const [members, applicants, inviteToken, matches, board, rankings, muted] = await Promise.all([
+    const [members, applicants, inviteToken, matches, board, rankings, muted, recurring] = await Promise.all([
         onMembers ? fetchClubMembers(club.id, user.id) : Promise.resolve([]),
         onMembers && officer ? fetchClubApplicants(club.id, user.id) : Promise.resolve([]),
         officer ? fetchClubInviteToken(club.id) : Promise.resolve(null),
@@ -81,6 +83,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
         tab === 'posts' ? fetchClubPosts(user.id, club.id, shown) : Promise.resolve(NO_POSTS),
         tab === 'ranking' ? fetchClubRankings(club.id, kind, period) : Promise.resolve([]),
         fetchClubMuted(club.id),
+        tab === 'matches' ? fetchClubRecurring(club.id) : Promise.resolve(null),
     ])
 
     return (
@@ -109,7 +112,13 @@ export default async function ClubPage({ params, searchParams }: Props) {
             ) : tab === 'ranking' ? (
                 <ClubRanking rows={rankings} viewerId={user.id} period={period} />
             ) : (
-                <ClubMatches clubId={club.id} matches={matches} />
+                <>
+                    <ClubRecurringBar
+                        clubId={club.id} recurring={recurring} canManage={officer}
+                        existingMatchId={recurring ? findRecurringMatch(matches, recurring)?.id ?? null : null}
+                    />
+                    <ClubMatches clubId={club.id} matches={matches} />
+                </>
             )}
         </PageContainer>
     )
