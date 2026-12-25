@@ -1,13 +1,12 @@
 'use client'
 
-import { BookOpen, CalendarRange, ChevronRight, LogOut, Mail, Settings, Shield, Table2, UserPlus } from 'lucide-react'
+import { BookOpen, CalendarRange, ChevronRight, LogOut, Mail, Settings, Shield, Table2, UserPlus, Wrench } from 'lucide-react'
 
 import { ActionButton } from '@/components/common/action-button'
 import { PRESS_HEIGHT } from '@/components/common/action-button-class'
 import { Link } from '@/components/common/app-link'
 import { chipClass, CHIP_ATTENTION, CHIP_NEUTRAL } from '@/components/common/chip-class'
 import { LogoutButton } from '@/components/common/logout-button'
-import { TennisBallMark } from '@/components/common/tennis-ball-mark'
 import { UnreadDot } from '@/components/common/unread-dot'
 import { UserAvatar } from '@/components/common/user-avatar'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
@@ -42,7 +41,7 @@ export function ProfileHubBody({ user, unreadMessages, onNavigate }: { user: Hub
     const admin = user.role === 'admin'
     const tiles: Entry[] = [
         { href: MESSAGES_PATH, label: NAV_LABEL.messages, icon: Mail, dot: unreadMessages },
-        { href: RACKETS_PATH, label: '내 라켓', icon: TennisBallMark },
+        { href: RACKETS_PATH, label: '내 라켓', icon: Wrench },
         { href: FRIENDS_PATH, label: '친구 초대', icon: UserPlus },
         { href: bracketNavItem.href, label: NAV_LABEL.bracket, icon: Table2 },
     ]

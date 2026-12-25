@@ -63,7 +63,7 @@ export function ProfileHub({ user, unreadMessages }: { user: HubUser; unreadMess
                         </span>
                     )}
                 </PopoverTrigger>
-                <PopoverContent align="end" sideOffset={8} aria-label={HUB_NAME} className="w-80 gap-0 p-4">
+                <PopoverContent align="end" sideOffset={8} aria-label={HUB_NAME} className="w-96 gap-0 p-4">
                     <ProfileHubBody user={user} unreadMessages={unreadMessages} onNavigate={() => setPopoverOpen(false)} />
                 </PopoverContent>
             </Popover>
