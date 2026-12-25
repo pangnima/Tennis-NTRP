@@ -11,6 +11,7 @@ import { isSocialOnPasswordAccount } from '@/lib/auth/account-providers'
 import { DELETED_ERROR_PARAM, ID_ACCOUNT_ERROR_PARAM, OAUTH_ERROR_PARAM } from '@/lib/auth/auth-error-messages'
 import { redirectTo } from '@/lib/auth/route-redirect'
 import { HOME_PATH } from '@/lib/nav-items'
+import { secureAvatarUrl } from '@/lib/profile/avatar-url'
 import { needsProfileOnboarding, PROFILE_ONBOARDING_PATH } from '@/lib/profile/onboarding-gate'
 
 /** provider 동의 화면에서 사용자가 취소했을 때 돌아오는 값 — 실패가 아니라 본인의 선택이다 */
@@ -55,7 +56,7 @@ export async function GET(request: NextRequest) {
     // 로그인 계정 삭제가 빠진 행을 위한 안전망이다. 이 검사가 없으면 익명화된 '탈퇴한 회원'이 그대로 로그인된다.
     const { data: profile } = await supabase
         .from('users')
-        .select('deleted_at, ntrp')
+        .select('deleted_at, ntrp, profile_image')
         .eq('id', user.id)
         .single()
 
@@ -63,6 +64,10 @@ export async function GET(request: NextRequest) {
         await supabase.auth.signOut()
         return back(DELETED_ERROR_PARAM)
     }
+
+    // 카카오는 사진 주소를 http로 준다(12-25 실측) — https 화면에서 섞인 콘텐츠가 되지 않게 한 번만 바꿔 둔다. 실패해도 로그인은 계속한다
+    const securedAvatar = secureAvatarUrl(profile?.profile_image)
+    if (securedAvatar) await supabase.from('users').update({ profile_image: securedAvatar }).eq('id', user.id)
 
     // 테니스 정보가 비어 있으면 완성 화면으로. 게이트는 (main) 레이아웃에도 있지만,
     // 여기서 한 번 더 보내면 첫 진입에 화면이 한 번 덜 깜빡인다. 판정은 게이트와 같은 술어 하나(`needsProfileOnboarding`) —

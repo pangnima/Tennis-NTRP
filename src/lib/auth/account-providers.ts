@@ -31,17 +31,24 @@ export type SocialProvider = {
     enabled: boolean
     /** provider가 주는 표시명이 실명인가 — 카카오는 닉네임이라 변경 불가인 「이름」 칸에 미리 채우지 않는다 */
     providesRealName: boolean
+    /**
+     * provider에 요청할 동의항목(공백 구분) — 적으면 Supabase의 기본 scope를 **통째로 갈아 끼운다**.
+     * 카카오: Supabase는 늘 `account_email`까지 요청하는데 우리 앱은 이메일 동의항목이 없어(비즈 앱 전환 전) 카카오가
+     * KOE205(invalid_scope)로 막는다. `scopes` 옵션은 기본값에 덧붙이기만 해서 뺄 수 없고, 인가 주소의 `scope` 쿼리만 덮어쓴다
+     * (12-25 dev 실측 — `docs/social-login.md` §5). 이메일 동의항목을 켜는 날 `account_email`을 더한다.
+     */
+    scope?: string
 }
 
 /**
  * **소셜 provider 목록의 단일 출처**(12-01) — 버튼(`SocialLoginButtons`)·액션의 허용 검사(`signInWithOAuthAction`)·
  * 문장용 이름이 모두 여기서 읽는다. 순서가 곧 버튼 순서다(카카오가 먼저).
  *
- * ⚠ `enabled`는 코드 상수라 dev·prod가 함께 켜진다. 카카오를 켜기 전에 **prod 대시보드의 Kakao 설정**이 먼저다
- * (ROADMAP 「카카오 붙이는 날」). 마크와 버튼 색은 `components/auth/provider-marks.tsx`가 같은 id로 든다.
+ * ⚠ `enabled`는 코드 상수라 dev·prod가 함께 켜진다 — provider를 켜기 전에 **prod 대시보드의 설정**이 먼저다
+ * (카카오는 12-25에 켰다 — ROADMAP 「카카오 붙이는 날」). 카카오 버튼 문구는 디자인 가이드의 허용 레이블 「카카오 로그인」이다. 마크와 버튼 색은 `components/auth/provider-marks.tsx`가 같은 id로 든다.
  */
 export const SOCIAL_PROVIDERS: readonly SocialProvider[] = [
-    { id: 'kakao', label: '카카오', buttonLabel: '카카오로 계속하기', enabled: false, providesRealName: false },
+    { id: 'kakao', label: '카카오', buttonLabel: '카카오 로그인', enabled: true, providesRealName: false, scope: 'profile_nickname profile_image' },
     { id: 'google', label: '구글', buttonLabel: 'Google로 계속하기', enabled: true, providesRealName: true },
 ]
 
@@ -55,6 +62,12 @@ export function enabledSocialProviders(): readonly SocialProvider[] {
 /** 액션이 받아도 되는 provider인가 — 버튼이 없는 provider를 손으로 보낸 요청은 거절한다 */
 export function isEnabledSocialProvider(id: unknown): id is SocialProviderId {
     return findProvider(id)?.enabled === true
+}
+
+/** 인가 주소에 덧붙일 쿼리 — scope를 갈아 끼우는 provider만(`SocialProvider.scope`). 없으면 undefined(Supabase 기본값 그대로) */
+export function socialAuthQueryParams(id: SocialProviderId): { scope: string } | undefined {
+    const scope = findProvider(id)?.scope
+    return scope ? { scope } : undefined
 }
 
 /** 이 provider가 준 이름을 실명으로 믿어도 되는가. 모르는 provider면 false(비워 두고 직접 적게 한다) */
@@ -108,4 +121,24 @@ export function socialProviderLabel(signals: ProviderSignals): string | null {
 /** provider 식별자 하나의 표시명 — 아이디 찾기(0086)처럼 신호 없이 이름만 있을 때 */
 export function providerLabel(provider: string): string | null {
     return findProvider(provider)?.label ?? null
+}
+
+export type KakaoIdentityLike = {
+    provider: string
+    id?: string | null
+    identity_data?: Record<string, unknown> | null
+}
+
+/**
+ * identity 목록에서 카카오 회원번호를 찾는다(순수). 없으면 null.
+ * Supabase는 회원번호를 `identity_data.provider_id`·`sub`에 싣는다 — 숫자 글자만 받는다(다른 값을 카카오로 보내지 않게).
+ */
+export function kakaoUserIdOf(identities: readonly KakaoIdentityLike[] | null | undefined): string | null {
+    const identity = (identities ?? []).find((i) => i.provider === 'kakao')
+    if (!identity) return null
+    const candidates = [identity.identity_data?.provider_id, identity.identity_data?.sub, identity.id]
+    for (const value of candidates) {
+        if (typeof value === 'string' && /^\d{1,20}$/.test(value)) return value
+    }
+    return null
 }

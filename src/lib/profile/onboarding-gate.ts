@@ -18,3 +18,14 @@ export const PROFILE_ONBOARDING_PATH = '/onboarding/profile'
 export function needsProfileOnboarding(profile: { ntrp: number | null } | null): boolean {
     return !!profile && profile.ntrp == null
 }
+
+/**
+ * 완성 화면의 닉네임 칸에 미리 채울 값(12-25). 트리거 `handle_new_user`의 임시 닉네임은 이메일 앞부분인데,
+ * **이메일을 주지 않는 계정(카카오)**은 자리 채움 주소 `<uuid>@no-email.local`의 앞부분 — 계정 id의 앞 20자 — 가 들어온다
+ * (dev 스모크: 「eed53c30-9b92-46d3-a」). 그 값은 닉네임이 아니라 식별자라 칸을 비워 직접 적게 한다.
+ */
+export function onboardingNicknameDefault(nickname: string | null | undefined, userId: string): string {
+    const value = (nickname ?? '').trim()
+    if (!value) return ''
+    return userId.toLowerCase().startsWith(value.toLowerCase()) ? '' : value
+}

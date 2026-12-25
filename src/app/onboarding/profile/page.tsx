@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { providesRealName } from '@/lib/auth/account-providers'
 import { isSafeNext } from '@/lib/auth/safe-next'
 import { HOME_PATH } from '@/lib/nav-items'
-import { needsProfileOnboarding } from '@/lib/profile/onboarding-gate'
+import { needsProfileOnboarding, onboardingNicknameDefault } from '@/lib/profile/onboarding-gate'
 import { logoutAction } from '@/lib/actions/auth'
 import { ProfileOnboardingForm } from '@/components/onboarding/profile-onboarding-form'
 import { BrandLogo } from '@/components/common/brand-logo'
@@ -63,7 +63,8 @@ export default async function ProfileOnboardingPage({ searchParams }: Props) {
                         next={safeNext}
                         // provider가 준 표시명이 실명일 때만 미리 채운다 — 카카오는 닉네임을 줘서, 그대로 두면 변경 불가인 이름으로 박힌다
                         defaultName={providesRealName(user.app_metadata?.provider) ? (profile?.name ?? '') : ''}
-                        defaultNickname={profile?.nickname ?? ''}
+                        // 이메일 없는 계정(카카오)의 임시 닉네임은 계정 id 조각이다 — 그대로 보이지 않고 비운다
+                        defaultNickname={onboardingNicknameDefault(profile?.nickname, user.id)}
                         defaultProfileImage={profile?.profile_image ?? null}
                         defaultPhone={account?.phone ?? ''}
                         defaultRacket={{ brand: profile?.racket_brand ?? null, model: profile?.racket_model ?? null }}

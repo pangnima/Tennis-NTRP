@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-    authProviders, enabledSocialProviders, hasPasswordIdentity, isEnabledSocialProvider, isSocialOnPasswordAccount, providesRealName,
-    SOCIAL_PROVIDERS, socialProviderLabel,
+    authProviders, enabledSocialProviders, kakaoUserIdOf, hasPasswordIdentity, isEnabledSocialProvider, isSocialOnPasswordAccount, providesRealName,
+    SOCIAL_PROVIDERS, socialAuthQueryParams, socialProviderLabel,
 } from './account-providers'
 
 describe('isSocialOnPasswordAccount — 소셜 콜백이 거절할 로그인(12-11)', () => {
@@ -60,19 +60,30 @@ describe('hasPasswordIdentity — 비밀번호 변경 폼을 내보일지 가르
 })
 
 describe('SOCIAL_PROVIDERS — provider 목록의 단일 출처', () => {
-    it('버튼은 켜진 provider만, 목록 순서대로 — 지금은 구글 하나(카카오는 꺼 둠)', () => {
-        expect(enabledSocialProviders().map((p) => p.id)).toEqual(['google'])
+    it('버튼은 켜진 provider만, 목록 순서대로 — 카카오가 먼저(12-25에 켰다)', () => {
+        expect(enabledSocialProviders().map((p) => p.id)).toEqual(['kakao', 'google'])
         expect(SOCIAL_PROVIDERS.map((p) => p.id)).toEqual(['kakao', 'google'])
     })
 
-    it('액션은 켜진 provider만 받는다 — 꺼 둔 카카오·모르는 값은 거절', () => {
+    it('액션은 켜진 provider만 받는다 — 모르는 값은 거절', () => {
         expect(isEnabledSocialProvider('google')).toBe(true)
-        for (const v of ['kakao', 'apple', '', null, undefined, 1]) expect(isEnabledSocialProvider(v), String(v)).toBe(false)
+        for (const v of ['apple', 'email', '', null, undefined, 1]) expect(isEnabledSocialProvider(v), String(v)).toBe(false)
     })
 
     it('실명을 주는 provider만 이름 칸을 미리 채운다 — 카카오는 닉네임이다', () => {
         expect(providesRealName('google')).toBe(true)
         for (const v of ['kakao', 'email', 'apple', null, undefined]) expect(providesRealName(v), String(v)).toBe(false)
+    })
+})
+
+describe('socialAuthQueryParams — 인가 주소의 scope 갈아 끼우기(12-25)', () => {
+    it('카카오는 이메일 동의항목 없이 닉네임·프로필 사진만 요청한다 — account_email이 섞이면 KOE205', () => {
+        expect(socialAuthQueryParams('kakao')).toEqual({ scope: 'profile_nickname profile_image' })
+        expect(socialAuthQueryParams('kakao')?.scope).not.toContain('account_email')
+    })
+
+    it('구글은 Supabase 기본값 그대로 — 쿼리를 덧붙이지 않는다', () => {
+        expect(socialAuthQueryParams('google')).toBeUndefined()
     })
 })
 
@@ -89,5 +100,25 @@ describe('socialProviderLabel — 문장에 넣을 이름', () => {
 
     it('email은 소셜 이름이 아니다', () => {
         expect(socialProviderLabel({ providers: ['email'] })).toBeNull()
+    })
+})
+
+describe('kakaoUserIdOf — 탈퇴 때 연결 해제에 쓸 카카오 회원번호(12-25)', () => {
+    it('카카오 identity의 provider_id → sub → id 순으로 읽는다', () => {
+        expect(kakaoUserIdOf([{ provider: 'kakao', id: '111', identity_data: { provider_id: '4012345678', sub: '222' } }])).toBe('4012345678')
+        expect(kakaoUserIdOf([{ provider: 'kakao', identity_data: { sub: '4012345678' } }])).toBe('4012345678')
+        expect(kakaoUserIdOf([{ provider: 'kakao', id: '4012345678' }])).toBe('4012345678')
+    })
+
+    it('카카오 identity가 없으면 null — 구글·아이디 계정은 카카오를 부르지 않는다', () => {
+        expect(kakaoUserIdOf([{ provider: 'google', id: '1045709996044742', identity_data: { sub: '1045709996044742' } }])).toBeNull()
+        expect(kakaoUserIdOf([{ provider: 'email', id: 'x' }])).toBeNull()
+        expect(kakaoUserIdOf(null)).toBeNull()
+        expect(kakaoUserIdOf(undefined)).toBeNull()
+    })
+
+    it('숫자가 아닌 값은 보내지 않는다 — identity uuid가 id 자리에 와도', () => {
+        expect(kakaoUserIdOf([{ provider: 'kakao', id: '0b6f8a52-1d0e-4a7b-9a6e-2f1f0c1d2e3f', identity_data: {} }])).toBeNull()
+        expect(kakaoUserIdOf([{ provider: 'kakao', identity_data: { provider_id: 4012345678 } }])).toBeNull()
     })
 })

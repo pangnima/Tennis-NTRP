@@ -42,8 +42,13 @@ type Brand = {
     buttonClassName?: string
 }
 
-/** 카카오 가이드: 컨테이너 #FEE500 · 글자 검정(85%). 붙이는 날 가이드로 다시 확인한다(ROADMAP 「카카오 붙이는 날」) */
+/**
+ * 카카오 로그인 디자인 가이드(12-25 원문 확인 — developers.kakao.com/docs/ko/kakaologin/design-guide):
+ * 컨테이너 #FEE500 · 심볼 #000000 · 레이블 #000000 85% · 모서리 12px · 「규정에 벗어난 색상을 적용해서는 안 됩니다」.
+ * 그래서 hover에도 면 색을 바꾸지 않고(눌림은 밝기로만), 모서리만 우리 버튼(6px)이 아니라 12px(`rounded-xl`)이다.
+ * 레이블은 가이드의 완성형 「카카오 로그인」(`SOCIAL_PROVIDERS`의 `buttonLabel`).
+ */
 export const PROVIDER_BRAND: Record<SocialProviderId, Brand> = {
-    kakao: { mark: <KakaoMark />, buttonClassName: 'border-transparent bg-[#FEE500] text-[#191919] hover:bg-[#FADA0A]' },
+    kakao: { mark: <KakaoMark />, buttonClassName: 'rounded-xl border-transparent bg-[#FEE500] text-[rgb(0_0_0/0.85)] hover:bg-[#FEE500] hover:brightness-95' },
     google: { mark: <GoogleMark /> },
 }

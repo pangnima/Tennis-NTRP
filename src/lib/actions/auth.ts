@@ -6,7 +6,8 @@ import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { randomAvatarPath } from '@/lib/default-images'
 import { ACCOUNT_DELETED_NOTICE, DELETED_ACCOUNT_MESSAGE, INVALID_CREDENTIALS_MESSAGE, isRateLimited, lookupFailureMessage, mapAuthError, OAUTH_ERROR_PARAM, RATE_LIMITED_MESSAGE } from '@/lib/auth/auth-error-messages'
-import { isEnabledSocialProvider, PASSWORD_PROVIDER } from '@/lib/auth/account-providers'
+import { unlinkKakaoUser } from '@/lib/auth/kakao-unlink'
+import { isEnabledSocialProvider, kakaoUserIdOf, PASSWORD_PROVIDER, socialAuthQueryParams } from '@/lib/auth/account-providers'
 import { isSafeNext } from '@/lib/auth/safe-next'
 import { parseProfileBasics, resolveRacketBrand, normalizeRacketModel } from '@/lib/profile/signup-fields'
 import { checkIdentityFields } from '@/lib/profile/identity-fields'
@@ -235,9 +236,15 @@ export async function deleteAccountAction(currentPassword?: string): Promise<{ e
     // 올린 프로필 사진 — 로그인 계정이 지워진 뒤에는 토큰이 통할지 알 수 없어 RPC 앞에 둔다. 실패해도 탈퇴는 계속한다
     await supabase.storage.from('avatars').remove(AVATAR_EXTENSIONS.map((ext) => `${user.id}/avatar.${ext}`))
 
+    // 카카오 회원번호는 로그인 계정이 지워지기 전에 읽어 둔다(identity가 함께 지워진다)
+    const kakaoUserId = kakaoUserIdOf(user.identities)
+
     const { error } = await supabase.rpc('delete_my_account')
     // DB 오류 원문(`protected_column` 등)은 화면에 내지 않는다
     if (error) return { error: '탈퇴를 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' }
+
+    // 카카오 연결 해제 — **탈퇴가 끝난 뒤에** 부른다(탈퇴가 실패했는데 연결만 끊기지 않게). 키가 없거나 실패해도 탈퇴는 끝난 것이다
+    if (kakaoUserId) await unlinkKakaoUser(kakaoUserId)
 
     // 서버의 세션은 이미 지워졌다 — 이 기기의 쿠키만 치운다(구독은 RPC가 지웠다, 0129)
     await clearPushDevice()
@@ -277,6 +284,8 @@ export async function signInWithOAuthAction(formData: FormData): Promise<void> {
         provider,
         options: {
             redirectTo: `${origin}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ''}`,
+            // 카카오는 이메일 동의항목이 없어 scope를 갈아 끼운다(KOE205) — 구글은 undefined라 기본값 그대로
+            queryParams: socialAuthQueryParams(provider),
         },
     })
     // ⚠ redirect()는 예외를 던진다 — try/catch 안에 두면 안 된다
