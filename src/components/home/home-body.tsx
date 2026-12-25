@@ -4,6 +4,7 @@ import { DataList } from '@/components/common/data-list'
 import { RecentPostLinks } from '@/components/community/recent-post-links'
 import { GameSessionBlock } from '@/components/games/game-session'
 import { HomeCalendar } from '@/components/home/home-calendar'
+import { HomeEntryCards } from '@/components/home/home-entry-cards'
 import { HomeExample } from '@/components/home/home-example'
 import { HomeFitMatches } from '@/components/home/home-fit-matches'
 import { HomeLiveMatchCard } from '@/components/home/home-live-match-card'
@@ -33,11 +34,11 @@ import { replayPersonalRatings } from '@/lib/rating/personal-rating'
 import { cn } from '@/lib/utils'
 
 /**
- * 홈의 본문 — 진입 카드 아래 전부(지금 치는 매칭 · 휴대폰 알림 안내 · 숫자 셋과 그 아래 스트링 줄(주력 라켓이 있으면 늘, 0143) · 다가오는 매칭 · 달력 · 맞는 매칭 · 커뮤니티 최근 글 · 최근 경기).
+ * 홈의 본문 — 인사 아래 전부. 순서(12-25): 지금 치는 매칭 · 다가오는 내 매칭(있을 때만 위) · 진입 카드 둘 · 휴대폰 알림 안내 · 숫자 셋과 그 아래 스트링 줄(주력 라켓이 있으면 늘, 0143) · (예정 매칭이 없으면 「둘러보기」 한 줄) · 달력 · 맞는 매칭 · 커뮤니티 최근 글 · 최근 경기.
  *
  * **페이지가 기다리지 않는다**(12-17 4단계 — `docs/perf/navigation-latency.md`): `home/page.tsx`는 인사말에 쓰는
  * 이름 한 행만 받고 이 조각을 `<Suspense>`로 넘긴다. 예전에는 첫 글자를 보내기 전에 게임 전부 · 내 매칭 · 최근 글 ·
- * 이 기기 알림을 다 기다렸다(순차 왕복 다섯). 지금은 제목과 진입 카드가 먼저 나가고 이 조각이 도착하는 대로 채운다.
+ * 이 기기 알림을 다 기다렸다(순차 왕복 다섯). 지금은 제목과 진입 카드(스켈레톤이 진짜를 그린다)가 먼저 나가고 이 조각이 도착하는 대로 채운다.
  *
  * 조회 셋(예전엔 다섯): ① 내 프로필(셸과 같은 함수 — 요청당 한 번) · 게임 · 내 매칭 · **열려 있는 매칭 전체** · 최근 글 · 이 기기 알림을 한 물결에
  * ② 게임 이름표와 매칭 목록 ③ 최근 게임이 붙은 매칭(제목·인원) + **맞는 매칭 후보의 참가자 NTRP**(12-23 — 같은 물결에 얹는다).
@@ -75,29 +76,35 @@ export async function HomeBody({ userId }: { userId: string }) {
     return (
         // 섹션 사이는 32px(12-24 오너 요청 — 24px에서는 숫자 칸 · 매칭 · 달력이 붙어 답답했다). 섹션 안(제목 ↔ 내용)은 12px 그대로
         <div className="space-y-8">
-            {/* 지금 치는 매칭 — 있는 동안만, 진입 카드 바로 아래에 한 카드로 강조한다(없으면 섹션도 없다) */}
+            {/* 지금 치는 매칭 — 있는 동안만, 맨 위에 한 카드로 강조한다(없으면 섹션도 없다) */}
             {live && <HomeLiveMatchCard match={live} />}
+
+            {/* 다가오는 내 매칭이 진입 카드보다 먼저다(12-25 오너 결정 — 곧 칠 매칭이 홈의 첫 화면). 없으면 섹션째 내려가 한 줄이 된다 */}
+            {upcoming.length > 0 && (
+                <section className="space-y-3">
+                    <div className="flex items-baseline justify-between">
+                        <h2 className={TYPO.h3}>다가오는 내 매칭</h2>
+                        <Link href="/matches?tab=mine" className={cn(TYPO.body2, TEXT_LINK, LINK_HIT)}>내 매칭 전체</Link>
+                    </div>
+                    <DataList head={MATCH_HEAD} compact table label="다가오는 내 매칭">
+                        {upcoming.map((m) => <MatchCard key={m.id} match={m} showJoined={false} roomy />)}
+                    </DataList>
+                </section>
+            )}
+
+            <HomeEntryCards />
 
             {/* 휴대폰 알림(PWA 2단계) — 공개 키가 없는 배포(출시 전 운영)에는 카드가 없다 */}
             {process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <HomePushCard deviceOn={pushDevice !== null} />}
 
             <HomeNumbers games={summary.games} winRate={summary.winRate} rating={rating ?? null} lastDelta={lastDelta ?? null} stringView={stringView ?? null} />
 
-            <section className="space-y-3">
-                <div className="flex items-baseline justify-between">
-                    <h2 className={TYPO.h3}>다가오는 내 매칭</h2>
-                    <Link href="/matches?tab=mine" className={cn(TYPO.body2, TEXT_LINK, LINK_HIT)}>내 매칭 전체</Link>
-                </div>
-                {upcoming.length === 0 ? (
-                    <Link href="/matches" className={cn(CARD_BASE, CARD_HOVER, TYPO.body2, 'block p-4')}>
-                        예정된 매칭이 없습니다. 열려 있는 매칭을 둘러보세요 →
-                    </Link>
-                ) : (
-                    <DataList head={MATCH_HEAD} compact table label="다가오는 내 매칭">
-                        {upcoming.map((m) => <MatchCard key={m.id} match={m} showJoined={false} roomy />)}
-                    </DataList>
-                )}
-            </section>
+            {/* 예정된 매칭이 없을 때의 한 줄 — 숫자 아래에서 열려 있는 매칭으로 보낸다 */}
+            {upcoming.length === 0 && (
+                <Link href="/matches" className={cn(CARD_BASE, CARD_HOVER, TYPO.body2, 'block p-4')}>
+                    예정된 매칭이 없습니다. 열려 있는 매칭을 둘러보세요 →
+                </Link>
+            )}
 
             {/* 달력은 다가오는 매칭 아래(12-23 오너 요청 — 곧 칠 매칭이 먼저 보인다) */}
             {calendarDays && <HomeCalendar days={calendarDays} today={today} />}

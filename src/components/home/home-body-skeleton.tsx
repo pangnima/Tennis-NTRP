@@ -1,5 +1,16 @@
-/** 본문이 도착하기 전의 자리 — 제목·진입 카드는 이미 나가 있고, 그 아래 숫자·목록 자리만 회색으로 둔다 */
+import { HomeEntryCards } from '@/components/home/home-entry-cards'
+
+/** 본문이 도착하기 전의 자리 — 진입 카드 둘은 조회가 필요 없어 **진짜를 먼저 그리고**(바로 누를 수 있다), 그 아래 숫자·목록 자리만 회색으로 둔다 */
 export function HomeBodySkeleton() {
+    return (
+        <div className="space-y-8">
+            <HomeEntryCards />
+            <HomeBodySkeletonRest />
+        </div>
+    )
+}
+
+function HomeBodySkeletonRest() {
     return (
         <div className="animate-pulse space-y-8" aria-hidden>
             <div className="grid grid-cols-3 gap-3">
