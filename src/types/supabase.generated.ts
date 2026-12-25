@@ -291,6 +291,110 @@ export type Database = {
           },
         ]
       }
+      friend_group_members: {
+        Row: {
+          added_at: string
+          friend_id: string
+          group_id: string
+          owner_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          friend_id: string
+          group_id: string
+          owner_id: string
+        }
+        Update: {
+          added_at?: string
+          friend_id?: string
+          group_id?: string
+          owner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friend_group_members_friend_id_fkey"
+            columns: ["friend_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friend_group_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "friend_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friend_group_members_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      friend_groups: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friend_groups_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      friend_invite_tokens: {
+        Row: {
+          rotated_at: string
+          token: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          rotated_at?: string
+          token?: string | null
+          user_id: string
+        }
+        Update: {
+          rotated_at?: string
+          token?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friend_invite_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       friend_requests: {
         Row: {
           created_at: string
@@ -1644,6 +1748,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_friend_invite: { Args: { p_token: string }; Returns: string }
       add_match_comment: {
         Args: { p_body: string; p_match_id: string }
         Returns: string
@@ -1802,6 +1907,7 @@ export type Database = {
         }
         Returns: string
       }
+      create_friend_group: { Args: { p_name: string }; Returns: string }
       create_match: {
         Args: {
           p_capacity?: number
@@ -1850,6 +1956,7 @@ export type Database = {
         Args: { p_approve: boolean; p_club_id: string; p_user_id: string }
         Returns: undefined
       }
+      delete_friend_group: { Args: { p_group_id: string }; Returns: undefined }
       delete_game: { Args: { p_game_id: string }; Returns: string[] }
       delete_match: { Args: { p_match_id: string }; Returns: undefined }
       delete_match_comment: {
@@ -1887,6 +1994,7 @@ export type Database = {
         Args: { p_email: string; p_name: string; p_subject: string }
         Returns: Json
       }
+      friend_group_name: { Args: { p_name: string }; Returns: string }
       game_end_at: {
         Args: {
           g: Omit<
@@ -1899,6 +2007,7 @@ export type Database = {
       game_member_ids: { Args: { p_game_id: string }; Returns: string[] }
       game_snapshot: { Args: { p_game_id: string }; Returns: Json }
       get_club_invite_token: { Args: { p_club_id: string }; Returns: string }
+      get_friend_invite: { Args: { p_token: string }; Returns: Json }
       get_invited_club: { Args: { p_token: string }; Returns: Json }
       get_invited_match: {
         Args: { p_guest_id?: string; p_token: string }
@@ -1958,6 +2067,10 @@ export type Database = {
           login_id: string
           phone: string
         }[]
+      }
+      get_my_friend_invite: {
+        Args: Record<PropertyKey, never>
+        Returns: string
       }
       get_my_pay_link: { Args: Record<PropertyKey, never>; Returns: string }
       get_my_payout_account: {
@@ -2110,6 +2223,22 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      lock_my_friend_group: {
+        Args: { p_group_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          sort_order: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "friend_groups"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       lock_my_racket: {
         Args: { p_racket_id: string }
         Returns: {
@@ -2243,6 +2372,14 @@ export type Database = {
         Args: { p_court_id: string; p_name: string }
         Returns: Json
       }
+      rename_friend_group: {
+        Args: { p_group_id: string; p_name: string }
+        Returns: undefined
+      }
+      reorder_friend_groups: {
+        Args: { p_group_ids: string[] }
+        Returns: undefined
+      }
       report_content: {
         Args: {
           p_kind: string
@@ -2344,6 +2481,10 @@ export type Database = {
         Args: { p_hidden: boolean; p_kind: string; p_target_id: string }
         Returns: undefined
       }
+      set_friend_groups: {
+        Args: { p_friend_id: string; p_group_ids: string[] }
+        Returns: undefined
+      }
       set_game_locked: {
         Args: { p_game_id: string; p_locked: boolean }
         Returns: undefined
@@ -2369,6 +2510,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_my_friend_invite: { Args: { p_enabled: boolean }; Returns: string }
       set_my_pay_link: { Args: { p_pay_link: string }; Returns: undefined }
       set_my_payout_account: {
         Args: { p_account_number: string; p_bank: string; p_holder: string }

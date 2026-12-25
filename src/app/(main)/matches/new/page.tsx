@@ -12,6 +12,7 @@ import { BRACKET_IMPORT_FROM } from '@/lib/bracket/handoff'
 import { clubHref, isClubMember } from '@/lib/clubs/club'
 import { CLUBS_OPEN } from '@/lib/clubs/open'
 import { fetchClub, fetchClubStanding } from '@/lib/queries/clubs'
+import { fetchFriendGroupPicks } from '@/lib/queries/friends'
 import { fetchGameDefaults } from '@/lib/queries/games'
 import { fetchViewerProfile } from '@/lib/queries/users'
 import { getViewer } from '@/lib/auth/viewer'
@@ -32,9 +33,11 @@ export default async function NewMatchPage({ searchParams }: { searchParams: Pro
     const clubId = CLUBS_OPEN && !importing && clubParam ? clubParam : null
 
     // 폼의 기본값만 필요하다 — 전적 전체가 아니라 최근 코트·표면 한 번(12-17 4단계). 가져오기는 「명단에서 나」를 제안할 내 이름도(레이아웃이 이미 읽은 것)
-    const [defaults, profile, club, standing] = await Promise.all([
+    // 회원 초대 칸의 「친구 그룹」 칩(0158) — 가져오기에는 그 칸이 없다
+    const [defaults, profile, club, standing, friendGroups] = await Promise.all([
         fetchGameDefaults(user.id), importing ? fetchViewerProfile(user.id) : null,
         clubId ? fetchClub(clubId) : null, clubId ? fetchClubStanding(clubId, user.id) : null,
+        importing ? [] : fetchFriendGroupPicks(user.id),
     ])
     if (clubId && !(club && standing && isClubMember(standing))) redirect(clubHref(clubId))
     // 기본 일시는 다음 정각 — 직접 기록의 기본값(오늘 현재 시)을 쓰면 만들자마자 이미 시작한 매칭이 된다
@@ -56,7 +59,7 @@ export default async function NewMatchPage({ searchParams }: { searchParams: Pro
             <div className={FORM_PAGE_WIDE}>
                 {importing
                     ? <BracketImportForm viewerId={user.id} me={{ name: profile?.name ?? null, nickname: profile?.nickname ?? null }} initial={initial} recentCourtNames={defaults.recentCourtNames} />
-                    : <MatchForm viewerId={user.id} initial={initial} recentCourtNames={defaults.recentCourtNames} club={club ? {} : undefined} />}
+                    : <MatchForm viewerId={user.id} initial={initial} recentCourtNames={defaults.recentCourtNames} club={club ? {} : undefined} friendGroups={friendGroups} />}
             </div>
         </PageContainer>
     )

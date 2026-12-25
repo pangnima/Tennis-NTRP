@@ -112,6 +112,14 @@ export const GAME_ERROR_MESSAGES: ReadonlyArray<ErrorMapEntry> = [
     ['friend_self', '나 자신에게는 요청할 수 없습니다.'],
     ['friend_limit', '친구는 300명까지 둘 수 있습니다.'],
     ['friend_request_not_found', '이미 처리됐거나 취소된 요청입니다.'],
+    // 친구 초대 링크 · 그룹(0158) — 없는 · 꺼진 링크와 탈퇴 · 차단은 한 문구다
+    ['friend_invite_not_found', '초대 링크를 열 수 없습니다. 링크가 꺼졌거나 다시 만들어졌습니다.'],
+    ['friend_peer_limit', '상대의 친구 목록이 가득 차 친구를 맺을 수 없습니다.'],
+    ['friend_not_found', '친구가 아닌 회원입니다. 화면을 새로 고쳐 주세요.'],
+    ['friend_group_limit', '친구 그룹은 20개까지 만들 수 있습니다.'],
+    ['friend_group_name_taken', '같은 이름의 그룹이 이미 있습니다.'],
+    ['friend_group_not_found', '없는 그룹입니다. 화면을 새로 고쳐 주세요.'],
+    ['invalid_friend_group_name', '그룹 이름은 1~20자로 적어 주세요.'],
     // 클럽(0151) — 없는 · 닫힌 · 내가 회원이 아닌 클럽은 한 문구다(비공개 클럽이 있는지 드러나지 않게)
     ['clubs_not_open', '클럽은 아직 열리지 않았습니다.'],
     ['club_not_found', '없는 클럽입니다. 닫혔거나 볼 수 없는 클럽입니다.'],

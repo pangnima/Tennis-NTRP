@@ -90,6 +90,9 @@ export function unfriendConfirm(name: string): { title: string; description: str
     }
 }
 
+/** 그룹으로 거른 친구 탭이 비었을 때(0158) */
+export const FRIEND_GROUP_EMPTY = { title: '이 그룹에 든 친구가 없습니다', description: '친구 줄의 「⋯」에서 그룹 지정을 눌러 넣어 보세요.' } as const
+
 /** 탭마다의 빈 자리 문구 */
 export const FRIEND_EMPTY: Record<FriendTab, { title: string; description: string }> = {
     friends: { title: '아직 친구가 없습니다', description: '위의 「친구 찾기」에서 닉네임으로 찾거나 함께 친 회원에게 [친구 요청]을 보내 보세요. 상대가 친구를 맺으면 서로의 목록에 올라갑니다.' },

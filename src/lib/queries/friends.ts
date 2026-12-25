@@ -1,9 +1,12 @@
 import 'server-only'
 
 import { playedTogetherNote, type FriendCandidate, type FriendState } from '@/lib/friends/friend'
+import { toGroupPicks, type FriendGroup, type FriendGroupPicks, type InvitePool } from '@/lib/friends/groups'
+import { parseFriendInviteState, type FriendInvite } from '@/lib/friends/invite'
 import type { PoolPlayer } from '@/lib/games/board'
 import { derivePublicNtrp } from '@/lib/personal-matches/ntrp'
 import { hostLabel, maskName, memberLabel } from '@/lib/profile/mask-name'
+import { fetchRecentPartners } from '@/lib/queries/partners'
 import { createClient } from '@/lib/supabase/server'
 
 /** 친구 화면 · 초대 팝업의 회원 한 줄 — 이름은 서버가 가린 라벨이다(「닉네임(김*수)」) */
@@ -109,4 +112,56 @@ export async function fetchFriendPool(viewerId: string): Promise<PoolPlayer[]> {
             return [{ key: u.id, userId: u.id, name: hostLabel(u.nickname ?? '', maskName(u.name)), ntrp, hand, gender, isMember: true }]
         })
         .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+}
+
+/** 내 친구 초대 링크의 토큰(0158) — 꺼져 있으면(만든 적이 없어도) null */
+export async function fetchFriendInviteToken(): Promise<string | null> {
+    const supabase = await createClient()
+    const { data } = await supabase.rpc('get_my_friend_invite')
+    return data ?? null
+}
+
+/**
+ * 초대 링크로 읽은 주인(0158) — 로그인한 회원만 읽는다. 없는 · 꺼진 · 다시 만들어진 링크와 탈퇴 · 차단한 사이는 가르지 않고 null.
+ * RPC는 이름을 그대로 준다 — 여기서 가린다(「닉네임(김*수)」, 내 링크면 내 이름 그대로).
+ */
+export async function fetchFriendInvite(token: string): Promise<FriendInvite | null> {
+    const supabase = await createClient()
+    const { data, error } = await supabase.rpc('get_friend_invite', { p_token: token })
+    if (error || !data || typeof data !== 'object' || Array.isArray(data)) return null
+    const text = (v: unknown) => (typeof v === 'string' ? v : null)
+    const userId = text(data.userId)
+    if (!userId) return null
+    const state = parseFriendInviteState(data.state)
+    const nickname = text(data.nickname) ?? ''
+    return {
+        userId, nickname, state, profileImage: text(data.profileImage) ?? undefined,
+        label: memberLabel({ name: text(data.name) ?? '', nickname }, { self: state === 'self' }),
+    }
+}
+
+/** 내 친구 그룹(0158) — 내가 정한 순서대로. RLS가 내 그룹 · 내 소속만 준다 */
+export async function fetchFriendGroups(): Promise<FriendGroup[]> {
+    const supabase = await createClient()
+    const { data } = await supabase
+        .from('friend_groups')
+        .select('id, name, members:friend_group_members(friend_id)')
+        .order('sort_order')
+        .order('created_at')
+    return (data ?? []).map((g) => ({ id: g.id, name: g.name, memberIds: g.members.map((m) => m.friend_id) }))
+}
+
+/** 매칭 만들기의 「친구 그룹」 칩 — 친구가 든 그룹만(빈 그룹은 누를 것이 없다). 그룹이 없으면 친구 목록을 읽지 않는다 */
+export async function fetchFriendGroupPicks(viewerId: string): Promise<FriendGroupPicks[]> {
+    const groups = await fetchFriendGroups()
+    if (groups.every((g) => g.memberIds.length === 0)) return []
+    const friends = await fetchFriends(viewerId)
+    return toGroupPicks(groups, friends.map((f) => ({ userId: f.id, name: f.label })))
+}
+
+/** [회원 초대] 팝업의 재료 한 벌 — 최근 함께 친 사람 · 친구(0144) · 친구 그룹(0158). 호스트 · 확정 전에만 부른다 */
+export async function fetchInvitePool(viewerId: string): Promise<InvitePool> {
+    const [recentPartners, friendRows, groups] = await Promise.all([fetchRecentPartners(viewerId), fetchFriends(viewerId), fetchFriendGroups()])
+    const friends = friendRows.map((f) => ({ userId: f.id, name: f.label }))
+    return { recentPartners, friends, groups: toGroupPicks(groups, friends) }
 }

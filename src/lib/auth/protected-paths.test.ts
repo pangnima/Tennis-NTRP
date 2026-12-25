@@ -4,7 +4,7 @@ import { isProtectedPath, PROTECTED_PREFIXES } from './protected-paths'
 
 describe('로그인해야 여는 화면(미들웨어 · robots 한 벌)', () => {
     it('로그인 뒤 화면은 막는다', () => {
-        for (const p of ['/home', '/matches', '/matches/abc', '/games', '/record', '/ranking', '/profile/u1', '/me/notifications', '/community/1', '/messages', '/admin/courts', '/onboarding/profile', '/clubs', '/clubs/new', '/clubs/abc']) {
+        for (const p of ['/home', '/matches', '/matches/abc', '/games', '/record', '/ranking', '/profile/u1', '/me/notifications', '/community/1', '/messages', '/admin/courts', '/onboarding/profile', '/clubs', '/clubs/new', '/clubs/abc', '/friends/join/tok']) {
             expect(isProtectedPath(p), p).toBe(true)
         }
     })

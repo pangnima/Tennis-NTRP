@@ -6,9 +6,12 @@
  * `/onboarding`은 `(main)` 밖이지만 로그인한 사람만 쓰는 화면이라 같은 가드를 받는다(그 레이아웃 안에 두면 게이트가
  * 스스로를 리다이렉트해 루프가 된다 — `lib/profile/onboarding-gate.ts`). 공개 화면(`/`·`/guide`·`/bracket`·`/terms`·`/privacy`·
  * 인증 화면 다섯·`/invite/<token>`)은 여기 없다.
+ *
+ * `/friends`는 친구 초대 링크(`/friends/join/<token>`, 0158)의 자리다 — **로그인한 회원만 연다**(링크에 주인의 이름 · 사진이 있다).
+ * 비로그인은 여기서 로그인으로 가고(`next`) 마치면 그 링크로 돌아온다. 클럽 초대 링크와 달리 여는 예외에 넣지 않는다.
  */
 export const PROTECTED_PREFIXES = [
-    '/home', '/matches', '/games', '/record', '/ranking', '/profile', '/me', '/community', '/messages', '/admin', '/onboarding', '/weekly', '/clubs',
+    '/home', '/matches', '/games', '/record', '/ranking', '/profile', '/me', '/community', '/messages', '/admin', '/onboarding', '/weekly', '/clubs', '/friends',
 ] as const
 
 /**

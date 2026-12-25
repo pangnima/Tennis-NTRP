@@ -20,6 +20,7 @@ import { MatchMetaSection } from '@/components/personal-matches/form-sections/ma
 import { NotesSection } from '@/components/personal-matches/form-sections/notes-section'
 import { createMatchAction, updateMatchAction, type MatchInput } from '@/lib/actions/matches'
 import { clubHref } from '@/lib/clubs/club'
+import type { FriendGroupPicks } from '@/lib/friends/groups'
 import { MATCH_TYPE_OPTIONS } from '@/lib/design/match-type-style'
 import type { MatchType } from '@/types'
 
@@ -33,6 +34,8 @@ type Props = {
     importing?: MatchFormImport
     /** 있으면 클럽 매칭(0152) — 공개 범위가 「클럽 회원만 │ 전체 공개」. 만들기는 `initial.clubId`가 꼬리표를 싣는다 */
     club?: MatchAccessClub
+    /** 만들기의 회원 초대 칸 위 「친구 그룹」 칩(0158) — 친구가 든 내 그룹. 없으면 그 줄이 없다 */
+    friendGroups?: FriendGroupPicks[]
 }
 
 export type MatchFormImport = {
@@ -48,12 +51,12 @@ export type MatchFormImport = {
 
 /**
  * 매칭 만들기 · 매칭 정보 수정 — 같은 폼이다. 스코어는 여기서 받지 않는다(매칭 안의 게임 보드에서 기록한다).
- * 「매칭 정보」: 종목 → 날짜(2칸) │ 시작 │ 종료 → 표면 → 코트명 │ 코트 번호 → 코트 비용 │ 인원 → **방 제목** → 메모(선택). 「누구와」: 공개 범위 → 회원 초대.
+ * 「매칭 정보」: 종목 → 날짜(2칸) │ 시작 │ 종료 → 표면 → 코트명 │ 코트 번호 → 코트 비용 │ 인원 → **방 제목** → 메모(선택). 「누구와」: 공개 범위 → 회원 초대(친구 그룹 칩 + 검색).
  * 칸은 모두 칸 규칙(`field-class`, 44px). 이미 시작한 시각을 고르면 일정 줄 아래에 주의 한 줄(막지는 않는다) —
  * 수정 화면은 날짜·시각을 바꿨을 때만. 수정 화면에는 회원 초대가 없다(매칭 화면의 [회원 초대]가 맡는다).
  * 대진표에서 가져올 때도 회원 초대 칸이 없다 — 사람은 대진표의 명단에서 오고, 회원은 만든 뒤 초대 링크로 그 자리를 이어받는다.
  */
-export function MatchForm({ viewerId, initial, recentCourtNames, edit, importing, club }: Props) {
+export function MatchForm({ viewerId, initial, recentCourtNames, edit, importing, club, friendGroups }: Props) {
     const router = useRouter()
     const navigate = useNavigate()
     const [isPending, startTransition] = useTransition()
@@ -109,7 +112,7 @@ export function MatchForm({ viewerId, initial, recentCourtNames, edit, importing
                     access={v.access} onAccessChange={set('access')} password={v.password} onPasswordChange={set('password')}
                     passwordOptional={!!edit?.wasPrivate} club={club}
                 />
-                {!edit && !importing && <MatchInviteField viewerId={viewerId} picks={v.invitees} onChange={set('invitees')} />}
+                {!edit && !importing && <MatchInviteField viewerId={viewerId} picks={v.invitees} onChange={set('invitees')} groups={friendGroups} />}
             </FormSectionCard>
 
             {error && <p role="alert" className={`text-body2 text-destructive ${FORM_SPAN}`}>{error}</p>}
