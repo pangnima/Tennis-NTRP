@@ -125,13 +125,16 @@ describe('콜드 경로 — 쉬었다 온 첫 화면이 기다리지 않아도 �
         expect(skeleton).not.toMatch(/'use client'|<Link|<a |<button|href=/)
     })
 
-    it('하단 탭의 뿌리 넷은 통째로 받아 두고, 그 페이지는 낡은 값을 뒤에서 다시 받는다(lib/navigation/freshness.ts)', () => {
+    it('하단 탭의 네 칸이 가는 곳은 통째로 받아 두고, 그 페이지는 낡은 값을 뒤에서 다시 받는다(lib/navigation/freshness.ts)', () => {
         const roots = buildTabItems('me').filter((item) => !item.opensSheet)
         expect(roots.map((item) => item.prefetchFull)).toEqual([true, true, true, true])
         expect(readRepo('src/components/common/mobile-tab-bar.tsx')).toContain('prefetch={navPrefetch(item, pathname)}')
         expect(readRepo('src/components/common/sidebar-nav-row.tsx')).toContain('prefetch={navPrefetch(item, pathname)}')
         // 받아 둔 화면은 낡을 수 있다 — 통째로 받는 페이지에는 다시 받는 조각이 꼭 있어야 한다
-        for (const page of ['home', 'matches', 'community', 'profile/[userId]']) {
+        // 모임 칸은 클럽으로 가고, 클럽 스위치가 꺼진 배포에서는 커뮤니티로 간다 — 두 페이지 모두 지킨다
+        expect(buildTabItems('me', true).map((item) => item.href)).toEqual(['/home', '/matches', '/record', '/clubs', '/profile/me'])
+        expect(buildTabItems('me', false)[3].href).toBe('/community')
+        for (const page of ['home', 'matches', 'clubs', 'community', 'profile/[userId]']) {
             expect(readRepo(`src/app/(main)/${page}/page.tsx`), page).toContain('<FreshOnArrival renderedAt={requestNow()} />')
         }
         expect(readRepo('src/app/(main)/layout.tsx')).toContain('<FreshnessRoot serverNow={requestNow()} />')

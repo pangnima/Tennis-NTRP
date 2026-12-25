@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 
 import { EmptyState } from '@/components/common/empty-state'
+import { RecordHubTabs } from '@/components/common/hub-tabs'
 import { LinkTabs } from '@/components/common/link-tabs'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
@@ -57,7 +58,7 @@ export default async function RankingPage({ searchParams }: Props) {
 
     return (
         <PageContainer>
-            <PageHeader title={NAV_LABEL.ranking} description={`${MIN_GAMES}게임 이상 뛴 회원의 티어 순위입니다. 스코어 하나가 한 게임입니다`} />
+            <PageHeader title={NAV_LABEL.ranking} tabs={<RecordHubTabs active="ranking" userId={user.id} />} description={`${MIN_GAMES}게임 이상 뛴 회원의 티어 순위입니다. 스코어 하나가 한 게임입니다`} />
             <LinkTabs items={TABS} activeKey={kind} ariaLabel="랭킹 종목" />
             {myNote && <p className={cn(TYPO.body2Muted, 'px-1')}>{myNote}</p>}
             {rows.length === 0 ? (

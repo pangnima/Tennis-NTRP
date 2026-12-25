@@ -1,14 +1,29 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildSideItems, buildTabItems, isNavItemActive, isNavItemRoot, NAV_LABEL, RECORD_PATH, utilityNavItems } from './nav-items'
+import {
+    bracketNavItem,
+    buildSideItems,
+    buildTabItems,
+    groupHubTabs,
+    guideNavItem,
+    isNavItemActive,
+    isNavItemRoot,
+    NAV_LABEL,
+    navPrefetch,
+    RECORD_PATH,
+    recordHubTabs,
+} from './nav-items'
 
-const tabs = buildTabItems('u1')
-const active = (pathname: string) => tabs.filter((t) => isNavItemActive(t, pathname)).map((t) => t.label)
-const sideLabels = buildSideItems('u1', false).map((i) => i.label)
+/** 클럽이 열린 배포(운영 · 프리뷰)가 기준이다 — 닫힌 배포는 아래에서 따로 본다 */
+const tabs = buildTabItems('u1', true)
+const closedTabs = buildTabItems('u1', false)
+const side = buildSideItems('u1', true)
+const active = (pathname: string, items = tabs) => items.filter((t) => isNavItemActive(t, pathname)).map((t) => t.label)
 
-describe('메뉴 활성 판정 — 한 경로에 탭은 하나만 켜진다', () => {
-    it('하단 탭은 다섯 — 홈 · 매칭리스트 · 기록(가운데 시트) · 커뮤니티 · 통계(12-15)', () => {
-        expect(tabs.map((t) => t.label)).toEqual([NAV_LABEL.home, NAV_LABEL.matches, NAV_LABEL.record, NAV_LABEL.community, NAV_LABEL.stats])
+describe('하단 탭 — 다섯 칸(12-25)', () => {
+    it('홈 · 매칭 · 기록(가운데 시트) · 모임 · 내 기록', () => {
+        expect(tabs.map((t) => t.tabLabel ?? t.label)).toEqual(['홈', '매칭', '기록', '모임', '내 기록'])
+        expect(tabs.map((t) => t.label)).toEqual([NAV_LABEL.home, NAV_LABEL.matchesTab, NAV_LABEL.record, NAV_LABEL.group, NAV_LABEL.records])
     })
 
     it('가운데 칸은 페이지가 아니라 시트를 연다 — 어느 화면에서도 켜지지 않는다', () => {
@@ -20,108 +35,177 @@ describe('메뉴 활성 판정 — 한 경로에 탭은 하나만 켜진다', ()
         expect(tabs.filter((t) => t.opensSheet)).toHaveLength(1)
     })
 
-    it('각 화면', () => {
-        expect(active('/home')).toEqual([NAV_LABEL.home])
-        expect(active('/matches')).toEqual([NAV_LABEL.matches])
-        expect(active('/matches/abc')).toEqual([NAV_LABEL.matches])
-        expect(active('/community')).toEqual([NAV_LABEL.community])
-        expect(active('/community/new')).toEqual([NAV_LABEL.community])
-        // 기록 화면은 이제 탭이 아니라 가운데 시트의 몫이다 — 어느 탭도 켜지지 않는다
-        expect(active('/record')).toEqual([])
-        expect(active('/profile/u1')).toEqual([NAV_LABEL.stats])
-        expect(active('/profile/someone-else')).toEqual([NAV_LABEL.stats])
-    })
-
-    it('내 정보에서는 어느 탭도 켜지지 않는다 — 통계와 겹치지 않는다', () => {
-        expect(active('/profile/settings')).toEqual([])
-    })
-
-    it('접두사가 같은 다른 경로에 걸리지 않는다', () => {
-        expect(active('/matches-old')).toEqual([])
-        expect(active('/homepage')).toEqual([])
-    })
-})
-
-describe('사이드바 — 1뎁스', () => {
-    it('홈 · 매칭 리스트 · 경기 결과 · 통계 · 랭킹 · 커뮤니티 · 친구', () => {
-        expect(sideLabels).toEqual([NAV_LABEL.home, NAV_LABEL.matches, NAV_LABEL.games, NAV_LABEL.stats, NAV_LABEL.ranking, NAV_LABEL.community, NAV_LABEL.friends])
-    })
-
-    it('친구(12-25)는 사이드바 · 서랍에만 선다 — 주소가 `/profile` 아래여도 통계와 함께 켜지지 않는다', () => {
-        const side = buildSideItems('u1', false)
-        const on = (pathname: string) => side.filter((i) => isNavItemActive(i, pathname)).map((i) => i.label)
-        expect(on('/profile/friends')).toEqual([NAV_LABEL.friends])
-        expect(on('/profile/friends/groups')).toEqual([NAV_LABEL.friends])
-        expect(on('/profile/u1')).toEqual([NAV_LABEL.stats])
-        // 하단 탭에는 친구가 없다 — 친구 화면에서는 어느 탭도 켜지지 않는다(내 정보와 같다)
-        expect(tabs.map((t) => t.label)).not.toContain(NAV_LABEL.friends)
-        expect(active('/profile/friends')).toEqual([])
-    })
-
-    it('클럽은 오픈 스위치가 켜졌을 때만 맨 끝에 선다(12-24) — 하단 탭에는 들지 않는다', () => {
-        const open = buildSideItems('u1', true)
-        expect(open.map((i) => i.label)).toEqual([...sideLabels, NAV_LABEL.clubs])
-        expect(sideLabels).not.toContain(NAV_LABEL.clubs)
-        expect(tabs.map((t) => t.label)).not.toContain(NAV_LABEL.clubs)
-        const club = open[open.length - 1]
-        expect(isNavItemActive(club, '/clubs')).toBe(true)
-        expect(isNavItemActive(club, '/clubs/abc')).toBe(true)
-        // 클럽 화면에서는 하단 탭이 하나도 켜지지 않는다
-        expect(active('/clubs/abc')).toEqual([])
-    })
-
-    it('구분선 아래 보조 메뉴는 둘 — 사용 가이드 · 대진표 만들기(12-24). 하단 탭 다섯에는 들지 않는다', () => {
-        expect(utilityNavItems.map((i) => [i.label, i.href])).toEqual([[NAV_LABEL.guide, '/guide'], [NAV_LABEL.bracket, '/bracket']])
-        expect(tabs).toHaveLength(5)
-        expect(tabs.map((t) => t.href)).not.toContain('/bracket')
-        expect(sideLabels).not.toContain(NAV_LABEL.bracket)
-        expect(utilityNavItems.filter((i) => isNavItemActive(i, '/bracket')).map((i) => i.label)).toEqual([NAV_LABEL.bracket])
-        expect(active('/bracket')).toEqual([])
-    })
-
-    it('기록(CTA가 맡는다)과 내 정보(헤더의 아바타가 맡는다)는 사이드바에 없다', () => {
-        expect(sideLabels).not.toContain(NAV_LABEL.record)
-        expect(sideLabels).not.toContain(NAV_LABEL.settings)
-        expect(tabs.map((t) => t.label)).not.toContain(NAV_LABEL.settings)
-    })
-
-    it('하단 탭은 긴 라벨 대신 짧은 이름을 쓴다', () => {
-        expect(tabs.find((t) => t.label === NAV_LABEL.matches)?.tabLabel).toBe('매칭리스트')
-        expect(tabs.find((t) => t.label === NAV_LABEL.record)?.tabLabel).toBe('기록')
+    it('탭이 가는 곳 — 주소는 하나도 바뀌지 않았다', () => {
+        expect(tabs.map((t) => t.href)).toEqual(['/home', '/matches', RECORD_PATH, '/clubs', '/profile/u1'])
     })
 
     it('탭 이름은 다섯 칸에 한 줄로 들어간다 — 360px(한 칸 72px)에서 다섯 자까지', () => {
         for (const t of tabs) expect((t.tabLabel ?? t.label).length).toBeLessThanOrEqual(5)
     })
+
+    it('메뉴의 칸은 「매칭」, 화면의 이름은 「매칭 리스트」 그대로', () => {
+        expect(NAV_LABEL.matchesTab).toBe('매칭')
+        expect(NAV_LABEL.matches).toBe('매칭 리스트')
+    })
 })
 
-describe('탭의 뿌리 — 다시 눌렀을 때 스크롤만 올릴 자리(12-15)', () => {
-    const root = (pathname: string) => tabs.filter((t) => isNavItemRoot(t, pathname)).map((t) => t.label)
+describe('메뉴 활성 판정 — 한 경로에 탭은 하나만 켜진다', () => {
+    it('홈 · 매칭', () => {
+        expect(active('/home')).toEqual([NAV_LABEL.home])
+        expect(active('/matches')).toEqual([NAV_LABEL.matchesTab])
+        expect(active('/matches/abc')).toEqual([NAV_LABEL.matchesTab])
+        // 기록 화면은 탭이 아니라 가운데 시트의 몫이다 — 어느 탭도 켜지지 않는다
+        expect(active('/record')).toEqual([])
+    })
 
-    it('뿌리에서는 그 탭 하나만 참 — 나머지 탭은 하위 화면으로 간다', () => {
+    it('모임 — 클럽 · 친구 · 커뮤니티와 그 하위 화면', () => {
+        for (const path of ['/clubs', '/clubs/abc', '/clubs/abc/recurring', '/profile/friends', '/profile/friends/groups', '/community', '/community/new', '/community/p1']) {
+            expect(active(path), path).toEqual([NAV_LABEL.group])
+        }
+    })
+
+    it('내 기록 — 내 통계 · 경기 결과 · 랭킹 · 주간 리포트', () => {
+        for (const path of ['/profile/u1', '/games', '/games/g1/edit', '/ranking', '/weekly']) {
+            expect(active(path), path).toEqual([NAV_LABEL.records])
+        }
+    })
+
+    it('남의 통계에서는 「내 기록」이 켜지지 않는다 — 내 것이 아니다', () => {
+        expect(active('/profile/someone-else')).toEqual([])
+    })
+
+    it('내 정보 · 내 라켓 · 쪽지 · 알림에서는 어느 탭도 켜지지 않는다', () => {
+        for (const path of ['/profile/settings', '/profile/rackets', '/profile/rackets/new', '/messages', '/messages/u2', '/me/notifications', '/bracket', '/guide']) {
+            expect(active(path), path).toEqual([])
+        }
+    })
+
+    it('접두사가 같은 다른 경로에 걸리지 않는다', () => {
+        expect(active('/matches-old')).toEqual([])
+        expect(active('/homepage')).toEqual([])
+        expect(active('/clubsx')).toEqual([])
+        expect(active('/profile/u12')).toEqual([])
+    })
+})
+
+describe('허브 — 제목 자리의 탭이 읽는 목록', () => {
+    it('모임 = 클럽 · 친구 · 커뮤니티', () => {
+        expect(groupHubTabs(true).map((t) => [t.key, t.label, t.href])).toEqual([
+            ['clubs', NAV_LABEL.clubs, '/clubs'],
+            ['friends', NAV_LABEL.friends, '/profile/friends'],
+            ['community', NAV_LABEL.community, '/community'],
+        ])
+    })
+
+    it('내 기록 = 통계 · 경기 결과 · 랭킹', () => {
+        expect(recordHubTabs('u1').map((t) => [t.key, t.label, t.href])).toEqual([
+            ['stats', NAV_LABEL.stats, '/profile/u1'],
+            ['games', NAV_LABEL.games, '/games'],
+            ['ranking', NAV_LABEL.ranking, '/ranking'],
+        ])
+    })
+
+    it('셋째 탭의 이름은 「커뮤니티」다 — 화면 제목 · 홈의 「커뮤니티 최근 글」과 같은 말(오너 결정 12-25)', () => {
+        expect(groupHubTabs(true)[2].label).toBe('커뮤니티')
+    })
+})
+
+describe('클럽 스위치가 꺼진 배포', () => {
+    it('모임은 커뮤니티로 가고, 허브 탭에 클럽이 없다', () => {
+        const group = closedTabs[3]
+        expect(group.label).toBe(NAV_LABEL.group)
+        expect(group.href).toBe('/community')
+        expect(groupHubTabs(false).map((t) => t.key)).toEqual(['friends', 'community'])
+    })
+
+    it('클럽 주소에서는 모임이 켜지지 않는다 — 그 화면이 없는 배포다', () => {
+        expect(active('/clubs', closedTabs)).toEqual([])
+        expect(active('/community', closedTabs)).toEqual([NAV_LABEL.group])
+        expect(active('/profile/friends', closedTabs)).toEqual([NAV_LABEL.group])
+    })
+})
+
+describe('사이드바 — 다섯(12-25)', () => {
+    it('홈 · 매칭 · 모임 · 내 기록 · 쪽지', () => {
+        expect(side.map((i) => i.label)).toEqual([NAV_LABEL.home, NAV_LABEL.matchesTab, NAV_LABEL.group, NAV_LABEL.records, NAV_LABEL.messages])
+        expect(buildSideItems('u1', false)).toHaveLength(5)
+    })
+
+    it('쪽지는 쪽지함과 대화에서 켜진다', () => {
+        expect(active('/messages', side)).toEqual([NAV_LABEL.messages])
+        expect(active('/messages/u2', side)).toEqual([NAV_LABEL.messages])
+    })
+
+    it('한 경로에 켜지는 줄은 하나까지다', () => {
+        for (const path of ['/home', '/matches/abc', '/clubs/abc', '/profile/friends', '/community/p1', '/profile/u1', '/games', '/ranking', '/messages/u2', '/profile/settings', '/profile/u2']) {
+            expect(active(path, side).length, path).toBeLessThanOrEqual(1)
+        }
+    })
+
+    it('기록(맨 위 버튼) · 내 정보 · 가이드 · 대진표는 메뉴에 없다 — 헤더의 아바타(내 허브)가 맡는다', () => {
+        const labels = [...side, ...tabs].map((i) => i.label)
+        for (const gone of [NAV_LABEL.settings, NAV_LABEL.guide, NAV_LABEL.bracket, NAV_LABEL.friends, NAV_LABEL.clubs, NAV_LABEL.games, NAV_LABEL.ranking]) {
+            expect(labels, gone).not.toContain(gone)
+        }
+        expect(side.map((i) => i.label)).not.toContain(NAV_LABEL.record)
+        expect(guideNavItem.href).toBe('/guide')
+        expect(bracketNavItem.href).toBe('/bracket')
+    })
+})
+
+describe('탭의 뿌리 — 다시 눌렀을 때 스크롤만 올릴 자리', () => {
+    const root = (pathname: string, items = tabs) => items.filter((t) => isNavItemRoot(t, pathname)).map((t) => t.label)
+
+    it('홈 · 매칭은 그 주소 하나', () => {
         expect(root('/home')).toEqual([NAV_LABEL.home])
-        expect(root('/matches')).toEqual([NAV_LABEL.matches])
-        expect(root('/community')).toEqual([NAV_LABEL.community])
-        expect(root('/profile/u1')).toEqual([NAV_LABEL.stats])
+        expect(root('/matches')).toEqual([NAV_LABEL.matchesTab])
+    })
+
+    it('허브는 화면 셋이 모두 뿌리다 — 허브 탭은 히스토리를 쌓지 않는다', () => {
+        for (const path of ['/clubs', '/profile/friends', '/community']) expect(root(path), path).toEqual([NAV_LABEL.group])
+        for (const path of ['/profile/u1', '/games', '/ranking']) expect(root(path), path).toEqual([NAV_LABEL.records])
     })
 
     it('하위 화면은 뿌리가 아니다 — 활성(켜진 탭)과 다르다', () => {
-        expect(root('/matches/abc')).toEqual([])
-        expect(root('/community/new')).toEqual([])
-        expect(active('/matches/abc')).toEqual([NAV_LABEL.matches])
+        for (const path of ['/matches/abc', '/community/new', '/clubs/abc', '/profile/friends/groups', '/games/g1/edit', '/weekly']) {
+            expect(root(path), path).toEqual([])
+        }
+        expect(active('/matches/abc')).toEqual([NAV_LABEL.matchesTab])
+        expect(active('/weekly')).toEqual([NAV_LABEL.records])
     })
 
-    it('남의 통계는 통계 탭의 뿌리가 아니다 — 누르면 내 통계로 옮겨 간다', () => {
+    it('남의 통계는 뿌리가 아니다', () => {
         expect(root('/profile/someone-else')).toEqual([])
-        expect(active('/profile/someone-else')).toEqual([NAV_LABEL.stats])
     })
 
     it('끝의 빗금 하나는 같은 자리로 본다', () => {
-        expect(root('/matches/')).toEqual([NAV_LABEL.matches])
-        expect(root('/home/')).toEqual([NAV_LABEL.home])
+        expect(root('/matches/')).toEqual([NAV_LABEL.matchesTab])
+        expect(root('/community/')).toEqual([NAV_LABEL.group])
     })
 
     it('가운데 시트 칸은 뿌리가 없다 — 페이지로 가지 않는다', () => {
         expect(root(RECORD_PATH)).toEqual([])
+    })
+
+    it('스위치가 꺼진 배포에서 클럽 주소는 뿌리가 아니다', () => {
+        expect(root('/clubs', closedTabs)).toEqual([])
+        expect(root('/community', closedTabs)).toEqual([NAV_LABEL.group])
+    })
+})
+
+describe('통째로 받아 두기 — 지금 서 있는 뿌리는 받지 않는다', () => {
+    it('다른 탭에 서 있으면 받아 둔다', () => {
+        expect(tabs.filter((t) => !t.opensSheet).map((t) => navPrefetch(t, '/matches/abc'))).toEqual([true, true, true, true])
+    })
+
+    it('허브의 어느 화면에 서 있든 그 칸은 받지 않는다 — 다시 눌러도 이동하지 않는다', () => {
+        const group = tabs[3]
+        expect(navPrefetch(group, '/clubs')).toBeUndefined()
+        expect(navPrefetch(group, '/community')).toBeUndefined()
+        expect(navPrefetch(group, '/community/p1')).toBe(true)
+    })
+
+    it('쪽지(사이드바)는 통째로 받지 않는다', () => {
+        expect(navPrefetch(side[4], '/home')).toBeUndefined()
     })
 })

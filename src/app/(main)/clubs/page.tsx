@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation'
 import { ActionButton } from '@/components/common/action-button'
 import { EmptyState } from '@/components/common/empty-state'
 import { FreshOnArrival } from '@/components/common/freshness'
+import { GroupTabs } from '@/components/common/hub-tabs'
 import { LinkTabs } from '@/components/common/link-tabs'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
@@ -29,6 +30,7 @@ const WAITING: ClubRowBadge = { label: '승인 대기', attention: true }
 /**
  * 클럽(0151) — 탭 둘: **내 클럽**(가입한 클럽 + 승인을 기다리는 신청) · **클럽 찾기**(공개 클럽을 이름 · 지역으로).
  * 비공개 클럽은 찾기에 없다 — 초대 링크로만 들어간다. 줄을 누르면 그 클럽으로 간다.
+ * **모임 허브의 첫 화면**(12-25) — 제목 자리의 탭(`GroupTabs`)으로 친구 · 커뮤니티와 오간다. 하단 탭 「모임」의 착지다.
  */
 export default async function ClubsPage({ searchParams }: Props) {
     if (!CLUBS_OPEN) notFound()
@@ -48,7 +50,7 @@ export default async function ClubsPage({ searchParams }: Props) {
         <PageContainer>
             <FreshOnArrival renderedAt={requestNow()} />
             <PageHeader
-                title={NAV_LABEL.clubs} description="자주 함께 치는 사람들의 모임입니다. 공개 클럽은 가입을 신청하고, 비공개 클럽은 초대 링크로 들어갑니다"
+                title={NAV_LABEL.clubs} tabs={<GroupTabs active="clubs" />} description="자주 함께 치는 사람들의 모임입니다. 공개 클럽은 가입을 신청하고, 비공개 클럽은 초대 링크로 들어갑니다"
                 actions={<ActionButton href={CLUB_NEW_PATH} variant="solid" size="md">+ 클럽 만들기</ActionButton>}
             />
             <LinkTabs

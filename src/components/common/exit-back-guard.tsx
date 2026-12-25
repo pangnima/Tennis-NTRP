@@ -13,12 +13,12 @@ import {
     nextExitAction,
     withExitGuard,
 } from '@/lib/pwa/exit-guard'
-import { isRecordSheetOpen, requestRecordSheetClose } from '@/lib/pwa/record-sheet'
+import { isShellSheetOpen, requestShellSheetClose } from '@/lib/pwa/shell-sheet'
 
 /**
  * 모바일 메인 탭 뿌리에서 뒤로가기 두 번으로 나가기 (12-15) — 규칙은 `lib/pwa/exit-guard.ts`.
  *
- * 히스토리에 **가드 칸 하나**를 얹어 둔다: 탭의 뿌리(`/home`·`/matches`·`/community`·`/profile/<내 id>`)에 서 있고
+ * 히스토리에 **가드 칸 하나**를 얹어 둔다: 탭의 뿌리(`/home`·`/matches` + 허브의 화면들 — `isTabRootPath`)에 서 있고
  * 그런 칸이 없으면 같은 주소를 한 칸 쌓는다. 뒤로가기는 그 칸을 먹고 같은 화면으로 돌아오므로 앱이 닫히지 않고,
  * 그때 우리가 칸을 다시 얹으며 「한 번 더 누르면 종료됩니다」를 2초 띄운다. 2초 안에 또 누르면
  * 칸을 세우지 않고 `history.back()`으로 실제로 나간다(홈 화면 앱이면 앱이 닫힌다).
@@ -26,7 +26,7 @@ import { isRecordSheetOpen, requestRecordSheetClose } from '@/lib/pwa/record-she
  * Next.js와의 약속 둘:
  *  - 우리 칸의 상태는 **지금 칸의 상태를 그대로 복사**해 표식만 더한다(`withExitGuard`). `__NA`가 빠지면
  *    그 칸으로 뒤로왔을 때 Next가 모르는 자리로 보고 문서를 새로고침한다(`handlePopState`).
- *  - 탭 전환은 `replace`라 우리 칸을 덮어쓴다(`MobileTabBar`) — 그래서 주소가 바뀔 때마다 표식을 다시 확인해
+ *  - 탭 전환은 `replace`라 우리 칸을 덮어쓴다(`MobileTabBar` · 허브 탭 `HubTabs`) — 그래서 주소가 바뀔 때마다 표식을 다시 확인해
  *    없으면 새로 얹는다. 상세 화면에서는 얹지 않고, 그 화면에서 뒤로가기는 한 번에 돌아간다.
  *
  * popstate는 다시 그리기 전에 오므로 지금 화면은 `usePathname`이 아니라 ref로 읽는다. 주소가 이미 우리 자리가
@@ -75,7 +75,7 @@ export function ExitBackGuard({ userId }: { userId: string }) {
             const action = nextExitAction({
                 device: onGuardDevice(),
                 tabRoot,
-                sheetOpen: isRecordSheetOpen(),
+                sheetOpen: isShellSheetOpen(),
                 armedAt: memory.armedAt,
                 now,
             })
@@ -86,7 +86,7 @@ export function ExitBackGuard({ userId }: { userId: string }) {
             if (action === 'close-sheet') {
                 memory.armedAt = 0
                 if (tabRoot) restoreGuard()
-                requestRecordSheetClose()
+                requestShellSheetClose()
                 return
             }
             if (action === 'leave') {

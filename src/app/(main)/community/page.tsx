@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 
 import { ActionButton } from '@/components/common/action-button'
 import { FreshOnArrival } from '@/components/common/freshness'
+import { GroupTabs } from '@/components/common/hub-tabs'
 import { LinkTabs } from '@/components/common/link-tabs'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
@@ -41,7 +42,7 @@ export default async function CommunityPage({ searchParams }: Props) {
         <PageContainer>
             {/* 받아 둔 화면이면 보인 뒤에 뒤에서 다시 받는다(12-23 — `lib/navigation/freshness.ts`) */}
             <FreshOnArrival renderedAt={requestNow()} />
-            <PageHeader title={NAV_LABEL.community} description="대타를 구하고, 함께 칠 사람을 모으고, 바라는 점을 적는 곳입니다" actions={write} />
+            <PageHeader title={NAV_LABEL.community} tabs={<GroupTabs active="community" />} description="대타를 구하고, 함께 칠 사람을 모으고, 바라는 점을 적는 곳입니다" actions={write} />
             <LinkTabs
                 items={categoryTabs(q)} activeKey={category ?? 'all'} ariaLabel="말머리"
                 trailing={<PostSearchForm category={category} q={q} />}

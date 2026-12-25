@@ -13,17 +13,22 @@ import {
 const ME = 'u1'
 const base = { device: true, tabRoot: true, sheetOpen: false, armedAt: 0, now: 10_000 }
 
-describe('탭의 뿌리 — 가드가 서는 자리는 넷뿐(12-15)', () => {
-    it('홈 · 매칭리스트 · 커뮤니티 · 내 통계', () => {
+describe('탭의 뿌리 — 가드가 서는 자리(12-15 · 허브는 12-25)', () => {
+    it('홈 · 매칭 리스트', () => {
         expect(isTabRootPath('/home', ME)).toBe(true)
         expect(isTabRootPath('/matches', ME)).toBe(true)
-        expect(isTabRootPath('/community', ME)).toBe(true)
-        expect(isTabRootPath('/profile/u1', ME)).toBe(true)
+    })
+
+    it('허브의 화면들도 뿌리다 — 허브 탭은 `replace`라 형제 화면에서 뒤로가기 한 번에 앱이 닫힌다', () => {
+        // 모임(친구 · 커뮤니티 — 클럽은 스위치가 켜진 배포에서만이라 여기서 묻지 않는다) · 내 기록(통계 · 경기 결과 · 랭킹)
+        for (const path of ['/profile/friends', '/community', '/profile/u1', '/games', '/ranking']) {
+            expect(isTabRootPath(path, ME), path).toBe(true)
+        }
     })
 
     it('상세·하위 화면은 뿌리가 아니다 — 한 번에 돌아간다', () => {
-        for (const path of ['/matches/abc', '/matches/new', '/community/new', '/community/p1', '/record', '/games', '/messages/u2', '/profile/settings', '/']) {
-            expect(isTabRootPath(path, ME)).toBe(false)
+        for (const path of ['/matches/abc', '/matches/new', '/community/new', '/community/p1', '/record', '/games/g1/edit', '/profile/friends/groups', '/weekly', '/messages', '/messages/u2', '/profile/settings', '/profile/rackets', '/']) {
+            expect(isTabRootPath(path, ME), path).toBe(false)
         }
     })
 
@@ -34,6 +39,7 @@ describe('탭의 뿌리 — 가드가 서는 자리는 넷뿐(12-15)', () => {
     it('끝 빗금 하나는 같은 자리로 본다', () => {
         expect(isTabRootPath('/home/', ME)).toBe(true)
         expect(isTabRootPath('/matches/', ME)).toBe(true)
+        expect(isTabRootPath('/games/', ME)).toBe(true)
     })
 })
 
@@ -83,7 +89,7 @@ describe('뒤로가기가 왔을 때', () => {
         expect(nextExitAction({ ...base, tabRoot: false })).toBe('ignore')
     })
 
-    it('기록 시트가 열려 있으면 시트를 먼저 닫는다 — 뿌리가 아니어도', () => {
+    it('셸의 시트(기록 시트 · 내 허브)가 열려 있으면 시트를 먼저 닫는다 — 뿌리가 아니어도', () => {
         expect(nextExitAction({ ...base, sheetOpen: true })).toBe('close-sheet')
         expect(nextExitAction({ ...base, sheetOpen: true, tabRoot: false })).toBe('close-sheet')
         expect(nextExitAction({ ...base, sheetOpen: true, device: false })).toBe('ignore')

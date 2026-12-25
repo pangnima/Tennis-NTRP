@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { ActionButton } from '@/components/common/action-button'
 import { DataList, DataListGroupLabel } from '@/components/common/data-list'
 import { EmptyState } from '@/components/common/empty-state'
+import { RecordHubTabs } from '@/components/common/hub-tabs'
 import { LinkSegments } from '@/components/common/link-segments'
 import { LinkTabs } from '@/components/common/link-tabs'
 import { PageContainer } from '@/components/common/page-container'
@@ -71,6 +72,7 @@ export default async function GamesPage({ searchParams }: Props) {
         <PageContainer>
             <PageHeader
                 title={NAV_LABEL.games}
+                tabs={<RecordHubTabs active="games" userId={user.id} />}
                 description="기록한 경기는 바로 전적에 반영됩니다. 틀린 스코어는 참가자 누구나 고칠 수 있고, 고친 내용은 수정 기록에 남습니다"
                 actions={record}
             />

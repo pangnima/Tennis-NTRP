@@ -1,6 +1,7 @@
 import { Link } from '@/components/common/app-link'
 
 import { DeletedBadge } from '@/components/common/deleted-badge'
+import { UnreadDot } from '@/components/common/unread-dot'
 import { UserAvatar } from '@/components/common/user-avatar'
 import { TYPO } from '@/lib/design/tokens'
 import { commentStamp } from '@/lib/matches/comments'
@@ -21,7 +22,7 @@ export function ThreadRow({ thread }: { thread: MessageThread }) {
                     <div className="flex items-center gap-2">
                         <span className={cn(TYPO.body2Strong, 'min-w-0 truncate')}>{peer.label}</span>
                         {peer.deleted && <DeletedBadge />}
-                        {thread.unread && <><span className="size-2 shrink-0 rounded-full bg-spot-solid" aria-hidden /><span className="sr-only">안 읽은 쪽지</span></>}
+                        {thread.unread && <><UnreadDot className="size-2 ring-0" /><span className="sr-only">안 읽은 쪽지</span></>}
                         <time dateTime={thread.lastAt} className={cn(TYPO.caption, 'ml-auto shrink-0 tabular-nums')}>{commentStamp(thread.lastAt)}</time>
                     </div>
                     <p className={cn(thread.unread ? TYPO.body2 : TYPO.body2Muted, 'truncate')}>

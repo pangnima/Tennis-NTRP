@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, CalendarDays, ClipboardList, Contact, Home, MessagesSquare, Table2, Trophy, Users } from 'lucide-react'
+import { BarChart3, BookOpen, CalendarDays, Home, Mail, Table2, Users } from 'lucide-react'
 
 import { TennisBallMark } from '@/components/common/tennis-ball-mark'
 import { CLUBS_PATH } from '@/lib/clubs/club'
@@ -6,44 +6,56 @@ import { CLUBS_OPEN } from '@/lib/clubs/open'
 import { FRIENDS_PATH } from '@/lib/friends/friend'
 
 /**
- * 메뉴의 단일 출처(Week 72 재구축).
+ * 메뉴의 단일 출처(Week 72 재구축 · 12-25 개편).
  *
- * 모바일은 하단 탭 다섯(**홈 · 매칭리스트 · 기록(가운데 — 테니스공을 얹은 솟은 원) · 커뮤니티 · 통계**, 12-15),
- * PC 사이드바는 **1뎁스 목록**이다: 홈 · 매칭 리스트 · 경기 결과 · 통계 · 랭킹 · 커뮤니티 · 친구(+ 구분선 아래 보조 메뉴 둘: 사용 가이드 · 대진표 만들기).
- * 묶음 제목은 두지 않는다 — 항목이 일곱이라 갈래를 나누면 오히려 읽을 것이 는다(이름이 갈래를 말하게 한다: 「매칭 리스트」「경기 결과」).
- * **친구**(12-25, 0157)는 커뮤니티 아래 일곱째다 — 그 전에는 메뉴가 없어 내 정보의 카드로만 들어갔다. 하단 탭 다섯은 그대로다.
- * **클럽**(P8, 12-24)은 오픈 스위치가 켜진 배포에서만 맨 끝(친구 아래)에 선다(`lib/clubs/open.ts`) — 하단 탭 다섯은 그대로다.
+ * **모바일 하단 탭 다섯 · PC 사이드바 다섯**(12-25 오너 결정 — 메뉴가 열둘까지 늘어 갈래를 다시 묶었다):
+ *   · 하단 탭: **홈 · 매칭 · 기록(가운데 — 테니스공을 얹은 솟은 원) · 모임 · 내 기록**
+ *   · 사이드바: **홈 · 매칭 · 모임 · 내 기록 · 쪽지**(맨 위에 버튼 둘 — 게임 기록하기 · 매칭 만들기)
+ *
+ * **모임**과 **내 기록**은 화면 하나가 아니라 **허브**다 — 화면 셋을 제목 자리의 탭(`HubTabs`)으로 오간다:
+ *   · 모임 = 클럽(`/clubs` — 오픈 스위치가 켜진 배포에서만) · 친구(`/profile/friends`) · 커뮤니티(`/community`)
+ *   · 내 기록 = 통계(`/profile/<내 id>`) · 경기 결과(`/games`) · 랭킹(`/ranking`)
+ * 주소는 하나도 바뀌지 않았다 — 허브는 메뉴가 묶는 방식일 뿐이다(`groupHubTabs` · `recordHubTabs`).
+ *
+ * 메뉴에서 물러난 것 — 사용 가이드 · 대진표 만들기 · 내 정보 · 내 라켓 · 주간 리포트 · 테마 · 로그아웃 — 은
+ * 헤더의 아바타가 여는 **「내 허브」**(`components/common/profile-hub.tsx`)가 맡는다. 모바일의 쪽지도 거기 있다
+ * (안 읽은 쪽지는 아바타의 점). 모바일 서랍(햄버거)은 없다.
  *
  * **가운데 칸은 페이지가 아니라 시트를 연다**(12-15 오너 결정): 테니스공을 누르면 아래에서 시트가 올라와
  * 「현재 진행 중인 매칭 기록」(치는 중일 때만) · 「개인 기록 등록」 · 「매칭 등록」 셋 중 하나를 고른다
- * (`components/common/record-tab.tsx`). 그 전에는 가운데 `+`가 곧장 빈 폼(`RECORD_NEW_PATH`)으로 갔고 넷째가 「기록」이었다.
+ * (`components/common/record-tab.tsx`).
  *
- * 「내 정보」는 메뉴 목록에 없다 — 헤더의 아바타가 맡는다(PC·모바일 모두, 12-14 — 그 전에는 모바일 하단 탭이 맡았다).
  * 숫자 뱃지는 없다 — 기다릴 차례가 사라졌고, "일어난 일"은 헤더의 종이 맡는다.
- *
  * 라벨을 다른 화면이 인용할 때는 문자열을 다시 적지 않고 `NAV_LABEL`을 읽는다(가이드·빈 상태·페이지 제목).
  */
 export const NAV_LABEL = {
     home: '홈',
+    /** 화면의 이름(`/matches`의 제목 · 가이드) — 메뉴의 칸은 짧게 `matchesTab` */
     matches: '매칭 리스트',
+    /** 하단 탭 · 사이드바의 칸 이름 */
+    matchesTab: '매칭',
     record: '게임 기록하기',
     /** 메뉴 목록의 항목은 아니다 — 빈 폼(`RECORD_NEW_PATH`)으로 가는 링크의 말(「이어 적는 자리」 아래 · 기록 시트의 「개인 기록 등록」 옆) */
     newRecord: '새 기록',
-    /** 메뉴 목록의 항목은 아니다 — 사이드바·서랍 맨 위의 둘째 버튼과 홈 진입 카드의 이름 */
+    /** 메뉴 목록의 항목은 아니다 — 사이드바 맨 위의 둘째 버튼과 홈 진입 카드의 이름 */
     newMatch: '매칭 만들기',
     games: '경기 결과',
     stats: '통계',
     ranking: '랭킹',
     community: '커뮤니티',
-    /** 사이드바 · 서랍에만 선다(하단 탭에는 없다) — 화면은 `/profile/friends`(12-25) */
+    /** 모임 허브의 탭 — 화면은 `/profile/friends` */
     friends: '친구',
-    /** 사이드바 · 서랍에만 선다(하단 탭에는 없다) — 오픈 스위치가 켜진 배포에서만(`lib/clubs/open.ts`) */
+    /** 모임 허브의 탭 — 오픈 스위치가 켜진 배포에서만(`lib/clubs/open.ts`) */
     clubs: '클럽',
-    /** 메뉴 목록의 항목은 아니다 — 헤더의 종 옆 아이콘과 화면 제목 */
+    /** 허브 — 클럽 · 친구 · 커뮤니티를 묶는 메뉴의 칸(화면 하나의 이름이 아니다) */
+    group: '모임',
+    /** 허브 — 통계 · 경기 결과 · 랭킹을 묶는 메뉴의 칸 */
+    records: '내 기록',
+    /** 사이드바의 다섯째 칸 · 내 허브의 타일 · 화면 제목 */
     messages: '쪽지',
     settings: '내 정보',
     guide: '사용 가이드',
-    /** 비회원도 쓰는 공개 도구(`/bracket`) — 사이드바 · 서랍의 구분선 아래 보조 메뉴(하단 탭에는 없다) */
+    /** 비회원도 쓰는 공개 도구(`/bracket`) — 내 허브의 타일 · 기록 시트의 보조 링크 */
     bracket: '대진표 만들기',
 } as const
 
@@ -58,6 +70,9 @@ export const SETTINGS_PATH = '/profile/settings'
 export const STATS_PATH = '/profile'
 export const COMMUNITY_PATH = '/community'
 export const MESSAGES_PATH = '/messages'
+export const GAMES_PATH = '/games'
+export const RANKING_PATH = '/ranking'
+export const WEEKLY_PATH = '/weekly'
 
 export type NavItem = {
     href: string
@@ -67,12 +82,15 @@ export type NavItem = {
     icon: React.ElementType
     /** 이 접두사로 시작하면 활성(없으면 href 완전 일치). 빈 배열 = 어느 화면에서도 켜지지 않는다 */
     prefixes?: string[]
-    /** 접두사에 걸려도 활성에서 빼는 경로 — /profile/settings는 통계가 아니다 */
-    exclude?: string[]
+    /**
+     * 이 칸의 **뿌리로 치는 주소들**(없으면 `href` 하나) — 허브는 화면 셋이 모두 뿌리다.
+     * 허브 탭은 하단 탭처럼 `replace`로 옮기므로, 어느 화면에 서 있든 그 칸을 다시 누르면 스크롤만 올리고 뒤로가기 가드가 선다.
+     */
+    roots?: string[]
     /** 이 칸은 페이지로 가지 않고 **시트를 연다** — 하단 탭 가운데 하나(`MobileTabBar`) */
     opensSheet?: boolean
     /**
-     * **통째로 미리 받아 둔다**(12-23 — 하단 탭의 뿌리 넷: 홈 · 매칭 리스트 · 커뮤니티 · 내 통계). 셸이 뜨면 뒤에서 받아 두어
+     * **통째로 미리 받아 둔다**(12-23 — 하단 탭의 네 칸이 가는 곳: 홈 · 매칭 리스트 · 모임의 첫 화면 · 내 통계). 셸이 뜨면 뒤에서 받아 두어
      * 누르면 서버를 기다리지 않고 바로 선다. 받아 둔 값이 낡았으면 보인 뒤에 다시 받는다(`lib/navigation/freshness.ts`).
      * 지금 서 있는 뿌리는 받지 않는다(`navPrefetch`) — 이미 보고 있는 화면이다.
      */
@@ -83,58 +101,89 @@ export function statsHref(userId: string): string {
     return `/profile/${userId}`
 }
 
+/** 허브의 탭 하나 — 제목 자리의 글자 탭(`HubTabs`)과 메뉴의 활성 판정이 같은 목록을 읽는다 */
+export type HubTab = { key: string; label: string; href: string }
+
+/** 모임 허브 — 클럽(스위치가 켜진 배포에서만) · 친구 · 커뮤니티. 둘째 인자는 테스트가 두 경우를 모두 보려고 받는다 */
+export function groupHubTabs(clubsOpen: boolean = CLUBS_OPEN): HubTab[] {
+    return [
+        ...(clubsOpen ? [{ key: 'clubs', label: NAV_LABEL.clubs, href: CLUBS_PATH }] : []),
+        { key: 'friends', label: NAV_LABEL.friends, href: FRIENDS_PATH },
+        { key: 'community', label: NAV_LABEL.community, href: COMMUNITY_PATH },
+    ]
+}
+
+/** 내 기록 허브 — 통계 · 경기 결과 · 랭킹. 통계는 주소에 내 id가 든다 */
+export function recordHubTabs(userId: string): HubTab[] {
+    return [
+        { key: 'stats', label: NAV_LABEL.stats, href: statsHref(userId) },
+        { key: 'games', label: NAV_LABEL.games, href: GAMES_PATH },
+        { key: 'ranking', label: NAV_LABEL.ranking, href: RANKING_PATH },
+    ]
+}
+
 const home: NavItem = { href: HOME_PATH, label: NAV_LABEL.home, icon: Home, prefixes: [HOME_PATH], prefetchFull: true }
-const matches: NavItem = { href: '/matches', label: NAV_LABEL.matches, tabLabel: '매칭리스트', icon: CalendarDays, prefixes: ['/matches'], prefetchFull: true }
+const matches: NavItem = { href: '/matches', label: NAV_LABEL.matchesTab, icon: CalendarDays, prefixes: ['/matches'], prefetchFull: true }
 /**
  * 가운데 칸 — **시트를 여는 버튼**이라 접두사가 비어 있다(어느 화면에서도 켜지지 않는다).
- * 아이콘은 이 칸만의 테니스공(`TennisBallMark`) — 노란 원 자체가 공이라 `+`를 얹지 않는다.
+ * 아이콘은 이 칸만의 테니스공(`TennisBallMark`) — 볼트 원 자체가 공이라 `+`를 얹지 않는다.
  */
 const recordAction: NavItem = { href: RECORD_PATH, label: NAV_LABEL.record, tabLabel: '기록', icon: TennisBallMark, opensSheet: true, prefixes: [] }
-const games: NavItem = { href: '/games', label: NAV_LABEL.games, icon: ClipboardList, prefixes: ['/games'] }
-const ranking: NavItem = { href: '/ranking', label: NAV_LABEL.ranking, icon: Trophy, prefixes: ['/ranking'] }
-const community: NavItem = { href: COMMUNITY_PATH, label: NAV_LABEL.community, icon: MessagesSquare, prefixes: [COMMUNITY_PATH], prefetchFull: true }
-/** 주소는 `/profile` 아래지만 통계가 아니다 — 통계 칸의 `exclude`가 이 경로를 뺀다(두 칸이 함께 켜지지 않게) */
-const friends: NavItem = { href: FRIENDS_PATH, label: NAV_LABEL.friends, icon: Contact, prefixes: [FRIENDS_PATH] }
-const clubs: NavItem = { href: CLUBS_PATH, label: NAV_LABEL.clubs, icon: Users, prefixes: [CLUBS_PATH] }
-const stats = (userId: string): NavItem =>
-    ({ href: statsHref(userId), label: NAV_LABEL.stats, icon: BarChart3, prefixes: ['/profile/'], exclude: [SETTINGS_PATH, FRIENDS_PATH], prefetchFull: true })
 
-export const guideNavItem: NavItem = { href: '/guide', label: NAV_LABEL.guide, icon: BookOpen, prefixes: ['/guide'] }
-/** 대진표 작성기 — 로그인 없이도 열리는 공개 화면이라 셸 밖(`(legal)` 틀)에 선다. 로그인한 회원이 다시 찾는 길이 이 메뉴다(12-24) */
-export const bracketNavItem: NavItem = { href: '/bracket', label: NAV_LABEL.bracket, icon: Table2, prefixes: ['/bracket'] }
-/** 구분선 아래의 **보조 메뉴** — 사이드바 · 서랍이 같은 목록을 그린다. 하단 탭 다섯은 그대로다 */
-export const utilityNavItems: readonly NavItem[] = [guideNavItem, bracketNavItem]
-
-/** 모바일 하단 탭 — 정확히 다섯: 홈 · 매칭리스트 · **기록(가운데 시트)** · 커뮤니티 · 통계(12-15) */
-export function buildTabItems(userId: string): NavItem[] {
-    return [home, matches, recordAction, community, stats(userId)]
+/**
+ * 모임 — 누르면 클럽으로(스위치가 꺼진 배포에서는 커뮤니티로). 허브의 세 화면과 그 하위 화면에서 켜진다.
+ * `/profile/friends`는 주소가 `/profile` 아래지만 내 기록이 아니다 — 내 기록 칸의 접두사는 내 통계 주소 하나라 겹치지 않는다.
+ */
+const group = (clubsOpen: boolean): NavItem => {
+    const paths = groupHubTabs(clubsOpen).map((tab) => tab.href)
+    return { href: clubsOpen ? CLUBS_PATH : COMMUNITY_PATH, label: NAV_LABEL.group, icon: Users, prefixes: paths, roots: paths, prefetchFull: true }
 }
 
 /**
- * PC 사이드바·모바일 서랍 — 1뎁스. 기록은 맨 위 CTA가, 내 정보는 헤더의 아바타가 맡아 여기 없다.
- * 친구는 커뮤니티 아래, 클럽은 오픈 스위치가 켜졌을 때만 맨 끝에 선다(둘째 인자는 테스트가 두 경우를 모두 보려고 받는다).
+ * 내 기록 — 누르면 내 통계로. **내 것에서만 켜진다**: 접두사가 `/profile/`이 아니라 내 통계 주소라 남의 통계 · 내 정보 · 내 라켓에서는 꺼진다.
+ * 주간 리포트(`/weekly`)는 내 통계에서 들어가는 하위 화면이라 함께 켠다(뿌리는 아니다).
  */
+const records = (userId: string): NavItem => {
+    const paths = recordHubTabs(userId).map((tab) => tab.href)
+    return { href: statsHref(userId), label: NAV_LABEL.records, icon: BarChart3, prefixes: [...paths, WEEKLY_PATH], roots: paths, prefetchFull: true }
+}
+
+/** 사이드바의 다섯째 — 모바일에서는 내 허브의 타일이 맡는다(하단 탭에는 없다) */
+const messages: NavItem = { href: MESSAGES_PATH, label: NAV_LABEL.messages, icon: Mail, prefixes: [MESSAGES_PATH] }
+
+/** 메뉴의 칸은 아니다 — 내 허브(`ProfileHubBody`)의 줄이 읽는다 */
+export const guideNavItem: NavItem = { href: '/guide', label: NAV_LABEL.guide, icon: BookOpen, prefixes: ['/guide'] }
+/** 대진표 작성기 — 로그인 없이도 열리는 공개 화면이라 셸 밖(`(legal)` 틀)에 선다. 로그인한 회원이 다시 찾는 길은 내 허브의 타일과 기록 시트다 */
+export const bracketNavItem: NavItem = { href: '/bracket', label: NAV_LABEL.bracket, icon: Table2, prefixes: ['/bracket'] }
+
+/** 모바일 하단 탭 — 정확히 다섯: 홈 · 매칭 · **기록(가운데 시트)** · 모임 · 내 기록(12-25) */
+export function buildTabItems(userId: string, clubsOpen: boolean = CLUBS_OPEN): NavItem[] {
+    return [home, matches, recordAction, group(clubsOpen), records(userId)]
+}
+
+/** PC 사이드바 — 다섯. 기록은 맨 위 버튼이, 내 정보 · 가이드 · 대진표는 헤더의 아바타(내 허브)가 맡아 여기 없다 */
 export function buildSideItems(userId: string, clubsOpen: boolean = CLUBS_OPEN): NavItem[] {
-    return [home, matches, games, stats(userId), ranking, community, friends, ...(clubsOpen ? [clubs] : [])]
+    return [home, matches, group(clubsOpen), records(userId), messages]
 }
 
 export function isNavItemActive(item: NavItem, pathname: string): boolean {
-    if (item.exclude?.some((p) => pathname.startsWith(p))) return false
     if (!item.prefixes) return pathname === item.href
     return item.prefixes.some((p) => pathname === p || pathname.startsWith(p.endsWith('/') ? p : `${p}/`) || pathname === p.replace(/\/$/, ''))
 }
 
 /**
  * 탭의 **뿌리**에 서 있는가 — 하단 탭을 다시 눌렀을 때의 갈림길(12-15).
- * 뿌리면 화면을 다시 그리지 않고 스크롤만 맨 위로 올리고, 하위 화면(매칭 상세·커뮤니티 글 등)이면 그 탭의 뿌리로 이동한다
+ * 뿌리면 화면을 다시 그리지 않고 스크롤만 맨 위로 올리고, 하위 화면(매칭 상세·커뮤니티 글 등)이면 그 탭이 가는 곳으로 이동한다
  * (`MobileTabBar` — 그 이동은 `replace`라 히스토리를 쌓지 않는다).
- * 활성 판정(`isNavItemActive`)과 다르다: 통계 탭은 남의 통계(`/profile/<남의 id>`)에서도 켜지지만, 뿌리는 내 통계 하나다.
+ * 허브(모임 · 내 기록)는 **화면 셋이 모두 뿌리다**(`roots`) — 커뮤니티에 서서 「모임」을 다시 누르면 클럽으로 튀지 않고 맨 위로 올라간다.
+ * 활성 판정(`isNavItemActive`)과 다르다: 하위 화면에서는 칸이 켜져 있어도 뿌리가 아니다.
  */
 export function isNavItemRoot(item: NavItem, pathname: string): boolean {
     /** 가운데 시트 칸은 페이지가 아니다 — 어느 화면에서도 「그 탭의 뿌리」가 없다 */
     if (item.opensSheet) return false
     const trim = (path: string) => path.replace(/\/+$/, '') || '/'
-    return trim(pathname) === trim(item.href)
+    const here = trim(pathname)
+    return [item.href, ...(item.roots ?? [])].some((root) => trim(root) === here)
 }
 
 /**

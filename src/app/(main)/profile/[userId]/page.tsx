@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation'
 
 import { Link } from '@/components/common/app-link'
 import { FreshOnArrival } from '@/components/common/freshness'
-import { LinkTabs } from '@/components/common/link-tabs'
+import { RecordHubTabs } from '@/components/common/hub-tabs'
 import { PageContainer } from '@/components/common/page-container'
 import { MemberProfileHeader } from '@/components/profile/member-profile-header'
 import { PersonalAnalyticsSection } from '@/components/profile/personal-analytics-section'
@@ -15,7 +15,7 @@ import type { QuadStats } from '@/lib/analytics/match-type'
 import { WEAK_PASSWORD_NOTICE } from '@/lib/auth/password-policy'
 import { LINK_HIT, TEXT_LINK, TYPO } from '@/lib/design/tokens'
 import { milestoneText, nextMilestone } from '@/lib/games/milestones'
-import { NAV_LABEL, statsHref } from '@/lib/nav-items'
+import { NAV_LABEL } from '@/lib/nav-items'
 import { requestNow } from '@/lib/navigation/request-now'
 import { memberLabel } from '@/lib/profile/mask-name'
 import { fetchAnalyticsBundle } from '@/lib/queries/analytics'
@@ -56,7 +56,7 @@ function deriveSummary(stats: QuadStats): ProfileSummary {
 }
 
 /**
- * 통계 — 본인이면 「통계」 메뉴의 착지(탭 [내 통계 / 랭킹]), 타인이면 공개 요약.
+ * 통계 — 본인이면 메뉴 「내 기록」의 착지(허브 탭 통계 │ 경기 결과 │ 랭킹), 타인이면 공개 요약.
  * 재료는 그 사람이 뛴 게임 전부(get_user_games → toPersonalMatches)이고, 통계 비공개·탈퇴는 RPC가 빈 배열을 준다.
  */
 export default async function MemberProfilePage({ params, searchParams }: Props) {
@@ -119,30 +119,23 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
         <PageContainer>
             {/* 받아 둔 화면이면 보인 뒤에 뒤에서 다시 받는다(12-23 — `lib/navigation/freshness.ts`) */}
             <FreshOnArrival renderedAt={requestNow()} />
+            {/* 내 기록 허브(12-25) — 제목 자리의 탭으로 경기 결과 · 랭킹과 오간다. 남의 통계에는 없다(그 사람의 화면이다) */}
             {isSelf && (
-                <LinkTabs
-                    ariaLabel="통계 범위"
-                    activeKey="stats"
-                    items={[
-                        { key: 'stats', label: `내 ${NAV_LABEL.stats}`, href: statsHref(userId) },
-                        { key: 'ranking', label: NAV_LABEL.ranking, href: '/ranking' },
-                    ]}
-                    // 주간 리포트의 입구(12-23) — 휴대폰 알림을 끈 회원은 월요일 알림을 받지 않는다. 메뉴는 늘리지 않는다
-                    trailing={<Link href={weeklyHref()} className={cn(TYPO.body2, TEXT_LINK, LINK_HIT)}>지난주 리포트</Link>}
-                />
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                    <RecordHubTabs active="stats" userId={userId} />
+                    {/* 주간 리포트의 입구(12-23) — 휴대폰 알림을 끈 회원은 월요일 알림을 받지 않는다. 내 허브(아바타)에도 같은 줄이 있다 */}
+                    <Link href={weeklyHref()} className={cn(TYPO.body2, TEXT_LINK, LINK_HIT)}>지난주 리포트</Link>
+                </div>
             )}
-            <div className="space-y-2">
-                {isSelf && <p className={TYPO.eyebrow}>{NAV_LABEL.stats}</p>}
-                <MemberProfileHeader
-                    user={target}
-                    summary={deriveSummary(bundle.stats)}
-                    recentForm={isSelf ? form : undefined}
-                    personalRating={personalRating}
-                    self={isSelf}
-                    milestone={isSelf && milestone ? milestoneText(milestone) : undefined}
-                    actions={peerActions}
-                />
-            </div>
+            <MemberProfileHeader
+                user={target}
+                summary={deriveSummary(bundle.stats)}
+                recentForm={isSelf ? form : undefined}
+                personalRating={personalRating}
+                self={isSelf}
+                milestone={isSelf && milestone ? milestoneText(milestone) : undefined}
+                actions={peerActions}
+            />
             {isSelf && notice === WEAK_PASSWORD_NOTICE && <WeakPasswordNotice />}
             <PersonalAnalyticsSection bundle={bundle} me={target} viewer={isSelf ? undefined : 'public'} />
         </PageContainer>

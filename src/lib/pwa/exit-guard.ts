@@ -6,7 +6,7 @@ import { buildTabItems, isNavItemRoot } from '@/lib/nav-items'
  *
  * 왜 필요한가: 홈 화면에 추가한 앱(PWA)은 뒤로가기 한 번에 그냥 닫힌다. 탭으로 옮겨 다니는 앱이라
  * 뒤로가기의 자리가 얕아(탭은 `replace` — `MobileTabBar`) 손가락이 미끄러지면 앱이 사라진다.
- * 그래서 **탭의 뿌리**(`isNavItemRoot` — 홈 · 매칭리스트 · 커뮤니티 · 내 통계)에서만 뒤로가기 한 번을
+ * 그래서 **탭의 뿌리**(`isNavItemRoot` — 홈 · 매칭 리스트 · 모임의 세 화면 · 내 기록의 세 화면)에서만 뒤로가기 한 번을
  * 앱 안에서 흡수하고 「한 번 더 누르면 종료됩니다」로 알린 뒤, 2초 안의 두 번째 뒤로가기로 내보낸다.
  *
  * 상세 화면(`/matches/[id]` · `/community/[id]` · `/record` 등)은 뿌리가 아니다 — 거기서는 한 번에 돌아간다.
@@ -34,7 +34,10 @@ export function isGuardDevice(env: ExitEnvironment): boolean {
     return env.narrow || env.standalone
 }
 
-/** 지금 주소가 **하단 탭의 뿌리**인가 — 홈 · 매칭리스트 · 커뮤니티 · 내 통계 넷뿐(남의 통계·내 정보는 아니다) */
+/**
+ * 지금 주소가 **하단 탭의 뿌리**인가 — 홈 · 매칭 리스트 + 허브의 화면들(클럽 · 친구 · 커뮤니티 / 내 통계 · 경기 결과 · 랭킹).
+ * 허브 탭은 `replace`로 옮겨 히스토리를 쌓지 않으므로 형제 화면 모두가 뿌리다(12-25). 남의 통계 · 내 정보는 아니다.
+ */
 export function isTabRootPath(pathname: string, userId: string): boolean {
     return buildTabItems(userId).some((item) => isNavItemRoot(item, pathname))
 }
@@ -56,7 +59,7 @@ export function withExitGuard(state: unknown): Record<string, unknown> {
  * | 답 | 언제 | 하는 일 |
  * |---|---|---|
  * | `ignore` | 손가락 기기가 아니거나, 탭의 뿌리가 아니거나, 이미 떠나는 중 | 아무것도 하지 않는다(브라우저가 알아서 간다) |
- * | `close-sheet` | 기록 시트(가운데 테니스공)가 열려 있다 | 시트를 먼저 닫는다 — 화면은 그대로, 토스트도 없다 |
+ * | `close-sheet` | 셸의 시트(기록 시트 · 내 허브)가 열려 있다 | 시트를 먼저 닫는다 — 화면은 그대로, 토스트도 없다 |
  * | `arm` | 처음 누른 뒤로가기 | 가드를 다시 세우고 토스트를 2초 띄운다 |
  * | `leave` | `armedAt`으로부터 2초 안의 두 번째 | 가드를 세우지 않고 실제로 나간다 |
  */
@@ -67,7 +70,7 @@ export function nextExitAction(input: {
     device: boolean
     /** 지금 화면이 하단 탭의 뿌리인가 */
     tabRoot: boolean
-    /** 기록 시트가 열려 있는가 */
+    /** 셸의 시트(기록 시트 · 내 허브)가 열려 있는가 */
     sheetOpen: boolean
     /** 토스트를 띄운 시각(0 = 아직 아니다) */
     armedAt: number

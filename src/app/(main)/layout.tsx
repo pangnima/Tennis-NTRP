@@ -10,6 +10,7 @@ import { MobileTabBar } from '@/components/common/mobile-tab-bar'
 import { Sidebar } from '@/components/common/sidebar'
 import { NavigationFeedbackProvider, NavigationProgress } from '@/components/common/navigation-feedback'
 import { ShellHeader } from '@/components/common/shell-header'
+import { ShellSidebar } from '@/components/common/shell-sidebar'
 import { ShellSkeleton } from '@/components/common/shell-skeleton'
 import { ShellTabBar } from '@/components/common/shell-tab-bar'
 import { SidebarProvider } from '@/components/common/sidebar-context'
@@ -18,10 +19,11 @@ import { readPushDevice } from '@/lib/notifications/push-device'
 import { PushSync } from '@/components/pwa/push-sync'
 import { getViewer, type Viewer } from '@/lib/auth/viewer'
 import { requestNow } from '@/lib/navigation/request-now'
+import { hubTierLine } from '@/lib/profile/hub'
 import { fetchViewerProfile } from '@/lib/queries/users'
 
 /**
- * 로그인 후 셸 — PC는 사이드바, 모바일은 하단 탭(같은 메뉴, `lib/nav-items.ts`).
+ * 로그인 후 셸 — PC는 사이드바, 모바일은 하단 탭(같은 메뉴, `lib/nav-items.ts`). 메뉴에 없는 것은 헤더의 아바타(내 허브)가 맡는다.
  *
  * **첫 글자는 DB를 기다리지 않는다**(12-23 — `docs/perf/navigation-latency.md` 4.5). 이 레이아웃이 기다리는 것은
  * `getViewer` 하나다(서명 검증 — 공개 키를 환경변수로 쥐고 있어 네트워크가 없다, `lib/supabase/jwks.ts`). 그 값으로
@@ -54,7 +56,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
  * 브라우저가 옮겨 가지만(상태 코드 200), 그 전에 보이는 것은 메뉴 없는 빈 틀뿐이다 — 셸이 보였다 통째로 바뀌지 않는다.
  * 소셜 가입 직후의 보통 길은 콜백이 온보딩으로 직접 보낸다(`auth/callback`) — 이 게이트는 그 뒤의 뒷문이다.
  *
- * 그 뒤 헤더의 종·쪽지 점(`ShellHeader`), 하단 탭의 「지금 치는 매칭」(`ShellTabBar`)은 도착하는 대로 채워진다(12-17 2차).
+ * 그 뒤 헤더의 종·아바타의 쪽지 점(`ShellHeader`), 사이드바 「쪽지」 줄의 점(`ShellSidebar`), 하단 탭의 「지금 치는 매칭」(`ShellTabBar`)은 도착하는 대로 채워진다(12-17 2차).
  * 본문(`children`)은 `loading.tsx` 경계 안이라 셸이 서는 즉시 스켈레톤이 함께 나간다(빈 틀과 같은 그림 `PageSkeleton`).
  *
  * **지금 치는 매칭**의 판정은 `/record`와 같은 함수 하나(`fetchMyLiveMatch` → `pickLiveMatch`) — 하단 탭 가운데
@@ -67,7 +69,7 @@ async function MainShell({ user, children }: { user: Viewer | null; children: Re
     if (user && needsProfileOnboarding(profile)) redirect(PROFILE_ONBOARDING_PATH)
 
     const userDisplay = user && profile
-        ? { id: user.id, name: profile.name, nickname: profile.nickname, role: profile.role, profileImage: profile.profile_image }
+        ? { id: user.id, name: profile.name, nickname: profile.nickname, role: profile.role, profileImage: profile.profile_image, tierLine: hubTierLine(profile) }
         : null
     // 이 기기 알림 구독은 쿠키에서만 읽는다(네트워크 0) — 기다릴 것이 없다
     const pushDevice = user ? await readPushDevice(user.id) : null
@@ -80,11 +82,11 @@ async function MainShell({ user, children }: { user: Viewer | null; children: Re
                 {/*
                   * 스크롤은 <main> 하나만 한다 — 문서(페이지 전체)는 스크롤되지 않는다. 그래서 두 가지를 지킨다:
                   *  ① <main>은 `relative` — 없으면 안의 `sr-only`(position: absolute)가 <body>를 기준으로 잡혀 스크롤된 깊이만큼
-                  *     문서 높이를 늘리고, 페이지 전체가 스크롤되어 헤더(햄버거)가 화면 밖으로 밀린다(12-01, 폴드 커버 화면에서 발견).
+                  *     문서 높이를 늘리고, 페이지 전체가 스크롤되어 헤더가 화면 밖으로 밀린다(12-01, 폴드 커버 화면에서 발견).
                   *  ② 하단 탭은 `fixed`가 아니라 이 세로 틀의 마지막 칸 — 브라우저 툴바·뷰포트 계산과 무관하게 늘 바닥에 붙고,
                   *     본문에 탭 높이만큼 여백을 손으로 맞출 필요가 없다(가운데 원이 솟는 만큼만 `pb-7`).
                   */}
-                {/* 키보드로 메뉴 14칸을 건너 본문으로(RS-8) — 포커스를 받을 때만 보인다 */}
+                {/* 키보드로 메뉴를 건너 본문으로(RS-8) — 포커스를 받을 때만 보인다 */}
                 <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-body2 focus:font-medium focus:text-foreground">본문으로 건너뛰기</a>
                 {/*
                   * 틀은 `fixed inset-0`이다(12-23 — `h-dvh`에서). 안드로이드 홈 화면 앱에서 당겨 새로고침하면 `100dvh`가 보이는 높이보다
@@ -92,7 +94,13 @@ async function MainShell({ user, children }: { user: Viewer | null; children: Re
                   * 화면 밖으로 나갔다(오너 실기기 스크린샷 두 장). 고정 배치는 브라우저가 **지금 보이는 창**에 맞추고 문서 높이를 만들지 않는다.
                   */}
                 <div className="fixed inset-0 flex overflow-hidden bg-background">
-                    <Sidebar userId={user?.id ?? null} />
+                    {user ? (
+                        <Suspense fallback={<Sidebar userId={user.id} />}>
+                            <ShellSidebar userId={user.id} />
+                        </Suspense>
+                    ) : (
+                        <Sidebar userId={null} />
+                    )}
                     <div className="flex flex-col flex-1 min-w-0">
                         {user ? (
                             <Suspense fallback={<Header userDisplay={userDisplay} userId={user.id} />}>

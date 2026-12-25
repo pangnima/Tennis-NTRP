@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 import { EmptyState } from '@/components/common/empty-state'
+import { GroupTabs } from '@/components/common/hub-tabs'
 import { LinkTabs } from '@/components/common/link-tabs'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
@@ -19,12 +20,12 @@ import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = { title: '친구' }
 
-const PAGE_WIDTH = 'mx-auto w-full max-w-3xl'
 const ROW_STATE: Record<FriendTab, FriendState> = { friends: 'friends', received: 'received', sent: 'sent' }
 
 /**
  * 친구(0144, 오너 결정 12-24) — 요청 → 수락하면 서로 친구. 탭 셋: 친구 · 받은 요청 · 보낸 요청.
- * 입구는 사이드바 · 서랍의 「친구」(12-25) · 내 정보의 「친구」 카드 · 친구 요청 알림. 친구에게만 열리는 정보는 없다.
+ * **모임 허브의 화면**(12-25) — 제목 자리의 탭(`GroupTabs`)으로 클럽 · 커뮤니티와 오간다. 입구는 메뉴의 「모임」 · 내 허브의 「친구 초대」 ·
+ * 내 정보의 「친구」 카드 · 친구 요청 알림. 친구에게만 열리는 정보는 없다. 폭은 허브의 다른 화면과 같다(탭이 화면마다 옮겨 다니지 않게).
  * **친구 탭 맨 위에 「친구 찾기」**(0157) — 닉네임 · 이름 검색 + 「함께 친 회원」. 친구가 0명이어도 바로 누를 것이 있다.
  * **머리의 [초대 링크]**(0158) — 링크를 연 회원이 누르면 바로 친구. **친구 탭의 그룹 칩**(`?group=`) — 내 그룹으로 목록을 거르고,
  * 친구 줄의 「⋯」에서 그룹을 정한다. 그룹 만들기 · 이름 · 순서 · 삭제는 [그룹 관리] 화면.
@@ -48,10 +49,10 @@ export default async function FriendsPage({ searchParams }: { searchParams: Prom
     return (
         <PageContainer>
             <PageHeader
-                className={PAGE_WIDTH} title="친구" description="자주 함께 치는 회원을 친구로 두면 매칭에 초대하기 쉽고, 통계로 바로 갑니다"
+                title="친구" tabs={<GroupTabs active="friends" />} description="자주 함께 치는 회원을 친구로 두면 매칭에 초대하기 쉽고, 통계로 바로 갑니다"
                 actions={<FriendInviteDialog token={inviteToken} />}
             />
-            <div className={cn(PAGE_WIDTH, 'space-y-4')}>
+            <div className="space-y-4">
                 <LinkTabs
                     ariaLabel="친구 목록 나누기" activeKey={tab}
                     items={FRIEND_TABS.map((t) => ({ key: t.key, label: lists[t.key].length > 0 ? `${t.label} ${lists[t.key].length}` : t.label, href: friendTabHref(t.key) }))}

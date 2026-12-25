@@ -1,5 +1,7 @@
 import 'server-only'
 
+import { cache } from 'react'
+
 import type { Message, MessagePeer, MessageThread } from '@/lib/messages/message'
 import { hostLabel, maskName } from '@/lib/profile/mask-name'
 import { createClient } from '@/lib/supabase/server'
@@ -26,12 +28,14 @@ export async function fetchMessageThreads(): Promise<MessageThread[]> {
     }])
 }
 
-/** 헤더의 점 — 안 읽은 쪽지가 있는가 */
-export async function fetchHasUnreadMessages(): Promise<boolean> {
+/**
+ * 셸의 점 — 안 읽은 쪽지가 있는가. 헤더(아바타의 점)와 사이드바(「쪽지」 줄의 점)가 함께 읽어 **요청당 한 번**(`cache()`)이다.
+ */
+export const fetchHasUnreadMessages = cache(async (): Promise<boolean> => {
     const supabase = await createClient()
     const { data } = await supabase.rpc('has_unread_messages')
     return data === true
-}
+})
 
 /** 대화 상대 — 없는 회원이면 null. `messageOpen` = 상대가 쪽지를 받는가(꺼 두었으면 입력 칸 대신 안내) */
 export async function fetchMessagePeer(peerId: string): Promise<(MessagePeer & { messageOpen: boolean }) | null> {

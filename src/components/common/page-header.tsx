@@ -5,6 +5,11 @@ import { TYPO } from '@/lib/design/tokens'
 type PageHeaderProps = {
     /** 페이지 대제목 (H1) — 페이지당 하나 */
     title: ReactNode
+    /**
+     * **허브 탭**(`HubTabs` — 모임 · 내 기록의 세 화면) — 주면 제목 자리에 탭이 서고 `<h1>`은 읽는 기기에게만 남는다.
+     * 지금 탭의 이름이 곧 이 화면의 제목이라 같은 말을 두 번 그리지 않는다.
+     */
+    tabs?: ReactNode
     /** 제목 아래의 **값** 한 줄(장소처럼 읽어야 하는 정보) — 기본색. 설명 문구는 `description`에 */
     info?: ReactNode
     /** 제목 아래 한 줄 설명 (Body2 muted) — 값이 아니라 안내 문구 */
@@ -25,14 +30,15 @@ type PageHeaderProps = {
  * h1 = TYPO.h1(28→36px clamp)로 고정해 페이지별 사이즈·굵기 편차를 없앤다.
  * 레이아웃(PageContainer)과 역할을 분리 — 이 컴포넌트는 제목 블록만 담당.
  */
-export function PageHeader({ title, info, description, eyebrow, badge, actions, note, className }: PageHeaderProps) {
+export function PageHeader({ title, tabs, info, description, eyebrow, badge, actions, note, className }: PageHeaderProps) {
     return (
         <div className={cn('flex flex-wrap items-start justify-between gap-3', className)}>
             {/* md 이상은 제목 칸이 남는 폭만 쓴다 — 긴 제목(매칭 방 제목)이 버튼을 아래 줄로 밀지 않게 */}
             <div className="min-w-0 md:flex-1">
                 {eyebrow && <p className={TYPO.eyebrow}>{eyebrow}</p>}
                 <div className={cn('flex min-w-0 flex-wrap items-center gap-2', eyebrow && 'mt-2')}>
-                    <h1 className={cn(TYPO.h1, 'min-w-0 break-keep wrap-anywhere')}>{title}</h1>
+                    <h1 className={tabs ? 'sr-only' : cn(TYPO.h1, 'min-w-0 break-keep wrap-anywhere')}>{title}</h1>
+                    {tabs}
                     {badge}
                 </div>
                 {info && <p className={cn(TYPO.body2, 'mt-1 break-keep wrap-anywhere')}>{info}</p>}
