@@ -44,10 +44,10 @@ export function ProfileTierProgress({ rating, rung, matchesPlayed, provisional }
                 </span>
             </div>
 
-            {/* 코트 표면별 성적 바와 동일 색상(bg-muted 트랙 + bg-info 채움) */}
+            {/* 채움은 **지금 티어의 색** — 위의 티어 이름 · 점수와 같은 색이다(12-26: 정보색 하늘이 골드 카드에서 혼자 떴다) */}
             <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
                 <div
-                    className="h-full rounded-full bg-info transition-all"
+                    className={cn('h-full rounded-full bg-current transition-all', TIER_TEXT[tier])}
                     style={{ width: `${top ? 100 : Math.max(points, 2)}%` }}
                 />
             </div>

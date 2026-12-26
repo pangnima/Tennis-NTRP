@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
  *    상태 표시가 아니라 **누르라고 손짓하는 모션**이라 한 주기의 앞 절반만 움직이고 나머지는 가만히 있는다(계속 흔들리면 장식으로 읽힌다).
  * 시트가 열려 있는 동안은 유도(튐·파동)를 멈춘다. 공 바깥 강조 링은 걷었다(12-16 오너: 아래 글자와 붙어 어색했다).
  *
- * 튐은 **공 자신의 `transform`** 에 걸어도 손맛이 살아 있다 — Tailwind v4는 `-translate-y-4`·`-rotate-12`·
+ * 튐은 **공 자신의 `transform`** 에 걸어도 손맛이 살아 있다 — Tailwind v4는 `-translate-y-2.5`·`-rotate-12`·
  * `active:scale-90`을 각각 `translate`·`rotate`·`scale` 개별 속성으로 내보내고, `transform`은 그 뒤에 합성되므로
  * 눌림·회전을 덮어쓰지 않는다.
  */
@@ -23,13 +23,13 @@ export function RecordTabBall({ live, open }: { live: boolean; open: boolean }) 
     return (
         <span
             className={cn(
-                'relative flex size-12 -translate-y-4 items-center justify-center rounded-full bg-brand text-brand-line ring-4 ring-card',
+                'relative flex size-11 -translate-y-2.5 items-center justify-center rounded-full bg-brand text-brand-line ring-2 ring-card',
                 'transition-transform duration-300 ease-out group-active:scale-90 motion-reduce:transition-none',
                 live && !open && 'animate-ball-nudge motion-reduce:animate-none',
                 open && '-rotate-12',
             )}
         >
-            <TennisBallMark className="size-12" />
+            <TennisBallMark className="size-11" />
             {live && !open && (
                 <span
                     aria-hidden

@@ -47,11 +47,12 @@ export function BoardRowCard({ row, pool, label, view, winner, score, onSlot, on
     const seat = (team: 1 | 2, pos: 0 | 1, name: string) => (
         <BoardSeat
             row={row} pool={pool} index={(team - 1) * (row.slots.length / 2) + pos} label={`${label} 팀 ${team} ${name}`}
-            onSlot={onSlot} readOnly={view} winner={winner === team} meKey={meKey} compact end={team === 2}
+            onSlot={onSlot} readOnly={view} winner={winner === team} meKey={meKey} compact
         />
     )
-    // 팀 2는 카드의 오른쪽 끝에 붙인다 — 양끝에 팀, 가운데 스코어(왼쪽 정렬이면 스코어에 붙고 오른쪽이 빈다, 11-27 피드백)
-    const teamHead = (team: 1 | 2) => <span className={cn(TYPO.label, team === 2 && 'text-right')}>팀 {team}</span>
+    // 두 팀 모두 **왼쪽에서 시작한다**(12-26 오너 결정) — 머리 「팀 1」「팀 2」 · 셀렉트 · 보기 모드의 이름이 같은 시작선에 서고, 가운데 정렬은 스코어뿐이다.
+    // (11-27에는 팀 2를 오른쪽 끝에 붙였다 — 셀렉트는 왼쪽에서 시작하는데 머리와 이름만 오른쪽이라 줄이 어긋나 보였다)
+    const teamHead = (team: 1 | 2) => <span className={TYPO.label}>팀 {team}</span>
     const swap = (team: 1 | 2) => (
         <span className="flex justify-center"><BoardSwapButton label={label} team={team} onSwap={onSwap} vertical /></span>
     )

@@ -5,9 +5,9 @@
     <line x1="33" y1="32" x2="63" y2="32" stroke="#8a9c92" stroke-width="1.6"></line>
     <line x1="39" y1="20" x2="57" y2="20" stroke="#8a9c92" stroke-width="1" opacity=".4"></line>
     <line x1="39" y1="44" x2="57" y2="44" stroke="#8a9c92" stroke-width="1" opacity=".4"></line>
-    <line x1="33" y1="9.3" x2="63" y2="9.3" stroke="#2cc98d" stroke-width="2.6"></line>
-    <line x1="33" y1="54.7" x2="63" y2="54.7" stroke="#2cc98d" stroke-width="2.6"></line>
+    <line x1="33" y1="9.3" x2="63" y2="9.3" stroke="#27b980" stroke-width="2.6"></line>
+    <line x1="33" y1="54.7" x2="63" y2="54.7" stroke="#27b980" stroke-width="2.6"></line>
     <circle cx="44" cy="16" r="2.6" fill="#8a9c92" opacity=".7"></circle>
     <circle cx="52" cy="16" r="2.6" fill="#8a9c92" opacity=".7"></circle>
-    <circle cx="44" cy="48" r="2.6" fill="#2cc98d"></circle>
-    <circle cx="52" cy="48" r="2.6" fill="#2cc98d"></circle></svg>
+    <circle cx="44" cy="48" r="2.6" fill="#27b980"></circle>
+    <circle cx="52" cy="48" r="2.6" fill="#27b980"></circle></svg>

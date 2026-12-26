@@ -60,7 +60,7 @@ export const viewport: Viewport = {
     // `prefers-color-scheme`로 라이트·다크를 가르지 않는다: 이 앱의 테마는 OS가 아니라 사용자가 고르는 것이라
     // (ThemeProvider defaultTheme="dark" + [라이트 모드] 버튼) 라이트 OS + 다크 앱에서 상단 바만 밝게 떴다(12-14 QA).
     // 사용자가 테마를 바꾸면 `ThemeColorSync`가 --background를 다시 읽어 맞춘다.
-    themeColor: '#0b120f',
+    themeColor: '#090b0a',
 }
 
 export default function RootLayout({

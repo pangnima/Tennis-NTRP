@@ -3,7 +3,7 @@
 import { useState } from 'react'
 
 import { ActionButton } from '@/components/common/action-button'
-import { fieldClass } from '@/components/common/field-class'
+import { NativeSelect } from '@/components/common/native-select'
 import { SegmentedToggle } from '@/components/common/segmented-toggle'
 import { LineupPoolPicker } from '@/components/matches/board/lineup-pool-picker'
 import type { PoolPlayer } from '@/lib/games/board'
@@ -88,10 +88,9 @@ export function AutoLineupPanel({ pool, matchType, durationMinutes, hasScored, o
             </div>
             <div className={ROW}>
                 <span className={LABEL}>1인당</span>
-                <select aria-label="1인당 게임 수" value={per} onChange={(e) => setPerPlayer(Number(e.target.value))}
-                    className={fieldClass({ size: 'md', className: 'w-auto px-2' })}>
+                <NativeSelect aria-label="1인당 게임 수" value={per} onChange={(e) => setPerPlayer(Number(e.target.value))} size="md" wrapClassName="w-auto shrink-0" className="w-auto pl-2">
                     {PER_PLAYER_OPTIONS.map((n) => <option key={n} value={n}>{n}게임{n === recommended ? ' (권장)' : ''}</option>)}
-                </select>
+                </NativeSelect>
                 <span className={TYPO.body2}>참가 {picked.length}명 · 총 {total}게임</span>
             </div>
             {hasScored && <p className={TYPO.body2Muted}>스코어가 들어간 게임은 그대로 두고, 예정 게임만 새 대진으로 바꿉니다.</p>}

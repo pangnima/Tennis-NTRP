@@ -28,8 +28,8 @@ export default function manifest(): MetadataRoute.Manifest {
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#0b120f',
-        background_color: '#0b120f',
+        theme_color: '#090b0a',
+        background_color: '#090b0a',
         icons: [
             { src: '/icons/icon-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
             { src: '/icons/icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

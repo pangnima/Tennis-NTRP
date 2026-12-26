@@ -3,6 +3,7 @@
 import { Field } from '@/components/common/field'
 import { fieldClass } from '@/components/common/field-class'
 import { FieldToggle } from '@/components/common/field-toggle'
+import { NativeSelect } from '@/components/common/native-select'
 import { withMode } from '@/lib/bracket/edit'
 import { durationText, summarizeBracket } from '@/lib/bracket/rounds'
 import { setDraft } from '@/lib/bracket/store'
@@ -64,12 +65,12 @@ export function BracketOptions({ setup, result }: { setup: BracketSetup; result:
                 onChange={(courts) => setDraft((prev) => ({ ...prev, courts: Number(courts) }))}
             />
             <Field id="bracket-per-player" label="1인당 게임 수" message={total}>
-                <select
-                    id="bracket-per-player" className={fieldClass()} value={setup.perPlayer}
+                <NativeSelect
+                    id="bracket-per-player" value={setup.perPlayer}
                     onChange={(e) => setDraft((prev) => ({ ...prev, perPlayer: Number(e.target.value) }))}
                 >
                     {PER_PLAYER_OPTIONS.map((count) => <option key={count} value={count}>{count}게임</option>)}
-                </select>
+                </NativeSelect>
             </Field>
         </section>
     )

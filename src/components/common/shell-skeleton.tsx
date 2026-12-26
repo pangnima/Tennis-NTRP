@@ -21,7 +21,7 @@ export function ShellSkeleton({ signedIn }: { signedIn: boolean }) {
                     {/* 헤더에서 가장 큰 것의 높이(모바일 로고 44px · PC 버튼 36px) — 노치 여백이 있을 때 진짜 헤더와 같은 높이가 된다 */}
                     <div className="h-11 md:h-9" />
                 </div>
-                <div className={cn('relative min-h-0 flex-1 overflow-hidden p-4 md:p-6', signedIn && 'pb-7')}>
+                <div className={cn('relative min-h-0 flex-1 overflow-hidden p-4 md:p-6', signedIn && 'pb-12')}>
                     <PageSkeleton />
                 </div>
                 {signedIn && (

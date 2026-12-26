@@ -66,7 +66,7 @@ export function BoardScoreInput({ score, label, onChange, readOnly = false, comp
         />
     )
     return (
-        <div className={compact ? 'flex items-center justify-center gap-1' : 'flex items-center justify-center gap-1.5'}>
+        <div className={'flex items-center justify-center gap-1.5'}>
             {cell('t1', '팀1')}
             <span aria-hidden className="text-muted-foreground">:</span>
             {cell('t2', '팀2')}

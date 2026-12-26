@@ -188,22 +188,26 @@
 
 /* ── L1 팔레트 ──────────────────────────────────────────────────────── */
 :root {
-  /* ink — 초록빛이 살짝 도는 그레이(면·글자·경계). Clean Court(12-25) */
+  /* ink — 그레이(면·글자·경계). 밝은 쪽(0~700 · 900)은 초록빛이 살짝 도는 Clean Court(12-25),
+     다크의 면(750 · 800 · 925 · 950)과 다크 전용 글자 · 경계(300 · 650)는 **중립 차콜**(12-26 — 올리브빛을 뺐다) */
   --palette-ink-0: #ffffff;
   --palette-ink-50: #f6f8f7;
   --palette-ink-100: #ecf0ee;
   --palette-ink-200: #d9e1dd;
+  --palette-ink-300: #b2bbb6;   /* 다크의 보조 글자 — 카드 ≈9.4:1 · 회색 면 ≈8.7:1 */
   --palette-ink-400: #a6b7ae;
   --palette-ink-500: #76877e;
   --palette-ink-600: #63756b;
+  --palette-ink-650: #5f6964;   /* 다크의 입력 경계 — 카드 ≈3.3:1 · 칸 바탕 ≈3.5:1(WCAG 1.4.11) */
   --palette-ink-700: #415048;
-  --palette-ink-750: #2b3c34;
-  --palette-ink-800: #1f2e27;
-  --palette-ink-900: #111a16;   /* 잉크 — 라이트의 글자 · 다크의 카드 · 볼트 위의 글자 */
-  --palette-ink-950: #0b120f;
+  --palette-ink-750: #272c2a;
+  --palette-ink-800: #1e2321;
+  --palette-ink-900: #111a16;   /* 잉크 — 라이트의 글자 · 볼트 위의 글자 */
+  --palette-ink-925: #111413;   /* 다크의 카드 · 팝오버 · 사이드바 */
+  --palette-ink-950: #090b0a;
   /* 브랜드 — 코트 그린(행동·승) · 볼트(테니스공 — 브랜드의 얼굴) · 브릭(패·위험) / 블루(정보) · 옐로우(주의·대기) */
   --palette-court-700: #0d7a53;  /* 딥 코트 그린 — 흰 글자 ≈5.3:1 */
-  --palette-court-400: #2cc98d;
+  --palette-court-400: #27b980;  /* 다크의 행동색 — 12-26에 채도를 한 단계 낮췄다(카드 ≈7.4:1) */
   --palette-volt-300: #d8f23b;   /* 테니스볼 볼트 — 위의 글자는 언제나 잉크(≈14:1) */
   --palette-brick-700: #c23b2e;  /* 클레이 레드 */
   --palette-brick-400: #ff6b57;
@@ -334,24 +338,24 @@
 }
 
 /* ── L2 역할 + L3 도메인 — 다크 ───────────────────────────────────────
-   야간 코트 조명 톤. 행동색은 밝은 코트 그린 — 다크 카드 위 ≈8:1이라 글자로도 쓴다. 볼트(brand)는 라이트와 같은 값이다. */
+   중립 차콜 면(12-26 — 초록빛을 뺐다) 위의 밝은 코트 그린. 행동색은 다크 카드 위 ≈7.4:1이라 글자로도 쓴다. 볼트(brand)는 라이트와 같은 값이다. */
 .dark {
   --background: var(--palette-ink-950);
   --foreground: var(--palette-ink-100);
-  --card: var(--palette-ink-900);
+  --card: var(--palette-ink-925);
   --card-foreground: var(--palette-ink-100);
-  --popover: var(--palette-ink-900);
+  --popover: var(--palette-ink-925);
   --popover-foreground: var(--palette-ink-100);
   --secondary: var(--palette-ink-800);
   --secondary-foreground: var(--palette-ink-100);
   --muted: var(--palette-ink-800);
-  --muted-foreground: var(--palette-ink-400);
+  --muted-foreground: var(--palette-ink-300);
   --accent: var(--palette-ink-800);
   --accent-foreground: var(--palette-ink-100);
   --border: var(--palette-ink-750);
   --border-subtle: color-mix(in srgb, var(--foreground) 10%, transparent);
-  --input: var(--palette-ink-600);
-  --field: color-mix(in srgb, var(--input) 30%, transparent);
+  --input: var(--palette-ink-650);
+  --field: var(--palette-ink-950);            /* 칸은 카드보다 한 단 깊다 — 반투명 섞기는 글자가 묻혔다(12-26) */
   --ring: var(--primary);
 
   --card-shadow: none;

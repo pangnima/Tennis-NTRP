@@ -84,7 +84,7 @@ async function MainShell({ user, children }: { user: Viewer | null; children: Re
                   *  ① <main>은 `relative` — 없으면 안의 `sr-only`(position: absolute)가 <body>를 기준으로 잡혀 스크롤된 깊이만큼
                   *     문서 높이를 늘리고, 페이지 전체가 스크롤되어 헤더가 화면 밖으로 밀린다(12-01, 폴드 커버 화면에서 발견).
                   *  ② 하단 탭은 `fixed`가 아니라 이 세로 틀의 마지막 칸 — 브라우저 툴바·뷰포트 계산과 무관하게 늘 바닥에 붙고,
-                  *     본문에 탭 높이만큼 여백을 손으로 맞출 필요가 없다(가운데 원이 솟는 만큼만 `pb-7`).
+                  *     본문에 탭 높이만큼 여백을 손으로 맞출 필요가 없다(가운데 공이 솟는 만큼 + 맨 아래 버튼이 공에 가리지 않을 만큼 `pb-12`, 포커스로 끌려온 칸도 공 아래로 숨지 않게 `scroll-pb-16` — 12-26: `pb-7`에서는 [경기 저장]이 공 뒤에 잘렸다).
                   */}
                 {/* 키보드로 메뉴를 건너 본문으로(RS-8) — 포커스를 받을 때만 보인다 */}
                 <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-body2 focus:font-medium focus:text-foreground">본문으로 건너뛰기</a>
@@ -110,7 +110,7 @@ async function MainShell({ user, children }: { user: Viewer | null; children: Re
                             <Header userDisplay={null} userId={null} />
                         )}
                         {/* 스크롤 막대 자리를 늘 비워 둔다 — 짧아서 스크롤이 없는 화면(매칭 리스트)만 15px 넓어져 페이지를 오갈 때 본문이 흔들렸다(12-10) */}
-                        <main id="main-content" tabIndex={-1} className={user ? 'relative flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] p-4 pb-7 outline-none md:p-6' : 'relative flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] p-4 outline-none md:p-6'}>
+                        <main id="main-content" tabIndex={-1} className={user ? 'relative flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] p-4 pb-12 scroll-pb-16 outline-none md:p-6 md:scroll-pb-0' : 'relative flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] p-4 outline-none md:p-6'}>
                             {children}
                         </main>
                         {user && (

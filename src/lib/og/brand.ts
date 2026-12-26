@@ -11,10 +11,10 @@ import { join } from 'node:path'
 // 키를 더하면 그 테스트의 목록에도 올린다(목록 밖의 키가 있으면 테스트가 실패한다).
 export const OG = {
     size: { width: 1200, height: 630 },
-    background: '#0b120f',      // --background
+    background: '#090b0a',      // --background
     foreground: '#ecf0ee',      // --foreground
-    muted: '#a6b7ae',           // --muted-foreground — 값이 아닌 글자(보조 줄)
-    tile: '#1f2e27',            // --secondary — 회색 타일
+    muted: '#b2bbb6',           // --muted-foreground — 값이 아닌 글자(보조 줄)
+    tile: '#1e2321',            // --secondary — 회색 타일
     brand: '#d8f23b',           // --brand — 볼트 타일·공·강조 글자
     brandForeground: '#111a16', // --brand-foreground — 볼트 위 글자·로고
 } as const

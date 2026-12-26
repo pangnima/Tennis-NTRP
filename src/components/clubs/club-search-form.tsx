@@ -1,5 +1,6 @@
 import { ActionButton } from '@/components/common/action-button'
 import { fieldClass } from '@/components/common/field-class'
+import { NativeSelect } from '@/components/common/native-select'
 import { CLUBS_PATH } from '@/lib/clubs/club'
 import { CLUB_REGIONS, type ClubRegion } from '@/lib/clubs/regions'
 import { POST_QUERY_MAX } from '@/lib/community/post'
@@ -13,10 +14,10 @@ export function ClubSearchForm({ q, region }: { q: string; region: ClubRegion | 
         <form action={CLUBS_PATH} role="search" className="flex flex-wrap items-center gap-2">
             <input type="hidden" name="tab" value="find" />
             <label htmlFor="club-search-region" className="sr-only">지역</label>
-            <select id="club-search-region" name="region" defaultValue={region ?? ''} className={fieldClass({ size: 'md', className: 'w-28' })}>
+            <NativeSelect id="club-search-region" name="region" defaultValue={region ?? ''} size="md" wrapClassName="w-28">
                 <option value="">지역 전체</option>
                 {CLUB_REGIONS.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
-            </select>
+            </NativeSelect>
             <label htmlFor="club-search" className="sr-only">클럽 이름 검색</label>
             <input
                 id="club-search" name="q" type="search" defaultValue={q} maxLength={POST_QUERY_MAX} placeholder="클럽 이름"
