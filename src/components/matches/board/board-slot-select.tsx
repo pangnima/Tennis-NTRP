@@ -38,9 +38,9 @@ export function BoardSlotSelect({ value, pool, label, onChange, disabled, compac
             onChange={(e) => onChange(e.target.value || null)}
             size={compact ? 'lg' : 'md'}
             compact={compact}
-            className={cn('pl-2', !value && 'border-dashed text-muted-foreground')}
+            className={cn(compact ? 'pl-1.5' : 'pl-2', !value && 'border-dashed text-muted-foreground')}
         >
-            <option value="">선수 선택</option>
+            <option value="">{compact ? '선택' : '선수 선택'}</option>
             <optgroup label="참가자">
                 {members.map((p) => <option key={p.key} value={p.key}>{text(p)}</option>)}
             </optgroup>

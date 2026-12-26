@@ -52,8 +52,12 @@ export function fieldMessageClass(tone: FieldTone = 'muted', className?: string)
     return cn('mt-1.5 text-caption break-keep', TONE[tone], className)
 }
 
-/** `EnumSelect`(shadcn Select 트리거)를 칸과 같은 높이·모양으로 — `data-[size=default]`가 트리거 기본 높이를 덮는다 */
+/**
+ * `EnumSelect`(shadcn Select 트리거)를 칸과 같은 높이·모양으로 — `data-[size=default]`가 트리거 기본 높이를 덮는다.
+ * 바탕은 `bg-field!` — 생성물(`ui/select.tsx`)이 다크에서만 거는 반투명 바탕(`dark:bg-input/30`)이 변형 우선순위로 이겨,
+ * 다크의 셀렉트만 옆의 입력 칸과 다른 회색이었다(12-26). 생성물은 고치지 않고 여기서 덮는다.
+ */
 export const FIELD_SELECT_TRIGGER = cn(
-    'w-full rounded-md border-input bg-field px-3 text-body focus:border-ring',
+    'w-full rounded-md border-input bg-field! px-3 text-body focus:border-ring',
     FIELD_HEIGHT.lg, 'data-[size=default]:h-11',
 )

@@ -40,7 +40,7 @@ export function PageHeader({ title, tabs, compact = false, info, description, ey
         <div className={cn('flex flex-wrap justify-between gap-3', tabs ? 'items-center' : 'items-start', className)}>
             {/* md 이상은 제목 칸이 남는 폭만 쓴다 — 긴 제목(매칭 방 제목)이 버튼을 아래 줄로 밀지 않게 */}
             <div className="min-w-0 md:flex-1">
-                {eyebrow && <p className={TYPO.eyebrow}>{eyebrow}</p>}
+                {eyebrow && <p className={compact ? TYPO.caption : TYPO.eyebrow}>{eyebrow}</p>}
                 <div className={cn('flex min-w-0 flex-wrap items-center gap-2', eyebrow && (compact ? 'mt-1' : 'mt-2'))}>
                     <h1 className={tabs ? 'sr-only' : cn(compact ? COMPACT_TITLE : TYPO.h1, 'min-w-0 break-keep wrap-anywhere')}>{title}</h1>
                     {tabs}

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 type NativeSelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> & {
     /** 칸 단계(`field-class.ts`) — lg 44(폼) · md 36(표 · 패널) */
     size?: FieldSize
-    /** 좁은 칸(보드 카드의 선수 자리) — 화살표 자리를 조금 줄인다 */
+    /** 좁은 칸(보드 카드의 선수 자리 — 390px에서 83px) — 화살표와 그 자리를 줄여 이름이 한 글자라도 더 보이게 한다 */
     compact?: boolean
     /** 그릇(폭을 정하는 쪽)의 클래스 — 「w-28」처럼 */
     wrapClassName?: string
@@ -22,10 +22,10 @@ type NativeSelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> &
 export function NativeSelect({ size = 'lg', compact = false, wrapClassName, className, children, ...props }: NativeSelectProps) {
     return (
         <span className={cn('relative block min-w-0', wrapClassName)}>
-            <select {...props} className={fieldClass({ size, className: cn('appearance-none truncate', compact ? 'pr-7' : 'pr-8', className) })}>
+            <select {...props} className={fieldClass({ size, className: cn('appearance-none truncate', compact ? 'pr-6' : 'pr-8', className) })}>
                 {children}
             </select>
-            <ChevronDown aria-hidden className={cn('pointer-events-none absolute top-1/2 size-4 -translate-y-1/2 text-muted-foreground', compact ? 'right-2' : 'right-2.5')} />
+            <ChevronDown aria-hidden className={cn('pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground', compact ? 'right-1.5 size-3.5' : 'right-2.5 size-4')} />
         </span>
     )
 }
