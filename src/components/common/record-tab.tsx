@@ -1,13 +1,13 @@
 'use client'
 
 import { Link } from '@/components/common/app-link'
-import { CalendarPlus, CirclePlay, PencilLine } from 'lucide-react'
+import { CalendarPlus, CirclePlay, PencilLine, Table2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { RecordTabBall } from '@/components/common/record-tab-ball'
 import { useShellSheet } from '@/components/common/use-shell-sheet'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { LINK_HIT, TYPO, UNDERLINE_LINK } from '@/lib/design/tokens'
+import { TYPO } from '@/lib/design/tokens'
 import { bracketNavItem, MATCH_NEW_PATH, NAV_LABEL, RECORD_NEW_PATH, RECORD_PATH } from '@/lib/nav-items'
 import { cn } from '@/lib/utils'
 
@@ -20,9 +20,9 @@ export type LiveMatchSummary = { title: string; when: string }
  * 누르면 노란 원이 살짝 눌렸다 튀고, 시트가 열려 있는 동안 공이 조금 돌아가 있다(`RecordTabBall`). 글자(「기록」)는 양옆 탭과
  * 같은 11px · 같은 자리에 서서 다섯 칸의 균형을 깨지 않는다(아이콘 자리 20px 안에 원을 얹고 위로만 넘긴다).
  *
- * 시트의 셋: ① **치는 중인 매칭이 있을 때만** 맨 위 — 그 매칭의 기록 화면(`/record`, `lib/games/live.ts`)
- * ② 「개인 기록 등록」 = 매칭 없이 친 경기(빈 폼 `RECORD_NEW_PATH`) ③ 「매칭 등록」(`MATCH_NEW_PATH`).
- * 그 아래 보조 글자 링크 하나 — 「대진표 만들기」(`/bracket`, 12-25: 메뉴에서 물러난 공개 도구의 입구. 내 허브에도 같은 타일이 있다).
+ * 시트의 줄: ① **치는 중인 매칭이 있을 때만** 맨 위 — 그 매칭의 기록 화면(`/record`, `lib/games/live.ts`)
+ * ② 「개인 기록 등록」 = 매칭 없이 친 경기(빈 폼 `RECORD_NEW_PATH`) ③ 「매칭 등록」(`MATCH_NEW_PATH`)
+ * ④ 「대진표 만들기」(`/bracket` — 12-26: 맨 아래 작은 글자 링크였던 것을 같은 줄로 올렸다. 내 허브 · PC 사이드바 「도구」에도 있다).
  * 고르면 시트를 닫고 그 주소로 간다 — 셸(`(main)/layout.tsx`)은 화면을 옮겨도 다시 그려지지 않아, 닫지 않으면 새 화면 위에 남는다.
  *
  * 열려 있는 동안은 `lib/pwa/shell-sheet.ts`에 알린다(`useShellSheet`) — 뒤로가기 가드(`ExitBackGuard`)가 그때는 종료 안내 대신
@@ -86,11 +86,14 @@ export function RecordTabButton({ label, liveMatch }: { label: string; liveMatch
                         description="일정과 코트를 정해 함께 칠 사람을 모읍니다"
                         onNavigate={close}
                     />
+                    <SheetItem
+                        href={bracketNavItem.href}
+                        icon={Table2}
+                        title={NAV_LABEL.bracket}
+                        description="명단만 넣으면 대진표가 나옵니다"
+                        onNavigate={close}
+                    />
                 </div>
-                <p className={cn(TYPO.body2Muted, 'px-6 pt-3 pb-1 break-keep')}>
-                    모임의 대진만 먼저 짜려면{' '}
-                    <Link href={bracketNavItem.href} onClick={close} className={cn('text-foreground', UNDERLINE_LINK, LINK_HIT)}>{NAV_LABEL.bracket}</Link>
-                </p>
             </SheetContent>
         </Sheet>
     )

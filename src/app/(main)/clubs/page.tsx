@@ -50,7 +50,7 @@ export default async function ClubsPage({ searchParams }: Props) {
         <PageContainer>
             <FreshOnArrival renderedAt={requestNow()} />
             <PageHeader
-                title={NAV_LABEL.clubs} tabs={<GroupTabs active="clubs" />} description="자주 함께 치는 사람들의 모임입니다. 공개 클럽은 가입을 신청하고, 비공개 클럽은 초대 링크로 들어갑니다"
+                title={NAV_LABEL.clubs} tabs={<GroupTabs active="clubs" />}
                 actions={<ActionButton href={CLUB_NEW_PATH} variant="solid" size="md">+ 클럽 만들기</ActionButton>}
             />
             <LinkTabs

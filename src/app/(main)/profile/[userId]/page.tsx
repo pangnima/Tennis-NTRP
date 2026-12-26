@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 
-import { Link } from '@/components/common/app-link'
+import { ActionButton } from '@/components/common/action-button'
 import { FreshOnArrival } from '@/components/common/freshness'
 import { RecordHubTabs } from '@/components/common/hub-tabs'
 import { PageContainer } from '@/components/common/page-container'
@@ -13,7 +13,6 @@ import { StatsQuadGrid } from '@/components/stats/stats-quad-grid'
 import { aggregateRecentForm } from '@/lib/analytics/form'
 import type { QuadStats } from '@/lib/analytics/match-type'
 import { WEAK_PASSWORD_NOTICE } from '@/lib/auth/password-policy'
-import { LINK_HIT, TEXT_LINK, TYPO } from '@/lib/design/tokens'
 import { milestoneText, nextMilestone } from '@/lib/games/milestones'
 import { NAV_LABEL } from '@/lib/nav-items'
 import { requestNow } from '@/lib/navigation/request-now'
@@ -26,7 +25,6 @@ import { replayPersonalRatings } from '@/lib/rating/personal-rating'
 import { weeklyHref } from '@/lib/reports/weekly'
 import { combineWinLoss, EMPTY_WIN_LOSS } from '@/lib/stats'
 import { getViewer } from '@/lib/auth/viewer'
-import { cn } from '@/lib/utils'
 import type { MatchType } from '@/types'
 
 export const metadata = { title: NAV_LABEL.stats }
@@ -121,10 +119,10 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
             <FreshOnArrival renderedAt={requestNow()} />
             {/* 내 기록 허브(12-25) — 제목 자리의 탭으로 경기 결과 · 랭킹과 오간다. 남의 통계에는 없다(그 사람의 화면이다) */}
             {isSelf && (
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                     <RecordHubTabs active="stats" userId={userId} />
-                    {/* 주간 리포트의 입구(12-23) — 휴대폰 알림을 끈 회원은 월요일 알림을 받지 않는다. 내 허브(아바타)에도 같은 줄이 있다 */}
-                    <Link href={weeklyHref()} className={cn(TYPO.body2, TEXT_LINK, LINK_HIT)}>지난주 리포트</Link>
+                    {/* 주간 리포트의 입구(12-23) — 휴대폰 알림을 끈 회원은 월요일 알림을 받지 않는다. 탭 줄 오른쪽의 보조 버튼(12-26) · 내 허브 · PC 사이드바에도 있다 */}
+                    <ActionButton href={weeklyHref()} variant="outline" size="sm">지난주 리포트</ActionButton>
                 </div>
             )}
             <MemberProfileHeader

@@ -9,7 +9,8 @@ import { NavCreateLink } from '@/components/common/nav-create-link'
 import { useNavPath } from '@/components/common/navigation-feedback'
 import { useSidebar } from '@/components/common/sidebar-context'
 import { SidebarNavRow } from '@/components/common/sidebar-nav-row'
-import { buildSideItems, HOME_PATH, isNavItemActive, MESSAGES_PATH } from '@/lib/nav-items'
+import { buildSideItems, HOME_PATH, isNavItemActive, MESSAGES_PATH, NAV_LABEL, toolNavItems } from '@/lib/nav-items'
+import { TYPO } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
 
 type SidebarProps = { userId?: string | null; /** 안 읽은 쪽지가 있다 — 「쪽지」 줄에 점(`ShellSidebar`가 받아 넘긴다) */ unreadMessages?: boolean }
@@ -18,7 +19,8 @@ type SidebarProps = { userId?: string | null; /** 안 읽은 쪽지가 있다 �
  * PC 사이드바(md 이상) — 모바일은 하단 탭(`MobileTabBar`)이 같은 메뉴를 맡는다.
  * 1280px 미만에서는 rail(아이콘 64px)만 자리를 차지하고, 펼치면 본문 위에 겹쳐 뜬다(RS-7 — 바깥 누름·Esc·화면 이동으로 닫힌다).
  * 맨 위에 버튼 둘(채움 「게임 기록하기」 · 테두리 「매칭 만들기」), 그 아래는 **메뉴 다섯**(홈 · 매칭 · 모임 · 내 기록 · 쪽지 — 12-25).
- * 가이드 · 대진표 · 테마 전환 · 로그아웃은 헤더의 아바타(내 허브)로 갔다 — 사이드바 맨 아래 칸은 없다.
+ * 그 아래 구분선 밑에 **「도구」 셋**(대진표 만들기 · 주간 리포트 · 사용 가이드 — 12-26, `toolNavItems`): rail에서도 아이콘 셋이 그대로 선다.
+ * 테마 전환 · 로그아웃은 헤더의 아바타(내 허브)에 있다 — 사이드바 맨 아래 칸은 없다.
  */
 export function Sidebar({ userId, unreadMessages = false }: SidebarProps) {
     const pathname = useNavPath()
@@ -51,6 +53,14 @@ export function Sidebar({ userId, unreadMessages = false }: SidebarProps) {
                     {items.map((item) => (
                         <SidebarNavRow key={item.href} item={item} active={isNavItemActive(item, pathname)} collapsed={collapsed} dot={unreadMessages && item.href === MESSAGES_PATH} />
                     ))}
+                    {userId && (
+                        <div role="group" aria-label={NAV_LABEL.tools} className={cn('mt-3 space-y-1 border-t pt-3', divider)}>
+                            {!collapsed && <p aria-hidden className={cn(TYPO.caption, 'px-3 pb-1 whitespace-nowrap')}>{NAV_LABEL.tools}</p>}
+                            {toolNavItems.map((item) => (
+                                <SidebarNavRow key={item.href} item={item} active={isNavItemActive(item, pathname)} collapsed={collapsed} />
+                            ))}
+                        </div>
+                    )}
                 </nav>
             </aside>
         </div>

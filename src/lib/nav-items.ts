@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, CalendarDays, Home, Mail, Table2, Users } from 'lucide-react'
+import { BarChart3, BookOpen, CalendarDays, CalendarRange, Home, Mail, Table2, Users } from 'lucide-react'
 
 import { TennisBallMark } from '@/components/common/tennis-ball-mark'
 import { CLUBS_PATH } from '@/lib/clubs/club'
@@ -55,8 +55,12 @@ export const NAV_LABEL = {
     messages: '쪽지',
     settings: '내 정보',
     guide: '사용 가이드',
-    /** 비회원도 쓰는 공개 도구(`/bracket`) — 내 허브의 타일 · 기록 시트의 보조 링크 */
+    /** 비회원도 쓰는 공개 도구(`/bracket`) — 사이드바 「도구」 · 내 허브의 타일 · 기록 시트의 줄 */
     bracket: '대진표 만들기',
+    /** `/weekly` — 사이드바 「도구」 · 내 허브의 줄 */
+    weekly: '주간 리포트',
+    /** PC 사이드바의 둘째 묶음 이름(12-26) — 대진표 만들기 · 주간 리포트 · 사용 가이드 */
+    tools: '도구',
 } as const
 
 /** 로그인 직후·로고·랜딩 리다이렉트의 착지 — 한 곳만 본다 */
@@ -141,29 +145,39 @@ const group = (clubsOpen: boolean): NavItem => {
 
 /**
  * 내 기록 — 누르면 내 통계로. **내 것에서만 켜진다**: 접두사가 `/profile/`이 아니라 내 통계 주소라 남의 통계 · 내 정보 · 내 라켓에서는 꺼진다.
- * 주간 리포트(`/weekly`)는 내 통계에서 들어가는 하위 화면이라 함께 켠다(뿌리는 아니다).
+ * 주간 리포트(`/weekly`)는 내 통계에서 들어가는 하위 화면이라 **하단 탭에서는** 함께 켠다(뿌리는 아니다).
+ * PC 사이드바에는 「주간 리포트」 줄이 따로 있어(`toolNavItems`) 거기서는 켜지 않는다 — 두 줄이 함께 켜지지 않게(`withWeekly`).
  */
-const records = (userId: string): NavItem => {
+const records = (userId: string, withWeekly = true): NavItem => {
     const paths = recordHubTabs(userId).map((tab) => tab.href)
-    return { href: statsHref(userId), label: NAV_LABEL.records, icon: BarChart3, prefixes: [...paths, WEEKLY_PATH], roots: paths, prefetchFull: true }
+    return { href: statsHref(userId), label: NAV_LABEL.records, icon: BarChart3, prefixes: withWeekly ? [...paths, WEEKLY_PATH] : paths, roots: paths, prefetchFull: true }
 }
 
 /** 사이드바의 다섯째 — 모바일에서는 내 허브의 타일이 맡는다(하단 탭에는 없다) */
 const messages: NavItem = { href: MESSAGES_PATH, label: NAV_LABEL.messages, icon: Mail, prefixes: [MESSAGES_PATH] }
 
-/** 메뉴의 칸은 아니다 — 내 허브(`ProfileHubBody`)의 줄이 읽는다 */
+/** 사이드바 「도구」의 줄 · 내 허브(`ProfileHubBody`)의 줄 */
 export const guideNavItem: NavItem = { href: '/guide', label: NAV_LABEL.guide, icon: BookOpen, prefixes: ['/guide'] }
-/** 대진표 작성기 — 로그인 없이도 열리는 공개 화면이라 셸 밖(`(legal)` 틀)에 선다. 로그인한 회원이 다시 찾는 길은 내 허브의 타일과 기록 시트다 */
+/** 대진표 작성기 — 로그인 없이도 열리는 공개 화면이라 셸 밖(`(legal)` 틀)에 선다. 로그인한 회원이 다시 찾는 길은 사이드바 「도구」 · 내 허브의 타일 · 기록 시트다 */
 export const bracketNavItem: NavItem = { href: '/bracket', label: NAV_LABEL.bracket, icon: Table2, prefixes: ['/bracket'] }
+
+/** 주간 리포트 — 한 주의 전적(`/weekly`). 사이드바 「도구」의 줄이다(모바일은 내 허브의 줄 · 내 통계의 버튼) */
+export const weeklyNavItem: NavItem = { href: WEEKLY_PATH, label: NAV_LABEL.weekly, icon: CalendarRange, prefixes: [WEEKLY_PATH] }
+
+/**
+ * **PC 사이드바의 「도구」 묶음**(12-26 오너 결정 · A안) — 다섯 칸 아래 구분선 밑에 늘 서는 세 줄.
+ * 12-25에 내 허브 안으로만 넣었더니 PC · 태블릿에서 찾기 어려웠다. 모바일은 내 허브와 기록 시트가 같은 곳으로 보낸다.
+ */
+export const toolNavItems: NavItem[] = [bracketNavItem, weeklyNavItem, guideNavItem]
 
 /** 모바일 하단 탭 — 정확히 다섯: 홈 · 매칭 · **기록(가운데 시트)** · 모임 · 내 기록(12-25) */
 export function buildTabItems(userId: string, clubsOpen: boolean = CLUBS_OPEN): NavItem[] {
     return [home, matches, recordAction, group(clubsOpen), records(userId)]
 }
 
-/** PC 사이드바 — 다섯. 기록은 맨 위 버튼이, 내 정보 · 가이드 · 대진표는 헤더의 아바타(내 허브)가 맡아 여기 없다 */
+/** PC 사이드바의 첫 묶음 — 다섯. 기록은 맨 위 버튼이, 내 정보는 헤더의 아바타(내 허브)가 맡아 여기 없다. 그 아래 묶음은 `toolNavItems` */
 export function buildSideItems(userId: string, clubsOpen: boolean = CLUBS_OPEN): NavItem[] {
-    return [home, matches, group(clubsOpen), records(userId), messages]
+    return [home, matches, group(clubsOpen), records(userId, false), messages]
 }
 
 export function isNavItemActive(item: NavItem, pathname: string): boolean {

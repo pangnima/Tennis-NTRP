@@ -1,24 +1,24 @@
 import { Link } from '@/components/common/app-link'
-import { TOUCH_Y } from '@/components/common/action-button-class'
+import { PRESS_HEIGHT, TOUCH_Y } from '@/components/common/action-button-class'
 import { groupHubTabs, NAV_LABEL, recordHubTabs, type HubTab } from '@/lib/nav-items'
 import { cn } from '@/lib/utils'
 
 type HubTabsProps = { items: HubTab[]; activeKey: string; ariaLabel: string }
 
 /**
- * **허브 탭** — 제목 자리에 나란히 서는 글자 탭(12-25 오너 결정). 메뉴의 한 칸(모임 · 내 기록)이 묶는 화면 셋을 오간다.
+ * **허브 탭** — 메뉴의 한 칸(모임 · 내 기록)이 묶는 화면 셋을 오가는 **세그먼트 알약**(12-26 오너 결정. 12-25의 큰 글자 나열은
+ * 제목인지 탭인지 읽히지 않았다). 회색 트랙 위에서 지금 화면만 카드 면으로 떠 있다.
  *
- * 밑줄 탭(`LinkTabs`)이 아니다: 허브의 화면들은 저마다 밑줄 탭을 이미 한 줄 쓴다(내 클럽 │ 클럽 찾기 · 말머리 · 종목).
- * 같은 모양을 한 줄 더 얹으면 어느 쪽이 위인지 헷갈린다 — 그래서 **페이지 제목이 곧 탭**이다. 지금 화면은 굵은 기본색,
- * 나머지는 가는 보조색(글자색 두 단계 — 알파로 흐리지 않는다). 높이는 제목 한 줄 그대로라 화면이 아래로 밀리지 않는다.
+ * 화면 안의 밑줄 탭(`LinkTabs` — 내 클럽 │ 클럽 찾기 · 말머리 · 종목)과 모양이 달라 어느 쪽이 위 계층인지 갈린다:
+ * 알약 = 화면을 옮긴다, 밑줄 = 이 화면 안을 가른다. 거르는 토글(`LinkSegments`)보다 한 단 크고 둥글며 테두리가 없다.
+ * 페이지 제목(`<h1>`)은 읽는 기기에게만 남는다(`PageHeader`의 `tabs`) — 지금 탭의 이름이 곧 제목이다.
  *
  * 하단 탭처럼 **`replace`로 옮긴다** — 허브 안에서 오가도 뒤로가기의 자리가 늘지 않고, 세 화면 모두가 그 칸의 뿌리다
- * (`NavItem.roots` · 뒤로가기 가드 `lib/pwa/exit-guard.ts`).
- * 굵기가 바뀌어도 칸의 폭이 흔들리지 않게 굵은 글자의 폭을 미리 잡아 둔다(`before:` — 보이지 않는 같은 글자).
+ * (`NavItem.roots` · 뒤로가기 가드 `lib/pwa/exit-guard.ts`). 보이는 높이는 32px, 손가락 누름 영역은 `TOUCH_Y`로 44px.
  */
 export function HubTabs({ items, activeKey, ariaLabel }: HubTabsProps) {
     return (
-        <nav aria-label={ariaLabel} className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 md:gap-x-5">
+        <nav aria-label={ariaLabel} className="inline-flex min-w-0 items-center gap-0.5 rounded-xl bg-secondary p-1">
             {items.map((item) => {
                 const active = item.key === activeKey
                 return (
@@ -27,8 +27,7 @@ export function HubTabs({ items, activeKey, ariaLabel }: HubTabsProps) {
                         href={item.href}
                         replace
                         aria-current={active ? 'page' : undefined}
-                        data-label={item.label}
-                        className={cn(HUB_TAB, TOUCH_Y, active ? 'font-bold text-foreground' : 'font-normal text-muted-foreground hover:text-foreground')}
+                        className={cn(HUB_TAB, PRESS_HEIGHT.sm, TOUCH_Y, active ? 'bg-card font-semibold text-foreground shadow-sm' : 'font-medium text-muted-foreground hover:text-foreground')}
                     >
                         {item.label}
                     </Link>
@@ -38,7 +37,7 @@ export function HubTabs({ items, activeKey, ariaLabel }: HubTabsProps) {
     )
 }
 
-const HUB_TAB = 'inline-flex flex-col whitespace-nowrap text-h3 transition-colors before:invisible before:block before:h-0 before:overflow-hidden before:font-bold before:content-[attr(data-label)]'
+const HUB_TAB = 'inline-flex items-center rounded-lg px-3.5 text-body2 whitespace-nowrap transition-colors'
 
 type GroupKey = 'clubs' | 'friends' | 'community'
 type RecordKey = 'stats' | 'games' | 'ranking'

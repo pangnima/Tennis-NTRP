@@ -49,7 +49,7 @@ export default async function FriendsPage({ searchParams }: { searchParams: Prom
     return (
         <PageContainer>
             <PageHeader
-                title="친구" tabs={<GroupTabs active="friends" />} description="자주 함께 치는 회원을 친구로 두면 매칭에 초대하기 쉽고, 통계로 바로 갑니다"
+                title="친구" tabs={<GroupTabs active="friends" />}
                 actions={<FriendInviteDialog token={inviteToken} />}
             />
             <div className="space-y-4">

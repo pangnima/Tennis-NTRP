@@ -200,6 +200,6 @@ export function clubMemberCountLabel(count: number): string {
 
 /** 탭마다의 빈 자리 문구 */
 export const CLUB_LIST_EMPTY: Record<ClubListTab, { title: string; description: string }> = {
-    mine: { title: '아직 가입한 클럽이 없습니다', description: '클럽 찾기에서 공개 클럽에 가입 신청을 하거나, 초대 링크를 받아 들어올 수 있습니다.' },
+    mine: { title: '아직 가입한 클럽이 없습니다', description: '클럽은 자주 함께 치는 사람들의 모임입니다. 클럽 찾기에서 공개 클럽에 가입 신청을 하거나, 초대 링크를 받아 들어올 수 있습니다.' },
     find: { title: '찾는 클럽이 없습니다', description: '이름이나 지역을 바꿔 보세요. 비공개 클럽은 초대 링크로만 들어갑니다.' },
 }

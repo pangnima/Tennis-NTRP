@@ -5,10 +5,13 @@ import { cn } from '@/lib/utils'
 
 type Tone = 'record' | 'match'
 
-/** 색은 아이콘 원에만 — 두 카드는 크기·모양이 같고, 무엇을 하는 길인지는 제목과 설명이 말한다 */
+/**
+ * 아이콘 원은 둘 다 **은은한 그린 틴트**(12-26) — 볼트 원과 채움 그린 원이 나란히 서면 두 강조색이 부딪혔다.
+ * 두 카드는 크기 · 모양 · 색이 같고, 무엇을 하는 길인지는 아이콘과 제목 · 설명이 말한다. 볼트는 로고 · 기록 공 같은 작은 시그니처에만 남는다.
+ */
 const ICON_TONE: Record<Tone, string> = {
-    record: 'bg-brand text-brand-foreground',
-    match: 'bg-primary text-primary-foreground',
+    record: 'bg-primary/10 text-primary',
+    match: 'bg-primary/10 text-primary',
 }
 
 type Props = {

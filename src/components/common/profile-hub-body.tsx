@@ -46,7 +46,7 @@ export function ProfileHubBody({ user, unreadMessages, onNavigate }: { user: Hub
         { href: bracketNavItem.href, label: NAV_LABEL.bracket, icon: Table2 },
     ]
     const rows: Entry[] = [
-        { href: weeklyHref(), label: '주간 리포트', icon: CalendarRange },
+        { href: weeklyHref(), label: NAV_LABEL.weekly, icon: CalendarRange },
         { href: guideNavItem.href, label: NAV_LABEL.guide, icon: BookOpen },
         { href: `${SETTINGS_PATH}#push`, label: '알림 · 계정 설정', icon: Settings },
         ...(admin ? ADMIN_ROWS : []),

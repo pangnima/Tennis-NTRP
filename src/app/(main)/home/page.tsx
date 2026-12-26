@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { FreshOnArrival } from '@/components/common/freshness'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
+import { formatDayLongWithWeekday, todayIsoKst } from '@/lib/format'
 import { HomeBody } from '@/components/home/home-body'
 import { HomeBodySkeleton } from '@/components/home/home-body-skeleton'
 import { HomeMenuNotice } from '@/components/home/home-menu-notice'
@@ -33,8 +34,8 @@ export default async function HomePage() {
         <PageContainer>
             {/* 받아 둔 화면이면 보인 뒤에 뒤에서 다시 받는다(12-23 — `lib/navigation/freshness.ts`) */}
             <FreshOnArrival renderedAt={requestNow()} />
-            {/* 인사말은 이름 한 행에 달려 있다 — 제목 자리만 회색으로 두고 도착하면 채운다(높이는 h1 그대로) */}
-            <Suspense fallback={<div className="h-[34px] w-72 max-w-full animate-pulse rounded-md bg-muted" aria-hidden />}>
+            {/* 인사말은 이름 한 행에 달려 있다 — 제목 자리만 회색으로 두고 도착하면 채운다(높이는 날짜 한 줄 + 이름 한 줄) */}
+            <Suspense fallback={<div className="h-[52px] w-40 max-w-full animate-pulse rounded-md bg-muted" aria-hidden />}>
                 <HomeGreeting userId={user.id} />
             </Suspense>
 
@@ -47,8 +48,11 @@ export default async function HomePage() {
     )
 }
 
-/** 「평우님, 오늘은 어떤 경기를 했나요?」 — 셸과 같은 프로필 한 행을 기다린다(요청당 한 번) */
+/**
+ * 홈의 인사 — 작은 날짜 한 줄 + 「평우님」(12-26: 화면 폭을 다 쓰던 큰 물음 「…오늘은 어떤 경기를 했나요?」를 걷었다 — 홈의 주인공은 아래의 내 매칭이다).
+ * 셸과 같은 프로필 한 행을 기다린다(요청당 한 번). 날짜는 한국 시각의 오늘이다.
+ */
 async function HomeGreeting({ userId }: { userId: string }) {
     const me = await fetchViewerProfile(userId)
-    return <PageHeader title={`${withHonorific(me?.name ?? '')}, 오늘은 어떤 경기를 했나요?`} />
+    return <PageHeader compact eyebrow={formatDayLongWithWeekday(todayIsoKst())} title={withHonorific(me?.name ?? '')} />
 }

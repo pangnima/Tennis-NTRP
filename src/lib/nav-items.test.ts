@@ -12,6 +12,7 @@ import {
     navPrefetch,
     RECORD_PATH,
     recordHubTabs,
+    toolNavItems,
 } from './nav-items'
 
 /** 클럽이 열린 배포(운영 · 프리뷰)가 기준이다 — 닫힌 배포는 아래에서 따로 본다 */
@@ -68,6 +69,16 @@ describe('메뉴 활성 판정 — 한 경로에 탭은 하나만 켜진다', ()
         for (const path of ['/profile/u1', '/games', '/games/g1/edit', '/ranking', '/weekly']) {
             expect(active(path), path).toEqual([NAV_LABEL.records])
         }
+    })
+
+    it('사이드바 「도구」 — 대진표 만들기 · 주간 리포트 · 사용 가이드 순서(12-26)', () => {
+        expect(toolNavItems.map((item) => item.href)).toEqual(['/bracket', '/weekly', '/guide'])
+        expect(toolNavItems.map((item) => item.label)).toEqual([NAV_LABEL.bracket, NAV_LABEL.weekly, NAV_LABEL.guide])
+    })
+
+    it('사이드바에서는 /weekly에 「주간 리포트」만 켜진다 — 「내 기록」과 두 줄이 함께 켜지지 않는다', () => {
+        const lit = [...buildSideItems('u1', true), ...toolNavItems].filter((item) => isNavItemActive(item, '/weekly')).map((item) => item.label)
+        expect(lit).toEqual([NAV_LABEL.weekly])
     })
 
     it('남의 통계에서는 「내 기록」이 켜지지 않는다 — 내 것이 아니다', () => {
