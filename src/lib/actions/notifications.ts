@@ -1,6 +1,10 @@
 'use server'
 
 import { refresh } from 'next/cache'
+
+import { callRpc } from '@/lib/actions/call-rpc'
+import type { ActionResult } from '@/lib/actions/result'
+import { isPushGroupKey } from '@/lib/notifications/prefs'
 import { createClient } from '@/lib/supabase/server'
 
 /**
@@ -24,4 +28,16 @@ export async function markNotificationsReadAction(ids?: string[], options: { red
 
     if (options.redraw) refresh()
     return { error: null }
+}
+
+/**
+ * 「받을 알림」의 스위치 하나(0162) — 휴대폰 알림을 묶음마다 끄고 켠다. 한 묶음씩 저장한다
+ * (목록을 통째로 보내면 두 기기의 저장이 서로를 덮는다). 계정의 설정이라 모든 기기에 적용된다.
+ */
+export async function setPushGroupMutedAction(group: string, muted: boolean): Promise<ActionResult> {
+    if (!isPushGroupKey(group)) return { error: '알 수 없는 알림 묶음입니다.' }
+    return callRpc(
+        (supabase) => supabase.rpc('set_push_group_muted', { p_group: group, p_muted: muted }),
+        '설정을 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.',
+    )
 }

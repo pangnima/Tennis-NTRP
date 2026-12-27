@@ -9,11 +9,12 @@ import type { User } from '@/types'
 /**
  * 다른 회원에게 보이는 컬럼 — DB의 컬럼 권한(0110)과 같은 목록이다.
  * email·phone·login_id는 여기 없다(본인 것만 `get_my_account()`로 읽는다). `select('*')`는 권한 오류가 난다.
+ * `push_muted_groups`(받을 알림, 0162)도 없다 — 끈 사실은 본인만 안다(`get_my_push_muted_groups()`).
  */
 export const PUBLIC_USER_COLUMNS =
     'id, name, nickname, role, profile_image, gender, dominant_hand, ntrp, personal_ntrp, personal_step, tennis_start_date, racket_brand, racket_model, stats_hidden, message_policy, friend_policy, deleted_at, created_at'
 
-type UserRow = Omit<Database['public']['Tables']['users']['Row'], 'email' | 'phone' | 'login_id'>
+type UserRow = Omit<Database['public']['Tables']['users']['Row'], 'email' | 'phone' | 'login_id' | 'push_muted_groups'>
 
 // DB row → User 도메인 타입 변환. 기본값은 NULL 컬럼 대응(탈퇴 익명화로 비워진 행 포함):
 //   - gender/dominantHand: DB에서 NULL이 가능한 컬럼이지만 타입은 string 유니온이므로 기본값 필요

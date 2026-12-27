@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { parseMutedGroups } from '@/lib/notifications/prefs'
 import { fetchGamesByPlayer } from '@/lib/queries/games'
 import { createAdminClient } from '@/lib/supabase/admin'
 import type { Json } from '@/types/supabase'
@@ -9,7 +10,8 @@ import { buildWeeklyReport, type Week } from './weekly'
 /**
  * 주간 리포트 발송(0139) — 예약 라우트(`/api/weekly-report`, Vercel Cron 월요일 아침)만 부른다.
  *
- * 받는 사람 = **휴대폰 알림을 켠 회원 ∩ 그 주에 스코어 게임을 친 회원**. 알림을 끈 회원에게는 쌓지 않는다
+ * 받는 사람 = **휴대폰 알림을 켠 회원 ∩ 그 주에 스코어 게임을 친 회원** − 「받을 알림」에서 주간 리포트를 끈 회원(0162).
+ * 알림을 끈 회원에게는 쌓지 않는다
  * (그 회원의 입구는 통계 화면의 「지난주 리포트」 링크다). 먼저 그 주의 선수를 쿼리 한 번으로 뽑아, 치지 않은 회원의 전적은 읽지 않는다.
  * 알림 INSERT가 곧 휴대폰 알림이다(DB 트리거 `notifications_push_dispatch`). 주마다 한 번은 `dedupe_key`가 지킨다 —
  * 같은 주를 다시 돌려도 더 쌓이지 않는다.
@@ -90,14 +92,17 @@ export async function sendWeeklyReports(week: Week): Promise<WeeklySendResult> {
     const candidates = all.slice(0, MAX_RECIPIENTS)
     if (candidates.length === 0) return { ok: true, candidates: 0, sent: 0, skipped: 0 }
 
-    const { data: users, error } = await admin.from('users').select('id, ntrp').in('id', candidates)
+    const { data: users, error } = await admin.from('users').select('id, ntrp, push_muted_groups').in('id', candidates)
     if (error) return { ok: false, reason: 'query_failed' }
     const ntrpOf = new Map((users ?? []).map((u) => [u.id, u.ntrp === null ? null : Number(u.ntrp)]))
+    // 「받을 알림」에서 주간 리포트를 끈 회원(0162)에게는 쌓지 않는다 — 이 알림은 받는 회원에게만 만든다
+    const muted = new Set((users ?? []).filter((u) => parseMutedGroups(u.push_muted_groups).includes('report')).map((u) => u.id))
+    const targets = candidates.filter((id) => !muted.has(id))
 
     let sent = 0
-    for (let i = 0; i < candidates.length; i += CHUNK) {
-        const results = await Promise.all(candidates.slice(i, i + CHUNK).map((id) => sendOne(admin, id, ntrpOf.get(id) ?? null, week)))
+    for (let i = 0; i < targets.length; i += CHUNK) {
+        const results = await Promise.all(targets.slice(i, i + CHUNK).map((id) => sendOne(admin, id, ntrpOf.get(id) ?? null, week)))
         sent += results.filter(Boolean).length
     }
-    return { ok: true, candidates: candidates.length, sent, skipped: candidates.length - sent }
+    return { ok: true, candidates: targets.length, sent, skipped: targets.length - sent }
 }

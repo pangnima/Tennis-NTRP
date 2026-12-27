@@ -4,8 +4,11 @@ import { AccountLoginCard } from '@/components/profile/account-login-card'
 import { BlockedMembersCard } from '@/components/profile/blocked-members-card'
 import { MessagePolicyCard } from '@/components/profile/message-policy-card'
 import { PushDeviceCard } from '@/components/profile/push-device-card'
+import { NotificationPrefsCard } from '@/components/profile/notification-prefs-card'
 import { InstallAppCard } from '@/components/profile/install-app-card'
 import { readPushDevice } from '@/lib/notifications/push-device'
+import { fetchMyPushMutedGroups } from '@/lib/queries/notifications'
+import { CLUBS_OPEN } from '@/lib/clubs/open'
 import { PayoutAccountCard } from '@/components/profile/payout-account-card'
 import { RacketSummaryCard } from '@/components/profile/racket-summary-card'
 import { fetchRackets } from '@/lib/queries/rackets'
@@ -26,13 +29,13 @@ import { cn } from '@/lib/utils'
 
 /**
  * 내 정보의 본문 카드들 — **제목이 먼저 뜨고 이것이 도착하는 대로** 채워진다(12-17 스트리밍).
- * 조회 일곱(내 행 · 계정 · 정산 계좌 · 차단한 회원 · 이 기기 알림 · 내 라켓 · 친구)을 한 물결에 받는다.
+ * 조회 여덟(내 행 · 계정 · 정산 계좌 · 차단한 회원 · 이 기기 알림 · 내 라켓 · 친구 · 받을 알림)을 한 물결에 받는다.
  * 로그인 정보(이메일·연결된 로그인)의 재료는 토큰에서 온 `viewer`다 — Auth 서버 왕복이 없다(`getViewerAccount`).
  */
 export async function ProfileSettingsBody({ viewer }: { viewer: ViewerAccount }) {
     const supabase = await createClient()
     // 연락처·아이디는 컬럼 권한으로 가려져 있어(0110) 본인 것도 RPC로 읽는다
-    const [{ data: row }, { data: account }, { data: payout }, { data: payLink }, blockedMembers, pushDevice, { rackets }, friendIds, receivedCount] = await Promise.all([
+    const [{ data: row }, { data: account }, { data: payout }, { data: payLink }, blockedMembers, pushDevice, { rackets }, friendIds, receivedCount, mutedGroups] = await Promise.all([
         supabase
             .from('users')
             .select('name, nickname, gender, dominant_hand, tennis_start_date, ntrp, racket_brand, racket_model, profile_image, stats_hidden, message_policy, friend_policy, role')
@@ -50,6 +53,8 @@ export async function ProfileSettingsBody({ viewer }: { viewer: ViewerAccount })
         // 친구(0144) — 카드는 수만 말한다
         fetchFriendIds(viewer.id),
         fetchReceivedRequestCount(viewer.id),
+        // 받을 알림(0162) — 끈 묶음. 그 칸은 본인도 테이블에서 못 읽어 RPC로 받는다
+        fetchMyPushMutedGroups(),
     ])
     if (!row) return null
     const data = { ...row, phone: account?.phone ?? null }
@@ -83,6 +88,8 @@ export async function ProfileSettingsBody({ viewer }: { viewer: ViewerAccount })
             <PayoutAccountCard initial={payout ? { bank: payout.bank, accountNumber: payout.account_number, holder: payout.holder, payLink: payLink ?? '' } : null} />
             {/* 휴대폰 알림(PWA 2단계) — 공개 키가 없는 배포(출시 전 Production)에는 카드가 없다 */}
             {process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <PushDeviceCard initialOn={pushDevice !== null} />}
+            {/* 받을 알림(0162) — 휴대폰 알림을 묶음마다 끈다. 계정의 설정이라 이 기기가 꺼져 있어도 선다(다른 기기에 적용된다) */}
+            {process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <NotificationPrefsCard initialMuted={mutedGroups} clubsOpen={CLUBS_OPEN} />}
             {/* 앱 설치(12-15) — 설치할 수 있는 기기·아이폰 사파리에만 카드가 선다(판정은 클라이언트) */}
             <InstallAppCard />
             <MessagePolicyCard initialOpen={data.message_policy !== 'none'} />

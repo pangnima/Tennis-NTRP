@@ -4,6 +4,7 @@ import { cache } from 'react'
 import type { Notification, NotificationPayload, NotificationType } from '@/types'
 import type { Database } from '@/types/supabase'
 import { withActorLabel } from '@/lib/notifications/actor-label'
+import { parseMutedGroups, type PushGroupKey } from '@/lib/notifications/prefs'
 import { fetchMemberLabels } from '@/lib/queries/member-labels'
 import { createClient } from '@/lib/supabase/server'
 
@@ -59,6 +60,16 @@ export async function fetchHasPushDevice(): Promise<boolean> {
     const supabase = await createClient()
     const { data, error } = await supabase.rpc('has_push_subscription')
     return error ? true : data === true
+}
+
+/**
+ * 내가 휴대폰 알림을 끈 묶음(0162 `get_my_push_muted_groups`) — 내 정보의 「받을 알림」이 읽는다.
+ * 그 칸은 본인도 테이블에서 읽지 못한다(컬럼 권한 — 끈 사실은 본인만 안다). 조회가 실패하면 「전부 받는다」로 그린다.
+ */
+export async function fetchMyPushMutedGroups(): Promise<PushGroupKey[]> {
+    const supabase = await createClient()
+    const { data, error } = await supabase.rpc('get_my_push_muted_groups')
+    return error ? [] : parseMutedGroups(data)
 }
 
 /** `/me/notifications` 전체 목록 — 최근 50건 */
