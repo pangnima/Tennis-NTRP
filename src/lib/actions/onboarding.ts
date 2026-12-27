@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 
 import { createClient } from '@/lib/supabase/server'
+import { PASSWORD_PROVIDER } from '@/lib/auth/account-providers'
 import { isSafeNext } from '@/lib/auth/safe-next'
 import { resolveInviteLanding } from '@/lib/matches/invite-landing'
 import { HOME_PATH } from '@/lib/nav-items'
@@ -15,15 +16,16 @@ import { resolveProfileImage } from '@/lib/profile/avatar-upload'
 export type OnboardingActionState = { error: string } | null
 
 /**
- * 소셜 가입자의 테니스 정보 1회 입력 — **비어 있을 때만** 채운다.
+ * 가입 2단계 — 프로필 · 테니스 정보 1회 입력. **비어 있을 때만** 채운다.
+ * 소셜 가입자와 아이디 가입자가 같은 길이다(12-27 — 아이디 가입은 1단계 `signupAction`이 계정만 만든다).
  *
  * `updateProfileAction`을 열지 않는 이유: 그쪽은 "가입 시 1회 입력, 변경 불가" 정책으로
  * 이름·성별·주력손·시작일·NTRP를 update에서 빼고 있고, 그 정책은 그대로 지켜야 한다.
  * 여기서 바꾸는 것은 "변경 불가"를 **"입력 후 변경 불가"**로 읽는 것뿐이다 — 이미 값이 있는
  * 기존 회원은 아래 가드에 걸려 여전히 잠긴다.
  *
- * 검증은 `signupAction`과 **같은 것**을 본다. 두 경로가 각자 검사하면 소셜 가입자만 규칙이
- * 느슨해진다(0079가 가입·프로필 설정에 `checkIdentityFields`를 함께 넣은 것과 같은 이유).
+ * 이름 · 닉네임 · 휴대폰의 검증은 내 정보 수정과 **같은 것**(`checkIdentityFields`)을 본다 — 경로마다 따로 검사하면
+ * 한쪽만 규칙이 느슨해진다(0079).
  */
 export async function completeProfileAction(
     _prevState: OnboardingActionState,
@@ -42,12 +44,15 @@ export async function completeProfileAction(
     if (current?.ntrp != null) return { error: '이미 입력된 정보입니다.' }
 
     // 개인정보 수집·이용 동의 — 폼의 required는 브라우저가 지키는 것이라 서버에서 한 번 더 본다.
-    // `signupAction`의 거울이다: 소셜 경로만 이 절차를 건너뛰고 있었는데 수집하는 정보는 같다.
-    if (formData.get('agree_privacy') !== 'true') {
+    // **아이디 가입자는 1단계에서 이미 동의했다**(12-27) — `signupAction`은 동의 없이는 계정을 만들지 않는다. 그래서 이 화면은
+    // 체크를 다시 그리지 않고, 여기서도 다시 묻지 않는다(`app_metadata.provider`는 서버가 적는 값이라 회원이 바꿀 수 없다).
+    // 소셜 가입자는 동의하는 곳이 이 화면뿐이다.
+    const consentedAtSignup = user.app_metadata?.provider === PASSWORD_PROVIDER
+    if (!consentedAtSignup && formData.get('agree_privacy') !== 'true') {
         return { error: '개인정보 수집·이용에 동의해 주세요.' }
     }
 
-    // 가입 폼과 같은 검증·같은 문구(`parseProfileBasics`)
+    // 테니스 정보 검증(`parseProfileBasics`)
     const basics = parseProfileBasics(formData)
     if (!basics.ok) return { error: basics.error }
     const { gender, dominantHand, ntrp, tennisStartDate } = basics.values
@@ -93,7 +98,7 @@ export async function completeProfileAction(
 
     // 게이트가 (main) 레이아웃에 있으므로 레이아웃 캐시를 비워야 방금 채운 값이 보인다
     revalidatePath('/', 'layout')
-    // 가입 폼과 같은 착지 — 완료 신호가 없어 사용자가 「회원가입 안됨」으로 인지했다(U-6).
-    // 초대 링크로 와서 소셜 가입한 사람은 프로필을 채운 지금 참가시킨다(`resolveInviteLanding`)
+    // 착지는 홈 — 완료 신호가 없어 사용자가 「회원가입 안됨」으로 인지했다(U-6).
+    // 초대 링크로 와서 가입한 사람은 프로필을 채운 지금 참가시킨다(`resolveInviteLanding`)
     redirect(next ? await resolveInviteLanding(supabase, next) : HOME_PATH)
 }

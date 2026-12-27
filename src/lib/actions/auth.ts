@@ -11,16 +11,12 @@ import { clearLastOwnerLogos } from '@/lib/clubs/logo-cleanup'
 import { CLUBS_OPEN } from '@/lib/clubs/open'
 import { isEnabledSocialProvider, kakaoUserIdOf, PASSWORD_PROVIDER, socialAuthQueryParams } from '@/lib/auth/account-providers'
 import { isSafeNext } from '@/lib/auth/safe-next'
-import { parseProfileBasics, resolveRacketBrand, normalizeRacketModel } from '@/lib/profile/signup-fields'
-import { checkIdentityFields } from '@/lib/profile/identity-fields'
-import { NICKNAME_TAKEN_MESSAGE } from '@/lib/profile/nickname'
-import { avatarFileError } from '@/lib/profile/avatar-limits'
-import { uploadAvatar } from '@/lib/profile/avatar-upload'
 import { EMAIL_TAKEN_MESSAGE, normalizeEmail } from '@/lib/auth/email'
 import { PASSWORD_MISMATCH_MESSAGE, validatePassword, WEAK_PASSWORD_NOTICE } from '@/lib/auth/password-policy'
 import { classifyLoginInput, LOGIN_ID_TAKEN_MESSAGE, LOGIN_WITH_EMAIL_MESSAGE, normalizeLoginId, validateLoginId } from '@/lib/auth/login-id'
 import { lookupLoginEmail } from '@/lib/auth/server-lookup'
 import { resolveInviteLanding } from '@/lib/matches/invite-landing'
+import { PROFILE_ONBOARDING_PATH } from '@/lib/profile/onboarding-gate'
 import { resolveNotificationLanding } from '@/lib/notifications/open-landing'
 import { clearPushDevice, forgetThisPushDevice } from '@/lib/notifications/push-device'
 import { HOME_PATH, statsHref } from '@/lib/nav-items'
@@ -103,41 +99,6 @@ export async function signupAction(
         return { error: '개인정보 수집·이용에 동의해 주세요.' }
     }
 
-    // 테니스 정보 검증 — handle_new_user 트리거는 auth.users INSERT와 같은 트랜잭션이라
-    // 캐스팅/CHECK 실패 시 가입 전체가 불투명한 에러로 롤백된다. 반드시 signUp 호출 전에 걸러낸다.
-    const basics = parseProfileBasics(formData)
-    if (!basics.ok) return { error: basics.error }
-    const { gender, dominantHand, ntrp, tennisStartDate } = basics.values
-    const racketBrand = resolveRacketBrand(
-        formData.get('racket_choice') as string | null,
-        formData.get('racket_other') as string | null
-    )
-
-    // 이름·닉네임·휴대폰 — 같은 이유로 signUp 전에 본다. 0079가 셋 모두에 DB 제약을 걸었으므로
-    // 여기서 놓치면 트리거가 CHECK에 걸려 가입이 통째로 롤백된다(사용자에겐 불투명한 에러만 보인다).
-    const identity = checkIdentityFields({
-        name: formData.get('name'),
-        nickname: formData.get('nickname'),
-        phone: formData.get('phone'),
-    })
-    if (!identity.ok) return { error: identity.error }
-
-    // 프로필 사진 크기·MIME(F-15) — 필드가 브라우저에서 줄여 보내므로 정상 경로는 여기 걸리지 않는다.
-    // signUp 전에 보는 이유는 계정이 만들어진 뒤 사진만 거절하면 "가입은 됐는데 실패"가 되기 때문이다.
-    const avatar = formData.get('avatar') as File | null
-    if (avatar && avatar.size > 0) {
-        const avatarError = avatarFileError(avatar, 'upload')
-        if (avatarError) return { error: avatarError }
-    }
-
-    // 닉네임 유일성의 권위는 users_nickname_unique_idx(0079)지만, 인덱스에서 걸리면 트리거 롤백이라
-    // 메시지가 불투명하다. 그래서 여기서 한 번 더 묻는다 — 화면 검사와 같은 RPC(0080)를 본다.
-    const { data: nicknameTaken, error: nicknameError } = await supabase.rpc('is_nickname_taken', {
-        p_nickname: identity.values.nickname,
-    })
-    if (isRateLimited(nicknameError)) return { error: RATE_LIMITED_MESSAGE }
-    if (nicknameTaken) return { error: NICKNAME_TAKEN_MESSAGE }
-
     // 아이디(0085) — 같은 3중 구조(화면 debounce / 여기 / 부분 유니크 인덱스). 트리거 안에서 CHECK·유니크에
     // 걸리면 가입 전체가 'Database error saving new user'로 롤백되므로 signUp 전에 걸러야 한다.
     const loginId = normalizeLoginId(formData.get('login_id') as string | null)
@@ -156,49 +117,29 @@ export async function signupAction(
     if (isRateLimited(emailRpcError)) return { error: RATE_LIMITED_MESSAGE }
     if (emailTaken) return { error: EMAIL_TAKEN_MESSAGE }
 
-    // options.data는 Supabase Auth metadata로 전달되며,
-    // handle_new_user DB 트리거가 이 값을 읽어 public.users row를 자동 생성함.
+    // 1단계는 계정만 만든다(12-27) — `handle_new_user` 트리거가 이름 · 닉네임을 임시값으로 채우고 NTRP는 비워 둔다.
+    // 그 상태(`ntrp is null`)의 회원은 프로필 완성 화면으로만 가고(게이트), 회원 검색 · 친구 찾기에 뜨지 않는다.
     const { data, error } = await supabase.auth.signUp({
         email: normalizeEmail(email),
         password,
-        options: {
-            data: {
-                login_id: loginId,
-                name: identity.values.name,
-                nickname: identity.values.nickname,
-                phone: identity.values.phone,
-                gender,
-                dominant_hand: dominantHand,
-                tennis_start_date: tennisStartDate,
-                ntrp,
-                racket_brand: racketBrand ?? '',
-                racket_model: normalizeRacketModel(formData.get('racket_model') as string | null) ?? '',
-            },
-        },
+        options: { data: { login_id: loginId } },
     })
     if (error) return { error: mapAuthError(error.message) }
 
-    // 프로필 사진 (선택) — 업로드가 없으면 폼에서 선택한 기본 아바타(없으면 랜덤)를 배정
-    const defaultAvatar = formData.get('default_avatar') as string | null
+    // 기본 프로필 사진 — 2단계 화면이 이 그림에서 시작한다(바꾸지 않으면 그대로 쓴다)
     if (data.user) {
-        let profileImage = defaultAvatar || randomAvatarPath()
-        if (avatar && avatar.size > 0) {
-            // 가입은 이미 끝났다 — 올리지 못하면 기본 이미지로 둔다
-            profileImage = (await uploadAvatar(supabase, data.user.id, avatar)) ?? profileImage
-        }
         await supabase
             .from('users')
-            .update({ profile_image: profileImage })
+            .update({ profile_image: randomAvatarPath() })
             .eq('id', data.user.id)
     }
 
-    // 착지는 홈.
-    // 가입 전 가려던 내부 경로가 있으면 그곳으로(0108 — 초대 링크로 와서 가입한 사람이 그 매칭에 바로 참가하게).
-    // 로그인의 `next`와 같은 규칙이다(오픈 리다이렉트 방지: 내부 경로만).
+    // 착지는 2단계(프로필 완성). 가입 전 가려던 내부 경로(0108 — 초대 링크)는 그 화면이 이어받아,
+    // 프로필을 채운 뒤에 참가시킨다(`completeProfileAction` → `resolveInviteLanding`). 로그인의 `next`와 같은 규칙이다(내부 경로만).
     const next = formData.get('next')
-    const dest = typeof next === 'string' && isSafeNext(next) && data.user ? await resolveInviteLanding(supabase, next) : HOME_PATH
+    const query = typeof next === 'string' && isSafeNext(next) ? `?next=${encodeURIComponent(next)}` : ''
     revalidatePath('/', 'layout')
-    redirect(data.user ? dest : '/login')
+    redirect(data.user ? `${PROFILE_ONBOARDING_PATH}${query}` : '/login')
 }
 
 export async function logoutAction() {

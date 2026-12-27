@@ -4,6 +4,8 @@ import { guestNameFromLink } from '@/lib/matches/claim'
 import { GUEST_LINK_PARAM } from '@/lib/matches/guest-link'
 import { inviteCookieOptions, inviteMeCookie } from '@/lib/matches/invite'
 import { joinByInvite } from '@/lib/matches/invite-landing'
+import { needsProfileOnboarding, PROFILE_ONBOARDING_PATH } from '@/lib/profile/onboarding-gate'
+import { fetchViewerProfile } from '@/lib/queries/users'
 import { createClient } from '@/lib/supabase/server'
 
 /**
@@ -29,6 +31,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         const response = NextResponse.redirect(new URL(`/invite/${encodeURIComponent(token)}`, request.url))
         if (linkName) response.cookies.set(inviteMeCookie(token), linkName, inviteCookieOptions())
         return response
+    }
+
+    // 프로필을 아직 채우지 않은 계정(가입 2단계 전)은 먼저 완성 화면으로(12-27) — 임시 이름 · 빈 NTRP로 명단에 오르지 않게.
+    // 마치면 이 주소(전용 링크의 꼬리표 포함)로 돌아와 그때 참가한다 — 클럽 · 친구 초대 링크와 같은 순서다
+    if (needsProfileOnboarding(await fetchViewerProfile(user.id))) {
+        const back = `${request.nextUrl.pathname}${request.nextUrl.search}`
+        return NextResponse.redirect(new URL(`${PROFILE_ONBOARDING_PATH}?next=${encodeURIComponent(back)}`, request.url))
     }
 
     // 승계 → 참가 → 매칭 주소, 막히면 초대 화면의 회원 보기 — 로그인·가입 직후의 착지와 같은 함수다(12-16)

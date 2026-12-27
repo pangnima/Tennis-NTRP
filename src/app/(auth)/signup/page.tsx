@@ -6,7 +6,7 @@ import { SocialLoginButtons } from '@/components/auth/social-login-buttons'
 import { readRequestBrowser } from '@/lib/auth/request-browser'
 import { isSafeNext } from '@/lib/auth/safe-next'
 import { AuthShell } from '@/components/auth/auth-shell'
-import { UNDERLINE_LINK } from '@/lib/design/tokens'
+import { TYPO, UNDERLINE_LINK } from '@/lib/design/tokens'
 
 /** 탭 제목 — 루트 템플릿(`%s · ntrp.me`)이 뒤에 붙는다 */
 export const metadata = { title: '가입' }
@@ -16,6 +16,9 @@ export const metadata = { title: '가입' }
  * 같은 값을 들고 간다(로그인 화면과 같은 규칙 — 내부 경로만).
  *
  * 소셜 버튼이 **폼 위**다(12-01) — 소셜로 가입할 사람이 긴 폼을 다 지나야 버튼을 찾았다.
+ *
+ * **가입은 두 단계다**(12-27, 오너 결정) — 여기는 1단계 「계정」(아이디 · 이메일 · 비밀번호 · 동의, 또는 소셜 로그인),
+ * 2단계 「프로필」은 `/onboarding/profile`이 받는다. `next`는 2단계가 이어받는다.
  */
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
     const { next } = await searchParams
@@ -25,7 +28,8 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
     return (
         <AuthShell photo="authSignup" width="md" caption={<>첫 게임부터<br />쌓입니다</>}>
             <div className="mb-8">
-                <h1 className="text-h2 font-bold text-foreground">계정 만들기</h1>
+                <p className={TYPO.eyebrow}>1 / 2 계정</p>
+                <h1 className="mt-2 text-h2 font-bold text-foreground">계정 만들기</h1>
                 <p className="mt-1.5 text-body2 text-muted-foreground">
                     이미 계정이 있으신가요?{' '}
                     <Link href={`/login${query}`} className={`text-foreground transition-colors hover:text-primary ${UNDERLINE_LINK}`}>

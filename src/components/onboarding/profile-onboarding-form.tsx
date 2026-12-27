@@ -27,19 +27,20 @@ type Props = {
     /** 이미 있는 값은 미리 채운다(U-2) — 완성 액션이 무조건 update하므로 비워 두면 null로 덮어쓴다 */
     defaultPhone?: string
     defaultRacket?: { brand: string | null; model: string | null }
+    /** 가입 1단계에서 이미 동의한 계정(아이디 가입) — 동의 체크를 다시 그리지 않는다(12-27) */
+    consented?: boolean
 }
 
 /**
- * 소셜 가입자의 프로필 완성 폼.
+ * 가입 2단계 — 프로필 완성 폼. 소셜 가입자와 아이디 가입자가 같은 폼을 쓴다(12-27).
  *
- * 필드는 **가입 폼의 것을 그대로 쓴다**(`AvatarUploadField`·`NameField`·`NicknameField`·`PhoneField`·`SignupTennisSection`) —
- * 새로 만들면 두 경로의 검증이 갈린다. 특히 테니스 섹션은 상태와 hidden input을 자체 소유해
- * 부모가 값을 알 필요가 없다.
+ * 칸은 `components/auth`의 조각(`AvatarUploadField`·`NameField`·`NicknameField`·`PhoneField`·`SignupTennisSection`)이다 —
+ * 테니스 섹션은 상태와 hidden input을 자체 소유해 부모가 값을 알 필요가 없다.
  *
  * 취소 버튼은 두지 않는다 — 여기는 되돌아갈 곳이 없는 한 방향 화면이다(`FormActions`가 아니라
  * 가입 폼과 같은 전폭 버튼을 쓰는 이유). 대신 다른 계정으로 들어온 사람을 위해 로그아웃을 남긴다.
  */
-export function ProfileOnboardingForm({ next, defaultName, defaultNickname, defaultProfileImage, userId, defaultPhone = '', defaultRacket }: Props) {
+export function ProfileOnboardingForm({ next, defaultName, defaultNickname, defaultProfileImage, userId, defaultPhone = '', defaultRacket, consented = false }: Props) {
     const [state, formAction, isPending] = useActionState(completeProfileAction, null)
     const [nicknameTaken, setNicknameTaken] = useState(false)
     // 초기값 true — effect가 돌기 전 한 프레임이라도 열려 있으면 안 된다
@@ -75,8 +76,8 @@ export function ProfileOnboardingForm({ next, defaultName, defaultNickname, defa
 
             <SignupTennisSection onMissingChange={setTennisMissing} initialRacket={defaultRacket} />
 
-            {/* 가입 폼과 같은 동의 — 소셜 경로만 건너뛰고 있었다(수집하는 정보는 같다) */}
-            <ConsentCheckbox checked={agreed} onChange={setAgreed} />
+            {/* 동의는 한 번 — 아이디 가입자는 1단계에서 했다. 소셜 가입자는 여기가 그 자리다(수집하는 정보는 같다) */}
+            {!consented && <ConsentCheckbox checked={agreed} onChange={setAgreed} />}
 
             {/* 닉네임 충돌은 필드가 자기 자리에서 말한다(F-18) — 여기 공통 줄까지 그리면 「사용 가능」과 「이미 사용 중」이 동시에 보인다 */}
             <FormError>{state?.error !== NICKNAME_TAKEN_MESSAGE ? state?.error : null}</FormError>
