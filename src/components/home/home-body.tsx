@@ -8,6 +8,7 @@ import { HomeEntryCards } from '@/components/home/home-entry-cards'
 import { HomeExample } from '@/components/home/home-example'
 import { HomeFitMatches } from '@/components/home/home-fit-matches'
 import { HomeLiveMatchCard } from '@/components/home/home-live-match-card'
+import { HomeNextSteps } from '@/components/home/home-next-steps'
 import { HomePushCard } from '@/components/home/home-push-card'
 import { HomeNumbers } from '@/components/home/home-numbers'
 import { MATCH_HEAD, MatchCard } from '@/components/matches/match-card'
@@ -17,7 +18,7 @@ import { groupGamesIntoSessions, sessionKey } from '@/lib/games/list'
 import { toPersonalMatches } from '@/lib/games/perspective'
 import { summarizeGames } from '@/lib/games/summary'
 import { buildCalendarDays } from '@/lib/matches/calendar'
-import { buildFitProfile } from '@/lib/matches/fit'
+import { buildFitProfile, isFit } from '@/lib/matches/fit'
 import { splitHomeMatches } from '@/lib/matches/home'
 import { COMMUNITY_PATH, NAV_LABEL, statsHref } from '@/lib/nav-items'
 import { readPushDevice } from '@/lib/notifications/push-device'
@@ -71,6 +72,8 @@ export async function HomeBody({ userId }: { userId: string }) {
     const rating = snapshot.matchesPlayed > 0 ? snapshot.rating : me?.ntrp
     // 마지막 게임이 움직인 만큼 — 「NTRP가 경기로 조정된다」를 홈에서 체감하는 한 줄
     const lastDelta = snapshot.history.at(-1)?.delta
+    // 첫 게임 전 · 맞는 매칭 없음 — 그 자리를 「다음으로 해 볼 일」이 맡는다(12-27). 같은 곳으로 가는 한 줄 링크는 그때 숨긴다
+    const showNextSteps = summary.games === 0 && !openMatches.some((m) => isFit(fits.get(m.id)))
     const calendarDays = myMatches.length > 0 || games.length > 0 ? buildCalendarDays(myMatches, games, userId) : null
 
     return (
@@ -100,7 +103,7 @@ export async function HomeBody({ userId }: { userId: string }) {
             <HomeNumbers games={summary.games} winRate={summary.winRate} rating={rating ?? null} lastDelta={lastDelta ?? null} stringView={stringView ?? null} />
 
             {/* 예정된 매칭이 없을 때의 한 줄 — 숫자 아래에서 열려 있는 매칭으로 보낸다 */}
-            {upcoming.length === 0 && (
+            {upcoming.length === 0 && !showNextSteps && (
                 <Link href="/matches" className={cn(CARD_BASE, CARD_HOVER, TYPO.body2, 'block p-4')}>
                     예정된 매칭이 없어요. 열려 있는 매칭을 둘러보세요 →
                 </Link>
@@ -109,7 +112,7 @@ export async function HomeBody({ userId }: { userId: string }) {
             {/* 달력은 다가오는 매칭 아래(12-23 오너 요청 — 곧 칠 매칭이 먼저 보인다) */}
             {calendarDays && <HomeCalendar days={calendarDays} today={today} />}
 
-            <HomeFitMatches matches={openMatches} fits={fits} />
+            {showNextSteps ? <HomeNextSteps /> : <HomeFitMatches matches={openMatches} fits={fits} />}
 
             {recentPosts.length > 0 && (
                 <section className="space-y-3">
