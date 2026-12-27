@@ -78,6 +78,10 @@ const eslintConfig = defineConfig([
           selector: "CallExpression[callee.property.name='select'][arguments.0.value='*'][callee.object.callee.property.name='from'][callee.object.arguments.0.value='users']",
           message: "users는 select('*')로 읽지 않습니다 — 공개 컬럼 PUBLIC_USER_COLUMNS만(email·phone·login_id는 본인만, get_my_account).",
         },
+        {
+          selector: "CallExpression[callee.property.name='select'][arguments.0.value=/^\\s*\\*/][callee.object.callee.property.name='from'][callee.object.arguments.0.value='matches']",
+          message: "matches는 select('*')로 읽지 않습니다 — 메모(notes)는 컬럼 권한으로 닫혀 있어 권한 오류가 납니다(0164). 칸은 MATCH_BASE_COLUMNS(lib/matches/columns.ts), 메모는 get_match_notes.",
+        },
       ],
     },
   },

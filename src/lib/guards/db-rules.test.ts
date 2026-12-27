@@ -76,6 +76,31 @@ describe('생성 타입이 DB를 따라온다(CLAUDE.md 「작업 완료 후 체
     })
 })
 
+describe('칸마다 권한을 주는 테이블에 칸을 더하면 grant를 함께 적는다(0164 — `matches`)', () => {
+    /** `matches`의 select를 칸마다 주도록 좁힌 마이그레이션 — 그 뒤의 파일만 본다 */
+    const NARROWED = 'supabase/migrations/0164_match_notes_private.sql'
+    /** 닫아 둔 칸 — select 권한을 주지 않는다(앱의 `MATCH_PRIVATE_COLUMNS`와 같다) */
+    const PRIVATE = ['notes']
+
+    it('좁힌 마이그레이션이 있다', () => {
+        expect(MIGRATIONS).toContain(NARROWED)
+        expect(sqlCode(readRepo(NARROWED))).toMatch(/revoke\s+select\s+on\s+public\.matches\s+from[^;]*authenticated/)
+    })
+
+    it('그 뒤로 `matches`에 더한 칸은 같은 파일에서 `grant select (칸) on public.matches to authenticated` — 빠지면 그 칸을 읽는 조회가 권한 오류로 빈다', () => {
+        const missing: string[] = []
+        for (const file of MIGRATIONS.filter((f) => f > NARROWED)) {
+            const code = sqlCode(readRepo(file))
+            const added = [...code.matchAll(/alter\s+table\s+(?:only\s+)?(?:public\.)?matches\b([^;]*);/g)]
+                .flatMap((m) => [...m[1].matchAll(/add\s+column\s+(?:if\s+not\s+exists\s+)?"?([a-z_0-9]+)"?/g)].map((c) => c[1]))
+            const granted = [...code.matchAll(/grant\s+select\s*\(([^)]*)\)\s*on\s+(?:table\s+)?public\.matches\s+to\s+authenticated/g)]
+                .flatMap((m) => m[1].split(',').map((c) => c.trim()))
+            for (const column of added) if (!PRIVATE.includes(column) && !granted.includes(column)) missing.push(`${file}: ${column}`)
+        }
+        expect(missing).toEqual([])
+    })
+})
+
 describe('재현 정본(supabase/history)이 마이그레이션을 따라온다', () => {
     it('마이그레이션마다 supabase/history에 같은 이름의 사본이 있다 — 적용 뒤 `scripts/db-history.ts export`', () => {
         const history = listRepo('supabase/history', (f) => f.endsWith('.sql'))

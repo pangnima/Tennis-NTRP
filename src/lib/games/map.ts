@@ -4,7 +4,12 @@ import type { CourtSurface, Game, GamePlayer, GameSet, MatchType, TennisMatch } 
 
 type GameRow = Database['public']['Tables']['games']['Row']
 type PlayerRow = Database['public']['Tables']['game_players']['Row']
-type MatchRow = Database['public']['Tables']['matches']['Row']
+type MatchTable = Database['public']['Tables']['matches']
+/**
+ * 테이블에서 읽는 매칭의 칸 — 생성 타입의 행에서 **계산 칸**(`match_end_at` 등 — `*`에도 실리지 않는다)과 **메모**를 뺀 것.
+ * 메모는 컬럼 권한으로 닫혀 있어(0164) 테이블에서 오지 않는다. 읽는 칸의 목록은 `lib/matches/columns.ts`.
+ */
+type MatchRow = Omit<MatchTable['Row'], MatchTable['ComputedFields'] | 'notes'>
 
 const hand = (v: unknown): GamePlayer['hand'] => (v === 'right' || v === 'left' ? v : undefined)
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined)
@@ -98,8 +103,9 @@ export function mapGameRow(
 /**
  * 매칭 한 행. `club`은 `clubs(name)`을 함께 읽은 조회에만 있다 — 볼 수 없는 클럽이면 RLS가 null을 준다.
  * 초대 링크의 행(`get_invited_match`)에는 클럽 칸이 없다(0152 — 비로그인에게 싣지 않는다).
+ * **`notes`는 테이블에서 오지 않는다**(0164 — 컬럼 권한으로 닫혔다): 메모를 쓰는 조회만 `get_match_notes`의 값을 붙여 넘긴다.
  */
-export function mapMatchRow(row: MatchRow & { club?: { name: string } | null }): TennisMatch {
+export function mapMatchRow(row: MatchRow & { notes?: string | null; club?: { name: string } | null }): TennisMatch {
     return {
         id: row.id,
         hostId: row.host_id,

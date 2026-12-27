@@ -7,6 +7,7 @@ import { memberLabel } from '@/lib/profile/mask-name'
 import { gameMemberIds, labelGamePlayers } from '@/lib/games/labels'
 import { mapGameRow, mapMatchRow } from '@/lib/games/map'
 import { pickLiveMatch } from '@/lib/games/live'
+import { MATCH_BASE_COLUMNS, MATCH_NOTES_BATCH } from '@/lib/matches/columns'
 import type { OpponentCandidate } from '@/lib/queries/users'
 import { toDominantHand } from '@/lib/queries/users'
 import { fetchMemberLabels } from '@/lib/queries/member-labels'
@@ -17,8 +18,21 @@ export type MatchMember = OpponentCandidate & { role: 'host' | 'player'; deleted
 /** 참가 신청자 — 호스트가 승인을 고를 때 보는 값(참가자 행과 같은 모양) */
 export type MatchApplicant = OpponentCandidate & { deleted: boolean; appliedAt: string }
 
-/** 매칭 행 + 클럽 이름(0152 — 볼 수 없는 클럽이면 null) */
-const MATCH_COLUMNS = '*, club:clubs(name)'
+/** 매칭 행(메모 제외 — `lib/matches/columns.ts`) + 클럽 이름(0152 — 볼 수 없는 클럽이면 null) */
+const MATCH_COLUMNS = `${MATCH_BASE_COLUMNS}, club:clubs(name)` as const
+
+/**
+ * 매칭의 메모(0163) — **볼 수 있는 매칭의 것만** 돌아온다(참가자 · 공개 매칭 · 그 클럽의 회원, DB `can_see_match`).
+ * `matches.notes`는 테이블에서 읽을 수 없다(0164). 메모가 없거나 볼 수 없는 매칭은 맵에 없다. 조회가 실패하면 메모 없이 그린다.
+ */
+async function fetchMatchNotes(ids: string[]): Promise<Map<string, string>> {
+    if (ids.length === 0) return new Map()
+    const supabase = await createClient()
+    const chunks: string[][] = []
+    for (let i = 0; i < ids.length; i += MATCH_NOTES_BATCH) chunks.push(ids.slice(i, i + MATCH_NOTES_BATCH))
+    const results = await Promise.all(chunks.map((chunk) => supabase.rpc('get_match_notes', { p_match_ids: chunk })))
+    return new Map(results.flatMap(({ data }) => (data ?? []).map((row) => [row.match_id, row.notes] as const)))
+}
 
 export const PERSON_COLUMNS = 'id, name, nickname, profile_image, ntrp, personal_ntrp, personal_step, stats_hidden, dominant_hand, gender, deleted_at'
 export type PersonRow = {
@@ -53,16 +67,26 @@ export function toPerson(u: PersonRow, viewerId: string): OpponentCandidate & { 
  */
 export async function fetchMatchById(matchId: string): Promise<TennisMatch | null> {
     const supabase = await createClient()
-    const { data } = await supabase.from('matches').select(MATCH_COLUMNS).eq('id', matchId).maybeSingle()
-    return data ? mapMatchRow(data) : null
+    // 메모는 행과 따로 온다(0163) — 한 물결에 함께 받는다. 볼 수 없는 매칭(참가 전의 비공개)은 메모 없이 온다
+    const [{ data }, notes] = await Promise.all([
+        supabase.from('matches').select(MATCH_COLUMNS).eq('id', matchId).maybeSingle(),
+        fetchMatchNotes([matchId]),
+    ])
+    return data ? mapMatchRow({ ...data, notes: notes.get(data.id) ?? null }) : null
 }
 
-/** 여러 매칭을 한 번에 — 경기 결과의 묶음 머리(제목·일시·길이·코트 번호)가 읽는다. 매칭은 로그인 회원 누구나 볼 수 있다(0099) */
+/**
+ * 여러 매칭을 한 번에 — 경기 결과의 묶음 머리(제목·일시·길이·코트 번호)와 묶음 메모가 읽는다. 매칭은 로그인 회원 누구나 볼 수 있다(0099).
+ * 메모는 볼 수 있는 매칭의 것만 붙는다(0163 — 나간 비공개 매칭의 메모는 오지 않는다).
+ */
 export async function fetchMatchesByIds(ids: string[]): Promise<Map<string, TennisMatch>> {
     if (ids.length === 0) return new Map()
     const supabase = await createClient()
-    const { data } = await supabase.from('matches').select('*').in('id', ids)
-    return new Map((data ?? []).map((row) => [row.id, mapMatchRow(row)]))
+    const [{ data }, notes] = await Promise.all([
+        supabase.from('matches').select(MATCH_BASE_COLUMNS).in('id', ids),
+        fetchMatchNotes(ids),
+    ])
+    return new Map((data ?? []).map((row) => [row.id, mapMatchRow({ ...row, notes: notes.get(row.id) ?? null })]))
 }
 
 /**
@@ -167,7 +191,7 @@ export async function fetchMyMatchesAround(viewerId: string): Promise<TennisMatc
     const supabase = await createClient()
     const today = todayIsoKst()
     const { data } = await supabase
-        .from('matches').select('*, match_members!inner(user_id)')
+        .from('matches').select(`${MATCH_BASE_COLUMNS}, match_members!inner(user_id)` as const)
         .eq('match_members.user_id', viewerId).is('confirmed_at', null)
         .gte('played_at', dayBefore(today)).lte('played_at', shiftDay(today, 1))
     return (data ?? []).map(mapMatchRow)
@@ -215,7 +239,7 @@ export async function fetchMatchList(viewerId: string, filter: 'all' | 'mine'): 
     return (data ?? []).map((row) => toMatchListItem(row, viewerId, myIds.has(row.id), appliedIds.has(row.id)))
 }
 
-const MATCH_LIST_COLUMNS = '*, club:clubs(name), host:users!matches_host_id_fkey(name, nickname, deleted_at), members:match_members(count), guests:match_guests(count)'
+const MATCH_LIST_COLUMNS = `${MATCH_BASE_COLUMNS}, club:clubs(name), host:users!matches_host_id_fkey(name, nickname, deleted_at), members:match_members(count), guests:match_guests(count)` as const
 
 type MatchListRow = Parameters<typeof mapMatchRow>[0] & {
     host: { name: string; nickname: string | null; deleted_at: string | null } | null
@@ -269,7 +293,7 @@ export async function fetchClubMatches(viewerId: string, clubId: string): Promis
 export async function fetchMyOpenHostedMatches(viewerId: string): Promise<TennisMatch[]> {
     const supabase = await createClient()
     const { data } = await supabase
-        .from('matches').select('*').eq('host_id', viewerId).is('confirmed_at', null).eq('club_only', false)
+        .from('matches').select(MATCH_BASE_COLUMNS).eq('host_id', viewerId).is('confirmed_at', null).eq('club_only', false)
         .gte('played_at', dayBefore(todayIsoKst())).order('played_at').order('played_time', { nullsFirst: true }).limit(30)
     return (data ?? []).map(mapMatchRow)
 }
