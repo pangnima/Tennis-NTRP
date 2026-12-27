@@ -90,7 +90,7 @@ export const ACCOUNT_DELETED_NOTICE = 'account_deleted'
 
 const QUERY_NOTICE_MESSAGES: Readonly<Record<string, string>> = {
     [PASSWORD_RESET_NOTICE]: '비밀번호를 바꿨어요. 새 비밀번호로 로그인해 주세요.',
-    [ACCOUNT_DELETED_NOTICE]: '탈퇴가 완료되었어요. 그동안 이용해 주셔서 감사해요.',
+    [ACCOUNT_DELETED_NOTICE]: '탈퇴가 완료되었어요. 그동안 이용해 주셔서 감사합니다.',
 }
 
 /** `?notice=` 값 → 화면 문구. 모르는 값이면 null. */

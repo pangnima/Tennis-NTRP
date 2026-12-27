@@ -12,6 +12,11 @@ const EXEMPT_PREFIXES: readonly string[] = [
     'lib/legal/', // 이용약관 · 개인정보처리방침 — 법적 문서는 합쇼체를 지킨다
 ]
 
+/** 합쇼체로 남기는 문장 — 글자 그대로 적고 이유를 단다 */
+const EXEMPT_PHRASES: readonly string[] = [
+    '그동안 이용해 주셔서 감사합니다.', // 탈퇴 인사 — 오너 결정 12-27(마지막 인사는 격식을 지킨다)
+]
+
 /** 받침 ㅂ으로 끝나는 음절 + 「니다 · 니까」, 또는 「십시오」 */
 const FORMAL = /[가-힣](니다|니까)|십시오/g
 const endsWithBieup = (ch: string) => (ch.charCodeAt(0) - 0xac00) % 28 === 17
@@ -22,7 +27,8 @@ const stripComments = (text: string) =>
 
 function formalLines(text: string): string[] {
     const hits: string[] = []
-    for (const line of stripComments(text).split('\n')) {
+    for (const raw of stripComments(text).split('\n')) {
+        const line = EXEMPT_PHRASES.reduce((acc, phrase) => acc.replaceAll(phrase, ''), raw)
         // 서버 로그 · 개발자용 예외는 회원이 읽는 글이 아니다
         if (line.includes('console.') || line.includes('throw new Error')) continue
         for (const m of line.matchAll(FORMAL)) {
