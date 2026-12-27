@@ -71,12 +71,28 @@ describe('NOTIFICATION_LABEL', () => {
         expect(notificationLabel({ type: 'match_ended', payload: {} }).body).toContain('경기가 끝나고 24시간 뒤 자동으로 최종 확정돼요')
     })
 
-    it('매칭 변경(0135) — 무엇이 바뀌었는지만 말한다(바뀐 값은 매칭 한 줄)', () => {
-        const body = (changed?: ('when' | 'court')[]) => notificationLabel({ type: 'match_updated', payload: { actorName: '남자02', changed } }).body
+    it('매칭 변경의 옛 행(0135 — `before` 없음)은 무엇이 바뀌었는지만 말한다(바뀐 값은 매칭 한 줄)', () => {
+        const body = (changed?: ('when' | 'court' | 'fee')[]) => notificationLabel({ type: 'match_updated', payload: { actorName: '남자02', changed } }).body
         expect(body(['when'])).toBe('남자02님이 매칭의 일시를 바꿨어요. 바뀐 내용을 확인해 주세요.')
         expect(body(['court'])).toBe('남자02님이 매칭의 코트를 바꿨어요. 바뀐 내용을 확인해 주세요.')
-        expect(body(['when', 'court'])).toBe('남자02님이 매칭의 일시와 코트를 바꿨어요. 바뀐 내용을 확인해 주세요.')
+        expect(body(['when', 'court'])).toBe('남자02님이 매칭의 일시 · 코트를 바꿨어요. 바뀐 내용을 확인해 주세요.')
         expect(body()).toBe('남자02님이 매칭의 일정을 바꿨어요. 바뀐 내용을 확인해 주세요.')
+    })
+
+    it('매칭 변경(0165) — 문장 아래에 바뀐 항목마다 「전 → 후」 한 줄', () => {
+        const label = notificationLabel({
+            type: 'match_updated',
+            payload: {
+                ...SNAPSHOT, actorName: '남자02', changed: ['when', 'fee'], courtFee: 48000,
+                before: { playedAt: '2026-11-25', playedTime: '19:00', durationMinutes: 120, courtFee: 40000 },
+            },
+        })
+        expect(label.title).toBe('매칭 변경')
+        const [head, ...lines] = label.body.split('\n')
+        expect(head).toBe('남자02님이 매칭의 일시 · 코트비를 바꿨어요.')
+        expect(lines).toHaveLength(2)
+        expect(lines[0]).toMatch(/^일시 11\.25 \(수\) 19:00~21:00 → /)
+        expect(lines[1]).toBe('코트비 40,000원 → 48,000원')
     })
 })
 

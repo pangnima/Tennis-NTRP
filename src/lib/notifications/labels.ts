@@ -3,6 +3,7 @@ import { formatTally } from '@/lib/design/outcome'
 import { FRIENDS_PATH, FRIENDS_RECEIVED_PATH } from '@/lib/friends/friend'
 import { formatWon } from '@/lib/matches/fee'
 import { DEFAULT_DURATION_MINUTES, formatDeadline, matchAutoConfirmAt, matchTitle } from '@/lib/matches/when'
+import { matchChangeLines } from '@/lib/notifications/match-change'
 import { withHonorific } from '@/lib/profile/nickname'
 import { formatNtrp } from '@/lib/rating/display'
 import { weeklyHref } from '@/lib/reports/weekly'
@@ -27,7 +28,7 @@ function endedDeadline(p: NotificationPayload): string | null {
     return formatDeadline(matchAutoConfirmAt({ playedAt: p.playedAt, playedTime: p.playedTime, durationMinutes: p.durationMinutes ?? DEFAULT_DURATION_MINUTES }))
 }
 
-const CHANGED_LABEL = { when: '일시', court: '코트' } as const
+const CHANGED_LABEL = { when: '일시', court: '코트', fee: '코트비' } as const
 
 /** 클럽 이름 — 「주말 테니스」. 스냅샷에 이름이 없으면(옛 행) 그냥 「클럽」 */
 const club = (p: NotificationPayload) => (p.clubName ? `「${p.clubName}」` : '클럽')
@@ -94,11 +95,13 @@ export const NOTIFICATION_LABEL: Record<NotificationType, (p: NotificationPayloa
         return { title: '정산 시작', body: `${who(p, '호스트')}이 정산을 시작했어요.${amount} 매칭 화면에서 계좌를 복사할 수 있어요.` }
     },
     match_tomorrow: (p) => ({ title: '내일 매칭', body: p.playedTime ? `내일 ${p.playedTime} 매칭이 있어요.` : '내일 매칭이 있어요.' }),
-    // 일정(0135) — 바뀐 뒤의 일시·코트는 알림 줄의 매칭 한 줄(스냅샷)이 말한다. 무엇이 바뀌었는지만 문장으로
+    // 일정(0135 · 0165) — 무엇이 바뀌었는지 한 문장 + **바뀐 항목마다 「전 → 후」 한 줄**(`match-change.ts`). 받는 사람은 참가 회원과 신청 중인 회원.
+    // `before`가 없는 옛 행은 문장만 말한다(바뀐 뒤의 일시 · 코트는 알림 줄의 매칭 한 줄이 말한다)
     match_updated: (p) => {
         const parts = (p.changed ?? []).map((c) => CHANGED_LABEL[c]).filter(Boolean)
-        const what = parts.length > 0 ? `${parts.join('와 ')}를` : '일정을'
-        return { title: '매칭 변경', body: `${who(p, '호스트')}이 매칭의 ${what} 바꿨어요. 바뀐 내용을 확인해 주세요.` }
+        const head = `${who(p, '호스트')}이 매칭의 ${parts.length > 0 ? `${parts.join(' · ')}를` : '일정을'} 바꿨어요.`
+        const lines = matchChangeLines(p)
+        return { title: '매칭 변경', body: lines.length > 0 ? [head, ...lines].join('\n') : `${head} 바뀐 내용을 확인해 주세요.` }
     },
     // 경기 종료(0135) — 끝난 뒤 1시간이 지난 첫 점검에 한 번. 스코어가 아직 없으면 기록을 부탁하고(0137),
     // 있으면 자동 확정 시각(경기 종료 + 24시간, 0133)을 알린다. 스코어 없는 매칭은 자동 확정도 되지 않는다

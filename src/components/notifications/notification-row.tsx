@@ -40,7 +40,8 @@ export function NotificationRow({ notification, compact = false, read }: Props) 
                         {formatRelativeTime(notification.createdAt)}
                     </time>
                 </div>
-                <p className={cn('text-caption text-foreground break-keep', compact && 'line-clamp-2')}>{label.body}</p>
+                {/* 줄바꿈을 그대로 그린다 — 「매칭 변경」은 문장 아래에 바뀐 항목마다 「전 → 후」 한 줄이 선다(0165). 코트 이름은 사용자가 적은 글이라 `wrap-anywhere` */}
+                <p className={cn('text-caption text-foreground break-keep wrap-anywhere whitespace-pre-line', compact && 'line-clamp-2')}>{label.body}</p>
                 {roomLine && <p className="text-caption text-foreground truncate">{roomLine}</p>}
             </div>
         </div>

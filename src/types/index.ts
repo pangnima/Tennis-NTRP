@@ -106,8 +106,13 @@ export type NotificationPayload = {
     viaLink?: boolean
     /** match_joined — 회원이 명단의 **비회원 자리를 이어받았다**(0132 승계). 값은 그 비회원의 이름 — 자리 수는 그대로다 */
     claimedGuest?: string
-    /** match_updated — 무엇이 바뀌었나(0135): 일시·길이 · 코트 이름·번호. 바뀐 뒤의 값은 위의 스냅샷이 말한다 */
-    changed?: ('when' | 'court')[]
+    /** match_updated — 무엇이 바뀌었나(0135 · 0165): 일시·길이 · 코트 이름·번호 · 코트비. 바뀐 뒤의 일시 · 코트 이름은 위의 스냅샷이 말한다 */
+    changed?: ('when' | 'court' | 'fee')[]
+    /** match_updated(0165) — 바뀐 항목의 **바뀌기 전** 값(바뀐 항목의 것만, 비어 있던 값은 없다). 옛 행에는 없다 — 그때는 문장만 말한다 */
+    before?: { playedAt?: string; playedTime?: string; durationMinutes?: number; courtName?: string; courtNo?: string; courtFee?: number }
+    /** match_updated(0165) — 바뀐 뒤의 코트 번호 · 코트비(공통 스냅샷에 없는 두 칸 — 그 항목이 바뀌었을 때만, 비웠으면 없다) */
+    courtNo?: string
+    courtFee?: number
     /** weekly_report(0139) — 지난주(월~일)의 전적과 NTRP 변화. `weekStart`가 그 주의 월요일(링크 `/weekly?week=`) */
     weekStart?: string
     weekEnd?: string
