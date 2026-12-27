@@ -3,6 +3,7 @@
  * 메뉴 이름은 문자열로 다시 적지 않고 `NAV_LABEL`을 보간한다(메뉴를 바꾸면 안내가 따라온다).
  *
  * 12-10 다시 씀 — 메뉴 순서가 아니라 **하려는 일의 순서**(소개 → 매칭 → 초대 → 직접 기록 → 수정·확정 → NTRP → 통계 → 커뮤니티·쪽지, 12-13 → 알림과 앱 설치, 12-15).
+ * 소개 바로 뒤의 **「메뉴 찾기」**(12-27)만 예외다 — 12-25에 메뉴를 다섯 칸으로 묶은 뒤 「어디에 무엇이 있는지」를 말하는 자리가 없었다(`menuFlow`).
  * 휴대폰 알림(웹 푸시)을 말하는 절과 FAQ는 **켤 수 있는 배포에서만** 보인다(`guideFlows`·`guideFaq`의 `push` — 공개 키가 없는 출시 전 운영은 가린다).
  * **클럽** 절과 질문(P8)도 같은 방식으로 **클럽이 열린 배포에서만** 보인다(`clubs` — `lib/clubs/open.ts`의 스위치).
  * 12-11 문장 다듬기 — 단계 제목은 명사형(「공개 매칭 참가」), 본문은 완결된 존댓말 문장.
@@ -15,7 +16,7 @@ import { RANKING_MIN_GAMES } from '@/lib/games/milestones'
 import { ntrpExampleSentence } from '@/lib/guide/ntrp-example'
 import { PROVISIONAL_THRESHOLD } from '@/lib/rating/constants'
 import { DEMOTION_BUFFER_POINTS } from '@/lib/rating/tier'
-import { COMMUNITY_PATH, MATCH_NEW_PATH, MESSAGES_PATH, NAV_LABEL, RECORD_PATH, SETTINGS_PATH, STATS_PATH } from '@/lib/nav-items'
+import { buildSideItems, buildTabItems, COMMUNITY_PATH, groupHubTabs, MATCH_NEW_PATH, MESSAGES_PATH, NAV_LABEL, RECORD_PATH, recordHubTabs, SETTINGS_PATH, STATS_PATH } from '@/lib/nav-items'
 
 export type GuideStep = { title: string; body: string }
 export type GuideLink = { href: string; label: string }
@@ -36,6 +37,42 @@ export const PUSH_GUIDE_ID = 'notifications'
 
 /** 「클럽」 절의 id — 클럽이 열린 배포에서만 선다 */
 export const CLUBS_GUIDE_ID = 'clubs'
+
+/** 「메뉴 찾기」 절의 id — 목차 앵커(`/guide#menu`) */
+export const MENU_GUIDE_ID = 'menu'
+
+/**
+ * 내 프로필 사진이 여는 메뉴(`components/common/profile-hub-body.tsx`)와 기록 시트(`record-tab.tsx`)의 이름 가운데 `NAV_LABEL`에 없는 것 —
+ * 그 화면이 글자를 바꾸면 테스트가 알려 준다(`content.test.ts`).
+ */
+export const MENU_GUIDE_WORDS = {
+    hub: { racket: '내 라켓', invite: '친구 초대', account: '알림 · 계정 설정' },
+    sheet: { live: '현재 진행 중인 매칭 기록', newRecord: '개인 기록 등록', newMatch: '매칭 등록' },
+} as const
+
+const dotted = (labels: readonly string[]) => labels.join(' · ')
+
+/**
+ * 「메뉴 찾기」 절(12-27) — 다섯 칸과 내 프로필 사진의 메뉴에 무엇이 있는지 한자리에서 말한다.
+ * 칸 이름은 손으로 적지 않고 메뉴의 단일 출처(`nav-items`)에서 만든다 — **「클럽」은 스위치가 켜진 배포에서만 선다**(`clubs`).
+ */
+export function menuFlow(clubs: boolean): GuideFlow {
+    const { racket, invite, account } = MENU_GUIDE_WORDS.hub
+    const { live, newRecord, newMatch } = MENU_GUIDE_WORDS.sheet
+    const tabs = dotted(buildTabItems('', clubs).map((item) => item.tabLabel ?? item.label))
+    const side = dotted(buildSideItems('', clubs).map((item) => item.label))
+    return {
+        id: MENU_GUIDE_ID,
+        title: '메뉴 찾기',
+        summary: '메뉴는 다섯 칸입니다. 자주 쓰지 않는 것은 화면 위 내 프로필 사진을 누르면 나오는 메뉴에 모았습니다.',
+        steps: [
+            { title: '다섯 칸', body: `휴대폰은 화면 아래에 「${tabs}」 다섯 칸이 있습니다. PC는 화면 왼쪽에 「${side}」가 있고, 기록은 그 위의 [${NAV_LABEL.record}]와 [${NAV_LABEL.newMatch}] 버튼으로 시작합니다.` },
+            { title: '가운데 테니스공', body: `휴대폰 하단 가운데의 테니스공을 누르면 「${newRecord}」 · 「${newMatch}」 · 「${NAV_LABEL.bracket}」 가운데 하나를 고르는 메뉴가 올라옵니다. 치는 중인 매칭이 있으면 공에 「진행 중」이 표시되고, 맨 위에 「${live}」이 함께 나옵니다.` },
+            { title: `${NAV_LABEL.group} · ${NAV_LABEL.records}`, body: `「${NAV_LABEL.group}」 칸에는 ${dotted(groupHubTabs(clubs).map((tab) => tab.label))} 화면이, 「${NAV_LABEL.records}」 칸에는 ${dotted(recordHubTabs('').map((tab) => tab.label))} 화면이 들어 있습니다. 들어간 뒤에는 화면 맨 위의 탭으로 오갑니다.` },
+            { title: '내 프로필 사진', body: `화면 위 내 프로필 사진을 누르면 메뉴가 열립니다. 「${NAV_LABEL.messages}」 · 「${racket}」 · 「${invite}」 · 「${NAV_LABEL.bracket}」와 「${NAV_LABEL.weekly}」 · 「${NAV_LABEL.guide}」 · 「${account}」이 여기에 있고, 화면 테마를 바꾸거나 로그아웃하는 곳도 여기입니다. 안 읽은 쪽지가 있으면 사진에 점이 켜집니다.` },
+        ],
+    }
+}
 
 /** 서비스 소개 네 단계 — 가이드 첫 절과 랜딩의 흐름 타일이 함께 쓴다 */
 export const GUIDE_OVERVIEW: GuideFlow = {
@@ -193,9 +230,12 @@ export const GUIDE_FLOWS: GuideFlow[] = [
     },
 ]
 
-/** 가이드에 그릴 절 — 휴대폰 알림을 켤 수 없는 배포(`push` = false)에서는 「알림과 앱 설치」를, 클럽이 닫힌 배포(`clubs` = false)에서는 「클럽」을 뺀다 */
+/**
+ * 가이드에 그릴 절(소개 다음부터) — 맨 앞은 「메뉴 찾기」(`menuFlow`). 휴대폰 알림을 켤 수 없는 배포(`push` = false)에서는 「알림과 앱 설치」를,
+ * 클럽이 닫힌 배포(`clubs` = false)에서는 「클럽」을 뺀다
+ */
 export function guideFlows({ push, clubs = false }: { push: boolean; clubs?: boolean }): GuideFlow[] {
-    return GUIDE_FLOWS.filter((f) => (push || f.id !== PUSH_GUIDE_ID) && (clubs || f.id !== CLUBS_GUIDE_ID))
+    return [menuFlow(clubs), ...GUIDE_FLOWS.filter((f) => (push || f.id !== PUSH_GUIDE_ID) && (clubs || f.id !== CLUBS_GUIDE_ID))]
 }
 
 /** 자주 묻는 질문 — 화면이 바뀌면 함께 고친다. 휴대폰 알림의 질문은 켤 수 있는 배포(`push`)에서만, 클럽의 질문은 클럽이 열린 배포(`clubs`)에서만 */
@@ -205,6 +245,7 @@ export function guideFaq({ push, clubs = false }: { push: boolean; clubs?: boole
             q: '아이디나 비밀번호를 잊었어요',
             a: '로그인 화면의 [아이디 찾기]나 [비밀번호 찾기]에서 가입한 이메일로 안내를 받을 수 있습니다.',
         },
+        { q: '쪽지와 설정은 어디에 있나요?', a: `화면 위 내 프로필 사진을 누르면 나오는 메뉴에 「${NAV_LABEL.messages}」와 「${MENU_GUIDE_WORDS.hub.account}」이 있습니다. 「${NAV_LABEL.bracket}」 · 「${NAV_LABEL.weekly}」 · 「${NAV_LABEL.guide}」도 같은 메뉴에 있고, PC는 화면 왼쪽의 「${NAV_LABEL.messages}」와 「${NAV_LABEL.tools}」에서도 갑니다.` },
         { q: '카카오톡에서 구글 로그인이 안 돼요', a: '구글이 앱 안 브라우저에서의 로그인을 막고 있습니다(카카오 로그인은 그대로 됩니다). 안내 화면의 [다른 브라우저로 열기] 버튼을 누르거나 Safari·Chrome에서 직접 주소를 열어 주세요.' },
         { q: '이겼는데 점수가 거의 안 올랐어요', a: '나보다 NTRP가 낮은 상대를 이긴 것은 예상된 결과라 조금만 오릅니다. 비슷하거나 더 높은 상대를 이길수록 많이 오릅니다.' },
         { q: '졌는데 점수가 0P에서 그대로예요', a: `올라간 단계는 0P에서 ${DEMOTION_BUFFER_POINTS}P를 더 잃어야 내려갑니다. 그 사이에는 점수가 0P로 표시되고, 통계의 티어 막대 아래에 강등까지 남은 점수가 나옵니다. NTRP 숫자는 게임마다 그대로 조정됩니다.` },

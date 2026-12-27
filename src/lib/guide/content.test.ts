@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
-import { CLUBS_GUIDE_ID, GUIDE_FLOWS, GUIDE_OVERVIEW, PUSH_GUIDE_ID, guideFaq, guideFlows, splitGuideText } from './content'
+import { readRepo } from '@/lib/design/testing/repo-files'
+import { NAV_LABEL } from '@/lib/nav-items'
+
+import { CLUBS_GUIDE_ID, GUIDE_FLOWS, GUIDE_OVERVIEW, MENU_GUIDE_ID, MENU_GUIDE_WORDS, PUSH_GUIDE_ID, guideFaq, guideFlows, menuFlow, splitGuideText } from './content'
+
+/** 그려지는 절 전부 — 소개 · 메뉴 찾기(클럽이 열린 판) · 나머지 */
+const ALL_FLOWS = [GUIDE_OVERVIEW, menuFlow(true), ...GUIDE_FLOWS]
+const flowText = (f: { title: string; summary: string; steps: { title: string; body: string }[] }) => [f.title, f.summary, ...f.steps.flatMap((s) => [s.title, s.body])]
 
 const ALL_TEXT = [
-    ...[GUIDE_OVERVIEW, ...GUIDE_FLOWS].flatMap((f) => [f.title, f.summary, ...f.steps.flatMap((s) => [s.title, s.body])]),
+    ...ALL_FLOWS.flatMap(flowText),
     ...guideFaq({ push: true, clubs: true }).flatMap((f) => [f.q, f.a]),
 ]
 
@@ -12,7 +19,7 @@ const KNOWN_PATHS = new Set(['/matches', '/matches/new', '/record', '/games', '/
 
 describe('사용 가이드 문구', () => {
     it('절 id가 겹치지 않는다(목차 앵커)', () => {
-        const ids = [GUIDE_OVERVIEW, ...GUIDE_FLOWS].map((f) => f.id)
+        const ids = ALL_FLOWS.map((f) => f.id)
         expect(new Set(ids).size).toBe(ids.length)
     })
 
@@ -48,6 +55,32 @@ describe('사용 가이드 문구', () => {
         const hidden = guideFaq({ push: false }).flatMap((f) => [f.q, f.a]).join('\n')
         expect(hidden).not.toMatch(/휴대폰 알림|이 기기 알림|앱 설치|홈 화면에 추가/)
         expect(guideFaq({ push: true }).length).toBeGreaterThan(guideFaq({ push: false }).length)
+    })
+})
+
+describe('「메뉴 찾기」 절(12-27)', () => {
+    it('소개 바로 다음에 선다 — 켜고 끄는 절과 상관없이', () => {
+        expect(guideFlows({ push: false })[0].id).toBe(MENU_GUIDE_ID)
+        expect(guideFlows({ push: true, clubs: true })[0].id).toBe(MENU_GUIDE_ID)
+    })
+
+    it('칸 이름은 메뉴의 단일 출처(`nav-items`)와 같다', () => {
+        const text = flowText(menuFlow(true)).join('\n')
+        for (const label of [NAV_LABEL.home, NAV_LABEL.matchesTab, NAV_LABEL.group, NAV_LABEL.records, NAV_LABEL.messages, NAV_LABEL.stats, NAV_LABEL.games, NAV_LABEL.ranking, NAV_LABEL.friends, NAV_LABEL.community, NAV_LABEL.bracket, NAV_LABEL.weekly, NAV_LABEL.guide]) {
+            expect(text, label).toContain(label)
+        }
+    })
+
+    it('「클럽」은 클럽이 열린 배포에서만 선다', () => {
+        expect(flowText(menuFlow(true)).join('\n')).toContain(NAV_LABEL.clubs)
+        expect(flowText(menuFlow(false)).join('\n')).not.toContain(NAV_LABEL.clubs)
+    })
+
+    it('`NAV_LABEL`에 없는 이름은 그 화면의 글자와 같다 — 화면이 이름을 바꾸면 가이드도 고친다', () => {
+        const hub = readRepo('src/components/common/profile-hub-body.tsx')
+        for (const word of Object.values(MENU_GUIDE_WORDS.hub)) expect(hub, `내 허브의 「${word}」`).toContain(`'${word}'`)
+        const sheet = readRepo('src/components/common/record-tab.tsx')
+        for (const word of Object.values(MENU_GUIDE_WORDS.sheet)) expect(sheet, `기록 시트의 「${word}」`).toContain(`"${word}"`)
     })
 })
 
