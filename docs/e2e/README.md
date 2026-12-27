@@ -142,7 +142,7 @@
   ```
   스크립트·스크린샷은 스크래치 폴더의 영역 폴더에만 둔다. dev 서버의 첫 컴파일이 느리니 timeout은 30~60초. `page.on('pageerror')`·`page.on('console')`(type error)을 모아 적는다.
 - **로그인 세션 재사용**: 계정마다 한 번 `/login` 폼(`#identifier`·`#password` → `form button[type=submit]`)으로 로그인하고 `ctx.storageState({ path })`로 저장해 다음 컨텍스트에 싣는다. 비밀번호 `123123` 계정은 로그인 뒤 `/profile/<id>?notice=weak_password`에 착지한다(정상).
-- **로컬 로그인 시도 제한**: 아이디 → 이메일 조회 `resolve_login_email`의 제한은 출처마다 분당 10회인데, 로컬에서는 모든 요청의 subject가 `ip:::1` **하나**다 — 여러 스크립트가 동시에 로그인하면 「요청이 너무 많습니다」가 뜬다. 결함이 아니다: 20~30초 기다렸다 다시 하고, 위 세션 재사용으로 로그인 횟수를 줄인다.
+- **로컬 로그인 시도 제한**: 아이디 → 이메일 조회 `resolve_login_email`의 제한은 출처마다 분당 10회인데, 로컬에서는 모든 요청의 subject가 `ip:::1` **하나**다 — 여러 스크립트가 동시에 로그인하면 「요청이 너무 많아요」가 뜬다. 결함이 아니다: 20~30초 기다렸다 다시 하고, 위 세션 재사용으로 로그인 횟수를 줄인다.
 - **Next dev 표시**: 390px에서 dev 서버의 Next 표시(왼쪽 아래 N 배지, `nextjs-portal`)가 하단 탭 「홈」을 덮어 실제 클릭을 가로챈다. 클릭 전에 숨긴다 — `await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' })`. 운영 빌드(`next start`)에는 없다.
 - **메일 링크 재현**(메일을 받을 수 없는 `@e2e.test`·`@dev.test`): 메일을 보내게 한 뒤(비밀번호 찾기 · 아이디 찾기 · 이메일 변경) dev DB에서 `select token_hash, token_type from auth.one_time_tokens where user_id = '<uuid>' order by created_at desc limit 1;` → `/auth/confirm?token_hash=<token_hash 그대로 — pkce_ 접두 포함>&type=recovery`(이메일 변경은 `type=email_change`)를 연다. service_role이 있으면 `auth.admin.generateLink({ type: 'recovery', email })`의 `hashed_token`도 된다(메일은 나가지 않는다).
 - **`next start`(운영 빌드)의 `/auth/confirm`**은 `https://localhost…`로 리다이렉트한다(Next가 붙이는 `x-forwarded-host` — Vercel에서는 맞는 동작). 메일 링크 흐름은 로컬 dev 서버(3000)에서 돌리거나, 운영 빌드에서는 그 `Location` 한 번만 `http`로 바꿔 따라간다.
