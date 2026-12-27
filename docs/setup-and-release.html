@@ -263,7 +263,7 @@ li:has(> input[type=checkbox]){list-style:none;margin-left:-20px}
 <tr>
 <td>그 외</td>
 <td>서버에서만 읽는 값</td>
-<td><code>SUPABASE_SERVICE_ROLE_KEY</code>(가장 위험) · <code>CRON_SECRET</code> · <code>VAPID_PRIVATE_KEY</code> · <code>PUSH_DISPATCH_SECRET</code> · <code>KAKAO_ADMIN_KEY</code> — <strong>비밀은 이 다섯</strong>. 절대 <code>NEXT_PUBLIC_</code>을 붙이지 않는다</td>
+<td><code>SUPABASE_SERVICE_ROLE_KEY</code>(가장 위험) · <code>CRON_SECRET</code> · <code>VAPID_PRIVATE_KEY</code> · <code>PUSH_DISPATCH_SECRET</code> · <code>KAKAO_ADMIN_KEY</code> · <code>OPS_TELEGRAM_BOT_TOKEN</code> — <strong>비밀은 이 여섯</strong>. 절대 <code>NEXT_PUBLIC_</code>을 붙이지 않는다</td>
 </tr>
 </tbody></table></div>
 <blockquote class="warn"><p>⚠ <strong>실제로 있었던 사고(2026-11-27)</strong> — 「<code>NEXT_PUBLIC_</code>은 넣으면 안 된다」고 잘못 이해해 Vercel에서 <code>NEXT_PUBLIC_SUPABASE_URL</code>·<code>_ANON_KEY</code>를 지웠더니 <strong>실서비스의 모든 페이지가 500</strong>이 됐다(<code>MIDDLEWARE_INVOCATION_FAILED</code>). 올바른 규칙은 「<strong>비밀값에</strong> <code>NEXT_PUBLIC_</code>을 붙이지 않는다」이다. 공개 값은 <code>NEXT_PUBLIC_</code>이 맞다.</p>
@@ -341,6 +341,13 @@ li:has(> input[type=checkbox]){list-style:none;margin-left:-20px}
 <td>Kakao Developers → 내 애플리케이션 → 앱 → <strong>앱 키 → 어드민 키</strong></td>
 <td>Vercel Production · Preview(같은 카카오 앱이면 같은 값). 로컬은 비운다</td>
 <td>비밀</td>
+</tr>
+<tr>
+<td><code>OPS_TELEGRAM_BOT_TOKEN</code> · <code>OPS_TELEGRAM_CHAT_ID</code></td>
+<td><strong>운영 실패 알림</strong>(12-27) — 예약 작업(주간 리포트 · DB 깨우기)과 휴대폰 알림 발송이 실패하면 운영자의 Telegram으로 한 줄(「어느 작업 · 실패 코드 · 건수」 — 회원을 가리키는 값은 싣지 않는다 · 같은 작업은 10분에 한 통). <strong>둘 다 있어야 보낸다 — 없어도 서비스는 그대로 돈다</strong>(실패는 Vercel 로그에만 남는다)</td>
+<td>Telegram에서 <code>@BotFather</code>에게 <code>/newbot</code> → 토큰. 그 봇에게 아무 말이나 보낸 뒤 내 chat id를 확인한다(봇의 <code>getUpdates</code> 응답의 <code>chat.id</code>). 넣은 뒤 <strong>재배포</strong></td>
+<td><strong>Vercel Production에만</strong>(로컬 · Preview는 비운다)</td>
+<td>토큰은 비밀</td>
 </tr>
 <tr>
 <td>Kakao REST API 키 / Client Secret</td>
@@ -801,6 +808,12 @@ git checkout dev
 <td><code>KAKAO_ADMIN_KEY</code></td>
 <td>(선택) 카카오 어드민 키 — 탈퇴 때 카카오 연결 해제</td>
 <td>(선택) 같은 값</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>OPS_TELEGRAM_BOT_TOKEN</code> · <code>OPS_TELEGRAM_CHAT_ID</code></td>
+<td>(선택) 운영 실패 알림 — 둘 다</td>
+<td>비움</td>
 <td>—</td>
 </tr>
 <tr>

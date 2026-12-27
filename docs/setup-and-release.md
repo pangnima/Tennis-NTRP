@@ -105,7 +105,7 @@
 | 이름 모양 | 뜻 | 이 프로젝트에서 |
 |---|---|---|
 | `NEXT_PUBLIC_…` | **공개해도 되는 값**에 붙이는 이름표. 브라우저(사용자 PC)까지 전달된다. **빌드할 때 코드 안에 박힌다** | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL` — 앞의 둘은 **꼭 있어야 한다**(`NEXT_PUBLIC_SITE_URL`은 Production에만 — 로컬·Preview는 비운다) |
-| 그 외 | 서버에서만 읽는 값 | `SUPABASE_SERVICE_ROLE_KEY`(가장 위험) · `CRON_SECRET` · `VAPID_PRIVATE_KEY` · `PUSH_DISPATCH_SECRET` · `KAKAO_ADMIN_KEY` — **비밀은 이 다섯**. 절대 `NEXT_PUBLIC_`을 붙이지 않는다 |
+| 그 외 | 서버에서만 읽는 값 | `SUPABASE_SERVICE_ROLE_KEY`(가장 위험) · `CRON_SECRET` · `VAPID_PRIVATE_KEY` · `PUSH_DISPATCH_SECRET` · `KAKAO_ADMIN_KEY` · `OPS_TELEGRAM_BOT_TOKEN` — **비밀은 이 여섯**. 절대 `NEXT_PUBLIC_`을 붙이지 않는다 |
 
 > ⚠ **실제로 있었던 사고(2026-11-27)** — 「`NEXT_PUBLIC_`은 넣으면 안 된다」고 잘못 이해해 Vercel에서 `NEXT_PUBLIC_SUPABASE_URL`·`_ANON_KEY`를 지웠더니 **실서비스의 모든 페이지가 500**이 됐다(`MIDDLEWARE_INVOCATION_FAILED`). 올바른 규칙은 「**비밀값에** `NEXT_PUBLIC_`을 붙이지 않는다」이다. 공개 값은 `NEXT_PUBLIC_`이 맞다.
 
@@ -122,6 +122,7 @@
 | `NEXT_PUBLIC_CLUBS_OPEN` | **클럽을 여는 스위치**(12-24). 값이 `1`인 배포에서만 클럽 메뉴 · 화면 · 액션이 열린다. 없으면 `/clubs/*`는 랜딩으로 가고 클럽은 어디에도 보이지 않는다(12-25 오픈 전의 운영이 이랬다) | 값은 `1` — 대시보드에서 찾는 값이 아니다 | **오픈 전에는 Vercel Preview와 로컬에만.** Production에도 12-25 오픈부터 들어 있다(빌드 때 박히므로 바꾸면 Redeploy) | 공개 |
 | `DATABASE_URL` | DB 직접 연결 문자열 — `scripts/db-history.ts` 같은 도구 전용. 앱은 쓰지 않는다 | 프로젝트 **[Connect]** → Direct connection. `[YOUR-PASSWORD]`는 DB 비밀번호(모르면 Project Settings → Database → Reset database password) | 로컬 `.env.local`(선택, dev 것만) | 비밀 |
 | `KAKAO_ADMIN_KEY` | **카카오 어드민 키**(12-25) — 카카오로 가입한 회원이 탈퇴할 때 카카오에 「연결 해제」를 요청한다(카카오 문서: 탈퇴 과정에 반드시 포함). **없으면 연결 해제만 건너뛰고 탈퇴는 그대로 된다**(다시 가입할 때 카카오 동의 화면이 생략된다) | Kakao Developers → 내 애플리케이션 → 앱 → **앱 키 → 어드민 키** | Vercel Production · Preview(같은 카카오 앱이면 같은 값). 로컬은 비운다 | 비밀 |
+| `OPS_TELEGRAM_BOT_TOKEN` · `OPS_TELEGRAM_CHAT_ID` | **운영 실패 알림**(12-27) — 예약 작업(주간 리포트 · DB 깨우기)과 휴대폰 알림 발송이 실패하면 운영자의 Telegram으로 한 줄(「어느 작업 · 실패 코드 · 건수」 — 회원을 가리키는 값은 싣지 않는다 · 같은 작업은 10분에 한 통). **둘 다 있어야 보낸다 — 없어도 서비스는 그대로 돈다**(실패는 Vercel 로그에만 남는다) | Telegram에서 `@BotFather`에게 `/newbot` → 토큰. 그 봇에게 아무 말이나 보낸 뒤 내 chat id를 확인한다(봇의 `getUpdates` 응답의 `chat.id`). 넣은 뒤 **재배포** | **Vercel Production에만**(로컬 · Preview는 비운다) | 토큰은 비밀 |
 | Kakao REST API 키 / Client Secret | 「카카오 로그인」의 열쇠 | Kakao Developers → 앱 키(REST API 키) · 카카오 로그인 → 보안(Client Secret) | **코드·`.env`에는 없다.** Supabase 대시보드 Authentication → Sign In / Providers → Kakao에 넣는다(+ **Allow users without an email** 켜기) | Secret은 비밀 |
 | Google Client ID / Secret | 「Google로 계속하기」의 열쇠 | Google Cloud Console → Credentials → OAuth 2.0 클라이언트 | **코드·`.env`에는 없다.** Supabase 대시보드 Authentication → Sign In / Providers → Google에 넣는다 | Secret은 비밀 |
 
@@ -553,6 +554,7 @@ https://ntrp.me 에서:
 | `NEXT_PUBLIC_SITE_URL` | ✅ `https://ntrp.me`(12-10에 처음 등록 — 그 전에는 없어서 코드 폴백 `DEFAULT_SITE_URL`이 쓰였다) | 비움 | — |
 | `CRON_SECRET` | ✅ 긴 무작위 문자열 — **주간 리포트(0139)가 나가려면 꼭** | 비움 | — |
 | `KAKAO_ADMIN_KEY` | (선택) 카카오 어드민 키 — 탈퇴 때 카카오 연결 해제 | (선택) 같은 값 | — |
+| `OPS_TELEGRAM_BOT_TOKEN` · `OPS_TELEGRAM_CHAT_ID` | (선택) 운영 실패 알림 — 둘 다 | 비움 | — |
 | `NEXT_PUBLIC_CLUBS_OPEN` | **비움**(클럽 오픈 날 `1`) | `1`(클럽을 미리 본다) | — |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | ✅ prod 공개 키 — **출시일에**(§7.7) | ✅ dev 공개 키 | — |
 | `VAPID_PRIVATE_KEY` | ✅ prod 비밀 키 | ✅ dev 비밀 키 | — |

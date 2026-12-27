@@ -21,9 +21,9 @@ import { buildWeeklyReport, type Week } from './weekly'
  */
 export type WeeklySendResult =
     | { ok: false; reason: 'not_configured' | 'query_failed' }
-    | { ok: true; candidates: number; sent: number; skipped: number }
+    | { ok: true; candidates: number; sent: number; skipped: number; overflow: number }
 
-/** 한 번에 처리하는 회원 수 — 넘치면 로그로 남긴다(다음 주를 기다리지 않게 상한을 올릴 신호다) */
+/** 한 번에 처리하는 회원 수 — 넘치면 로그로 남기고 결과의 `overflow`에 싣는다(라우트가 운영 알림을 보낸다 — 상한을 올릴 신호다) */
 const MAX_RECIPIENTS = 300
 /** 동시에 읽는 회원 수 */
 const CHUNK = 10
@@ -88,9 +88,10 @@ export async function sendWeeklyReports(week: Week): Promise<WeeklySendResult> {
     const [subs, players] = await Promise.all([fetchSubscriberIds(admin), fetchWeekPlayerIds(admin, week)])
     if (!subs || !players) return { ok: false, reason: 'query_failed' }
     const all = [...subs].filter((id) => players.has(id)).sort()
-    if (all.length > MAX_RECIPIENTS) console.error(`[weekly-report] 받는 사람 ${all.length}명 — ${MAX_RECIPIENTS}명만 보냈습니다`)
+    const overflow = Math.max(0, all.length - MAX_RECIPIENTS)
+    if (overflow > 0) console.error(`[weekly-report] 받는 사람 ${all.length}명 — ${MAX_RECIPIENTS}명만 보냈습니다`)
     const candidates = all.slice(0, MAX_RECIPIENTS)
-    if (candidates.length === 0) return { ok: true, candidates: 0, sent: 0, skipped: 0 }
+    if (candidates.length === 0) return { ok: true, candidates: 0, sent: 0, skipped: 0, overflow }
 
     const { data: users, error } = await admin.from('users').select('id, ntrp, push_muted_groups').in('id', candidates)
     if (error) return { ok: false, reason: 'query_failed' }
@@ -104,5 +105,5 @@ export async function sendWeeklyReports(week: Week): Promise<WeeklySendResult> {
         const results = await Promise.all(targets.slice(i, i + CHUNK).map((id) => sendOne(admin, id, ntrpOf.get(id) ?? null, week)))
         sent += results.filter(Boolean).length
     }
-    return { ok: true, candidates: targets.length, sent, skipped: targets.length - sent }
+    return { ok: true, candidates: targets.length, sent, skipped: targets.length - sent, overflow }
 }

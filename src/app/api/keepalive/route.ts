@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { opsAlert } from '@/lib/ops/alert'
 import { supabaseEnv } from '@/lib/supabase/env'
 import type { Database } from '@/types/supabase'
 
@@ -17,6 +18,8 @@ export const dynamic = 'force-dynamic'
  *
  * `CRON_SECRET`(Vercel 환경변수)이 있으면 Vercel이 `Authorization: Bearer <secret>`을 실어 보내고 여기서 대조한다.
  * 없으면 열린 채로 둔다 — 읽기 한 번뿐이라 위험이 낮고, 설정 전이라도 정지 방지는 되어야 한다.
+ *
+ * **DB에 닿지 못하면 운영자에게 알린다**(12-27 `opsAlert` — 오류 코드만. 하루 한 번의 핑이 실패했다면 DB가 멈췄을 수 있다).
  */
 export async function GET(request: Request) {
     const secret = process.env.CRON_SECRET
@@ -27,7 +30,10 @@ export async function GET(request: Request) {
     const { url, anonKey } = supabaseEnv()
     const supabase = createClient<Database>(url, anonKey, { auth: { persistSession: false } })
     const { error } = await supabase.rpc('is_nickname_taken', { p_nickname: 'keepalive' })
-    if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 500 })
+    if (error) {
+        await opsAlert('keepalive', `DB 핑 실패 — ${error.code || 'unknown'}`)
+        return NextResponse.json({ ok: false, error: error.message }, { status: 500 })
+    }
 
     return NextResponse.json({ ok: true, at: new Date().toISOString() })
 }

@@ -24,7 +24,7 @@ import { PUSH_TTL_SECONDS, buildPushMessage, isGoneStatus, isPushNotification, p
  */
 export type PushDispatchResult =
     | { status: 'not_configured' }
-    | { status: 'done'; jobs: number; sent: number; failed: number; pruned: number }
+    | { status: 'done'; jobs: number; sent: number; failed: number; pruned: number; errors: number }
 
 type VapidDetails = { subject: string; publicKey: string; privateKey: string }
 
@@ -40,7 +40,7 @@ export async function dispatchPush(ids: string[]): Promise<PushDispatchResult> {
     const vapid = vapidDetails()
     const admin = createAdminClient()
     if (!vapid || !admin) return { status: 'not_configured' }
-    if (ids.length === 0) return { status: 'done', jobs: 0, sent: 0, failed: 0, pruned: 0 }
+    if (ids.length === 0) return { status: 'done', jobs: 0, sent: 0, failed: 0, pruned: 0, errors: 0 }
 
     const { data: jobs, error } = await admin.rpc('get_push_jobs', { p_ids: ids })
     if (error) throw new Error(`get_push_jobs: ${error.message}`)
@@ -87,5 +87,6 @@ export async function dispatchPush(ids: string[]): Promise<PushDispatchResult> {
         else pruned = data ?? 0
     }
 
-    return { status: 'done', jobs: jobs?.length ?? 0, sent, failed, pruned }
+    // `errors` = 만료(410 · 404 — 지우면 되는 정상 흐름)가 아닌 실패. 라우트가 「한 통도 못 보냈다」를 가리는 데 쓴다
+    return { status: 'done', jobs: jobs?.length ?? 0, sent, failed, pruned, errors: failed - gone.size }
 }

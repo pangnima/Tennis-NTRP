@@ -3,6 +3,7 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 import { after, NextResponse } from 'next/server'
 
 import { parsePushDispatchBody } from '@/lib/notifications/push'
+import { opsAlert } from '@/lib/ops/alert'
 import { dispatchPush } from '@/lib/notifications/push-send'
 
 export const dynamic = 'force-dynamic'
@@ -17,6 +18,9 @@ export const maxDuration = 30
  * 이 id로 DB를 다시 읽어 정한다(`get_push_jobs` — 안 읽음 ∧ 푸시 대상 ∧ 구독 있음) — id를 알아도 남의 알림을 꾸며 보낼 수 없다.
  *
  * 로그인 세션이 없는 서버 간 호출이라 미들웨어의 보호 라우트가 아니다(POST는 통과).
+ *
+ * **보내지 못하면 운영자에게 알린다**(12-27 `opsAlert`) — 키가 없다 · 예외 · 한 통도 못 보냈다(만료가 아닌 실패뿐). 기기 하나의 만료(410)는
+ * 지우면 되는 정상 흐름이라 알리지 않는다. 받는 사람 · 기기를 가리키는 값은 싣지 않는다(건수와 오류 이름만).
  */
 export async function POST(request: Request) {
     if (!secretMatches(request.headers.get('x-push-secret'))) {
@@ -29,9 +33,15 @@ export async function POST(request: Request) {
     after(async () => {
         try {
             const result = await dispatchPush(ids)
-            if (result.status === 'not_configured') console.error('[push] VAPID 키 또는 service_role 키가 없어 보내지 않았습니다.')
+            if (result.status === 'not_configured') {
+                console.error('[push] VAPID 키 또는 service_role 키가 없어 보내지 않았습니다.')
+                await opsAlert('push-dispatch', '키가 없어 보내지 않았습니다 — not_configured')
+            } else if (result.sent === 0 && result.errors > 0) {
+                await opsAlert('push-dispatch', `한 통도 보내지 못했습니다 — 실패 ${result.errors}건`)
+            }
         } catch (e) {
             console.error('[push] 발송 실패', e instanceof Error ? e.message : e)
+            await opsAlert('push-dispatch', `발송 실패 — ${e instanceof Error ? e.name : 'unknown'}`)
         }
     })
     return NextResponse.json({ ok: true, queued: ids.length }, { status: 202 })
