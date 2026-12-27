@@ -28,7 +28,7 @@ export function OpponentHandStatsCard({ handStats }: Props) {
             title="상대 손잡이별 성적"
             isEmpty={entries.length === 0}
             emptyMessage="손잡이가 기록된 경기가 없어요"
-            emptyImage="/empty/handedness.svg"
+            emptyArt="handedness"
             contentClass="p-4 space-y-3"
         >
             {entries.map(([hand, wl]) => (

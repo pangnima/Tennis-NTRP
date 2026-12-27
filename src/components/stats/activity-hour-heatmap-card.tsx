@@ -49,7 +49,7 @@ export function ActivityHourHeatmapCard({ weekly, monthly }: Props) {
             title="경기 활동"
             isEmpty={isEmpty && data.untimed === 0}
             emptyMessage="기록된 경기가 없어요"
-            emptyImage="/empty/activity.svg"
+            emptyArt="activity"
             contentClass="p-4 flex flex-col gap-3"
             headerRight={<SegmentedToggle ariaLabel="기간" options={OPTIONS} value={mode} onValueChange={setMode} />}
         >

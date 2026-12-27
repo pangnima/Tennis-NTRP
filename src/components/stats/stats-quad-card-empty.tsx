@@ -6,6 +6,7 @@ import { getMatchTypeStyle, MATCH_TYPE_LABELS } from '@/lib/design/match-type-st
 import { CARD_BASE } from '@/lib/design/tokens'
 import { NAV_LABEL } from '@/lib/nav-items'
 import { actionButtonClass } from '@/components/common/action-button-class'
+import { EmptyArt } from '@/components/common/empty-art'
 
 type Props = {
     matchType: MatchType
@@ -20,7 +21,7 @@ type Props = {
 export function StatsQuadCardEmpty({ matchType, recordHref }: Props) {
     const style = getMatchTypeStyle(matchType)
     // 단식은 단식 코트, 복식류(남복/여복/혼복)는 복식 코트 일러스트
-    const image = matchType === 'singles' ? '/empty/empty-singles.svg' : '/empty/empty-doubles.svg'
+    const art = matchType === 'singles' ? 'empty-singles' : 'empty-doubles'
 
     return (
         <div className={`${CARD_BASE} p-4 flex flex-col h-full`}>
@@ -40,9 +41,7 @@ export function StatsQuadCardEmpty({ matchType, recordHref }: Props) {
             </div>
 
             <div className="flex-1 flex flex-col items-center justify-center gap-2 py-4 text-center">
-                {/* 정적 SVG 장식 (빈 상태 일러스트 관례) */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={image} alt="" aria-hidden width={96} height={64} draggable={false} />
+                <EmptyArt name={art} />
                 <p className="text-body2 text-foreground">아직 {MATCH_TYPE_LABELS[matchType]} 기록이 없어요</p>
             </div>
         </div>

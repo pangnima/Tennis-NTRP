@@ -1,4 +1,5 @@
 import { CARD_BASE, TYPO } from '@/lib/design/tokens'
+import type { EmptyArtName } from '@/components/common/empty-art'
 import { EmptyState } from '@/components/common/empty-state'
 import type { ReactNode } from 'react'
 
@@ -7,8 +8,8 @@ type Props = {
     title: string
     /** 데이터가 없을 때 보여줄 빈 상태 문구 */
     emptyMessage?: string
-    /** 빈 상태에 문구 위로 표시할 일러스트 SVG 경로 (예: '/empty/rivals.svg') */
-    emptyImage?: string
+    /** 빈 상태에 문구 위로 표시할 그림의 이름(`EmptyArt` — 예: 'rivals') */
+    emptyArt?: EmptyArtName
     /** 비어있는지 여부 */
     isEmpty?: boolean
     /** 데이터가 있을 때 렌더할 콘텐츠 */
@@ -26,7 +27,7 @@ type Props = {
 export function SectionCard({
     title,
     emptyMessage = '데이터가 없어요',
-    emptyImage,
+    emptyArt,
     isEmpty = false,
     children,
     headerRight,
@@ -39,7 +40,7 @@ export function SectionCard({
                 {headerRight && <div className="ml-auto">{headerRight}</div>}
             </div>
             {isEmpty ? (
-                <EmptyState image={emptyImage} title={emptyMessage} className="flex-1" />
+                <EmptyState art={emptyArt} title={emptyMessage} className="flex-1" />
             ) : (
                 <div className={`${CARD_BASE} ${contentClass} flex-1`}>{children}</div>
             )}

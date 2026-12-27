@@ -41,7 +41,7 @@ export async function PersonalAnalyticsSection({ bundle, me, viewer = 'self' }: 
     // (안내와 [게임 기록하기]는 머리 카드가 한 번만 말한다). 남의 프로필은 한 줄
     if (bundle.personalMatches.length === 0) {
         if (isSelf) return <StatsExample today={todayIsoKst()} />
-        return <EmptyState size="md" image="/empty/record-empty.svg" title="아직 기록된 경기가 없어요" />
+        return <EmptyState size="md" art="record-empty" title="아직 기록된 경기가 없어요" />
     }
     const today = todayIsoKst()
     const view = buildStatsView(bundle, me, today)
