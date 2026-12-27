@@ -3,8 +3,9 @@ import { redirect } from 'next/navigation'
 
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
+import { SessionEnded } from '@/components/common/session-ended'
 import { ProfileSettingsBody, ProfileSettingsSkeleton } from '@/components/profile/profile-settings-body'
-import { getViewerAccount } from '@/lib/auth/viewer'
+import { getVerifiedViewer, getViewerAccount } from '@/lib/auth/viewer'
 import { NAV_LABEL } from '@/lib/nav-items'
 
 export const metadata = { title: NAV_LABEL.settings }
@@ -22,6 +23,8 @@ const DESCRIPTION = `닉네임, 휴대폰 번호, 주력 라켓, 프로필 사�
 export default async function ProfileSettingsPage() {
     const viewer = await getViewerAccount()
     if (!viewer) redirect('/login')
+    // 이메일 · 정산 계좌가 있는 화면이다 — Auth 서버에 한 번 더 묻는다(`getVerifiedViewer`, 12-27). 화면에 그리는 값은 여전히 토큰이다
+    if (!(await getVerifiedViewer())) return <SessionEnded next="/profile/settings" />
 
     return (
         <PageContainer>

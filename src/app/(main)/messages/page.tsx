@@ -3,11 +3,12 @@ import { redirect } from 'next/navigation'
 import { EmptyState } from '@/components/common/empty-state'
 import { PageContainer } from '@/components/common/page-container'
 import { PageHeader } from '@/components/common/page-header'
+import { SessionEnded } from '@/components/common/session-ended'
 import { ThreadRow } from '@/components/messages/thread-row'
 import { LIST_CARD } from '@/lib/design/tokens'
-import { NAV_LABEL } from '@/lib/nav-items'
+import { MESSAGES_PATH, NAV_LABEL } from '@/lib/nav-items'
 import { fetchMessageThreads } from '@/lib/queries/messages'
-import { getViewer } from '@/lib/auth/viewer'
+import { getVerifiedViewer, getViewer } from '@/lib/auth/viewer'
 
 export const metadata = { title: NAV_LABEL.messages }
 
@@ -17,6 +18,8 @@ const WIDTH = 'mx-auto w-full max-w-3xl'
 export default async function MessagesPage() {
     const user = await getViewer()
     if (!user) redirect('/login')
+    // 쪽지는 Auth 서버에 한 번 더 묻는다 — 끊긴 기기가 토큰 만료까지 읽지 못하게(`getVerifiedViewer`)
+    if (!(await getVerifiedViewer())) return <SessionEnded next={MESSAGES_PATH} />
 
     const threads = await fetchMessageThreads()
     return (

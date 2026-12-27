@@ -141,6 +141,20 @@ describe('화면을 그리는 곳의 로그인 확인은 getViewer 하나(CLAUDE
     })
 })
 
+describe('민감한 화면은 Auth 서버에 로그인을 확인한다(lib/auth/viewer.ts `getVerifiedViewer` · 12-27)', () => {
+    /** 끊긴 기기(비밀번호 변경 · 탈퇴)가 토큰 만료까지 읽으면 안 되는 화면 — 늘리기 전에 Auth 왕복 한 번의 값을 따진다 */
+    const VERIFIED_SCREENS: Record<string, string> = {
+        'app/(main)/messages/page.tsx': '쪽지함 — 누구와 주고받았는지',
+        'app/(main)/messages/[userId]/page.tsx': '쪽지 대화 — 본문',
+        'app/(main)/profile/settings/page.tsx': '내 정보 — 이메일 · 정산 계좌 · 차단한 회원',
+    }
+
+    it('세 화면이 getVerifiedViewer를 부른다', () => {
+        const byRel = new Map(SOURCE_FILES.map((f) => [f.rel, f.text]))
+        expect(Object.keys(VERIFIED_SCREENS).filter((rel) => !/getVerifiedViewer\(/.test(byRel.get(rel) ?? ''))).toEqual([])
+    })
+})
+
 describe('그 밖의 한 곳 규칙', () => {
     it("`next` 검사는 isSafeNext 하나 — startsWith('/')를 손으로 적지 않는다(CLAUDE.md 「next」)", () => {
         expect(lineHits(/startsWith\(['"]\/['"]\)/, { skip: ['lib/auth/safe-next.ts'], comments: false })).toEqual([])

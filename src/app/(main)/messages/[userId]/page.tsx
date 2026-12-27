@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/common/empty-state'
 import { MemberAvatarLink, MemberName } from '@/components/common/member-identity'
 import { PageContainer } from '@/components/common/page-container'
 import { ReportButton } from '@/components/common/report-button'
+import { SessionEnded } from '@/components/common/session-ended'
 import { MessageBubble } from '@/components/messages/message-bubble'
 import { MessageForm } from '@/components/messages/message-form'
 import { ThreadReadMarker } from '@/components/messages/thread-read-marker'
@@ -19,7 +20,7 @@ import { MESSAGES_PATH, NAV_LABEL } from '@/lib/nav-items'
 import { fetchIsBlockedByMe } from '@/lib/queries/blocks'
 import { fetchConversation, fetchMessagePeer } from '@/lib/queries/messages'
 import { fetchUserById } from '@/lib/queries/users'
-import { getViewer } from '@/lib/auth/viewer'
+import { getVerifiedViewer, getViewer } from '@/lib/auth/viewer'
 import { cn } from '@/lib/utils'
 
 export const metadata = { title: NAV_LABEL.messages }
@@ -50,6 +51,8 @@ export default async function MessageThreadPage({ params, searchParams }: Props)
 
     const [{ userId: peerId }, query] = await Promise.all([params, searchParams])
     if (peerId === user.id) redirect(MESSAGES_PATH)
+    // 쪽지는 Auth 서버에 한 번 더 묻는다 — 끊긴 기기가 토큰 만료까지 읽지 못하게(`getVerifiedViewer`)
+    if (!(await getVerifiedViewer())) return <SessionEnded next={`${MESSAGES_PATH}/${peerId}`} />
     const shown = parseShown(query.n, MESSAGES_PAGE, 1000)
     // 「쪽지로 묻기」의 맥락(`?post=` · `?match=`) — [이전 쪽지 더 보기]에도 그대로 싣는다. 빠지면 초안이 비고 적던 글이 사라진다(12-24)
     const context = new URLSearchParams(Object.entries({ post: query.post, match: query.match }).filter((e): e is [string, string] => typeof e[1] === 'string'))

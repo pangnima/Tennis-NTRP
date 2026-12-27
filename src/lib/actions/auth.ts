@@ -154,6 +154,17 @@ export async function logoutAction() {
     redirect('/')
 }
 
+/**
+ * 끊긴 세션의 [다시 로그인](12-27 — `SessionEnded`) — 이 기기의 세션 쿠키를 지우고 로그인 화면으로 보낸다(로그인하면 `next`로 돌아온다).
+ * 쿠키를 지우지 않고 `/login`으로 가면 프록시가 서명만 보고 되돌려 보낸다. 세션이 이미 없어도 `signOut`은 쿠키를 지운다(403 · 세션 없음은 무시).
+ */
+export async function reloginAction(next: string) {
+    const supabase = await createClient()
+    await supabase.auth.signOut({ scope: 'local' })
+    revalidatePath('/', 'layout')
+    redirect(isSafeNext(next) ? `/login?next=${encodeURIComponent(next)}` : '/login')
+}
+
 const AVATAR_EXTENSIONS = ['png', 'jpg', 'webp'] as const
 
 /**
