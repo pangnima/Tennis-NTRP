@@ -19,7 +19,7 @@ export type Message = { id: string; body: string; mine: boolean; hidden: boolean
 export function validateMessage(value: string): string | null {
     const v = value.trim()
     if (v.length === 0) return '쪽지를 적어 주세요.'
-    if (v.length > MESSAGE_MAX) return `쪽지는 ${MESSAGE_MAX.toLocaleString('ko-KR')}자까지 적을 수 있습니다.`
+    if (v.length > MESSAGE_MAX) return `쪽지는 ${MESSAGE_MAX.toLocaleString('ko-KR')}자까지 적을 수 있어요.`
     return null
 }
 
@@ -39,13 +39,13 @@ export function messageHref(userId: string, context?: { postId?: string; matchId
 export function messageDraft(context: { postTitle?: string; postSecret?: boolean; matchTitle?: string; matchPrivate?: boolean }): string {
     if (context.matchTitle) {
         return context.matchPrivate
-            ? `「${context.matchTitle}」 매칭에 참가하고 싶습니다. 비밀번호를 알려 주실 수 있을까요?`
-            : `「${context.matchTitle}」 매칭 보고 연락드립니다. `
+            ? `「${context.matchTitle}」 매칭에 참가하고 싶어요. 비밀번호를 알려 주실 수 있을까요?`
+            : `「${context.matchTitle}」 매칭 보고 연락드려요. `
     }
     if (context.postTitle) {
         return context.postSecret
-            ? `「${context.postTitle}」 글을 읽고 싶습니다. 비밀번호를 알려 주실 수 있을까요?`
-            : `「${context.postTitle}」 글 보고 연락드립니다. `
+            ? `「${context.postTitle}」 글을 읽고 싶어요. 비밀번호를 알려 주실 수 있을까요?`
+            : `「${context.postTitle}」 글 보고 연락드려요. `
     }
     return ''
 }

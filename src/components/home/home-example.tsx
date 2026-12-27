@@ -9,9 +9,9 @@ import { buildSampleStats } from '@/lib/examples/sample-stats'
 import { formatNtrp } from '@/lib/rating/display'
 
 const POINTS: readonly ExamplePoint[] = [
-    { icon: ListChecks, name: '전적', text: '게임마다 승패와 승률이 쌓입니다' },
-    { icon: Medal, name: '티어', text: '상대의 NTRP와 승패로 오르내립니다' },
-    { icon: ChartColumn, name: '통계', text: '라이벌·강약점·코트별 성적이 정리됩니다' },
+    { icon: ListChecks, name: '전적', text: '게임마다 승패와 승률이 쌓여요' },
+    { icon: Medal, name: '티어', text: '상대의 NTRP와 승패로 오르내려요' },
+    { icon: ChartColumn, name: '통계', text: '라이벌·강약점·코트별 성적이 정리돼요' },
 ]
 
 const STAT_PAD = 'max-sm:px-2'
@@ -28,8 +28,8 @@ export function HomeExample({ today }: { today: string }) {
 
     return (
         <ExamplePanel
-            title="첫 게임을 기록하면 홈이 이렇게 채워집니다"
-            body="상대와 스코어만 넣으면 됩니다. 상대가 회원이 아니어도 괜찮습니다."
+            title="첫 게임을 기록하면 홈이 이렇게 채워져요"
+            body="상대와 스코어만 넣으면 돼요. 상대가 회원이 아니어도 괜찮아요."
             points={POINTS}
             label="게임 수·승률·NTRP와 최근 경기 묶음의 예시"
             windowClassName="space-y-3 max-lg:max-h-96 max-lg:pb-0"

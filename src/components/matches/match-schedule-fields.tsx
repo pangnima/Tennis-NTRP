@@ -41,8 +41,8 @@ export function MatchStartWarning({ playedAt, playedTime, show = true }: { playe
         <p role="status" className={cn(fieldMessageClass('warning'), 'flex items-start gap-1.5')}>
             <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
             <span>
-                이미 시작한 시각입니다. 이대로 만들면 참가 신청을 받을 수 없고, 경기가 끝나면 목록에서 사라집니다.
-                지난 경기는 <Link href={RECORD_PATH} className={UNDERLINE_LINK}>{NAV_LABEL.record}</Link>에서 남길 수 있습니다.
+                이미 시작한 시각이에요. 이대로 만들면 참가 신청을 받을 수 없고, 경기가 끝나면 목록에서 사라져요.
+                지난 경기는 <Link href={RECORD_PATH} className={UNDERLINE_LINK}>{NAV_LABEL.record}</Link>에서 남길 수 있어요.
             </span>
         </p>
     )

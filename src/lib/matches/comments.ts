@@ -40,7 +40,7 @@ export type SystemCommentPayload = { actorName?: string; name?: string; amount?:
 export function validateComment(value: string): string | null {
     const v = value.trim()
     if (v.length === 0) return '댓글을 적어 주세요.'
-    if (v.length > COMMENT_MAX) return `댓글은 ${COMMENT_MAX}자까지 적을 수 있습니다.`
+    if (v.length > COMMENT_MAX) return `댓글은 ${COMMENT_MAX}자까지 적을 수 있어요.`
     return null
 }
 
@@ -60,9 +60,9 @@ export function systemCommentText(event: string | undefined, p: SystemCommentPay
     const who = withHonorific(p.actorName ?? '호스트') // 「님」까지 — 이름이 이미 「님」으로 끝나면 더 붙이지 않는다
     const amount = amountOf(p)
     switch (event) {
-        case 'settlement_started': return amount ? `${who}이 정산을 시작했습니다 · 1인당 ${amount}` : `${who}이 정산을 시작했습니다`
-        case 'settlement_amount_changed': return amount ? `1인당 금액이 ${amount}으로 바뀌었습니다` : '1인당 금액이 바뀌었습니다'
-        case 'settlement_closed': return `${who}이 정산을 마감했습니다`
+        case 'settlement_started': return amount ? `${who}이 정산을 시작했어요 · 1인당 ${amount}` : `${who}이 정산을 시작했어요`
+        case 'settlement_amount_changed': return amount ? `1인당 금액이 ${amount}으로 바뀌었어요` : '1인당 금액이 바뀌었어요'
+        case 'settlement_closed': return `${who}이 정산을 마감했어요`
         case 'payment_paid': return p.name ? `${withHonorific(p.name)} 정산 완료` : ''
         case 'payment_unpaid': return p.name ? `${withHonorific(p.name)} 정산 완료 취소` : ''
         default: return ''

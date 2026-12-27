@@ -25,7 +25,7 @@ export function NotificationMenu({ recent, readIds, unreadCount, onOpen, onReadA
             <h2 className={`${TYPO.h4} px-3 py-2`}>알림</h2>
             <DropdownMenuSeparator className="my-0" />
             {recent.length === 0 ? (
-                <p className="px-3 py-6 text-center text-caption text-foreground">새 알림이 없습니다</p>
+                <p className="px-3 py-6 text-center text-caption text-foreground">새 알림이 없어요</p>
             ) : (
                 <div className="relative max-h-[60vh] overflow-y-auto divide-y divide-border">
                     {recent.map((n) => (

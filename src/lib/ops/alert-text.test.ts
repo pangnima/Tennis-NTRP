@@ -27,7 +27,7 @@ describe('scrubAlertText — 사람 · 기기 · 열쇠를 가리킬 수 있는 
 
     it('코드와 건수는 그대로 둔다', () => {
         expect(scrubAlertText('발송 실패 — query_failed')).toBe('발송 실패 — query_failed')
-        expect(scrubAlertText('받는 사람이 상한을 넘었습니다 — 12명을 다음 주로 미뤘습니다')).toBe('받는 사람이 상한을 넘었습니다 — 12명을 다음 주로 미뤘습니다')
+        expect(scrubAlertText('받는 사람이 상한을 넘었어요 — 12명을 다음 주로 미뤘어요')).toBe('받는 사람이 상한을 넘었어요 — 12명을 다음 주로 미뤘어요')
         expect(scrubAlertText('DB 핑 실패 — PGRST301')).toBe('DB 핑 실패 — PGRST301')
     })
 })

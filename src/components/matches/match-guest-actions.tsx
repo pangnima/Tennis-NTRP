@@ -46,7 +46,7 @@ export function MatchGuestRemoveButton({ guestId, name, disabled }: { guestId: s
     return (
         <ConfirmButton
             size="sm" variant="danger" tone="destructive" title={`${withHonorific(name)}을 참가자에서 뺄까요?`} confirmLabel="빼기" disabled={disabled}
-            description="명단과 정원에서 빠집니다. 이 사람이 든 예정 게임(스코어 없음)은 함께 지워지고, 스코어가 들어간 게임은 그대로 남습니다."
+            description="명단과 정원에서 빠져요. 이 사람이 든 예정 게임(스코어 없음)은 함께 지워지고, 스코어가 들어간 게임은 그대로 남아요."
             onConfirm={() => run(() => removeMatchGuestAction(guestId))}
         >
             빼기
@@ -64,7 +64,7 @@ export function MatchGuestRemoveButton({ guestId, name, disabled }: { guestId: s
 export function MatchGuestLinkButton({ name, path }: { name: string; path: string }) {
     async function copy() {
         const copied = await copyText(`${window.location.origin}${path}`)
-        if (copied) notify.success(`${withHonorific(name)} 전용 초대 링크를 복사했습니다`)
+        if (copied) notify.success(`${withHonorific(name)} 전용 초대 링크를 복사했어요`)
         else notify.info(COPY_BLOCKED)
     }
     return <ActionButton size="sm" aria-label={`${withHonorific(name)} 전용 초대 링크 복사`} onClick={copy}>링크 복사</ActionButton>

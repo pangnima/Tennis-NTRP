@@ -17,17 +17,17 @@ export function MatchPasswordGate({ matchId, hostName, hostId, closed = false }:
     if (closed) {
         return (
             <div className={cn(CARD_BASE, 'space-y-2 p-5')}>
-                <p className={cn(TYPO.h4, 'flex items-center gap-2')}><Lock className="size-4" aria-hidden />모집이 마감된 매칭입니다</p>
-                <p className={cn(TYPO.body2Muted, 'break-keep')}>호스트({withHonorific(hostName)})가 마감을 해제하면 다시 비밀번호로 들어올 수 있습니다.</p>
+                <p className={cn(TYPO.h4, 'flex items-center gap-2')}><Lock className="size-4" aria-hidden />모집이 마감된 매칭이에요</p>
+                <p className={cn(TYPO.body2Muted, 'break-keep')}>호스트({withHonorific(hostName)})가 마감을 해제하면 다시 비밀번호로 들어올 수 있어요.</p>
             </div>
         )
     }
 
     return (
         <div className={cn(CARD_BASE, 'space-y-3 p-5')}>
-            <p className={cn(TYPO.h4, 'flex items-center gap-2')}><Lock className="size-4" aria-hidden />비공개 매칭입니다</p>
+            <p className={cn(TYPO.h4, 'flex items-center gap-2')}><Lock className="size-4" aria-hidden />비공개 매칭이에요</p>
             <p className={cn(TYPO.body2Muted, 'break-keep')}>
-                비밀번호를 넣으면 바로 참가하고 참가자 명단과 게임이 보입니다. 비밀번호는 호스트({withHonorific(hostName)})에게 받으세요.
+                비밀번호를 넣으면 바로 참가하고 참가자 명단과 게임이 보여요. 비밀번호는 호스트({withHonorific(hostName)})에게 받으세요.
             </p>
             <MatchPasswordForm matchId={matchId} />
             {hostId && <AskByMessage userId={hostId} who="호스트" context={{ matchId }} />}

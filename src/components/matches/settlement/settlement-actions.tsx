@@ -37,7 +37,7 @@ export function UnmarkPaidButton({ matchId, payer, name }: { matchId: string; pa
     return (
         <ConfirmButton
             size="sm" variant="outline" ariaLabel={`${withHonorific(name)} 정산 완료 취소`} confirmLabel="정산 완료 취소"
-            title={`${withHonorific(name)}의 정산 완료를 취소할까요?`} description="미정산으로 돌아가고, 댓글에 「정산 완료 취소」 한 줄이 남습니다."
+            title={`${withHonorific(name)}의 정산 완료를 취소할까요?`} description="미정산으로 돌아가고, 댓글에 「정산 완료 취소」 한 줄이 남아요."
             onConfirm={() => run(() => setPaymentAction(matchId, payer, false))}
         >
             취소

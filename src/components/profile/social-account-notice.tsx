@@ -19,7 +19,7 @@ export function SocialAccountNotice({ providerLabel }: Props) {
             {/* 제목은 비밀번호 변경 카드와 같은 말·같은 모양 — 같은 자리다 */}
             <h2 className={TYPO.h4}>비밀번호 변경</h2>
             <p className={`${TYPO.caption} mt-1 break-keep`}>
-                {providerLabel} 계정으로 로그인하고 있어 이 계정에는 비밀번호가 없습니다.
+                {providerLabel} 계정으로 로그인하고 있어 이 계정에는 비밀번호가 없어요.
             </p>
         </div>
     )

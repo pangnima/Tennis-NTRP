@@ -73,7 +73,7 @@ export default async function GamesPage({ searchParams }: Props) {
             <PageHeader
                 title={NAV_LABEL.games}
                 tabs={<RecordHubTabs active="games" userId={user.id} />}
-                description="기록한 경기는 바로 전적에 반영됩니다. 틀린 스코어는 참가자 누구나 고칠 수 있고, 고친 내용은 수정 기록에 남습니다"
+                description="기록한 경기는 바로 전적에 반영돼요. 틀린 스코어는 참가자 누구나 고칠 수 있고, 고친 내용은 수정 기록에 남아요"
                 actions={record}
             />
             {all.length === 0 ? (
@@ -101,7 +101,7 @@ export default async function GamesPage({ searchParams }: Props) {
                         }
                     />
                     {sessions.length === 0 ? (
-                        <EmptyState title="조건에 맞는 경기가 없습니다" description="필터를 바꿔 보세요" />
+                        <EmptyState title="조건에 맞는 경기가 없어요" description="필터를 바꿔 보세요" />
                     ) : (
                         <>
                             <DataList grouped>

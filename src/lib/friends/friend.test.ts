@@ -21,9 +21,9 @@ describe('친구 화면의 탭', () => {
 
 describe('친구 문구', () => {
     it('상대의 요청이 와 있었거나 이미 친구면 요청을 보냈다고 말하지 않는다', () => {
-        expect(requestedToast('friends')).toBe('서로 친구입니다')
-        expect(requestedToast('requested')).toBe('친구 요청을 보냈습니다')
-        expect(requestedToast(null)).toBe('친구 요청을 보냈습니다')
+        expect(requestedToast('friends')).toBe('서로 친구예요')
+        expect(requestedToast('requested')).toBe('친구 요청을 보냈어요')
+        expect(requestedToast(null)).toBe('친구 요청을 보냈어요')
     })
     it('해제 확인은 이름을 부르고 알리지 않는다고 말한다', () => {
         const c = unfriendConfirm('테니스왕')
@@ -40,7 +40,7 @@ describe('친구 찾기(0157)', () => {
         expect(friendSearchError('a b')).toBeNull()
     })
     it('결과가 없거나 상한에 걸리면 한 줄로 말한다', () => {
-        expect(friendSearchNote(0)).toContain('찾는 회원이 없습니다')
+        expect(friendSearchNote(0)).toContain('찾는 회원이 없어요')
         expect(friendSearchNote(3)).toBeNull()
         expect(friendSearchNote(FRIEND_SEARCH_LIMIT)).toContain('15명까지만')
     })

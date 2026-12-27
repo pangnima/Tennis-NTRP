@@ -130,7 +130,7 @@ describe('buildLineup — 회원과 만들 수 없는 경우', () => {
     it('인원이 모자라면 이유를 말한다', () => {
         const result = buildLineup(SIX.slice(0, 3), { matchType: 'men_doubles', games: 2, seed: 1 })
         expect(result.games).toEqual([])
-        expect(result.warnings).toEqual(['남자 복식 대진에는 참가자가 4명 이상 필요합니다.'])
+        expect(result.warnings).toEqual(['남자 복식 대진에는 참가자가 4명 이상 필요해요.'])
     })
     it('게임마다 회원이 한 명은 있다 — 회원이 1명이면 그 회원이 매 게임 선다', () => {
         const result = buildLineup([p('m1', 'male', 3.5), ...['g1', 'g2', 'g3', 'g4'].map((k) => p(k, 'male', 3.0, false))], {

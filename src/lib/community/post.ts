@@ -69,11 +69,11 @@ export function validatePost(input: PostInput, passwordOptional = false): string
     const title = input.title.trim()
     const body = input.body.trim()
     if (title.length === 0) return '제목을 적어 주세요.'
-    if (title.length > POST_TITLE_MAX) return `제목은 ${POST_TITLE_MAX}자까지 적을 수 있습니다.`
+    if (title.length > POST_TITLE_MAX) return `제목은 ${POST_TITLE_MAX}자까지 적을 수 있어요.`
     if (body.length === 0) return '내용을 적어 주세요.'
-    if (body.length > POST_BODY_MAX) return `내용은 ${POST_BODY_MAX.toLocaleString('ko-KR')}자까지 적을 수 있습니다.`
-    if (input.matchId && !canLinkMatch(input.category)) return '매칭은 「대타 구함」·「인원 모집」 글에만 붙일 수 있습니다.'
-    if (input.category === 'notice' && input.secret) return '공지는 비밀글로 쓸 수 없습니다.'
+    if (body.length > POST_BODY_MAX) return `내용은 ${POST_BODY_MAX.toLocaleString('ko-KR')}자까지 적을 수 있어요.`
+    if (input.matchId && !canLinkMatch(input.category)) return '매칭은 「대타 구함」·「인원 모집」 글에만 붙일 수 있어요.'
+    if (input.category === 'notice' && input.secret) return '공지는 비밀글로 쓸 수 없어요.'
     if (!input.secret || (passwordOptional && !input.password)) return null
     return validateMatchPassword(input.password)
 }

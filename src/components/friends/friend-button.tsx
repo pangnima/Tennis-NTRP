@@ -83,7 +83,7 @@ export function FriendButton({ userId, name, state, size = 'sm', onChanged }: Pr
             )}
             {state === 'received' && (
                 <>
-                    <ActionButton size={size} disabled={isPending} aria-busy={isPending} aria-label={`${who}과 친구 맺기`} onClick={() => act(() => respondFriendRequestAction(userId, true), '친구가 됐습니다')}>
+                    <ActionButton size={size} disabled={isPending} aria-busy={isPending} aria-label={`${who}과 친구 맺기`} onClick={() => act(() => respondFriendRequestAction(userId, true), '친구가 됐어요')}>
                         친구 맺기
                     </ActionButton>
                     <ActionButton size={size} variant="outline" disabled={isPending} aria-label={`${who}의 친구 요청 거절`} onClick={() => act(() => respondFriendRequestAction(userId, false))}>

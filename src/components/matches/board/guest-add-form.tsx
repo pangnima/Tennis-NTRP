@@ -24,7 +24,7 @@ type Props = {
     submitLabel?: string
 }
 
-const ROSTER_NOTE = '회원이 아닌 사람을 참가자로 넣습니다. 정원에 포함되고, 대진에 넣을 수 있습니다.'
+const ROSTER_NOTE = '회원이 아닌 사람을 참가자로 넣어요. 정원에 포함되고, 대진에 넣을 수 있어요.'
 const GENDER_OPTIONS = [{ value: 'male' as const, label: '남' }, { value: 'female' as const, label: '여' }]
 
 /** 패널 안의 작은 칸(md 36px) — 옆의 sm 버튼·토글과 한 줄 */
@@ -50,7 +50,7 @@ export function GuestAddForm({ matchType, taken, onAdd, onCancel, note = ROSTER_
         const value = Number(ntrp)
         if (trimmed.length < 1 || trimmed.length > 20) return setError('이름을 1~20자로 적어 주세요.')
         if (!Number.isFinite(value) || value < 1 || value > 7) return setError('NTRP는 1.0~7.0 사이로 적어 주세요.')
-        if (taken(guestKey(trimmed))) return setError('같은 이름의 비회원이 이미 있습니다.')
+        if (taken(guestKey(trimmed))) return setError('같은 이름의 비회원이 이미 있어요.')
         const guest: PoolPlayer = { key: guestKey(trimmed), name: trimmed, ntrp: value, hand, gender, isMember: false }
         startTransition(async () => {
             const failed = await onAdd(guest)
@@ -79,7 +79,7 @@ export function GuestAddForm({ matchType, taken, onAdd, onCancel, note = ROSTER_
                 <ActionButton size="sm" onClick={add} disabled={isPending}>{isPending ? '추가 중...' : submitLabel}</ActionButton>
                 {onCancel && <ActionButton size="sm" onClick={onCancel} disabled={isPending}>취소</ActionButton>}
             </div>
-            {fixed && <p className={cn(TYPO.caption, 'break-keep')}>{MATCH_TYPE_LABELS[matchType]}이라 성별은 「{fixed === 'male' ? '남' : '여'}」로 정해져 있습니다.</p>}
+            {fixed && <p className={cn(TYPO.caption, 'break-keep')}>{MATCH_TYPE_LABELS[matchType]}이라 성별은 「{fixed === 'male' ? '남' : '여'}」로 정해져 있어요.</p>}
             {error && <p role="alert" className={cn(TYPO.caption, 'text-destructive')}>{error}</p>}
         </div>
     )

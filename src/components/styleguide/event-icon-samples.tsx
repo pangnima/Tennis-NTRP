@@ -31,7 +31,7 @@ const NOTIFICATIONS: Notification[] = NOTIFICATION_TYPES.flatMap((type): Seed[] 
 }))
 
 const HUMAN_COMMENT: MatchComment = {
-    id: 'fixture-comment-user', kind: 'user', body: '계좌 복사해서 보냈습니다!', payload: {}, createdAt: AT,
+    id: 'fixture-comment-user', kind: 'user', body: '계좌 복사해서 보냈어요!', payload: {}, createdAt: AT,
     author: { id: FIXTURE_VIEWER_ID, name: '남자10', nickname: 'man10', deleted: false },
 }
 const SYSTEM_COMMENTS: MatchComment[] = SYSTEM_COMMENT_EVENTS.map((event) => ({

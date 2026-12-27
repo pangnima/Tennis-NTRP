@@ -32,13 +32,13 @@ export function validateNickname(value: string | null | undefined): string | nul
     // 글자 수는 DB(`char_length`)처럼 코드 포인트로 센다 — `length`로 세면 그림 글자 하나가 두 자로 세어져 앱은 통과하고 DB가 막았다(12-24)
     const chars = [...nickname].length
     if (chars === 0) return '닉네임을 입력해 주세요.'
-    if (chars < NICKNAME_MIN_LEN) return `닉네임은 ${NICKNAME_MIN_LEN}자 이상이어야 합니다.`
-    if (chars > NICKNAME_MAX_LEN) return `닉네임은 ${NICKNAME_MAX_LEN}자 이하여야 합니다.`
+    if (chars < NICKNAME_MIN_LEN) return `닉네임은 ${NICKNAME_MIN_LEN}자 이상이어야 해요.`
+    if (chars > NICKNAME_MAX_LEN) return `닉네임은 ${NICKNAME_MAX_LEN}자 이하여야 해요.`
     // 제어문자는 화면을 깨뜨리고 검색·비교를 어긋나게 한다. 그 밖의 문자는 막지 않는다 —
     // 실명·영문·이모지 중 무엇을 쓸지는 규칙이 정할 일이 아니다.
-    if (hasControlChar(nickname)) return '닉네임에 사용할 수 없는 문자가 있습니다.'
+    if (hasControlChar(nickname)) return '닉네임에 사용할 수 없는 문자가 있어요.'
     // 탈퇴한 사람의 자리 이름 — 활동 중인 회원이 쓰면 화면에서 구분되지 않는다(12-01)
-    if (nickname === RESERVED_WITHDRAWN_NAME) return '사용할 수 없는 닉네임입니다.'
+    if (nickname === RESERVED_WITHDRAWN_NAME) return '사용할 수 없는 닉네임이에요.'
     return null
 }
 
@@ -54,7 +54,7 @@ function hasControlChar(text: string): boolean {
     return false
 }
 
-export const NICKNAME_TAKEN_MESSAGE = '이미 사용 중인 닉네임입니다.'
+export const NICKNAME_TAKEN_MESSAGE = '이미 사용 중인 닉네임이에요.'
 
 /** 탈퇴한 회원의 자리 이름(DB `delete_my_account`가 넣는 값) — 닉네임·이름으로 쓸 수 없다 */
 export const RESERVED_WITHDRAWN_NAME = '탈퇴한 회원'

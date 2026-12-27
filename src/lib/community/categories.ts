@@ -24,11 +24,11 @@ export const POST_CATEGORY_TAB: Record<PostCategory, string> = {
 
 /** 글쓰기 폼의 한 줄 안내 — 말머리가 무엇을 적는 곳인지 */
 export const POST_CATEGORY_HINT: Record<PostCategory, string> = {
-    free: '테니스 이야기를 자유롭게 적습니다.',
-    sub: '빠지는 자리를 채울 사람을 구합니다. 내 매칭을 붙이면 글에서 바로 참가할 수 있습니다.',
-    recruit: '함께 칠 사람을 모읍니다. 내 매칭을 붙이면 글에서 바로 참가할 수 있습니다.',
-    request: '서비스에 바라는 점, 고쳐 줬으면 하는 점을 적습니다.',
-    notice: '운영자가 알리는 글입니다. 목록 맨 위에 고정됩니다.',
+    free: '테니스 이야기를 자유롭게 적어요.',
+    sub: '빠지는 자리를 채울 사람을 구해요. 내 매칭을 붙이면 글에서 바로 참가할 수 있어요.',
+    recruit: '함께 칠 사람을 모아요. 내 매칭을 붙이면 글에서 바로 참가할 수 있어요.',
+    request: '서비스에 바라는 점, 고쳐 줬으면 하는 점을 적어요.',
+    notice: '운영자가 알리는 글이에요. 목록 맨 위에 고정돼요.',
 }
 
 /**
@@ -38,8 +38,8 @@ export const POST_CATEGORY_HINT: Record<PostCategory, string> = {
 export const CLUB_POST_CATEGORIES = ['free', 'notice'] as const satisfies ReadonlyArray<PostCategory>
 
 const CLUB_POST_CATEGORY_HINT: Record<(typeof CLUB_POST_CATEGORIES)[number], string> = {
-    free: '클럽 회원만 읽습니다. 클럽 밖 회원에게는 보이지 않습니다.',
-    notice: '클럽 회원 모두에게 알림이 갑니다. 클럽의 글 탭 맨 위에 고정됩니다.',
+    free: '클럽 회원만 읽어요. 클럽 밖 회원에게는 보이지 않아요.',
+    notice: '클럽 회원 모두에게 알림이 가요. 클럽의 글 탭 맨 위에 고정돼요.',
 }
 
 /** 클럽 글쓰기에서 고를 수 있는 말머리 — 공지는 클럽장 · 운영진에게만 보인다 */

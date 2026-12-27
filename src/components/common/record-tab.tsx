@@ -58,7 +58,7 @@ export function RecordTabButton({ label, liveMatch }: { label: string; liveMatch
                 <SheetHeader className="gap-1 p-5 pb-3">
                     <SheetTitle className={TYPO.h4}>무엇을 기록할까요?</SheetTitle>
                     <SheetDescription className={cn(TYPO.body2Muted, 'break-keep')}>
-                        지금 친 경기를 바로 남기거나, 함께 칠 매칭을 엽니다
+                        지금 친 경기를 바로 남기거나, 함께 칠 매칭을 열어요
                     </SheetDescription>
                 </SheetHeader>
                 <div className="flex flex-col gap-1 px-3 pb-1">
@@ -76,21 +76,21 @@ export function RecordTabButton({ label, liveMatch }: { label: string; liveMatch
                         href={RECORD_NEW_PATH}
                         icon={PencilLine}
                         title="개인 기록 등록"
-                        description="지난 경기를 매칭 없이 기록합니다"
+                        description="지난 경기를 매칭 없이 기록해요"
                         onNavigate={close}
                     />
                     <SheetItem
                         href={MATCH_NEW_PATH}
                         icon={CalendarPlus}
                         title="매칭 등록"
-                        description="일정과 코트를 정해 함께 칠 사람을 모읍니다"
+                        description="일정과 코트를 정해 함께 칠 사람을 모아요"
                         onNavigate={close}
                     />
                     <SheetItem
                         href={bracketNavItem.href}
                         icon={Table2}
                         title={NAV_LABEL.bracket}
-                        description="명단만 넣으면 대진표가 나옵니다"
+                        description="명단만 넣으면 대진표가 나와요"
                         onNavigate={close}
                     />
                 </div>

@@ -7,11 +7,11 @@ import { withHonorific } from '@/lib/profile/nickname'
 export function blockConfirm(name: string): { title: string; description: string; confirmLabel: string } {
     return {
         title: `${withHonorific(name)}을 차단할까요?`,
-        description: '서로의 글과 댓글이 보이지 않고 쪽지를 주고받을 수 없습니다. 매칭에서는 그대로 만납니다. 상대에게 알리지 않으며, 내 정보에서 언제든 풀 수 있습니다.',
+        description: '서로의 글과 댓글이 보이지 않고 쪽지를 주고받을 수 없어요. 매칭에서는 그대로 만나요. 상대에게 알리지 않으며, 내 정보에서 언제든 풀 수 있어요.',
         confirmLabel: '차단',
     }
 }
 
 /** 메뉴에서 차단한 뒤의 토스트 — 그 사람의 글·댓글이 말없이 사라지므로 한 번 알린다 */
-export const BLOCKED_TOAST = '차단했습니다'
-export const UNBLOCKED_TOAST = '차단을 풀었습니다'
+export const BLOCKED_TOAST = '차단했어요'
+export const UNBLOCKED_TOAST = '차단을 풀었어요'

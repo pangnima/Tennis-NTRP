@@ -11,7 +11,7 @@ export function BlockedMembersCard({ members }: { members: BlockedMember[] }) {
     return (
         <div className={cn(CARD_BASE, 'p-5 sm:p-6')}>
             <h2 className={TYPO.h4}>차단한 회원 {members.length}</h2>
-            <p className={cn(TYPO.caption, 'mt-1 break-keep')}>서로의 글·댓글이 보이지 않고 쪽지를 주고받을 수 없습니다. 매칭에서는 그대로 만납니다.</p>
+            <p className={cn(TYPO.caption, 'mt-1 break-keep')}>서로의 글·댓글이 보이지 않고 쪽지를 주고받을 수 없어요. 매칭에서는 그대로 만나요.</p>
             <ul className="mt-3 divide-y divide-border">
                 {members.map((m) => (
                     <li key={m.id} className="flex items-center gap-2.5 py-2.5">

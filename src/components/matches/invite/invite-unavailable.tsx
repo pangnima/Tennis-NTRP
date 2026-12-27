@@ -13,11 +13,11 @@ export function InviteUnavailable({ loggedIn }: { loggedIn: boolean }) {
     return (
         <>
             {/* 화면의 제목(h1) — `EmptyState`의 제목은 문단이라 이 화면에 h1이 없다는 검사(axe `page-has-heading-one`)에 걸렸다 */}
-            <h1 className={cn(TYPO.h1, 'sr-only')}>초대 링크를 열 수 없습니다</h1>
+            <h1 className={cn(TYPO.h1, 'sr-only')}>초대 링크를 열 수 없어요</h1>
             <EmptyState
                 size="md"
-                title="초대 링크를 열 수 없습니다"
-                description="주소가 잘못됐거나, 매칭이 끝난 지 오래되어 닫힌 링크입니다. 호스트에게 링크를 다시 받아 주세요."
+                title="초대 링크를 열 수 없어요"
+                description="주소가 잘못됐거나, 매칭이 끝난 지 오래되어 닫힌 링크예요. 호스트에게 링크를 다시 받아 주세요."
                 actions={loggedIn ? (
                     <>
                         <ActionButton href="/matches" variant="solid" size="md">매칭 리스트로</ActionButton>

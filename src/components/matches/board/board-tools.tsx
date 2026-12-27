@@ -29,11 +29,11 @@ export function BoardTools({ panel, onTogglePanel, onAddRow }: { panel: boolean;
 export function BoardEmptyState() {
     return (
         <div className="rounded-lg border border-dashed border-border p-6 break-keep">
-            <p className={TYPO.h4}>아직 게임이 없습니다</p>
+            <p className={TYPO.h4}>아직 게임이 없어요</p>
             <ol className={cn(TYPO.body2Muted, 'mt-2 list-decimal space-y-1 pl-5')}>
-                <li><span className="text-foreground">[자동 대진표]</span> — 참가자·코트 수·1인당 게임 수로 대진을 한 번에 짭니다.</li>
-                <li><span className="text-foreground">[게임 추가]</span> — 한 게임씩 직접 선수를 고릅니다.</li>
-                <li>스코어는 경기가 끝난 뒤에 넣어도 됩니다. 게임마다 [저장]하거나 아래 [모두 저장]으로 한 번에.</li>
+                <li><span className="text-foreground">[자동 대진표]</span> — 참가자·코트 수·1인당 게임 수로 대진을 한 번에 짜요.</li>
+                <li><span className="text-foreground">[게임 추가]</span> — 한 게임씩 직접 선수를 골라요.</li>
+                <li>스코어는 경기가 끝난 뒤에 넣어도 돼요. 게임마다 [저장]하거나 아래 [모두 저장]으로 한 번에.</li>
             </ol>
         </div>
     )

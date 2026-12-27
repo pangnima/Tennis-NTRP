@@ -7,7 +7,7 @@ describe('validateEmailChange', () => {
     })
 
     it('지금 주소와 같으면(대소문자 무시) 거절', () => {
-        expect(validateEmailChange('Same@A.com', 'same@a.com')).toEqual({ ok: false, error: '지금 쓰는 이메일과 같습니다.' })
+        expect(validateEmailChange('Same@A.com', 'same@a.com')).toEqual({ ok: false, error: '지금 쓰는 이메일과 같아요.' })
     })
 
     it.each(['', '   ', null])('%s → 입력 요청', (raw) => {
@@ -15,6 +15,6 @@ describe('validateEmailChange', () => {
     })
 
     it.each(['abc', 'a@b', 'a b@c.com'])('%s → 형식 오류', (raw) => {
-        expect(validateEmailChange('old@a.com', raw)).toEqual({ ok: false, error: '이메일 형식이 올바르지 않습니다.' })
+        expect(validateEmailChange('old@a.com', raw)).toEqual({ ok: false, error: '이메일 형식이 올바르지 않아요.' })
     })
 })

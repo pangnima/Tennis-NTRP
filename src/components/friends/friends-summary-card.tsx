@@ -14,10 +14,10 @@ export function FriendsSummaryCard({ friendCount, receivedCount }: { friendCount
                 <h2 className={TYPO.h4}>친구</h2>
                 <p className={cn(TYPO.caption, 'mt-1 break-keep')}>
                     {waiting
-                        ? `받은 요청 ${receivedCount}건이 기다리고 있습니다. 친구 ${friendCount}명`
+                        ? `받은 요청 ${receivedCount}건이 기다리고 있어요. 친구 ${friendCount}명`
                         : friendCount > 0
-                            ? `친구 ${friendCount}명 — 매칭에 초대하거나 통계를 바로 볼 수 있습니다.`
-                            : '자주 함께 치는 회원을 친구로 두면 매칭에 초대하기 쉽습니다.'}
+                            ? `친구 ${friendCount}명 — 매칭에 초대하거나 통계를 바로 볼 수 있어요.`
+                            : '자주 함께 치는 회원을 친구로 두면 매칭에 초대하기 쉬워요.'}
                 </p>
             </div>
             <ActionButton href={waiting ? FRIENDS_RECEIVED_PATH : FRIENDS_PATH} size="sm" className="shrink-0">{waiting ? '요청 보기' : '친구 목록'}</ActionButton>

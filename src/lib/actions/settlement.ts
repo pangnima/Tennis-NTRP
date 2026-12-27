@@ -11,7 +11,7 @@ import { createClient } from '@/lib/supabase/server'
 export async function startSettlementAction(matchId: string, amount: number | undefined): Promise<ActionResult> {
     const invalid = validateSettlementAmount(amount)
     if (invalid || amount === undefined) return { error: invalid ?? '1인당 금액을 적어 주세요.' }
-    return callRpc((s) => s.rpc('start_match_settlement', { p_match_id: matchId, p_amount: amount }), '정산을 시작하지 못했습니다.')
+    return callRpc((s) => s.rpc('start_match_settlement', { p_match_id: matchId, p_amount: amount }), '정산을 시작하지 못했어요.')
 }
 
 /** 낼 사람 — 회원이면 id, 명단의 비회원이면 이름 */
@@ -25,7 +25,7 @@ export async function setPaymentAction(matchId: string, payer: PayerRef, paid: b
             p_user_id: 'userId' in payer ? payer.userId : null,
             p_guest_name: 'guestName' in payer ? payer.guestName : null,
         }),
-        paid ? '정산 완료로 표시하지 못했습니다.' : '취소하지 못했습니다.',
+        paid ? '정산 완료로 표시하지 못했어요.' : '취소하지 못했어요.',
     )
 }
 
@@ -38,7 +38,7 @@ export async function getPayoutAccountAction(matchId: string): Promise<ActionRes
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: LOGIN_REQUIRED }
     const { data, error } = await supabase.rpc('get_match_payout_account', { p_match_id: matchId }).maybeSingle()
-    if (error) return { error: gameErrorMessage(error.message, '계좌를 불러오지 못했습니다.') }
-    if (!data) return { error: '정산이 끝나 계좌를 볼 수 없습니다. 새로고침해 주세요.' }
+    if (error) return { error: gameErrorMessage(error.message, '계좌를 불러오지 못했어요.') }
+    if (!data) return { error: '정산이 끝나 계좌를 볼 수 없어요. 새로고침해 주세요.' }
     return { error: null, account: { bank: data.bank, accountNumber: data.account_number, holder: data.holder } }
 }

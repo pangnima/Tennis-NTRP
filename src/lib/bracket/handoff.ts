@@ -54,7 +54,7 @@ export function handoffBlockers(setup: Pick<BracketSetup, 'players'>, result: Pi
     const names = setup.players.map((p) => cleanName(p.name))
     const blockers: string[] = []
     const blank = names.filter((name) => name === '').length
-    if (blank > 0) blockers.push(`이름이 빈 사람이 ${blank}명 있습니다. 이름을 채워야 매칭으로 가져올 수 있습니다.`)
+    if (blank > 0) blockers.push(`이름이 빈 사람이 ${blank}명 있어요. 이름을 채워야 매칭으로 가져올 수 있어요.`)
     const seen = new Set<string>()
     const repeated = new Set<string>()
     for (const name of names) {
@@ -63,7 +63,7 @@ export function handoffBlockers(setup: Pick<BracketSetup, 'players'>, result: Pi
         seen.add(name)
     }
     if (repeated.size > 0) {
-        blockers.push(`같은 이름이 둘 이상 있습니다(「${[...repeated].slice(0, 3).join('」 · 「')}」). 매칭은 이름으로 사람을 구별하니 다르게 고쳐 주세요.`)
+        blockers.push(`같은 이름이 둘 이상 있어요(「${[...repeated].slice(0, 3).join('」 · 「')}」). 매칭은 이름으로 사람을 구별하니 다르게 고쳐 주세요.`)
     }
     return blockers
 }

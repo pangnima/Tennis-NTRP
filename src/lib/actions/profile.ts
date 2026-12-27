@@ -24,7 +24,7 @@ export async function updateProfileAction(
     const {
         data: { user },
     } = await supabase.auth.getUser()
-    if (!user) return { error: '로그인이 필요합니다.' }
+    if (!user) return { error: '로그인이 필요해요.' }
 
     // 가입 폼과 같은 검증을 본다 — 여기에 없으면 가입 후 프로필에서 남의 닉네임으로 바꾸는 우회로가 남는다.
     const identity = checkIdentityFields({
@@ -49,7 +49,7 @@ export async function updateProfileAction(
             .eq('id', user.id)
             .single()
         if (current?.tennis_start_date != null) {
-            return { error: '테니스 시작일은 이미 입력되어 변경할 수 없습니다.' }
+            return { error: '테니스 시작일은 이미 입력되어 변경할 수 없어요.' }
         }
         tennisStartDate = toStartDateString(parsed)
     }
@@ -80,7 +80,7 @@ export async function updateProfileAction(
     // 화면 검사를 통과한 뒤 남이 같은 닉네임을 먼저 저장한 경우 — 인덱스가 잡는다(0079).
     if (isNicknameConflict(error)) return { error: NICKNAME_TAKEN_MESSAGE }
     // DB 오류 원문(제약 이름 · `protected_column`)은 화면에 내지 않는다
-    if (error) return { error: '저장하지 못했습니다. 잠시 후 다시 시도해 주세요.' }
+    if (error) return { error: '저장하지 못했어요. 잠시 후 다시 시도해 주세요.' }
 
     // 셸(헤더 이름·아바타)과 지금 화면을 함께 다시 그린다 — `refresh()`는 레이아웃부터 요쳓 하나(12-17 3단계)
     refresh()
@@ -94,10 +94,10 @@ export async function updateProfileAction(
 export async function toggleStatsHiddenAction(hidden: boolean): Promise<ActionResult> {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { error: '로그인이 필요합니다.' }
+    if (!user) return { error: '로그인이 필요해요.' }
 
     const { error } = await supabase.from('users').update({ stats_hidden: hidden }).eq('id', user.id)
-    if (error) return { error: '공개 설정을 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.' }
+    if (error) return { error: '공개 설정을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.' }
     // 내 분석 화면(/profile/[userId])의 블러 모드 즉시 반영 — 지금 화면만(12-17 3단계)
     refresh()
     return { error: null }
@@ -111,12 +111,12 @@ export async function updatePasswordAction(
     const {
         data: { user },
     } = await supabase.auth.getUser()
-    if (!user) return { error: '로그인이 필요합니다.' }
+    if (!user) return { error: '로그인이 필요해요.' }
 
     // 노출 조건과 짝을 맞춘 가드 — 화면에서 폼을 뺐으면 액션도 거절해야 한다(0072).
     // 덤으로 비밀번호 없는 계정에 대한 무의미한 signInWithPassword 시도가 사라진다(시도 제한 소모도).
     if (!hasPasswordIdentity({ identities: user.identities, providers: user.app_metadata?.providers })) {
-        return { error: '소셜 계정으로 로그인 중이라 비밀번호를 변경할 수 없습니다.' }
+        return { error: '소셜 계정으로 로그인 중이라 비밀번호를 변경할 수 없어요.' }
     }
 
     const currentPassword = formData.get('current_password') as string
@@ -131,7 +131,7 @@ export async function updatePasswordAction(
         email: user.email!,
         password: currentPassword,
     })
-    if (signInError) return { error: '현재 비밀번호가 올바르지 않습니다.' }
+    if (signInError) return { error: '현재 비밀번호가 올바르지 않아요.' }
 
     const { error } = await supabase.auth.updateUser({ password: newPassword })
     if (error) return { error: mapAuthError(error.message) }
@@ -153,16 +153,16 @@ export async function updatePasswordAction(
 export async function changeEmailAction(newEmail: string, currentPassword: string): Promise<ActionResult> {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user?.email) return { error: '로그인이 필요합니다.' }
+    if (!user?.email) return { error: '로그인이 필요해요.' }
     if (!hasPasswordIdentity({ identities: user.identities, providers: user.app_metadata?.providers })) {
-        return { error: '소셜 계정의 이메일은 여기서 바꿀 수 없습니다.' }
+        return { error: '소셜 계정의 이메일은 여기서 바꿀 수 없어요.' }
     }
 
     const check = validateEmailChange(user.email, newEmail)
     if (!check.ok) return { error: check.error }
 
     const { error: signInError } = await supabase.auth.signInWithPassword({ email: user.email, password: currentPassword })
-    if (signInError) return { error: '현재 비밀번호가 올바르지 않습니다.' }
+    if (signInError) return { error: '현재 비밀번호가 올바르지 않아요.' }
 
     const { error } = await supabase.auth.updateUser({ email: check.email })
     if (error) return { error: mapAuthError(error.message) }

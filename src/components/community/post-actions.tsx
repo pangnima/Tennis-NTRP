@@ -17,7 +17,7 @@ export function PostActions({ postId, canEdit, canDelete, after = '/community' }
             {canDelete && (
                 <ConfirmButton
                     size="sm" variant="outline" tone="destructive"
-                    title="글을 지울까요?" description="글과 댓글이 함께 지워지고 되돌릴 수 없습니다." confirmLabel="삭제"
+                    title="글을 지울까요?" description="글과 댓글이 함께 지워지고 되돌릴 수 없어요." confirmLabel="삭제"
                     onConfirm={() => run(() => deletePostAction(postId), after)}
                 >
                     삭제

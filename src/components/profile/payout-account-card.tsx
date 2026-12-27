@@ -40,7 +40,7 @@ export function PayoutAccountCard({ initial }: { initial: PayoutForm | null }) {
             const result = await reachable(() => savePayoutAccountAction(values))
             setError(result.error)
             if (result.error) return
-            notify.success('정산 계좌를 저장했습니다')
+            notify.success('정산 계좌를 저장했어요')
         })
     }
 
@@ -49,7 +49,7 @@ export function PayoutAccountCard({ initial }: { initial: PayoutForm | null }) {
         if (result.error) return result.error
         setValues(EMPTY)
         setError(null)
-        notify.success('정산 계좌를 지웠습니다')
+        notify.success('정산 계좌를 지웠어요')
         return null
     }
 
@@ -58,7 +58,7 @@ export function PayoutAccountCard({ initial }: { initial: PayoutForm | null }) {
             <div>
                 <h2 className={TYPO.h4}>정산 계좌 <span className={cn(TYPO.caption, 'font-normal')}>(선택)</span></h2>
                 <p className={cn(TYPO.caption, 'mt-1 break-keep')}>
-                    코트비를 받을 계좌입니다. 적어 두기만 해서는 어디에도 보이지 않고, 내가 연 매칭에서 [정산 시작]을 누르면 그 매칭의 참가 회원에게만 정산하는 동안 보입니다.
+                    코트비를 받을 계좌예요. 적어 두기만 해서는 어디에도 보이지 않고, 내가 연 매칭에서 [정산 시작]을 누르면 그 매칭의 참가 회원에게만 정산하는 동안 보여요.
                 </p>
             </div>
 
@@ -79,7 +79,7 @@ export function PayoutAccountCard({ initial }: { initial: PayoutForm | null }) {
             {/* 송금 링크(0140, 선택) — 참가자의 [토스로 보내기]가 여는 주소. 보이는 조건은 계좌와 같다(참가 회원 · 정산 중) */}
             <TextField
                 id="payout_link" label="송금 링크 (선택)" placeholder="https://toss.me/내아이디" inputMode="url" autoComplete="off" autoCapitalize="none" spellCheck={false}
-                maxLength={PAY_LINK_MAX} message="토스·카카오페이 받기 링크를 넣으면 참가자가 버튼 한 번으로 앱을 엽니다."
+                maxLength={PAY_LINK_MAX} message="토스·카카오페이 받기 링크를 넣으면 참가자가 버튼 한 번으로 앱을 열어요."
                 value={values.payLink} onChange={(e) => { const payLink = e.target.value; setValues((prev) => ({ ...prev, payLink })); setError(null) }}
             />
 
@@ -92,7 +92,7 @@ export function PayoutAccountCard({ initial }: { initial: PayoutForm | null }) {
                 {saved && (
                     <ConfirmButton
                         size="lg" variant="danger" tone="destructive" title="정산 계좌를 지울까요?" confirmLabel="삭제"
-                        description="정산 중인 매칭에서도 곧바로 보이지 않게 됩니다." onConfirm={remove}
+                        description="정산 중인 매칭에서도 곧바로 보이지 않게 돼요." onConfirm={remove}
                     >
                         삭제
                     </ConfirmButton>

@@ -73,7 +73,7 @@ export function MatchForm({ viewerId, initial, recentCourtNames, edit, importing
         startTransition(async () => {
             const result = await reachable(() => (edit ? updateMatchAction(edit.matchId, input, edit.wasPrivate) : createMatchAction(input)))
             const id = edit ? edit.matchId : 'matchId' in result && typeof result.matchId === 'string' ? result.matchId : undefined
-            if (result.error || !id) return setError(result.error ?? '저장하지 못했습니다.')
+            if (result.error || !id) return setError(result.error ?? '저장하지 못했어요.')
             if (importing && (await importing.afterCreate(id, input)) === 'stay') return
             // 액션이 지금 화면을 다시 그린다(`refresh()`) — 목적지는 동적 경로라 옮겨 갈 때 새로 받는다(12-17 3단계)
             router.push(`/matches/${id}`)
@@ -86,7 +86,7 @@ export function MatchForm({ viewerId, initial, recentCourtNames, edit, importing
             <FormSectionCard title="매칭 정보" step="01" contentClassName="space-y-4">
                 <div>
                     <FieldToggle label="종목" required options={importing?.typeOptions ?? MATCH_TYPE_OPTIONS} value={v.matchType} onChange={setMatchType} disabled={edit?.typeLocked} />
-                    {edit?.typeLocked && <p className={fieldMessageClass()}>게임이 있는 매칭은 종목을 바꿀 수 없습니다(대진의 자리 수가 종목을 따릅니다).</p>}
+                    {edit?.typeLocked && <p className={fieldMessageClass()}>게임이 있는 매칭은 종목을 바꿀 수 없어요(대진의 자리 수가 종목을 따라요).</p>}
                 </div>
                 <MatchMetaSection
                     playedAt={v.playedAt} onPlayedAtChange={set('playedAt')}
@@ -103,7 +103,7 @@ export function MatchForm({ viewerId, initial, recentCourtNames, edit, importing
                 <MatchTitleField value={v.title} onChange={set('title')} />
                 <NotesSection
                     notes={v.notes} onNotesChange={set('notes')} label="메모" rows={3}
-                    placeholder="준비물·회비·주차 등 — 매칭 화면 위쪽에 보입니다"
+                    placeholder="준비물·회비·주차 등 — 매칭 화면 위쪽에 보여요"
                 />
             </FormSectionCard>
 

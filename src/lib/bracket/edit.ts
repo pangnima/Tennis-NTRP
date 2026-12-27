@@ -53,8 +53,8 @@ export function autoSplit(setup: BracketSetup): BracketSetup {
 /** [자동으로 나누기]가 무엇을 하는지 한 줄 */
 export function autoSplitHint(setup: Pick<BracketSetup, 'mode' | 'players'>): string {
     const known = setup.players.some((p) => p.ntrp !== undefined)
-    if (setup.mode === 'group') return known ? 'NTRP가 높은 순으로 위 절반이 A가 됩니다.' : 'NTRP를 적지 않아 명단 순서대로 반씩 나눕니다.'
-    return known ? '두 팀의 NTRP 합이 비슷해지게 나눕니다.' : 'NTRP를 적지 않아 명단 순서대로 번갈아 나눕니다.'
+    if (setup.mode === 'group') return known ? 'NTRP가 높은 순으로 위 절반이 A가 돼요.' : 'NTRP를 적지 않아 명단 순서대로 반씩 나눠요.'
+    return known ? '두 팀의 NTRP 합이 비슷해지게 나눠요.' : 'NTRP를 적지 않아 명단 순서대로 번갈아 나눠요.'
 }
 
 /**

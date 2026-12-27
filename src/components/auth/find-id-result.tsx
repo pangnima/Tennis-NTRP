@@ -34,12 +34,12 @@ export function FindIdResultCard({ result, query, onRetry }: Props) {
             <div className={cardCls}>
                 <p className="break-keep">
                     회원님의 아이디는{' '}
-                    <span className="font-semibold tracking-wider text-foreground">{result.masked}</span> 입니다.
+                    <span className="font-semibold tracking-wider text-foreground">{result.masked}</span> 이에요.
                 </p>
                 <p className="text-body2 text-muted-foreground break-keep">
                     {canMail
-                        ? '뒷부분은 가려져 있습니다. 전체 아이디는 가입한 이메일로 받을 수 있습니다.'
-                        : '뒷부분은 가려져 있습니다. 아이디가 떠오르지 않으면 운영자에게 문의해 주세요. 가입할 때 적은 이메일로 알려 드립니다.'}
+                        ? '뒷부분은 가려져 있어요. 전체 아이디는 가입한 이메일로 받을 수 있어요.'
+                        : '뒷부분은 가려져 있어요. 아이디가 떠오르지 않으면 운영자에게 문의해 주세요. 가입할 때 적은 이메일로 알려 드려요.'}
                 </p>
                 {canMail && query && <FindIdMailButton query={query} />}
                 <div className="grid gap-2">
@@ -56,8 +56,8 @@ export function FindIdResultCard({ result, query, onRetry }: Props) {
     return (
         <div className={cardCls}>
             <p className="break-keep">
-                이 계정은 <span className="font-semibold text-foreground">{label}</span> 계정으로 가입했습니다.
-                아이디와 비밀번호 없이 아래 버튼으로 로그인합니다.
+                이 계정은 <span className="font-semibold text-foreground">{label}</span> 계정으로 가입했어요.
+                아이디와 비밀번호 없이 아래 버튼으로 로그인해요.
             </p>
             <BrowserSocialLoginButtons only={result.provider} />
             {retry}

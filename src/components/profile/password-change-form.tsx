@@ -26,7 +26,7 @@ export function PasswordChangeForm() {
         const result = await reachableState(() => updatePasswordAction(prev, formData))
         if (result?.success) {
             setValues(EMPTY)
-            notify.success('비밀번호를 바꿨습니다. 다른 기기에서는 로그아웃됩니다')
+            notify.success('비밀번호를 바꿨어요. 다른 기기에서는 로그아웃돼요')
         }
         return result
     }, null)
@@ -38,7 +38,7 @@ export function PasswordChangeForm() {
         <form action={formAction} className={cn(CARD_BASE, 'p-5 sm:p-6 space-y-4')}>
             <div>
                 <h2 className={TYPO.h4}>비밀번호 변경</h2>
-                <p className={cn(TYPO.caption, 'mt-1 break-keep')}>현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다.</p>
+                <p className={cn(TYPO.caption, 'mt-1 break-keep')}>현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿔요.</p>
             </div>
 
             <PasswordField

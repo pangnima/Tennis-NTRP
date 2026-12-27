@@ -27,7 +27,7 @@ export function OpponentHandStatsCard({ handStats }: Props) {
         <SectionCard
             title="상대 손잡이별 성적"
             isEmpty={entries.length === 0}
-            emptyMessage="손잡이가 기록된 경기가 없습니다"
+            emptyMessage="손잡이가 기록된 경기가 없어요"
             emptyImage="/empty/handedness.svg"
             contentClass="p-4 space-y-3"
         >
@@ -44,7 +44,7 @@ export function OpponentHandStatsCard({ handStats }: Props) {
                 />
             ))}
             {/* 복식은 상대 둘을 각각 세므로 합계가 경기 수를 넘는다 — 뜻을 말하지 않으면 숫자가 틀려 보인다(U-11) */}
-            <p className="text-caption text-muted-foreground">복식은 상대별로 셉니다 — 합계가 게임 수보다 클 수 있습니다.</p>
+            <p className="text-caption text-muted-foreground">복식은 상대별로 세요 — 합계가 게임 수보다 클 수 있어요.</p>
         </SectionCard>
     )
 }

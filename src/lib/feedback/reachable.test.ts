@@ -7,7 +7,7 @@ const redirectError = () => Object.assign(new Error('NEXT_REDIRECT'), { digest: 
 describe('reachable — 서버 액션이 닿지 못해도 화면이 내려가지 않는다', () => {
     it('결과는 그대로 돌려준다(성공 · 거절 모두)', async () => {
         expect(await reachable(async () => ({ error: null, rows: [1] }))).toEqual({ error: null, rows: [1] })
-        expect(await reachable(async () => ({ error: '정원이 찼습니다' }))).toEqual({ error: '정원이 찼습니다' })
+        expect(await reachable(async () => ({ error: '정원이 찼어요' }))).toEqual({ error: '정원이 찼어요' })
     })
 
     it('연결이 끊겨 던진 예외는 거절과 같은 모양이 된다 — 입력이 남는다', async () => {

@@ -40,7 +40,7 @@ export function ClubApplicationList({ clubId, applicants, full }: { clubId: stri
     return (
         <section className="space-y-3">
             <h2 className={TYPO.h3}>가입 신청 {applicants.length}명</h2>
-            {full && <p className={cn(TYPO.body2Muted, 'break-keep')}>정원이 찼습니다 — 자리가 나면 승인할 수 있습니다. 거절은 지금도 됩니다.</p>}
+            {full && <p className={cn(TYPO.body2Muted, 'break-keep')}>정원이 찼어요 — 자리가 나면 승인할 수 있어요. 거절은 지금도 돼요.</p>}
             <DataList head={APPLY_HEAD} compact>
                 {applicants.map((a) => {
                     const approving = busy === `${a.id}:approve`

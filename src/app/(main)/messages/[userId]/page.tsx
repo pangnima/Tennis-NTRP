@@ -30,10 +30,10 @@ const WIDTH = 'mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 max-md:min-h-
 
 /** 입력 칸 자리의 안내 — 보낼 수 없는 이유를 미리 말한다(차단당했는지는 말하지 않는다 — 보내 보면 같은 한마디로 거절된다) */
 function closedReason(peer: { deleted: boolean; messageOpen: boolean }, blocked: boolean, myOpen: boolean): string | null {
-    if (peer.deleted) return '탈퇴한 회원에게는 쪽지를 보낼 수 없습니다.'
-    if (blocked) return '차단한 회원입니다. 차단을 풀면 쪽지를 보낼 수 있습니다.'
-    if (!myOpen) return '「쪽지 받기」를 꺼 두어 쪽지를 보낼 수 없습니다. 내 정보에서 켤 수 있습니다.'
-    return peer.messageOpen ? null : '쪽지를 받지 않는 회원입니다.'
+    if (peer.deleted) return '탈퇴한 회원에게는 쪽지를 보낼 수 없어요.'
+    if (blocked) return '차단한 회원이에요. 차단을 풀면 쪽지를 보낼 수 있어요.'
+    if (!myOpen) return '「쪽지 받기」를 꺼 두어 쪽지를 보낼 수 없어요. 내 정보에서 켤 수 있어요.'
+    return peer.messageOpen ? null : '쪽지를 받지 않는 회원이에요.'
 }
 
 /**
@@ -60,7 +60,7 @@ export default async function MessageThreadPage({ params, searchParams }: Props)
     const back = <ActionButton href={MESSAGES_PATH} size="sm" variant="ghost">← {NAV_LABEL.messages}</ActionButton>
 
     if (!peer) {
-        return <PageContainer><EmptyState size="md" title="없는 회원입니다" actions={<ActionButton href={MESSAGES_PATH} size="md" variant="outline">{NAV_LABEL.messages}함으로</ActionButton>} /></PageContainer>
+        return <PageContainer><EmptyState size="md" title="없는 회원이에요" actions={<ActionButton href={MESSAGES_PATH} size="md" variant="outline">{NAV_LABEL.messages}함으로</ActionButton>} /></PageContainer>
     }
 
     const closed = closedReason(peer, blocked, me?.messageOpen ?? true)
@@ -90,7 +90,7 @@ export default async function MessageThreadPage({ params, searchParams }: Props)
                 {/* 모바일은 대화 칸이 남는 높이를 먹어 입력 칸을 화면 아래로 밀어낸다 */}
                 <div className="max-md:flex-1">
                     {messages.length === 0
-                        ? <p className={cn(TYPO.body2Muted, 'py-6 text-center break-keep')}>아직 주고받은 쪽지가 없습니다.</p>
+                        ? <p className={cn(TYPO.body2Muted, 'py-6 text-center break-keep')}>아직 주고받은 쪽지가 없어요.</p>
                         : (
                             <ul className="space-y-3">
                                 {messages.map((m) => (

@@ -110,9 +110,9 @@ export function inviteTitleBlock(text: string): { lines: string[]; fontSize: num
 /** 열리지 않는 링크(없는 토큰·종료 7일 뒤 닫힘)의 기본 카드 */
 export const INVITE_SHARE_FALLBACK = {
     title: 'ntrp.me 초대 링크',
-    description: '테니스 매칭에 초대받았습니다. 주소가 잘못됐거나 기간이 지나 닫힌 링크일 수 있습니다.',
+    description: '테니스 매칭에 초대받았어요. 주소가 잘못됐거나 기간이 지나 닫힌 링크일 수 있어요.',
     /** 이미지의 본문 — 큰 줄과 같은 말을 반복하지 않고, 문장마다 한 줄로 세운다(한 글자만 다음 줄로 넘어가지 않게) */
-    reasonLines: ['주소가 잘못됐거나 기간이 지난 링크일 수 있습니다.', '호스트에게 링크를 다시 받아 주세요.'],
+    reasonLines: ['주소가 잘못됐거나 기간이 지난 링크일 수 있어요.', '호스트에게 링크를 다시 받아 주세요.'],
 } as const
 
 /**

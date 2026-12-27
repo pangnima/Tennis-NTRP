@@ -69,7 +69,7 @@ export async function recordGameAction(input: RecordInput, requestKey: string): 
             sets: cleanSets(g.sets, input.matchType),
         })),
     })
-    if (error) return { error: gameErrorMessage(error.message, '경기를 저장하지 못했습니다.') }
+    if (error) return { error: gameErrorMessage(error.message, '경기를 저장하지 못했어요.') }
 
     const result = (data ?? {}) as { gameIds?: unknown; memberIds?: unknown }
     recomputeAfterResponse(asIds(result.memberIds))
@@ -110,7 +110,7 @@ export async function updateGameAction(gameId: string, input: GameUpdateInput): 
         p_duration_minutes: input.durationMinutes ?? null,
         p_court_no: input.courtNo?.trim() || null,
     })
-    if (error) return { error: gameErrorMessage(error.message, '경기를 수정하지 못했습니다.') }
+    if (error) return { error: gameErrorMessage(error.message, '경기를 수정하지 못했어요.') }
 
     recomputeAfterResponse(asIds(data))
     redraw()
@@ -123,7 +123,7 @@ export async function deleteGameAction(gameId: string): Promise<ActionResult> {
     if (!user) return { error: LOGIN_REQUIRED }
 
     const { data, error } = await supabase.rpc('delete_game', { p_game_id: gameId })
-    if (error) return { error: gameErrorMessage(error.message, '경기를 삭제하지 못했습니다.') }
+    if (error) return { error: gameErrorMessage(error.message, '경기를 삭제하지 못했어요.') }
 
     recomputeAfterResponse(asIds(data))
     redraw()
@@ -137,7 +137,7 @@ export async function lockGameAction(gameId: string): Promise<ActionResult> {
     if (!user) return { error: LOGIN_REQUIRED }
 
     const { error } = await supabase.rpc('set_game_locked', { p_game_id: gameId, p_locked: true })
-    if (error) return { error: gameErrorMessage(error.message, '처리하지 못했습니다.') }
+    if (error) return { error: gameErrorMessage(error.message, '처리하지 못했어요.') }
 
     redraw()
     return { error: null }

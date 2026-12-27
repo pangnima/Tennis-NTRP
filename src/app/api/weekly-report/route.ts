@@ -25,7 +25,7 @@ export async function GET(request: Request) {
     if (secret) {
         if (request.headers.get('authorization') !== `Bearer ${secret}`) return NextResponse.json({ ok: false }, { status: 401 })
     } else if (process.env.NODE_ENV === 'production') {
-        await opsAlert('weekly-report', '열쇠가 없어 보내지 않았습니다 — cron_secret_missing')
+        await opsAlert('weekly-report', '열쇠가 없어 보내지 않았어요 — cron_secret_missing')
         return NextResponse.json({ ok: false, error: 'cron_secret_missing' }, { status: 503 })
     }
 
@@ -42,6 +42,6 @@ export async function GET(request: Request) {
         await opsAlert('weekly-report', `발송 실패 — ${result.reason}`)
         return NextResponse.json({ ok: false, week, error: result.reason }, { status: 500 })
     }
-    if (result.overflow > 0) await opsAlert('weekly-report', `받는 사람이 상한을 넘었습니다 — ${result.overflow}명에게 보내지 못했습니다`)
+    if (result.overflow > 0) await opsAlert('weekly-report', `받는 사람이 상한을 넘었어요 — ${result.overflow}명에게 보내지 못했어요`)
     return NextResponse.json({ ok: true, week, candidates: result.candidates, sent: result.sent, skipped: result.skipped })
 }

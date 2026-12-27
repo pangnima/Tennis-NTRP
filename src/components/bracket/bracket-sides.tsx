@@ -38,7 +38,7 @@ export function BracketSides({ setup }: { setup: BracketSetup }) {
                 <ActionButton size="sm" disabled={setup.players.length < 2} onClick={() => setDraft(autoSplit)}>자동으로 나누기</ActionButton>
             </div>
             <p className={cn(TYPO.caption, 'break-keep')}>
-                A {counts[0]}명 · B {counts[1]}명 — 명단의 A · B로 한 명씩 옮기거나 자동으로 나눕니다. {autoSplitHint(setup)}
+                A {counts[0]}명 · B {counts[1]}명 — 명단의 A · B로 한 명씩 옮기거나 자동으로 나눠요. {autoSplitHint(setup)}
             </p>
         </div>
     )

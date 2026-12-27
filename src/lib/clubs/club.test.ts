@@ -100,9 +100,9 @@ describe('주소', () => {
 
 describe('문구', () => {
     it('나가기 확인 — 마지막 한 명 · 클럽장 · 그 밖이 서로 다른 일을 말한다', () => {
-        expect(leaveClubConfirm('owner', 1).description).toContain('닫힙니다')
-        expect(leaveClubConfirm('owner', 3).description).toContain('이어받습니다')
-        expect(leaveClubConfirm('member', 3).description).toContain('더 볼 수 없습니다')
+        expect(leaveClubConfirm('owner', 1).description).toContain('닫혀요')
+        expect(leaveClubConfirm('owner', 3).description).toContain('이어받아요')
+        expect(leaveClubConfirm('member', 3).description).toContain('더 볼 수 없어요')
         expect(leaveClubConfirm('member', 3).confirmLabel).toBe('클럽 나가기')
     })
 

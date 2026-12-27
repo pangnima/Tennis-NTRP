@@ -12,7 +12,7 @@ import { notify } from '@/lib/feedback/notify'
 
 /** 메뉴 항목 — `MemberMenu`와 같은 모양(글자만 · 손가락 기기에서 44px) */
 const ITEM = 'cursor-pointer px-3 py-2 text-body2 pointer-coarse:min-h-11'
-const ROLE_DONE = { promote: '운영진으로 지정했습니다', demote: '운영진에서 해제했습니다' } as const
+const ROLE_DONE = { promote: '운영진으로 지정했어요', demote: '운영진에서 해제했어요' } as const
 
 type Props = {
     clubId: string

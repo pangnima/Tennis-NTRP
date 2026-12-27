@@ -123,7 +123,7 @@ describe('NTRP 균형 — 매칭 보드와 같은 엔진', () => {
 
     it('NTRP를 적은 사람이 없으면 무작위와 같다고 알린다', () => {
         const result = buildBracket(setup({ mode: 'ntrp', players: roster(4, () => ({ ntrp: undefined })) }))
-        expect(result.warnings).toContain('NTRP를 적은 사람이 없어 무작위와 같은 대진이 됩니다.')
+        expect(result.warnings).toContain('NTRP를 적은 사람이 없어 무작위와 같은 대진이 돼요.')
     })
 })
 
@@ -131,7 +131,7 @@ describe('만들 수 없으면 까닭을 말한다', () => {
     it('인원이 모자라면 rounds가 비고 한 줄로 알린다', () => {
         const result = buildBracket(setup({ players: roster(3) }))
         expect(result.rounds).toEqual([])
-        expect(result.warnings).toEqual(['복식 대진에는 4명 이상 필요합니다(지금 3명).'])
+        expect(result.warnings).toEqual(['복식 대진에는 4명 이상 필요해요(지금 3명).'])
         expect(buildBracket(setup({ event: 'singles', players: roster(1) })).warnings[0]).toContain('단식 대진에는 2명 이상')
         expect(buildBracket(setup({ players: [] })).rounds).toEqual([])
     })
@@ -183,7 +183,7 @@ describe('조별 — 조 안에서만', () => {
         const players = two(5, 2)
         const result = buildBracket(setup({ mode: 'group', players, perPlayer: 3 }))
         expect(games(result).every((g) => g.side === 0)).toBe(true)
-        expect(result.warnings.join(' ')).toContain('「B조」 — 4명이 안 돼 대진에서 빠집니다(지금 2명).')
+        expect(result.warnings.join(' ')).toContain('「B조」 — 4명이 안 돼 대진에서 빠져요(지금 2명).')
         expect(result.rounds[0].resting).toHaveLength(1) // 빠진 조는 쉬는 사람으로 세지 않는다
         expect(buildBracket(setup({ mode: 'group', players: two(3, 2) })).rounds).toEqual([])
     })
@@ -249,10 +249,10 @@ describe('교류전 — 같은 팀이 한 편, 상대는 언제나 다른 팀', 
     it('한 팀이라도 모자라면 만들지 않고, 인원으로 돌릴 수 있는 면만 쓴다', () => {
         const short = buildBracket(setup({ mode: 'interclub', players: teams(4, 1), sideNames: ['강서', '양천'] }))
         expect(short.rounds).toEqual([])
-        expect(short.warnings).toEqual(['「양천」에 2명 이상 필요합니다(지금 1명).'])
+        expect(short.warnings).toEqual(['「양천」에 2명 이상 필요해요(지금 1명).'])
         const narrow = buildBracket(setup({ mode: 'interclub', players: teams(8, 2), courts: 3 }))
         expect(narrow.rounds.every((round) => round.games.length === 1)).toBe(true)
-        expect(narrow.warnings).toContain('두 팀의 인원으로는 한 번에 1면만 돌릴 수 있습니다.')
+        expect(narrow.warnings).toContain('두 팀의 인원으로는 한 번에 1면만 돌릴 수 있어요.')
     })
 })
 
@@ -273,7 +273,7 @@ describe('교류전 — 두 팀의 인원이 크게 다르면 말한다(12-24)',
     const uneven = (result: BracketResult) => result.warnings.filter((line) => line.includes('인원이 달라'))
 
     it('2명 대 10명 — 적은 팀이 더 많이 뛴다고 알린다', () => {
-        expect(uneven(buildBracket(interclub(2, 10)))).toEqual(['두 팀의 인원이 달라(2명 · 10명) 인원이 적은 팀이 더 많이 뜁니다. 팀마다의 게임 수는 위의 줄에서 확인해 주세요.'])
+        expect(uneven(buildBracket(interclub(2, 10)))).toEqual(['두 팀의 인원이 달라(2명 · 10명) 인원이 적은 팀이 더 많이 뛰어요. 팀마다의 게임 수는 위의 줄에서 확인해 주세요.'])
     })
 
     it('비슷하면(5 대 7) · 한 팀이 모자라면(1 대 6) 말하지 않는다 — 모자란 까닭은 따로 선다', () => {

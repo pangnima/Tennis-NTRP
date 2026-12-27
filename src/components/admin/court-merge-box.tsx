@@ -64,7 +64,7 @@ export function CourtMergeBox({ id, names, courtName, defaultOfficial, defaultCh
                 <ConfirmButton
                     size="lg" variant="solid" disabled={chosen.length === 0 || !official.trim()}
                     title={`‘${official.trim()}’ 하나로 합칠까요?`}
-                    description={`고른 이름 ${chosen.length}개(${chosen.join(' · ')})로 적힌 매칭·경기의 코트명이 모두 공식 명칭으로 바뀌고, 되돌릴 수 없습니다. 앞으로는 이 이름들로 적어도 공식 명칭으로 저장됩니다.`}
+                    description={`고른 이름 ${chosen.length}개(${chosen.join(' · ')})로 적힌 매칭·경기의 코트명이 모두 공식 명칭으로 바뀌고, 되돌릴 수 없어요. 앞으로는 이 이름들로 적어도 공식 명칭으로 저장돼요.`}
                     confirmLabel="합치기"
                     onConfirm={async () => (await mergeCourtNamesAction(official, courtName ? [...chosen, courtName] : chosen)).error}
                 >

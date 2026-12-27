@@ -30,11 +30,11 @@ export function GuideCta({ place = 'top', className }: GuideCtaProps) {
             )}
         >
             <div className="min-w-0 space-y-1">
-                <h2 className={TYPO.h4}>{closing ? '가이드는 여기까지입니다' : '앱에서 바로 시작하기'}</h2>
+                <h2 className={TYPO.h4}>{closing ? '가이드는 여기까지예요' : '앱에서 바로 시작하기'}</h2>
                 <p className={cn(TYPO.body2Muted, 'break-keep')}>
                     {closing
                         ? '매칭을 찾아보거나 오늘 친 경기를 기록해 보세요.'
-                        : '매칭 찾기·경기 기록·통계는 로그인한 앱 안에서 이어집니다. 처음 오셨다면 시작 화면에서 가입할 수 있습니다.'}
+                        : '매칭 찾기·경기 기록·통계는 로그인한 앱 안에서 이어져요. 처음 오셨다면 시작 화면에서 가입할 수 있어요.'}
                 </p>
             </div>
             <ActionButton href="/" variant="solid" size={closing ? 'lg' : 'md'} className="w-full sm:w-auto">

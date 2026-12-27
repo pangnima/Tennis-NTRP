@@ -86,7 +86,7 @@ describe('묶음 키 다루기', () => {
     })
 
     it('pushGroupNotice — 바꾼 뒤의 한 줄', () => {
-        expect(pushGroupNotice('comments', true)).toBe('댓글 알림을 받지 않습니다')
-        expect(pushGroupNotice('report', false)).toBe('주간 리포트 알림을 받습니다')
+        expect(pushGroupNotice('comments', true)).toBe('댓글 알림을 받지 않아요')
+        expect(pushGroupNotice('report', false)).toBe('주간 리포트 알림을 받아요')
     })
 })

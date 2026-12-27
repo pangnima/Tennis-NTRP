@@ -44,7 +44,7 @@ export function SettlementStartButton({ matchId, label, initialAmount, accountLi
             const result = await reachable(() => startSettlementAction(matchId, parseAmount(value)))
             if (result.error) return setError(result.error)
             setOpen(false)
-            notify.success(restart ? '정산 금액을 저장했습니다' : '정산을 시작했습니다')
+            notify.success(restart ? '정산 금액을 저장했어요' : '정산을 시작했어요')
         })
     }
 
@@ -55,7 +55,7 @@ export function SettlementStartButton({ matchId, label, initialAmount, accountLi
                 {trigger}
                 <AppDialog
                     open={open} onOpenChange={setOpen} title="정산 계좌를 먼저 등록해 주세요"
-                    description="코트비를 받을 계좌를 내 정보에 적어 두면 정산을 시작할 수 있습니다. 계좌는 정산하는 동안 이 매칭의 참가 회원만 복사할 수 있습니다."
+                    description="코트비를 받을 계좌를 내 정보에 적어 두면 정산을 시작할 수 있어요. 계좌는 정산하는 동안 이 매칭의 참가 회원만 복사할 수 있어요."
                     footer={
                         <div className={FORM_ACTION_ROW}>
                             <ActionButton href="/profile/settings" variant="solid" size="lg" className={FORM_SUBMIT}>정산 계좌 등록</ActionButton>
@@ -71,7 +71,7 @@ export function SettlementStartButton({ matchId, label, initialAmount, accountLi
             {trigger}
             <AppDialog
                 open={open} onOpenChange={setOpen} title={label}
-                description="1인당 금액을 정하면 참가자 모두에게 같은 금액이 보이고, 참가 회원이 내 정산 계좌를 복사할 수 있습니다."
+                description="1인당 금액을 정하면 참가자 모두에게 같은 금액이 보이고, 참가 회원이 내 정산 계좌를 복사할 수 있어요."
                 footer={<FormActions submitLabel={label} pendingLabel={restart ? '바꾸는 중...' : '시작하는 중...'} onSubmit={save} onCancel={() => setOpen(false)} isPending={isPending} disabled={!value} />}
             >
                 <label htmlFor="settlement-amount" className={TYPO.label}>1인당 금액(원)</label>

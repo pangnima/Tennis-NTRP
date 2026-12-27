@@ -17,12 +17,12 @@ export function nextMilestone(games: number): Milestone | null {
 
 export function milestoneText(m: Milestone): string {
     return m.kind === 'ranking'
-        ? `랭킹까지 ${m.remaining}게임 남았습니다`
-        : `${m.remaining}게임 더 기록하면 티어의 「잠정」 표시가 사라집니다`
+        ? `랭킹까지 ${m.remaining}게임 남았어요`
+        : `${m.remaining}게임 더 기록하면 티어의 「잠정」 표시가 사라져요`
 }
 
 /** 랭킹 화면의 한 줄 — 그 탭(종목)의 게임 수로 센다. 이미 채웠으면 null */
 export function rankingGapText(games: number): string | null {
     const remaining = RANKING_MIN_GAMES - games
-    return remaining > 0 ? `${remaining}게임 더 기록하면 순위에 오릅니다` : null
+    return remaining > 0 ? `${remaining}게임 더 기록하면 순위에 올라요` : null
 }

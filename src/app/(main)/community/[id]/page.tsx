@@ -49,7 +49,7 @@ export default async function PostPage({ params, searchParams }: Props) {
     if (!post || (post.club && !CLUBS_OPEN)) {
         return (
             <PageContainer>
-                <EmptyState size="md" title="없는 글입니다" description="삭제됐거나 볼 수 없는 글입니다" actions={<ActionButton href="/community" size="md" variant="outline">{NAV_LABEL.community}로</ActionButton>} />
+                <EmptyState size="md" title="없는 글이에요" description="삭제됐거나 볼 수 없는 글이에요" actions={<ActionButton href="/community" size="md" variant="outline">{NAV_LABEL.community}로</ActionButton>} />
             </PageContainer>
         )
     }

@@ -53,24 +53,24 @@ export function diagnoseStrengthsWeaknesses(
     // 최근 폼 진단
     if (form.last10.length >= TH.formMinGames) {
         if (form.recentWins - form.recentLosses >= TH.formDiff) {
-            strengths.push({ label: '최근 상승세', description: `최근 ${form.last10.length}게임 ${formatRecord(form.recentWins, form.recentLosses, form.recentDraws)}로 좋은 흐름을 유지하고 있습니다.` })
+            strengths.push({ label: '최근 상승세', description: `최근 ${form.last10.length}게임 ${formatRecord(form.recentWins, form.recentLosses, form.recentDraws)}로 좋은 흐름을 유지하고 있어요.` })
         } else if (form.recentLosses - form.recentWins >= TH.formDiff) {
-            weaknesses.push({ label: '최근 하락세', description: `최근 ${form.last10.length}게임 ${formatRecord(form.recentWins, form.recentLosses, form.recentDraws)} — 패턴 점검이 필요합니다.` })
+            weaknesses.push({ label: '최근 하락세', description: `최근 ${form.last10.length}게임 ${formatRecord(form.recentWins, form.recentLosses, form.recentDraws)} — 패턴 점검이 필요해요.` })
         }
     }
 
     // 강자 상대 성과 진단 (최소 N경기) — 사각지대 없이 강/약 모두 포착
     if (decided(ntrp.stronger) >= TH.strongerMinGames) {
         if (ntrp.stronger.winRate >= TH.strongerStrong) {
-            strengths.push({ label: '강자 킬러', description: `NTRP 상위 상대에게 ${ntrp.stronger.total}게임 ${ntrp.stronger.winRate}% 승률 — 업셋 능력이 뛰어납니다.` })
+            strengths.push({ label: '강자 킬러', description: `NTRP 상위 상대에게 ${ntrp.stronger.total}게임 ${ntrp.stronger.winRate}% 승률 — 업셋 능력이 뛰어나요.` })
         } else if (ntrp.stronger.winRate <= TH.strongerWeak) {
-            weaknesses.push({ label: '강자 상대 약세', description: `NTRP 상위 상대에게 ${ntrp.stronger.total}게임 ${ntrp.stronger.winRate}% 승률에 그칩니다. 전략적 접근이 필요합니다.` })
+            weaknesses.push({ label: '강자 상대 약세', description: `NTRP 상위 상대에게 ${ntrp.stronger.total}게임 ${ntrp.stronger.winRate}% 승률에 그쳐요. 전략적 접근이 필요해요.` })
         }
     }
 
     // 하위 상대 취약 진단 (이겨야 할 상대를 놓치는 패턴)
     if (decided(ntrp.weaker) >= TH.weakerMinGames && ntrp.weaker.winRate <= TH.weakerWeak) {
-        weaknesses.push({ label: '하위 상대 취약', description: `NTRP 하위 상대에게 ${ntrp.weaker.total}게임 ${ntrp.weaker.winRate}% 승률 — 이겨야 할 게임을 놓치고 있습니다.` })
+        weaknesses.push({ label: '하위 상대 취약', description: `NTRP 하위 상대에게 ${ntrp.weaker.total}게임 ${ntrp.weaker.winRate}% 승률 — 이겨야 할 게임을 놓치고 있어요.` })
     }
 
     // 코트 표면 강세/약세 진단
@@ -85,10 +85,10 @@ export function diagnoseStrengthsWeaknesses(
         const surfaceLabel = (key: string) => SURFACE_LABELS[key] ?? key
 
         if (best[1].winRate >= TH.surfaceStrong) {
-            strengths.push({ label: `${surfaceLabel(best[0])} 강세`, description: `${surfaceLabel(best[0])}에서 ${best[1].winRate}% 승률로 가장 좋은 성적을 보입니다.` })
+            strengths.push({ label: `${surfaceLabel(best[0])} 강세`, description: `${surfaceLabel(best[0])}에서 ${best[1].winRate}% 승률로 가장 좋은 성적을 보여요.` })
         }
         if (worst[0] !== best[0] && worst[1].winRate <= TH.surfaceWeak) {
-            weaknesses.push({ label: `${surfaceLabel(worst[0])} 약세`, description: `${surfaceLabel(worst[0])}에서 ${worst[1].winRate}% 승률 — 해당 표면 적응 훈련이 도움이 됩니다.` })
+            weaknesses.push({ label: `${surfaceLabel(worst[0])} 약세`, description: `${surfaceLabel(worst[0])}에서 ${worst[1].winRate}% 승률 — 해당 표면 적응 훈련이 도움이 돼요.` })
         }
     }
 

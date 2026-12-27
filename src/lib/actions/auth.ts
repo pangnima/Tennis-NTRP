@@ -167,13 +167,13 @@ const AVATAR_EXTENSIONS = ['png', 'jpg', 'webp'] as const
 export async function deleteAccountAction(currentPassword?: string): Promise<{ error: string } | null> {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { error: '로그인이 필요합니다.' }
+    if (!user) return { error: '로그인이 필요해요.' }
 
     const needsPassword = (user.identities ?? []).some((i) => i.provider === PASSWORD_PROVIDER)
     if (needsPassword) {
         if (!currentPassword || !user.email) return { error: '현재 비밀번호를 입력해 주세요.' }
         const { error: signInError } = await supabase.auth.signInWithPassword({ email: user.email, password: currentPassword })
-        if (signInError) return { error: '현재 비밀번호가 올바르지 않습니다.' }
+        if (signInError) return { error: '현재 비밀번호가 올바르지 않아요.' }
     }
 
     // 올린 프로필 사진 — 로그인 계정이 지워진 뒤에는 토큰이 통할지 알 수 없어 RPC 앞에 둔다. 실패해도 탈퇴는 계속한다
@@ -186,7 +186,7 @@ export async function deleteAccountAction(currentPassword?: string): Promise<{ e
 
     const { error } = await supabase.rpc('delete_my_account')
     // DB 오류 원문(`protected_column` 등)은 화면에 내지 않는다
-    if (error) return { error: '탈퇴를 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' }
+    if (error) return { error: '탈퇴를 처리하지 못했어요. 잠시 후 다시 시도해 주세요.' }
 
     // 카카오 연결 해제 — **탈퇴가 끝난 뒤에** 부른다(탈퇴가 실패했는데 연결만 끊기지 않게). 키가 없거나 실패해도 탈퇴는 끝난 것이다
     if (kakaoUserId) await unlinkKakaoUser(kakaoUserId)

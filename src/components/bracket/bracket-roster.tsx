@@ -37,7 +37,7 @@ export function BracketRoster({ setup }: { setup: BracketSetup }) {
                     {count > 0 && (
                         <ConfirmButton
                             size="sm" variant="ghost" tone="destructive" title="명단을 모두 지울까요?" confirmLabel="전체 지우기"
-                            description={`명단의 ${count}명과 대진표가 사라집니다. 방식 · 종목 · 코트 설정은 그대로 둡니다.`}
+                            description={`명단의 ${count}명과 대진표가 사라져요. 방식 · 종목 · 코트 설정은 그대로 둬요.`}
                             onConfirm={async () => {
                                 setDraft((prev) => ({ ...prev, players: [] }))
                                 return null

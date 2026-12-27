@@ -59,10 +59,10 @@ export default async function ClubPage({ params, searchParams }: Props) {
         return (
             <PageContainer>
                 <ClubHeadline club={club} standing={standing} actions={<><ClubJoinButton clubId={club.id} applied={standing === 'applied'} full={full} />{report}</>} />
-                <Notice tone="muted" title={standing === 'applied' ? '승인을 기다리고 있습니다' : '명단은 클럽 회원에게만 보입니다'}>
+                <Notice tone="muted" title={standing === 'applied' ? '승인을 기다리고 있어요' : '명단은 클럽 회원에게만 보여요'}>
                     {standing === 'applied'
-                        ? '클럽장 · 운영진이 승인하면 알림으로 알려 드립니다. 그 전에는 언제든 신청을 취소할 수 있습니다.'
-                        : '가입을 신청하면 클럽장 · 운영진이 확인합니다. 승인되면 클럽 회원이 됩니다.'}
+                        ? '클럽장 · 운영진이 승인하면 알림으로 알려 드려요. 그 전에는 언제든 신청을 취소할 수 있어요.'
+                        : '가입을 신청하면 클럽장 · 운영진이 확인해요. 승인되면 클럽 회원이 돼요.'}
                 </Notice>
             </PageContainer>
         )

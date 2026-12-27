@@ -63,7 +63,7 @@ export type ClubInput = { name: string; intro: string; region: string; listed: b
 export function validateClubInput(input: ClubInput): string | null {
     const name = input.name.trim()
     if (name.length < CLUB_NAME_MIN || name.length > CLUB_NAME_MAX) return `클럽 이름을 ${CLUB_NAME_MIN}~${CLUB_NAME_MAX}자로 입력해 주세요.`
-    if (input.intro.trim().length > CLUB_INTRO_MAX) return `소개는 ${CLUB_INTRO_MAX}자까지 쓸 수 있습니다.`
+    if (input.intro.trim().length > CLUB_INTRO_MAX) return `소개는 ${CLUB_INTRO_MAX}자까지 쓸 수 있어요.`
     if (!isClubRegion(input.region)) return '지역을 선택해 주세요.'
     return null
 }
@@ -130,8 +130,8 @@ export function clubPostNewHref(clubId: string): string {
 /** 이 클럽의 알림 끄기(0159) — 끄면 받지 않는 것은 새 매칭 · 새 공지 둘뿐이다(가입 신청 · 내 자격이 바뀐 것은 그대로 온다) */
 export const CLUB_MUTE_LABEL = { on: '알림 끄기', off: '알림 켜기' } as const
 export const CLUB_MUTE_DONE = {
-    muted: '이 클럽의 새 매칭 · 새 공지 알림을 껐습니다',
-    unmuted: '이 클럽의 새 매칭 · 새 공지 알림을 켰습니다',
+    muted: '이 클럽의 새 매칭 · 새 공지 알림을 껐어요',
+    unmuted: '이 클럽의 새 매칭 · 새 공지 알림을 켰어요',
 } as const
 
 /** 초대 링크의 주소 — 비로그인에게도 열린다(`lib/auth/protected-paths.ts`의 예외) */
@@ -148,18 +148,18 @@ type Confirm = { title: string; description: string; confirmLabel: string }
  */
 export function leaveClubConfirm(role: ClubRole, memberCount: number): Confirm {
     const base = { title: '클럽을 나갈까요?', confirmLabel: '클럽 나가기' }
-    if (memberCount <= 1) return { ...base, description: '마지막 회원이 나가면 클럽이 닫힙니다. 닫힌 클럽은 다시 열 수 없습니다.' }
+    if (memberCount <= 1) return { ...base, description: '마지막 회원이 나가면 클럽이 닫혀요. 닫힌 클럽은 다시 열 수 없어요.' }
     if (role === 'owner') {
-        return { ...base, description: '가장 오래된 운영진(없으면 회원)이 클럽장을 이어받습니다. 직접 정하려면 나가기 전에 클럽장을 넘겨 주세요.' }
+        return { ...base, description: '가장 오래된 운영진(없으면 회원)이 클럽장을 이어받아요. 직접 정하려면 나가기 전에 클럽장을 넘겨 주세요.' }
     }
-    return { ...base, description: '클럽 회원에게만 보이는 것을 더 볼 수 없습니다. 다시 들어오려면 가입 신청이나 초대 링크가 필요합니다.' }
+    return { ...base, description: '클럽 회원에게만 보이는 것을 더 볼 수 없어요. 다시 들어오려면 가입 신청이나 초대 링크가 필요해요.' }
 }
 
 /** [내보내기]의 확인 — 상대에게 알리지 않는다. 다시 들어오는 것을 막지 않는다 */
 export function removeClubMemberConfirm(name: string): Confirm {
     return {
         title: `${withHonorific(name)}을 클럽에서 내보낼까요?`,
-        description: '상대에게 알리지 않습니다. 내보낸 뒤에도 가입 신청이나 초대 링크로 다시 들어올 수 있습니다.',
+        description: '상대에게 알리지 않아요. 내보낸 뒤에도 가입 신청이나 초대 링크로 다시 들어올 수 있어요.',
         confirmLabel: '내보내기',
     }
 }
@@ -168,7 +168,7 @@ export function removeClubMemberConfirm(name: string): Confirm {
 export function transferClubOwnerConfirm(name: string): Confirm {
     return {
         title: `${withHonorific(name)}에게 클럽장을 넘길까요?`,
-        description: '넘기는 즉시 바뀌고, 나는 운영진으로 남습니다. 되돌리려면 새 클럽장이 다시 넘겨야 합니다.',
+        description: '넘기는 즉시 바뀌고, 나는 운영진으로 남아요. 되돌리려면 새 클럽장이 다시 넘겨야 해요.',
         confirmLabel: '클럽장 넘기기',
     }
 }
@@ -183,14 +183,14 @@ export const CLUB_MEMBER_ACTION_LABEL: Record<ClubMemberAction, string> = {
 
 /** 매칭 탭의 빈 자리(0152) */
 export const CLUB_MATCHES_EMPTY = {
-    title: '아직 클럽 매칭이 없습니다',
-    description: '클럽 회원끼리 칠 매칭을 열어 보세요. 만들면 클럽 회원에게 알림이 갑니다.',
+    title: '아직 클럽 매칭이 없어요',
+    description: '클럽 회원끼리 칠 매칭을 열어 보세요. 만들면 클럽 회원에게 알림이 가요.',
 }
 
 /** 글 탭의 빈 자리(0153) */
 export const CLUB_POSTS_EMPTY = {
-    title: '아직 클럽 글이 없습니다',
-    description: '클럽 회원만 읽는 글입니다. 모임 소식이나 이야기를 적어 보세요.',
+    title: '아직 클럽 글이 없어요',
+    description: '클럽 회원만 읽는 글이에요. 모임 소식이나 이야기를 적어 보세요.',
 }
 
 /** 「회원 12명」 — 찾기 목록 · 클럽 머리 · 초대 카드가 같은 글자로 말한다 */
@@ -200,6 +200,6 @@ export function clubMemberCountLabel(count: number): string {
 
 /** 탭마다의 빈 자리 문구 */
 export const CLUB_LIST_EMPTY: Record<ClubListTab, { title: string; description: string }> = {
-    mine: { title: '아직 가입한 클럽이 없습니다', description: '클럽은 자주 함께 치는 사람들의 모임입니다. 클럽 찾기에서 공개 클럽에 가입 신청을 하거나, 초대 링크를 받아 들어올 수 있습니다.' },
-    find: { title: '찾는 클럽이 없습니다', description: '이름이나 지역을 바꿔 보세요. 비공개 클럽은 초대 링크로만 들어갑니다.' },
+    mine: { title: '아직 가입한 클럽이 없어요', description: '클럽은 자주 함께 치는 사람들의 모임이에요. 클럽 찾기에서 공개 클럽에 가입 신청을 하거나, 초대 링크를 받아 들어올 수 있어요.' },
+    find: { title: '찾는 클럽이 없어요', description: '이름이나 지역을 바꿔 보세요. 비공개 클럽은 초대 링크로만 들어가요.' },
 }

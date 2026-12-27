@@ -22,7 +22,7 @@ export function PersonalRatingTrendCard({ points, provisional }: Props) {
         <SectionCard
             title="NTRP 추세"
             isEmpty={isEmpty}
-            emptyMessage="기록된 개인 경기가 없습니다"
+            emptyMessage="기록된 개인 경기가 없어요"
             headerRight={<span className={`text-caption ${TEXT_MUTED}`}>상대와 결과로 게임마다 조정</span>}
         >
             {!isEmpty && <TrendBody points={points} provisional={provisional} />}

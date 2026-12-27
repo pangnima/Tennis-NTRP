@@ -11,7 +11,7 @@ export function MatchCommentDeleteButton({ commentId, authorName }: { commentId:
     return (
         <ConfirmButton
             size="xs" variant="ghost" tone="destructive" ariaLabel={`${withHonorific(authorName)}의 댓글 삭제`}
-            title="댓글을 지울까요?" description="지운 댓글은 되돌릴 수 없습니다." confirmLabel="삭제"
+            title="댓글을 지울까요?" description="지운 댓글은 되돌릴 수 없어요." confirmLabel="삭제"
             onConfirm={() => run(() => deleteMatchCommentAction(commentId))}
         >
             삭제

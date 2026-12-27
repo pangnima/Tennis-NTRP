@@ -43,7 +43,7 @@ export default async function EditMatchPage({ params }: Props) {
             <PageHeader
                 className={FORM_PAGE_WIDE}
                 title="매칭 수정"
-                description="방 제목·일정·장소·공개 범위를 고칩니다. 참가자 초대는 매칭 화면에서 합니다"
+                description="방 제목·일정·장소·공개 범위를 고쳐요. 참가자 초대는 매칭 화면에서 해요"
             />
             <div className={FORM_PAGE_WIDE}>
                 <MatchForm

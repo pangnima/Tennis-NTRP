@@ -14,7 +14,7 @@ export function looksLikeEmail(value: string | null | undefined): boolean {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(value))
 }
 
-export const EMAIL_TAKEN_MESSAGE = '이미 가입된 이메일입니다.'
+export const EMAIL_TAKEN_MESSAGE = '이미 가입된 이메일이에요.'
 
 /**
  * 진짜 주소가 아닌 자리 채움인가 — provider가 이메일을 주지 않으면(카카오) 트리거 `handle_new_user`가

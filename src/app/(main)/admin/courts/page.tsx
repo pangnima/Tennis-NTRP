@@ -26,14 +26,14 @@ export default async function AdminCourtsPage() {
         <PageContainer>
             <PageHeader
                 title="코트명 정리"
-                description="사람들이 쓴 코트명을 정식 명칭 하나로 합칩니다. 합치면 매칭·경기의 코트명이 함께 바뀌고, 그 뒤로는 옛 이름으로 적어도 공식 명칭으로 저장됩니다"
+                description="사람들이 쓴 코트명을 정식 명칭 하나로 합쳐요. 합치면 매칭·경기의 코트명이 함께 바뀌고, 그 뒤로는 옛 이름으로 적어도 공식 명칭으로 저장돼요"
             />
 
             <section className="space-y-3">
                 <h2 className={TYPO.h3}>합칠 만한 묶음 {clusters.length}</h2>
-                <p className={cn(TYPO.body2Muted, 'break-keep')}>이름이 비슷한 것끼리 자동으로 묶었습니다(숫자는 쓰인 횟수). 다른 코트가 섞였으면 그 이름을 눌러 끄고 합쳐 주세요.</p>
+                <p className={cn(TYPO.body2Muted, 'break-keep')}>이름이 비슷한 것끼리 자동으로 묶었어요(숫자는 쓰인 횟수). 다른 코트가 섞였으면 그 이름을 눌러 끄고 합쳐 주세요.</p>
                 {clusters.length === 0
-                    ? <EmptyState title="합칠 만한 묶음이 없습니다" description="비슷한 이름이 쌓이면 여기에 나타납니다" />
+                    ? <EmptyState title="합칠 만한 묶음이 없어요" description="비슷한 이름이 쌓이면 여기에 나타나요" />
                     : clusters.map((c, i) => (
                         <CourtMergeBox
                             key={c.names.map((n) => n.name).join('|')} id={`cluster-${i}`} names={c.names}
@@ -45,15 +45,15 @@ export default async function AdminCourtsPage() {
             <section className="space-y-3">
                 <h2 className={TYPO.h3}>공식 코트 {overview.courts.length}</h2>
                 {overview.courts.length === 0
-                    ? <EmptyState title="아직 공식 코트가 없습니다" description="위의 묶음을 합치면 공식 코트가 됩니다" />
+                    ? <EmptyState title="아직 공식 코트가 없어요" description="위의 묶음을 합치면 공식 코트가 돼요" />
                     : <div className={LIST_CARD}>{overview.courts.map((c) => <CourtOfficialRow key={c.id} court={c} />)}</div>}
             </section>
 
             <section className="space-y-3">
                 <h2 className={TYPO.h3}>모든 이름 {overview.names.length}</h2>
-                <p className={cn(TYPO.body2Muted, 'break-keep')}>아직 공식 코트에 묶이지 않은 이름입니다. 묶음 제안이 놓친 이름은 여기서 직접 골라 합칩니다(이름 하나만 골라 공식 명칭으로 올려도 됩니다).</p>
+                <p className={cn(TYPO.body2Muted, 'break-keep')}>아직 공식 코트에 묶이지 않은 이름이에요. 묶음 제안이 놓친 이름은 여기서 직접 골라 합쳐요(이름 하나만 골라 공식 명칭으로 올려도 돼요).</p>
                 {overview.names.length === 0
-                    ? <EmptyState title="모든 이름이 공식 코트에 묶여 있습니다" />
+                    ? <EmptyState title="모든 이름이 공식 코트에 묶여 있어요" />
                     : <CourtMergeBox key={overview.names.map((n) => n.name).join('|')} id="all-names" names={overview.names} defaultOfficial="" defaultChecked={false} />}
             </section>
         </PageContainer>

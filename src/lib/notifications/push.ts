@@ -157,9 +157,9 @@ export { IOS_INSTALL_STEPS }
 
 /** 켤 수 없는 기기의 한 줄 — 스위치 대신 이유와 할 일을 말한다 */
 export const PUSH_BLOCKED_TEXT: Record<Exclude<PushSupport, 'ready'>, string> = {
-    unsupported: '이 브라우저는 휴대폰 알림을 받지 못합니다. 크롬·엣지·삼성 인터넷에서, 아이폰은 홈 화면에 추가한 앱에서 켤 수 있습니다.',
-    ios_install: `아이폰·아이패드는 홈 화면에 추가한 앱에서만 알림을 받습니다. ${IOS_INSTALL_STEPS}`,
-    denied: '이 사이트의 알림이 브라우저에서 막혀 있습니다. 브라우저(또는 휴대폰) 설정에서 ntrp.me의 알림을 허용한 뒤 다시 켜 주세요.',
+    unsupported: '이 브라우저는 휴대폰 알림을 받지 못해요. 크롬·엣지·삼성 인터넷에서, 아이폰은 홈 화면에 추가한 앱에서 켤 수 있어요.',
+    ios_install: `아이폰·아이패드는 홈 화면에 추가한 앱에서만 알림을 받아요. ${IOS_INSTALL_STEPS}`,
+    denied: '이 사이트의 알림이 브라우저에서 막혀 있어요. 브라우저(또는 휴대폰) 설정에서 ntrp.me의 알림을 허용한 뒤 다시 켜 주세요.',
 }
 
 /**

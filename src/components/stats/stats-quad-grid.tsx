@@ -86,7 +86,7 @@ export function StatsQuadGrid({
                         {isLocked ? (
                             <div className="flex items-center gap-1.5 text-caption px-3 py-2 rounded-lg bg-background/80 border border-foreground/20 text-foreground backdrop-blur-sm shadow-sm">
                                 <EyeOff className="size-3.5" />
-                                승률을 공개하지 않은 유저입니다
+                                승률을 공개하지 않은 유저예요
                             </div>
                         ) : (
                             <ActionButton size="sm" onClick={handleReveal} className="bg-background/80 shadow-sm backdrop-blur-sm">

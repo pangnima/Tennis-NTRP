@@ -14,7 +14,7 @@ export function AdminHideButton({ kind, targetId, size = 'sm', after }: { kind: 
     return (
         <ConfirmButton
             size={size} variant="ghost" tone="destructive" ariaLabel={`${what} 숨기기`}
-            title={`이 ${what}을 숨길까요?`} description="쓴 사람 말고는 볼 수 없게 됩니다. 「신고 관리」의 「숨김」에서 되돌릴 수 있습니다." confirmLabel="숨기기"
+            title={`이 ${what}을 숨길까요?`} description="쓴 사람 말고는 볼 수 없게 돼요. 「신고 관리」의 「숨김」에서 되돌릴 수 있어요." confirmLabel="숨기기"
             onConfirm={() => run(() => adminHideContentAction(kind, targetId), after)}
         >
             숨기기

@@ -80,7 +80,7 @@ export function RecordPoolField({ s, viewerId, viewerName }: { s: GameFormState;
                 {guestOpen && (
                     <GuestAddForm
                         matchType={s.matchType}
-                        note="회원이 아닌 사람은 이름·NTRP·성별·주력손을 적어 넣습니다. 저장한 게임에만 남습니다."
+                        note="회원이 아닌 사람은 이름·NTRP·성별·주력손을 적어 넣어요. 저장한 게임에만 남아요."
                         taken={(key) => s.pool.some((p) => p.key === key)}
                         onAdd={(guest) => { s.addGuest(guest); setGuestOpen(false) }}
                         onCancel={() => setGuestOpen(false)}
@@ -88,7 +88,7 @@ export function RecordPoolField({ s, viewerId, viewerName }: { s: GameFormState;
                 )}
                 <MemberSearchResults
                     status={lookup.status} query={lookup.query} results={lookup.results} hasMore={lookup.hasMore} error={lookup.error}
-                    idleText="함께 친 회원을 찾아 [추가]를 누르면 위 참가자 목록에 올라갑니다. 게임마다 누가 뛰었는지는 아래 「게임」에서 고릅니다."
+                    idleText="함께 친 회원을 찾아 [추가]를 누르면 위 참가자 목록에 올라가요. 게임마다 누가 뛰었는지는 아래 「게임」에서 골라요."
                     renderRow={(c) => (
                         <MemberResultRow
                             key={c.id} candidate={c} selected={added.has(c.id)} selectable={!added.has(c.id)}

@@ -38,7 +38,7 @@ export function ClubJoinButton({ clubId, applied, full }: Props) {
             if (result.error) return setError(result.error)
             setOpen(false)
             setNote('')
-            notify.success('가입을 신청했습니다')
+            notify.success('가입을 신청했어요')
         })
     }
 
@@ -46,19 +46,19 @@ export function ClubJoinButton({ clubId, applied, full }: Props) {
         startTransition(async () => {
             const result = await reachable(() => cancelClubApplicationAction(clubId))
             if (result.error) notify.info(result.error)
-            else notify.success('신청을 취소했습니다')
+            else notify.success('신청을 취소했어요')
         })
     }
 
     if (applied) {
         return <ActionButton size="md" variant="outline" disabled={isPending} aria-busy={isPending} onClick={cancel}>{isPending ? '취소하는 중...' : '신청 취소'}</ActionButton>
     }
-    if (full) return <span className={TYPO.body2}>정원이 찼습니다</span>
+    if (full) return <span className={TYPO.body2}>정원이 찼어요</span>
 
     return (
         <>
             <ActionButton size="md" variant="solid" onClick={() => { setError(null); setOpen(true) }}>가입 신청</ActionButton>
-            <AppDialog open={open} onOpenChange={setOpen} title="가입 신청" description="클럽장 · 운영진이 승인하면 클럽 회원이 됩니다. 승인되면 알림으로 알려 드립니다.">
+            <AppDialog open={open} onOpenChange={setOpen} title="가입 신청" description="클럽장 · 운영진이 승인하면 클럽 회원이 돼요. 승인되면 알림으로 알려 드려요.">
                 <div className="space-y-4">
                     <Field id="club-apply-note" label="가입 인사" optional message={`${note.length}/${CLUB_NOTE_MAX}자`}>
                         <textarea

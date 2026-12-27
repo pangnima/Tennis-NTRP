@@ -37,7 +37,7 @@ export async function queryUsers(supabase: BrowserClient, rawQuery: string, self
         .or(`name.ilike.${pattern},nickname.ilike.${pattern}`)
         .order('name')
         .limit(USER_SEARCH_LIMIT + 1)
-    if (error) return { ...EMPTY, error: '회원을 검색하지 못했습니다. 잠시 후 다시 시도해 주세요.' }
+    if (error) return { ...EMPTY, error: '회원을 검색하지 못했어요. 잠시 후 다시 시도해 주세요.' }
 
     const rows: OpponentCandidate[] = (data ?? []).map((u) => ({
         id: u.id,

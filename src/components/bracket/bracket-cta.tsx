@@ -12,7 +12,7 @@ import { CARD_BASE, TYPO } from '@/lib/design/tokens'
 import { MATCH_NEW_PATH } from '@/lib/nav-items'
 import { cn } from '@/lib/utils'
 
-const STORAGE_BLOCKED = '이 브라우저가 저장을 막고 있어 대진표를 넘기지 못했습니다. 사생활 보호 모드를 끄거나 다른 브라우저에서 열어 주세요.'
+const STORAGE_BLOCKED = '이 브라우저가 저장을 막고 있어 대진표를 넘기지 못했어요. 사생활 보호 모드를 끄거나 다른 브라우저에서 열어 주세요.'
 
 /**
  * 작성기에서 서비스로 가는 입구 — 대진표는 여기서 끝나고 **스코어 · 전적 · NTRP는 매칭에서** 이어진다.
@@ -42,8 +42,8 @@ export function BracketCta({ setup, result }: { setup: BracketSetup; result: Pic
                     <h2 id="bracket-cta-title" className={TYPO.h4}>스코어까지 남기려면</h2>
                     <p className={cn(TYPO.body2Muted, 'break-keep')}>
                         {ready
-                            ? '로그인하면 지금 짠 명단과 대진을 그대로 매칭으로 가져옵니다. 매칭에서 스코어를 적으면 전적 · 통계 · NTRP 변화까지 볼 수 있습니다.'
-                            : 'ntrp.me에서 매칭을 만들면 참가자를 초대해 같은 방식의 자동 대진표로 치고, 스코어를 적어 전적 · 통계 · NTRP 변화까지 볼 수 있습니다.'}
+                            ? '로그인하면 지금 짠 명단과 대진을 그대로 매칭으로 가져와요. 매칭에서 스코어를 적으면 전적 · 통계 · NTRP 변화까지 볼 수 있어요.'
+                            : 'ntrp.me에서 매칭을 만들면 참가자를 초대해 같은 방식의 자동 대진표로 치고, 스코어를 적어 전적 · 통계 · NTRP 변화까지 볼 수 있어요.'}
                     </p>
                 </div>
                 {ready ? (
@@ -57,7 +57,7 @@ export function BracketCta({ setup, result }: { setup: BracketSetup; result: Pic
                     </ActionButton>
                 )}
             </div>
-            {ready && <p className={cn(TYPO.caption, 'break-keep')}>명단은 매칭을 만들 때에만 서버에 저장됩니다.</p>}
+            {ready && <p className={cn(TYPO.caption, 'break-keep')}>명단은 매칭을 만들 때에만 서버에 저장돼요.</p>}
             {error && <p role="alert" className={cn(fieldMessageClass('destructive'), 'break-keep wrap-anywhere')}>{error}</p>}
         </section>
     )

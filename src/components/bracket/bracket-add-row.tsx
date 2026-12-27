@@ -32,8 +32,8 @@ export function BracketAddRow({ setup, showGender, showNtrp, sided, onPasteRoste
     function add() {
         const cleaned = cleanName(name)
         if (!cleaned) return setError('이름을 적어 주세요.')
-        if (roomLeft(setup) === 0) return setError(`명단은 ${BRACKET_MAX_PLAYERS}명까지 넣을 수 있습니다.`)
-        if (setup.players.some((p) => cleanName(p.name) === cleaned)) return setError('같은 이름이 이미 있습니다. 「홍길동2」처럼 구분해 주세요.')
+        if (roomLeft(setup) === 0) return setError(`명단은 ${BRACKET_MAX_PLAYERS}명까지 넣을 수 있어요.`)
+        if (setup.players.some((p) => cleanName(p.name) === cleaned)) return setError('같은 이름이 이미 있어요. 「홍길동2」처럼 구분해 주세요.')
         const person = { name: cleaned, gender: showGender && gender !== 'none' ? gender : undefined, ntrp: showNtrp ? ntrp : undefined }
         setDraft((prev) => addPlayers(prev, [person], sided ? Number(side) : 0))
         setName('')

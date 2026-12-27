@@ -28,7 +28,7 @@ export function MatchInviteField({ viewerId, picks, onChange, groups = [] }: Pro
             {groups.length > 0 && <div className="mb-3"><FriendGroupChips groups={groups} picks={picks} onChange={onChange} max={MAX_PICKS} /></div>}
             <MemberMultiPicker selfUserId={viewerId} picks={picks} onChange={onChange} max={MAX_PICKS} picksLabel="초대할 회원" />
             <p className="mt-2 text-caption text-muted-foreground break-keep">
-                호스트가 초대한 회원은 신청 없이 바로 참가자가 됩니다. 만든 뒤에도 매칭 화면에서 초대하거나 링크를 보낼 수 있습니다.
+                호스트가 초대한 회원은 신청 없이 바로 참가자가 돼요. 만든 뒤에도 매칭 화면에서 초대하거나 링크를 보낼 수 있어요.
             </p>
         </div>
     )

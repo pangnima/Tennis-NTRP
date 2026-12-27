@@ -41,7 +41,7 @@ export function ClubLogoField({ clubId, name, logoUrl }: Props) {
                 await removeClubLogoFile(uploaded.path)
                 return setError(result.error)
             }
-            notify.success('로고를 바꿨습니다')
+            notify.success('로고를 바꿨어요')
         })
     }
 
@@ -51,7 +51,7 @@ export function ClubLogoField({ clubId, name, logoUrl }: Props) {
         startTransition(async () => {
             const result = await reachable(() => setClubLogoAction(clubId, null))
             if (result.error) return setError(result.error)
-            notify.success('로고를 지웠습니다')
+            notify.success('로고를 지웠어요')
         })
     }
 

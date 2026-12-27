@@ -54,7 +54,7 @@ describe('초대 링크의 공유 미리보기(OG, 12-18)', () => {
         const short = inviteTitleBlock('남복 모집')
         expect(short.lines).toEqual(['남복 모집'])
         expect(short.fontSize).toBe(72)
-        const middle = inviteTitleBlock('NTRP 3.0 이상 남자분 두 분 모집합니다')
+        const middle = inviteTitleBlock('NTRP 3.0 이상 남자분 두 분 모집해요')
         expect(middle.fontSize).toBe(62)
         expect(middle.lines).toHaveLength(2)
         const long = inviteTitleBlock(`${'가나다라마바사아자차카타파하'.repeat(3)}히`)

@@ -6,7 +6,7 @@ import type { ActionResult } from '@/lib/actions/result'
 import { gameErrorMessage } from '@/lib/games/errors'
 import { createClient } from '@/lib/supabase/server'
 
-export const LOGIN_REQUIRED = '로그인이 필요합니다.'
+export const LOGIN_REQUIRED = '로그인이 필요해요.'
 
 type ServerClient = Awaited<ReturnType<typeof createClient>>
 

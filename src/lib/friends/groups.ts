@@ -31,8 +31,8 @@ export function cleanGroupName(raw: string): string {
 export function groupNameError(raw: string, taken: string[] = []): string | null {
     const name = cleanGroupName(raw)
     if (name.length < 1) return '그룹 이름을 적어 주세요.'
-    if (name.length > FRIEND_GROUP_NAME_MAX) return `그룹 이름은 ${FRIEND_GROUP_NAME_MAX}자까지 적을 수 있습니다.`
-    return taken.some((t) => t.toLowerCase() === name.toLowerCase()) ? '같은 이름의 그룹이 이미 있습니다.' : null
+    if (name.length > FRIEND_GROUP_NAME_MAX) return `그룹 이름은 ${FRIEND_GROUP_NAME_MAX}자까지 적을 수 있어요.`
+    return taken.some((t) => t.toLowerCase() === name.toLowerCase()) ? '같은 이름의 그룹이 이미 있어요.' : null
 }
 
 /** 주소의 `?group=` — 내 그룹일 때만 그 그룹, 아니면 null(= 전체) */
@@ -111,7 +111,7 @@ export function toggleGroupPicks(picks: GroupPick[], members: GroupPick[], opts:
 export function deleteGroupConfirm(name: string): { title: string; description: string; confirmLabel: string } {
     return {
         title: `「${name}」 그룹을 삭제할까요?`,
-        description: '그룹만 지워집니다. 그 안의 친구는 그대로 친구입니다.',
+        description: '그룹만 지워져요. 그 안의 친구는 그대로 친구예요.',
         confirmLabel: '그룹 삭제',
     }
 }

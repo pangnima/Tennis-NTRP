@@ -18,8 +18,8 @@ export const PUSH_GROUPS = [
     { key: 'comments', label: '댓글', hint: '내 글과 매칭의 새 댓글 · 답글', types: ['match_commented', 'post_commented'] },
     { key: 'messages', label: '쪽지', hint: '새 쪽지', types: ['message_received'] },
     { key: 'games', label: '경기 기록', hint: '내가 뛴 경기의 기록 · 수정 · 삭제', types: ['game_recorded', 'game_updated', 'game_deleted'] },
-    { key: 'report', label: '주간 리포트', hint: '월요일 아침의 지난주 전적 — 끄면 알림 목록에도 쌓이지 않습니다', types: ['weekly_report'] },
-    { key: 'friends', label: '친구', hint: '친구 요청 · 친구가 됐습니다', types: ['friend_requested', 'friend_accepted'] },
+    { key: 'report', label: '주간 리포트', hint: '월요일 아침의 지난주 전적 — 끄면 알림 목록에도 쌓이지 않아요', types: ['weekly_report'] },
+    { key: 'friends', label: '친구', hint: '친구 요청 · 친구가 됐어요', types: ['friend_requested', 'friend_accepted'] },
     { key: 'clubs', label: '클럽 소식', hint: '내 클럽의 새 공지 · 새 매칭', types: ['club_notice', 'club_match'] },
 ] as const satisfies readonly PushGroup[]
 
@@ -50,7 +50,7 @@ export function visiblePushGroups(clubsOpen: boolean): readonly (typeof PUSH_GRO
 /** 스위치를 바꾼 뒤의 한 줄 — 화면이 그대로인 성공이라 토스트로 알린다 */
 export function pushGroupNotice(key: PushGroupKey, muted: boolean): string {
     const label = PUSH_GROUPS.find((g) => g.key === key)?.label ?? ''
-    return muted ? `${label} 알림을 받지 않습니다` : `${label} 알림을 받습니다`
+    return muted ? `${label} 알림을 받지 않아요` : `${label} 알림을 받아요`
 }
 
 /** 한 묶음을 켜고 끈 뒤의 목록 — 함수형 갱신에 쓴다(연달아 누른 두 스위치가 서로를 덮지 않게) */

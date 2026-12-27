@@ -168,20 +168,20 @@ export function buildLineup(players: LineupPlayer[], opts: BuildLineupOptions): 
         return empty()
     }
     if (players.length < need.size) {
-        warnings.push(`${TYPE_LABEL[opts.matchType]} 대진에는 참가자가 ${need.size}명 이상 필요합니다.`)
+        warnings.push(`${TYPE_LABEL[opts.matchType]} 대진에는 참가자가 ${need.size}명 이상 필요해요.`)
         return empty()
     }
     const members = players.filter((p) => p.isMember).length
     if (members < 1) {
-        warnings.push('게임마다 회원이 한 명은 있어야 합니다.')
+        warnings.push('게임마다 회원이 한 명은 있어야 해요.')
         return empty()
     }
     const cap = opts.maxGames ?? LINEUP_MAX_GAMES
     const total = Math.min(opts.games, cap)
-    if (opts.games > cap) warnings.push(`한 번에 만들 수 있는 게임은 ${cap}개까지입니다.`)
+    if (opts.games > cap) warnings.push(`한 번에 만들 수 있는 게임은 ${cap}개까지예요.`)
     const asked = opts.courts ?? 1
     const courts = effectiveCourtCount(players.length, opts.matchType, asked)
-    if (courts < asked) warnings.push(`참가자 ${players.length}명으로는 한 번에 ${courts}면만 돌릴 수 있습니다.`)
+    if (courts < asked) warnings.push(`참가자 ${players.length}명으로는 한 번에 ${courts}면만 돌릴 수 있어요.`)
     if (isMixedFour(players, opts.matchType)) {
         const fixed = mixedFourGames(players, total)
         return { games: fixed, ...summarizeLineup(fixed, players), warnings }
@@ -201,7 +201,7 @@ export function buildLineup(players: LineupPlayer[], opts: BuildLineupOptions): 
         if (mandatory !== tier.mandatory) memberOverran = true
         const picked = selectPlayers(opts.matchType, tier.optional, state, mandatory)
         if (!picked) {
-            warnings.push(`${i + 1}번째 게임부터는 참가자 구성으로 대진을 만들 수 없어 멈췄습니다.`)
+            warnings.push(`${i + 1}번째 게임부터는 참가자 구성으로 대진을 만들 수 없어 멈췄어요.`)
             break
         }
         games.push(orientTeams(commitLineup(picked, opts.matchType, state), opts.matchType, sides))
@@ -210,10 +210,10 @@ export function buildLineup(players: LineupPlayer[], opts: BuildLineupOptions): 
     // 강제로 넣은 결과 편차가 실제로 1을 넘었을 때만 알린다(넘지 않았다면 사람이 볼 이상은 없다)
     const counts = summarizeLineup(games, players).playCounts
     if (memberOverran && Math.max(...Object.values(counts)) - Math.min(...Object.values(counts)) > 1) {
-        warnings.push(`회원이 ${members}명뿐이라 회원이 더 자주 나섭니다.`)
+        warnings.push(`회원이 ${members}명뿐이라 회원이 더 자주 나서요.`)
     }
     if (games.some((g) => genderPenalty([...g.team1, ...g.team2], opts.matchType) > 0)) {
-        warnings.push(`인원 구성상 일부 게임은 ${TYPE_LABEL[opts.matchType]} 성별 구성을 맞추지 못했습니다.`)
+        warnings.push(`인원 구성상 일부 게임은 ${TYPE_LABEL[opts.matchType]} 성별 구성을 맞추지 못했어요.`)
     }
     return { games, ...summarizeLineup(games, players), warnings }
 }

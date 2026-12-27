@@ -14,7 +14,7 @@ export function MatchTitleField({ value, onChange }: { value: string; onChange: 
             id="match-title" label="방 제목" required
             message={
                 <span className="flex justify-between gap-3">
-                    <span>목록에 그대로 보입니다. 어떤 사람을 모으는지 적으면 신청이 빨라집니다.</span>
+                    <span>목록에 그대로 보여요. 어떤 사람을 모으는지 적으면 신청이 빨라져요.</span>
                     <span className="shrink-0 tabular-nums">{value.trim().length}/{MATCH_TITLE_MAX}</span>
                 </span>
             }

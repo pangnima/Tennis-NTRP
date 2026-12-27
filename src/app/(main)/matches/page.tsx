@@ -69,7 +69,7 @@ export default async function MatchesPage({ searchParams }: Props) {
             <FreshOnArrival renderedAt={requestNow()} />
             <PageHeader
                 title={NAV_LABEL.matches}
-                description="함께 칠 사람을 모으는 곳입니다. 참가한 뒤 그 안에서 게임을 기록합니다"
+                description="함께 칠 사람을 모으는 곳이에요. 참가한 뒤 그 안에서 게임을 기록해요"
                 actions={create}
             />
             <LinkTabs
@@ -79,7 +79,7 @@ export default async function MatchesPage({ searchParams }: Props) {
             {upcoming.length + past.length === 0 ? (
                 <EmptyState
                     size="md"
-                    title={mine ? '참가한 매칭이 없습니다' : '예정된 매칭이 없습니다'}
+                    title={mine ? '참가한 매칭이 없어요' : '예정된 매칭이 없어요'}
                     description="직접 매칭을 만들어 사람을 불러 보세요"
                     actions={create}
                 />
@@ -89,7 +89,7 @@ export default async function MatchesPage({ searchParams }: Props) {
                 </DataList>
             ) : (
                 <div className="space-y-8">
-                    <MatchListSection title="예정된 매칭" matches={upcoming} empty="예정된 매칭이 없습니다" />
+                    <MatchListSection title="예정된 매칭" matches={upcoming} empty="예정된 매칭이 없어요" />
                     {past.length > 0 && <MatchListSection title="지난 매칭" matches={past} />}
                 </div>
             )}

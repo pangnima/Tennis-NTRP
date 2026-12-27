@@ -48,7 +48,7 @@ export function ProfileSettingsForm({ initialProfile, userId }: Props) {
     // 저장 성공의 재렌더는 액션이 한다(`refresh()` — 레이아웃 헤더 포함). 여기서는 알리기만(12-17 3단계)
     useEffect(() => {
         if (!state?.success) return
-        notify.success('저장했습니다')
+        notify.success('저장했어요')
     }, [state])
 
     return (

@@ -37,10 +37,10 @@ export const PASSWORD_RULES: ReadonlyArray<PasswordRule> = [
 
 /** 서버 액션과 Supabase 에러 매핑이 함께 쓰는 문구 — 규칙이 바뀌면 여기만 고친다 */
 export const PASSWORD_POLICY_MESSAGE =
-    `비밀번호는 ${PASSWORD_MIN_LEN}자 이상, 영문·숫자·특수문자를 각각 1자 이상 포함해야 합니다.`
+    `비밀번호는 ${PASSWORD_MIN_LEN}자 이상, 영문·숫자·특수문자를 각각 1자 이상 포함해야 해요.`
 
 /** 「확인」 칸이 다를 때 — 가입·재설정·변경의 화면과 서버가 같은 말을 한다 */
-export const PASSWORD_MISMATCH_MESSAGE = '비밀번호가 일치하지 않습니다.'
+export const PASSWORD_MISMATCH_MESSAGE = '비밀번호가 일치하지 않아요.'
 
 /** 아직 충족하지 못한 규칙 — 화면 체크리스트용 */
 export function unmetPasswordRules(password: string): PasswordRuleKey[] {

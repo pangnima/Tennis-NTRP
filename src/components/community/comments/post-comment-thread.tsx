@@ -46,7 +46,7 @@ export function PostCommentThread({ thread, postId, postAuthorId, viewerId, isAd
     }
     return (
         <li>
-            {root ? row(root, replies.length) : <p className={cn(TYPO.caption, 'px-4 py-3')}>볼 수 없는 댓글입니다</p>}
+            {root ? row(root, replies.length) : <p className={cn(TYPO.caption, 'px-4 py-3')}>볼 수 없는 댓글이에요</p>}
             {replies.length > 0 && (
                 <ul aria-label="답글" className="ml-6 border-l border-border">
                     {replies.map((r) => <li key={r.id}>{row(r)}</li>)}

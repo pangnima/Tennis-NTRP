@@ -9,6 +9,6 @@ export function validateMatchPassword(value: string): string | null {
     if (value.length < MATCH_PASSWORD_MIN || value.length > MATCH_PASSWORD_MAX) {
         return `비밀번호는 ${MATCH_PASSWORD_MIN}~${MATCH_PASSWORD_MAX}자로 정해 주세요.`
     }
-    if (/\s/.test(value)) return '비밀번호에는 공백을 넣을 수 없습니다.'
+    if (/\s/.test(value)) return '비밀번호에는 공백을 넣을 수 없어요.'
     return null
 }

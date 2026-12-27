@@ -17,7 +17,7 @@ export default function TermsPage() {
                 <p className={TYPO.body2Muted}>
                     개인정보의 수집·이용에 관한 내용은{' '}
                     <Link href="/privacy" className={UNDERLINE_LINK}>개인정보처리방침</Link>
-                    에서 따로 안내합니다.
+                    에서 따로 안내해요.
                 </p>
             )}
         />

@@ -40,7 +40,7 @@ export function RecordContextFold({ count, summary, children, className }: Props
                 <div className={cn(FORM_TWO_COL, 'mt-5')}>{children}</div>
             </details>
             <p className={cn(TYPO.body2Muted, 'px-1 break-keep')}>
-                다른 자리에서 친 경기라면 <Link href={RECORD_NEW_PATH} className={TEXT_LINK}>{NAV_LABEL.newRecord}</Link>으로 적습니다.
+                다른 자리에서 친 경기라면 <Link href={RECORD_NEW_PATH} className={TEXT_LINK}>{NAV_LABEL.newRecord}</Link>으로 적어요.
             </p>
         </div>
     )

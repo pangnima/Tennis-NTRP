@@ -36,10 +36,10 @@ export function PayoutCopyButton({ matchId, amountText, variant = 'solid' }: { m
                 } else {
                     await navigator.clipboard.writeText(await text)
                 }
-                notify.success(`${(await account).bank} 계좌를 복사했습니다`)
+                notify.success(`${(await account).bank} 계좌를 복사했어요`)
             } catch {
                 // 서버가 거절했으면 그 이유를, 클립보드만 막혔으면 글자로 펼친다
-                await text.then(setShown, (e: unknown) => setError(e instanceof Error ? e.message : '계좌를 불러오지 못했습니다.'))
+                await text.then(setShown, (e: unknown) => setError(e instanceof Error ? e.message : '계좌를 불러오지 못했어요.'))
             }
         })
     }

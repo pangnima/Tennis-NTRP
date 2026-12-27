@@ -9,7 +9,7 @@ import type { ActionResult } from '@/lib/actions/result'
 function invalidName(name: string): string | null {
     const n = name.trim()
     if (!n) return '공식 명칭을 적어 주세요.'
-    if (n.length > COURT_NAME_MAX) return `공식 명칭은 ${COURT_NAME_MAX}자까지 적을 수 있습니다.`
+    if (n.length > COURT_NAME_MAX) return `공식 명칭은 ${COURT_NAME_MAX}자까지 적을 수 있어요.`
     return null
 }
 
@@ -18,18 +18,18 @@ export async function mergeCourtNamesAction(official: string, names: string[]): 
     const invalid = invalidName(official)
     if (invalid) return { error: invalid }
     if (names.length === 0) return { error: '합칠 이름을 하나 이상 골라 주세요.' }
-    if (names.length > 50) return { error: '한 번에 50개까지 합칠 수 있습니다.' }
-    return callRpc((s) => s.rpc('merge_court_names', { p_official: official.trim(), p_names: names }), '합치지 못했습니다.')
+    if (names.length > 50) return { error: '한 번에 50개까지 합칠 수 있어요.' }
+    return callRpc((s) => s.rpc('merge_court_names', { p_official: official.trim(), p_names: names }), '합치지 못했어요.')
 }
 
 /** 공식 명칭 바꾸기 — 옛 이름은 별칭으로 남는다 */
 export async function renameCourtAction(courtId: string, name: string): Promise<ActionResult> {
     const invalid = invalidName(name)
     if (invalid) return { error: invalid }
-    return callRpc((s) => s.rpc('rename_court', { p_court_id: courtId, p_name: name.trim() }), '이름을 바꾸지 못했습니다.')
+    return callRpc((s) => s.rpc('rename_court', { p_court_id: courtId, p_name: name.trim() }), '이름을 바꾸지 못했어요.')
 }
 
 /** 별칭 빼기 — 앞으로 그 이름을 공식 명칭으로 맞추지 않는다(이미 바뀐 기록은 그대로) */
 export async function removeCourtAliasAction(key: string): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('remove_court_alias', { p_key: key }), '빼지 못했습니다.')
+    return callRpc((s) => s.rpc('remove_court_alias', { p_key: key }), '빼지 못했어요.')
 }

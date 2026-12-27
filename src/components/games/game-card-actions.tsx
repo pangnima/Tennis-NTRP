@@ -59,7 +59,7 @@ export function GameCardActions({ gameId, matchId, locked, canEdit, canLock, rol
                     size="sm"
                     className={cn(CELL, '@4xl:col-start-1')}
                     title="이 경기를 확정할까요?"
-                    description="확정하면 기록한 사람을 포함해 누구도 스코어를 고치거나 지울 수 없고, 되돌릴 수 없습니다."
+                    description="확정하면 기록한 사람을 포함해 누구도 스코어를 고치거나 지울 수 없고, 되돌릴 수 없어요."
                     confirmLabel="확정"
                     onConfirm={() => run(() => lockGameAction(gameId))}
                 >
@@ -73,7 +73,7 @@ export function GameCardActions({ gameId, matchId, locked, canEdit, canLock, rol
                     className={cn(CELL, '@4xl:col-start-3')}
                     tone="destructive"
                     title="이 경기를 삭제할까요?"
-                    description="참가한 회원 모두의 전적에서 사라지고, 되돌릴 수 없습니다."
+                    description="참가한 회원 모두의 전적에서 사라지고, 되돌릴 수 없어요."
                     confirmLabel="삭제"
                     onConfirm={() => run(() => deleteGameAction(gameId))}
                 >

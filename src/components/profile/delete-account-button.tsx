@@ -13,7 +13,7 @@ import { reachableMessage } from '@/lib/feedback/reachable'
 import { CARD_BASE, FORM_ACTION_ROW, FORM_CANCEL, FORM_SUBMIT, TYPO } from '@/lib/design/tokens'
 import { cn } from '@/lib/utils'
 
-const WARNING = "프로필·연락처·로그인 정보가 삭제됩니다. 내가 연 매칭은 삭제되거나 모집이 마감되고, 지난 경기 기록은 '탈퇴한 회원'으로 남습니다. 다시 가입할 수 있지만 기록은 이어지지 않습니다."
+const WARNING = "프로필·연락처·로그인 정보가 삭제돼요. 내가 연 매칭은 삭제되거나 모집이 마감되고, 지난 경기 기록은 '탈퇴한 회원'으로 남아요. 다시 가입할 수 있지만 기록은 이어지지 않아요."
 
 /**
  * 회원 탈퇴(0115) — 되돌릴 수 없다. 비밀번호 계정은 **현재 비밀번호**를 받는 짧은 입력 팝업, 소셜 계정은 확인 팝업.
@@ -28,7 +28,7 @@ export function DeleteAccountButton({ hasPassword }: { hasPassword: boolean }) {
             {hasPassword ? <PasswordConfirm /> : (
                 <ConfirmButton
                     size="sm" variant="dangerFill" className="mt-3" tone="destructive"
-                    title="회원 탈퇴" description={<>정말 탈퇴하시겠습니까? {WARNING}</>} confirmLabel="탈퇴하기"
+                    title="회원 탈퇴" description={<>정말 탈퇴할까요? {WARNING}</>} confirmLabel="탈퇴하기"
                     onConfirm={async () => (await deleteAccountAction())?.error ?? null}
                 >
                     <UserX className="size-3.5" />
@@ -61,7 +61,7 @@ function PasswordConfirm() {
             </ActionButton>
             <AppDialog
                 open={open} onOpenChange={change} title="회원 탈퇴"
-                description={<>정말 탈퇴하시겠습니까? {WARNING}</>}
+                description={<>정말 탈퇴할까요? {WARNING}</>}
                 footer={(
                     <div className={FORM_ACTION_ROW}>
                         <ActionButton variant="dangerFill" size="lg" onClick={submit} disabled={!password || isPending} className={FORM_SUBMIT}>

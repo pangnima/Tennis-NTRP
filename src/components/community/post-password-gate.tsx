@@ -23,8 +23,8 @@ export function PostPasswordGate({ postId, ask }: { postId: string; ask?: ReactN
 
     return (
         <div className={cn(CARD_BASE, 'space-y-3 p-5')}>
-            <p className={cn(TYPO.h4, 'flex items-center gap-2')}><Lock className="size-4" aria-hidden />비밀글입니다</p>
-            <p className={cn(TYPO.body2Muted, 'break-keep')}>비밀번호를 넣으면 내용과 댓글이 보입니다. 비밀번호는 글쓴이에게 받으세요.</p>
+            <p className={cn(TYPO.h4, 'flex items-center gap-2')}><Lock className="size-4" aria-hidden />비밀글이에요</p>
+            <p className={cn(TYPO.body2Muted, 'break-keep')}>비밀번호를 넣으면 내용과 댓글이 보여요. 비밀번호는 글쓴이에게 받으세요.</p>
             <form
                 className="flex flex-wrap items-center gap-2"
                 onSubmit={(e) => { e.preventDefault(); startTransition(async () => setError(await run(() => unlockPostAction(postId, value)))) }}

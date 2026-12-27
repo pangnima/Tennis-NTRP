@@ -42,8 +42,8 @@ export function BracketImportForm(props: Props) {
     if (handoff) return <ImportingForm handoff={handoff} {...props} />
     return (
         <div className="space-y-5">
-            <Notice tone="muted" title="가져올 대진표가 없습니다">
-                넘긴 지 30분이 지났거나 다른 기기 · 브라우저에서 열었습니다. <Link href="/bracket" className={NOTICE_LINK}>대진표 만들기</Link>에서 다시 넘기거나, 아래에서 매칭을 새로 만들 수 있습니다.
+            <Notice tone="muted" title="가져올 대진표가 없어요">
+                넘긴 지 30분이 지났거나 다른 기기 · 브라우저에서 열었어요. <Link href="/bracket" className={NOTICE_LINK}>대진표 만들기</Link>에서 다시 넘기거나, 아래에서 매칭을 새로 만들 수 있어요.
             </Notice>
             <MatchForm viewerId={props.viewerId} initial={props.initial} recentCourtNames={props.recentCourtNames} />
         </div>

@@ -32,7 +32,7 @@ export function PrivateMatchLink({ matchId, hostName, hostId, title, className, 
             <Link href={href} className={className} onClick={intercept} aria-haspopup="dialog">{children}</Link>
             <AppDialog
                 open={open} onOpenChange={setOpen} title={title}
-                description={<>비공개 매칭입니다. 비밀번호를 넣으면 바로 참가합니다. 비밀번호는 호스트({withHonorific(hostName)})에게 받으세요.</>}
+                description={<>비공개 매칭이에요. 비밀번호를 넣으면 바로 참가해요. 비밀번호는 호스트({withHonorific(hostName)})에게 받으세요.</>}
             >
                 {open && <MatchPasswordForm matchId={matchId} onJoined={() => navigate(href)} onCancel={() => setOpen(false)} />}
                 {hostId && <AskByMessage userId={hostId} who="호스트" context={{ matchId }} />}

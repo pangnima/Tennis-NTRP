@@ -172,18 +172,18 @@ export function applyLineup(rows: BoardRow[], games: LineupGame[], size: number)
  */
 export function validateRow(r: BoardRow): string | null {
     if (r.slots.some((s) => !s)) return '선수 자리를 모두 채워 주세요.'
-    if (new Set(r.slots).size !== r.slots.length) return '같은 사람이 두 자리에 있습니다.'
+    if (new Set(r.slots).size !== r.slots.length) return '같은 사람이 두 자리에 있어요.'
     if (isPlanned(r)) return null
     const s = r.score
     if (s.t1 === '' || s.t2 === '') return '스코어를 양쪽 다 넣거나 둘 다 비워 주세요.'
     // 「00」도 0이다 — 글자로 비교하면 「00:0」이 통과해 서버가 뜻 모를 오류로 거절했다(12-24)
-    if (Number(s.t1) === 0 && Number(s.t2) === 0) return '0:0은 기록할 수 없습니다.'
+    if (Number(s.t1) === 0 && Number(s.t2) === 0) return '0:0은 기록할 수 없어요.'
     return null
 }
 
 /** 직접 기록의 줄에 회원이 없다 — 그 까닭(있으면 null). 매칭 보드는 부르지 않는다(DB `record_game`의 `no_member_player` 거울) */
 export function memberMissing(r: BoardRow, pool: PoolPlayer[]): string | null {
-    return r.slots.some((s) => pool.find((p) => p.key === s)?.isMember) ? null : '회원이 한 명은 있어야 합니다.'
+    return r.slots.some((s) => pool.find((p) => p.key === s)?.isMember) ? null : '회원이 한 명은 있어야 해요.'
 }
 
 /** 저장 전 검증 — 처음 걸린 줄의 이유 하나를 「N게임: 이유」로 돌려준다(없으면 null) */

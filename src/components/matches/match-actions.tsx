@@ -58,7 +58,7 @@ export function MatchHeaderActions({ matchId, isHost, isMember, isListed, confir
             {scoredCount === 0 && (
                 <ConfirmButton
                     size="md" variant="dangerFill" tone="destructive" title="매칭을 삭제할까요?" confirmLabel="삭제"
-                    description="참가자에게 삭제 알림이 가고, 짜 둔 대진과 참가 신청도 함께 지워집니다. 되돌릴 수 없습니다."
+                    description="참가자에게 삭제 알림이 가고, 짜 둔 대진과 참가 신청도 함께 지워져요. 되돌릴 수 없어요."
                     onConfirm={() => run(() => deleteMatchAction(matchId), '/matches')}
                 >
                     매칭 삭제
@@ -74,7 +74,7 @@ export function MatchLeaveButton({ matchId, disabled }: { matchId: string; disab
     return (
         <ConfirmButton
             size="sm" variant="danger" tone="destructive" title="매칭에서 나갈까요?" confirmLabel="나가기" disabled={disabled}
-            description="내가 든 예정 게임(스코어 없음)은 함께 지워집니다. 스코어가 들어간 게임은 그대로 남습니다."
+            description="내가 든 예정 게임(스코어 없음)은 함께 지워져요. 스코어가 들어간 게임은 그대로 남아요."
             onConfirm={() => run(() => leaveMatchAction(matchId), '/matches')}
         >
             나가기
@@ -88,7 +88,7 @@ export function MatchRemoveButton({ matchId, userId, name, disabled }: { matchId
     return (
         <ConfirmButton
             size="sm" variant="danger" tone="destructive" title={`${withHonorific(name)}을 내보낼까요?`} confirmLabel="내보내기" disabled={disabled}
-            description="매칭 명단에서 빠지고 알림이 갑니다. 이 회원이 든 예정 게임(스코어 없음)은 함께 지워지고, 스코어가 들어간 게임은 그대로 남습니다."
+            description="매칭 명단에서 빠지고 알림이 가요. 이 회원이 든 예정 게임(스코어 없음)은 함께 지워지고, 스코어가 들어간 게임은 그대로 남아요."
             onConfirm={() => run(() => removeMatchMemberAction(matchId, userId))}
         >
             내보내기

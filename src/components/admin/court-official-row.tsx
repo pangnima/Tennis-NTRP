@@ -62,7 +62,7 @@ export function CourtOfficialRow({ court }: { court: OfficialCourt }) {
                             <ConfirmButton
                                 size="xs" variant="ghost" ariaLabel={`${a.alias} 빼기`}
                                 title={`‘${a.alias}’ 빼기`}
-                                description="앞으로 이 이름으로 적은 코트명은 공식 명칭으로 맞추지 않습니다. 이미 바뀐 기록은 그대로 둡니다."
+                                description="앞으로 이 이름으로 적은 코트명은 공식 명칭으로 맞추지 않아요. 이미 바뀐 기록은 그대로 둬요."
                                 confirmLabel="빼기"
                                 onConfirm={async () => (await removeCourtAliasAction(a.key)).error}
                             >

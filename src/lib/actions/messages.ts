@@ -11,7 +11,7 @@ import { createClient } from '@/lib/supabase/server'
 export async function sendMessageAction(toUserId: string, body: string, requestKey: string): Promise<ActionResult> {
     const invalid = validateMessage(body)
     if (invalid) return { error: invalid }
-    return callRpc((s) => s.rpc('send_message_once', { p_request_key: requestKey, p_to: toUserId, p_body: body.trim() }), '쪽지를 보내지 못했습니다.')
+    return callRpc((s) => s.rpc('send_message_once', { p_request_key: requestKey, p_to: toUserId, p_body: body.trim() }), '쪽지를 보내지 못했어요.')
 }
 
 /**
@@ -25,7 +25,7 @@ export async function markConversationReadAction(peerId: string): Promise<Action
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: LOGIN_REQUIRED }
     const { error } = await supabase.rpc('mark_conversation_read', { p_peer: peerId })
-    if (error) return { error: '읽음 처리에 실패했습니다.' }
+    if (error) return { error: '읽음 처리에 실패했어요.' }
     refresh()
     return { error: null }
 }
@@ -36,7 +36,7 @@ export async function setMessagePolicyAction(open: boolean): Promise<ActionResul
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: LOGIN_REQUIRED }
     const { error } = await supabase.from('users').update({ message_policy: open ? 'all' : 'none' }).eq('id', user.id)
-    if (error) return { error: '설정을 바꾸지 못했습니다.' }
+    if (error) return { error: '설정을 바꾸지 못했어요.' }
     refresh()
     return { error: null }
 }

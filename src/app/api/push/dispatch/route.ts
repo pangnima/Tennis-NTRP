@@ -35,9 +35,9 @@ export async function POST(request: Request) {
             const result = await dispatchPush(ids)
             if (result.status === 'not_configured') {
                 console.error('[push] VAPID 키 또는 service_role 키가 없어 보내지 않았습니다.')
-                await opsAlert('push-dispatch', '키가 없어 보내지 않았습니다 — not_configured')
+                await opsAlert('push-dispatch', '키가 없어 보내지 않았어요 — not_configured')
             } else if (result.sent === 0 && result.errors > 0) {
-                await opsAlert('push-dispatch', `한 통도 보내지 못했습니다 — 실패 ${result.errors}건`)
+                await opsAlert('push-dispatch', `한 통도 보내지 못했어요 — 실패 ${result.errors}건`)
             }
         } catch (e) {
             console.error('[push] 발송 실패', e instanceof Error ? e.message : e)

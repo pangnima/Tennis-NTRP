@@ -21,12 +21,12 @@ export const STRING_DEFAULTS: Record<StringType, { games: number; days: number }
 
 /** 「스트링 종류 알아보기」의 설명 — 폼의 접히는 도움말이 그대로 읽는다 */
 export const STRING_TYPE_HELP: ReadonlyArray<{ type: StringType; body: string }> = [
-    { type: 'poly', body: '단단한 한 가닥 줄. 스핀과 컨트롤이 좋지만 텐션이 빨리 풀려 가장 자주 갑니다. 끊어지지 않아도 탄성이 죽으면 팔에 부담이 갑니다.' },
-    { type: 'hybrid', body: '세로줄과 가로줄을 다른 종류로 맨 조합(예: 폴리 + 멀티). 폴리의 스핀에 부드러움을 더하고 수명은 그 사이입니다.' },
-    { type: 'multi', body: '가는 실을 여러 가닥 꼰 부드러운 줄. 팔이 편하고 텐션이 천천히 풀립니다. 겉이 일어나기 시작하면 갈 때입니다.' },
-    { type: 'gut', body: '천연 소재 줄. 탄성과 텐션 유지가 가장 좋아 오래 쓰지만 비싸고 물기에 약합니다.' },
+    { type: 'poly', body: '단단한 한 가닥 줄. 스핀과 컨트롤이 좋지만 텐션이 빨리 풀려 가장 자주 가요. 끊어지지 않아도 탄성이 죽으면 팔에 부담이 가요.' },
+    { type: 'hybrid', body: '세로줄과 가로줄을 다른 종류로 맨 조합(예: 폴리 + 멀티). 폴리의 스핀에 부드러움을 더하고 수명은 그 사이예요.' },
+    { type: 'multi', body: '가는 실을 여러 가닥 꼰 부드러운 줄. 팔이 편하고 텐션이 천천히 풀려요. 겉이 일어나기 시작하면 갈 때예요.' },
+    { type: 'gut', body: '천연 소재 줄. 탄성과 텐션 유지가 가장 좋아 오래 쓰지만 비싸고 물기에 약해요.' },
 ]
-export const STRING_HELP_NOTE = '권장값은 주 2~3회 치는 동호인 기준의 어림값입니다. 치는 세기와 횟수에 맞게 고쳐 쓰세요.'
+export const STRING_HELP_NOTE = '권장값은 주 2~3회 치는 동호인 기준의 어림값이에요. 치는 세기와 횟수에 맞게 고쳐 쓰세요.'
 
 export const TARGET_GAMES_RANGE = { min: 5, max: 300 } as const
 export const TARGET_DAYS_RANGE = { min: 14, max: 365 } as const

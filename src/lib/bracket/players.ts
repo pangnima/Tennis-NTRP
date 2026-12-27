@@ -63,11 +63,11 @@ export function bracketBlockers(setup: BracketSetup): string[] {
     const seats = seatSize(setup.event)
     const label = EVENT_LABEL[setup.event]
     if (!isSided(setup.mode)) {
-        return setup.players.length < seats ? [`${label} 대진에는 ${seats}명 이상 필요합니다(지금 ${setup.players.length}명).`] : []
+        return setup.players.length < seats ? [`${label} 대진에는 ${seats}명 이상 필요해요(지금 ${setup.players.length}명).`] : []
     }
     const sides = playersBySide(setup.players, setup.sideNames.length)
     const need = setup.mode === 'interclub' ? teamSize(setup.event) : seats
-    const short = sides.flatMap((list, i) => (list.length < need ? [`「${setup.sideNames[i]}」에 ${need}명 이상 필요합니다(지금 ${list.length}명).`] : []))
+    const short = sides.flatMap((list, i) => (list.length < need ? [`「${setup.sideNames[i]}」에 ${need}명 이상 필요해요(지금 ${list.length}명).`] : []))
     // 조별은 한 조라도 되면 그 조의 대진은 만든다 — 모든 조가 모자랄 때만 막는다. 교류전은 두 팀이 다 있어야 한다
     if (setup.mode === 'group') return short.length === sides.length ? short : []
     return short
@@ -82,34 +82,34 @@ export function bracketNotes(setup: BracketSetup): string[] {
     const players = setup.players
     if (usesGender(setup.event)) {
         const blank = players.filter((p) => !p.gender).length
-        if (blank > 0) notes.push(`성별이 빈 ${blank}명은 아무 자리에나 섭니다. 혼복은 성별을 채워야 1남 1녀로 짝을 맞춥니다.`)
+        if (blank > 0) notes.push(`성별이 빈 ${blank}명은 아무 자리에나 서요. 혼복은 성별을 채워야 1남 1녀로 짝을 맞춰요.`)
     }
     const byNtrp = setup.mode === 'ntrp' || (isSided(setup.mode) && setup.basis === 'ntrp')
     if (byNtrp && players.length > 0) {
         const known = players.filter((p) => p.ntrp !== undefined).length
-        if (known === 0) notes.push('NTRP를 적은 사람이 없어 무작위와 같은 대진이 됩니다.')
-        else if (known < players.length) notes.push(`NTRP가 빈 ${players.length - known}명은 적은 사람들의 평균으로 계산합니다.`)
+        if (known === 0) notes.push('NTRP를 적은 사람이 없어 무작위와 같은 대진이 돼요.')
+        else if (known < players.length) notes.push(`NTRP가 빈 ${players.length - known}명은 적은 사람들의 평균으로 계산해요.`)
     }
     // 상한에 걸리면 말한다 — 게임 수를 엔진에 넘기기 전에 잘라 엔진의 경고가 서지 않는다(조별은 `mode-group.ts`가 조 합계로 말한다)
     if (setup.mode !== 'group' && players.length > 0 && Math.round((players.length * setup.perPlayer) / seatSize(setup.event)) > BRACKET_MAX_GAMES) {
-        notes.push(`한 번에 만들 수 있는 게임은 ${BRACKET_MAX_GAMES}개까지라 1인당 게임 수가 ${setup.perPlayer}게임보다 적습니다.`)
+        notes.push(`한 번에 만들 수 있는 게임은 ${BRACKET_MAX_GAMES}개까지라 1인당 게임 수가 ${setup.perPlayer}게임보다 적어요.`)
     }
     const names = players.map((p) => p.name.trim())
-    if (names.some((name) => name === '')) notes.push('이름이 빈 사람이 있습니다. 대진표에는 「이름 없음」으로 적힙니다.')
-    if (new Set(names.filter(Boolean)).size < names.filter(Boolean).length) notes.push('같은 이름이 둘 이상 있습니다. 대진표에서 구별되도록 이름을 고쳐 주세요.')
+    if (names.some((name) => name === '')) notes.push('이름이 빈 사람이 있어요. 대진표에는 「이름 없음」으로 적혀요.')
+    if (new Set(names.filter(Boolean)).size < names.filter(Boolean).length) notes.push('같은 이름이 둘 이상 있어요. 대진표에서 구별되도록 이름을 고쳐 주세요.')
     if (setup.mode === 'group') {
         const sides = playersBySide(players, setup.sideNames.length)
         const seats = seatSize(setup.event)
         sides.forEach((list, i) => {
             // 이름은 고칠 수 있어 조사를 붙이지 않는다(「상급」+는)
-            if (list.length > 0 && list.length < seats) notes.push(`「${setup.sideNames[i]}」 — ${seats}명이 안 돼 대진에서 빠집니다(지금 ${list.length}명).`)
+            if (list.length > 0 && list.length < seats) notes.push(`「${setup.sideNames[i]}」 — ${seats}명이 안 돼 대진에서 빠져요(지금 ${list.length}명).`)
         })
     }
     if (setup.mode === 'interclub') {
         // 교류전은 게임마다 두 팀이 같은 수로 선다 — 인원이 크게 다르면 적은 팀이 그만큼 더 뛴다(2명 대 10명이면 12게임 대 2~3게임)
         const [a, b] = playersBySide(players, setup.sideNames.length).map((list) => list.length)
         if (Math.min(a, b) >= teamSize(setup.event) && Math.max(a, b) >= Math.min(a, b) * 1.5) {
-            notes.push(`두 팀의 인원이 달라(${a}명 · ${b}명) 인원이 적은 팀이 더 많이 뜁니다. 팀마다의 게임 수는 위의 줄에서 확인해 주세요.`)
+            notes.push(`두 팀의 인원이 달라(${a}명 · ${b}명) 인원이 적은 팀이 더 많이 뛰어요. 팀마다의 게임 수는 위의 줄에서 확인해 주세요.`)
         }
     }
     return notes

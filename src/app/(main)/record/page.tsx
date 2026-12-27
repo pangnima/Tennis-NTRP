@@ -48,8 +48,8 @@ export default async function RecordPage({ searchParams }: Props) {
                 className={FORM_PAGE_WIDE}
                 title={NAV_LABEL.record}
                 description={continued
-                    ? '오늘 적던 자리에 이어서 적습니다. 스코어만 넣고 저장하면 같은 묶음에 붙고, 참가한 회원 모두의 전적에 바로 반영됩니다'
-                    : '매칭 없이 친 경기를 적습니다. 저장하면 참가한 회원 모두의 전적에 바로 반영되고, 틀린 스코어는 참가자 누구나 고칠 수 있습니다'}
+                    ? '오늘 적던 자리에 이어서 적어요. 스코어만 넣고 저장하면 같은 묶음에 붙고, 참가한 회원 모두의 전적에 바로 반영돼요'
+                    : '매칭 없이 친 경기를 적어요. 저장하면 참가한 회원 모두의 전적에 바로 반영되고, 틀린 스코어는 참가자 누구나 고칠 수 있어요'}
             />
             <div className={FORM_PAGE_WIDE}>
                 {/* key — 주소의 `?mode=`만 바뀌면 폼이 그대로 남아 초기값을 다시 읽지 않는다. 이어 적는 자리가 바뀌거나 「새 기록」으로 가면 새로 연다 */}

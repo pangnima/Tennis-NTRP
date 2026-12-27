@@ -85,7 +85,7 @@ export default async function ClubsPage({ searchParams }: Props) {
                             return <ClubRow key={club.id} club={club} badge={role ? { label: '가입함' } : waiting.has(club.id) ? WAITING : null} />
                         })}
                     </ul>
-                    {found.length >= CLUB_FIND_LIMIT && <p className={cn(TYPO.caption, 'break-keep')}>{CLUB_FIND_LIMIT}곳까지 보입니다. 이름이나 지역으로 좁혀 보세요.</p>}
+                    {found.length >= CLUB_FIND_LIMIT && <p className={cn(TYPO.caption, 'break-keep')}>{CLUB_FIND_LIMIT}곳까지 보여요. 이름이나 지역으로 좁혀 보세요.</p>}
                 </>
             )}
         </PageContainer>

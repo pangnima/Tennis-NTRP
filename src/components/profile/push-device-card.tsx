@@ -33,7 +33,7 @@ export function PushDeviceCard({ initialOn }: { initialOn: boolean }) {
                 )}
             </div>
             <p className={cn(TYPO.caption, 'break-keep')}>
-                새 쪽지 · 댓글 · 참가 신청처럼 내가 볼 일이 생기면 이 기기로 알려 줍니다. 기기마다 따로 켜고, 로그아웃하면 꺼집니다.
+                새 쪽지 · 댓글 · 참가 신청처럼 내가 볼 일이 생기면 이 기기로 알려 줘요. 기기마다 따로 켜고, 로그아웃하면 꺼져요.
             </p>
             {blocked && <p className={cn(TYPO.body2, 'break-keep')}>{blocked}</p>}
             {error && <p role="alert" className={cn(TYPO.body2, 'text-destructive')}>{error}</p>}

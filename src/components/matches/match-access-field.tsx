@@ -24,14 +24,14 @@ const CLUB_OPTIONS: Option[] = [
     { value: 'public', label: '전체 공개' },
 ]
 const HINT: Record<MatchAccess, string> = {
-    public: '누구나 목록에서 보고 참가를 신청합니다. 호스트가 승인한 회원만 참가자가 됩니다.',
-    private: '목록에 자물쇠로 보이고, 비밀번호를 아는 회원만 바로 들어옵니다. 초대 링크로 와도 들어옵니다.',
-    club: '클럽 회원에게만 보이고, 클럽 회원은 신청 없이 바로 참가합니다. 호스트가 초대한 사람은 클럽 밖에서도 들어옵니다.',
+    public: '누구나 목록에서 보고 참가를 신청해요. 호스트가 승인한 회원만 참가자가 돼요.',
+    private: '목록에 자물쇠로 보이고, 비밀번호를 아는 회원만 바로 들어와요. 초대 링크로 와도 들어와요.',
+    club: '클럽 회원에게만 보이고, 클럽 회원은 신청 없이 바로 참가해요. 호스트가 초대한 사람은 클럽 밖에서도 들어와요.',
 }
 /** 클럽 매칭을 「전체 공개」로 열 때 — 보통 공개 매칭과 같다는 것을 말해 둔다 */
-const CLUB_PUBLIC_HINT = '누구나 목록에서 보고 참가를 신청합니다. 클럽 회원도 호스트의 승인을 거칩니다.'
+const CLUB_PUBLIC_HINT = '누구나 목록에서 보고 참가를 신청해요. 클럽 회원도 호스트의 승인을 거쳐요.'
 /** 「클럽 회원만」 매칭의 수정 화면 — 바꿀 수 없다(DB `club_match_listed`) */
-const CLUB_FIXED_HINT = '「클럽 회원만」 매칭은 만든 뒤에 공개 범위를 바꿀 수 없습니다.'
+const CLUB_FIXED_HINT = '「클럽 회원만」 매칭은 만든 뒤에 공개 범위를 바꿀 수 없어요.'
 
 /** 클럽 매칭의 공개 범위(0152) — `fixed`면 고를 수 없다(「클럽 회원만」 매칭의 수정) */
 export type MatchAccessClub = { fixed?: boolean }
@@ -77,8 +77,8 @@ export function MatchAccessField({ access, onAccessChange, password, onPasswordC
                     </div>
                     <p className={cn(TYPO.caption, 'mt-1.5 break-keep', invalid && 'text-destructive')}>
                         {invalid ?? (passwordOptional
-                            ? '비워 두면 지금 비밀번호를 그대로 씁니다. 바꾸면 새 비밀번호를 참가할 회원에게 알려 주세요.'
-                            : '참가할 회원에게 직접 알려 주세요. 만든 뒤에는 다시 볼 수 없고 바꿀 수만 있습니다.')}
+                            ? '비워 두면 지금 비밀번호를 그대로 써요. 바꾸면 새 비밀번호를 참가할 회원에게 알려 주세요.'
+                            : '참가할 회원에게 직접 알려 주세요. 만든 뒤에는 다시 볼 수 없고 바꿀 수만 있어요.')}
                     </p>
                 </div>
             )}

@@ -56,22 +56,22 @@ function validate(input: MatchInput, passwordOptional = false): string | null {
     if (!input.playedAt) return '경기 날짜를 선택해 주세요.'
     if (!input.playedTime) return '시작 시각을 선택해 주세요.'
     if (!input.surface) return '코트 표면을 선택해 주세요.'
-    if (!input.courtName.trim()) return '코트명을 적어 주세요 — 신청하는 사람이 어디서 치는지 알아야 합니다.'
-    if ((input.courtNo ?? '').trim().length > COURT_NO_MAX) return `코트 번호는 ${COURT_NO_MAX}자까지 적을 수 있습니다.`
+    if (!input.courtName.trim()) return '코트명을 적어 주세요 — 신청하는 사람이 어디서 치는지 알아야 해요.'
+    if ((input.courtNo ?? '').trim().length > COURT_NO_MAX) return `코트 번호는 ${COURT_NO_MAX}자까지 적을 수 있어요.`
     if (input.courtFee != null && !(Number.isInteger(input.courtFee) && input.courtFee >= 0 && input.courtFee <= COURT_FEE_MAX)) {
-        return '코트 비용은 숫자로 0~1,000만 원까지 적을 수 있습니다.'
+        return '코트 비용은 숫자로 0~1,000만 원까지 적을 수 있어요.'
     }
     if (!(Number.isInteger(input.capacity) && input.capacity >= CAPACITY_MIN && input.capacity <= CAPACITY_MAX)) {
         return `인원은 ${CAPACITY_MIN}~${CAPACITY_MAX}명으로 정해 주세요.`
     }
-    if (input.inviteeIds.length > 50) return '한 번에 50명까지 초대할 수 있습니다.'
+    if (input.inviteeIds.length > 50) return '한 번에 50명까지 초대할 수 있어요.'
     if (input.isListed || (passwordOptional && !input.password)) return null
     return validateMatchPassword(input.password ?? '')
 }
 
 type JoinResult = { status?: string; matchId?: string } | null
 /** 클럽 스위치가 꺼진 배포 — 클럽 매칭의 쓰기는 거절한다(`lib/clubs/open.ts`) */
-const CLUBS_CLOSED: ActionResult = { error: '클럽은 아직 열리지 않았습니다.' }
+const CLUBS_CLOSED: ActionResult = { error: '클럽은 아직 열리지 않았어요.' }
 
 /**
  * 매칭 쓰기의 다시 그리기 — 지금 화면만(`refresh()`, 12-17 3단계 — `docs/perf/navigation-latency.md`).
@@ -116,7 +116,7 @@ export async function createMatchAction(input: MatchInput): Promise<ActionResult
     const { data, error } = input.clubId
         ? await supabase.rpc('create_club_match', { ...common, p_club_id: input.clubId, p_club_only: input.clubOnly !== false })
         : await supabase.rpc('create_match', { ...common, p_listed: input.isListed, p_password: input.isListed ? null : input.password ?? null })
-    if (error) return { error: gameErrorMessage(error.message, '매칭을 만들지 못했습니다.') }
+    if (error) return { error: gameErrorMessage(error.message, '매칭을 만들지 못했어요.') }
     redraw()
     return { error: null, matchId: data }
 }
@@ -131,36 +131,36 @@ export async function joinClubMatchAction(matchId: string): Promise<ActionResult
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: LOGIN_REQUIRED }
     const { data, error } = await supabase.rpc('join_match', { p_match_id: matchId })
-    if (error) return { error: gameErrorMessage(error.message, '참가하지 못했습니다.') }
-    if ((data as JoinResult)?.status !== 'joined') return { error: '참가하지 못했습니다.' }
+    if (error) return { error: gameErrorMessage(error.message, '참가하지 못했어요.') }
+    if ((data as JoinResult)?.status !== 'joined') return { error: '참가하지 못했어요.' }
     redraw()
     return { error: null }
 }
 
 /** 공개 매칭에 참가 신청 — 호스트가 승인하면 참가자가 된다(0099). 호스트에게 알림이 간다 */
 export async function applyMatchAction(matchId: string): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('apply_match', { p_match_id: matchId }), '신청하지 못했습니다.')
+    return callRpc((s) => s.rpc('apply_match', { p_match_id: matchId }), '신청하지 못했어요.')
 }
 
 export async function cancelApplicationAction(matchId: string): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('cancel_application', { p_match_id: matchId }), '신청을 취소하지 못했습니다.')
+    return callRpc((s) => s.rpc('cancel_application', { p_match_id: matchId }), '신청을 취소하지 못했어요.')
 }
 
 /** 호스트의 [승인]/[거절] */
 export async function decideApplicationAction(matchId: string, userId: string, approve: boolean): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('decide_application', { p_match_id: matchId, p_user_id: userId, p_approve: approve }), '처리하지 못했습니다.')
+    return callRpc((s) => s.rpc('decide_application', { p_match_id: matchId, p_user_id: userId, p_approve: approve }), '처리하지 못했어요.')
 }
 
 /** 호스트의 [내보내기] — 스코어가 들어간 게임은 남고, 그 사람이 든 예정 게임은 DB가 지운다(0134) */
 export async function removeMatchMemberAction(matchId: string, userId: string): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('remove_match_member', { p_match_id: matchId, p_user_id: userId }), '내보내지 못했습니다.')
+    return callRpc((s) => s.rpc('remove_match_member', { p_match_id: matchId, p_user_id: userId }), '내보내지 못했어요.')
 }
 
 /** 호스트가 비공개 매칭의 비밀번호를 바꾼다 */
 export async function setMatchPasswordAction(matchId: string, password: string): Promise<ActionResult> {
     const invalid = validateMatchPassword(password)
     if (invalid) return { error: invalid }
-    return callRpc((s) => s.rpc('set_match_password', { p_match_id: matchId, p_password: password }), '비밀번호를 바꾸지 못했습니다.')
+    return callRpc((s) => s.rpc('set_match_password', { p_match_id: matchId, p_password: password }), '비밀번호를 바꾸지 못했어요.')
 }
 
 
@@ -174,8 +174,8 @@ export async function joinMatchByPasswordAction(matchId: string, password: strin
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: LOGIN_REQUIRED }
     const { data, error } = await supabase.rpc('join_match', { p_match_id: matchId, p_password: password })
-    if (error) return { error: gameErrorMessage(error.message, '입장하지 못했습니다.') }
-    if ((data as JoinResult)?.status === 'wrong_password') return { error: '비밀번호가 맞지 않습니다.' }
+    if (error) return { error: gameErrorMessage(error.message, '입장하지 못했어요.') }
+    if ((data as JoinResult)?.status === 'wrong_password') return { error: '비밀번호가 맞지 않아요.' }
     redraw()
     return { error: null }
 }
@@ -201,7 +201,7 @@ export async function addMatchGuestAction(matchId: string, guest: GuestInput): P
         (s) => s.rpc('add_match_guest', {
             p_match_id: matchId, p_name: guest.name.trim(), p_ntrp: guest.ntrp, p_gender: guest.gender ?? null, p_hand: guest.hand ?? null,
         }),
-        '비회원을 추가하지 못했습니다.',
+        '비회원을 추가하지 못했어요.',
     )
 }
 
@@ -217,7 +217,7 @@ export async function updateMatchGuestAction(guestId: string, guest: Omit<GuestI
     const { data, error } = await supabase.rpc('update_match_guest', {
         p_guest_id: guestId, p_ntrp: guest.ntrp, p_gender: guest.gender ?? null, p_hand: guest.hand ?? null,
     })
-    if (error) return { error: gameErrorMessage(error.message, '고치지 못했습니다.') }
+    if (error) return { error: gameErrorMessage(error.message, '고치지 못했어요.') }
     recomputeAfterResponse((data as { memberIds?: string[] } | null)?.memberIds)
     redraw()
     return { error: null }
@@ -225,7 +225,7 @@ export async function updateMatchGuestAction(guestId: string, guest: Omit<GuestI
 
 /** 명단에서 비회원 빼기 — 호스트와 넣은 사람. 스코어가 들어간 게임은 남고, 그 이름이 든 예정 게임은 DB가 지운다(0134) */
 export async function removeMatchGuestAction(guestId: string): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('remove_match_guest', { p_guest_id: guestId }), '빼지 못했습니다.')
+    return callRpc((s) => s.rpc('remove_match_guest', { p_guest_id: guestId }), '빼지 못했어요.')
 }
 
 /**
@@ -239,7 +239,7 @@ export async function joinMatchAsGuestAction(token: string, guest: GuestInput): 
     const { data, error } = await supabase.rpc('join_match_as_guest', {
         p_token: token, p_name: guest.name.trim(), p_ntrp: guest.ntrp, p_gender: guest.gender ?? null, p_hand: guest.hand ?? null,
     })
-    if (error) return { error: gameErrorMessage(error.message, '참가하지 못했습니다.') }
+    if (error) return { error: gameErrorMessage(error.message, '참가하지 못했어요.') }
     // 이 기기가 등록한 사람을 기억한다(0109) — 다시 열면 버튼 대신 「OO님으로 참가 중」, [참가 취소]의 열쇠
     const guestId = (data as { guestId?: string } | null)?.guestId
     if (guestId) await setInviteCookie(inviteGuestCookie(token), guestId)
@@ -255,10 +255,10 @@ async function setInviteCookie(name: string, value: string): Promise<void> {
 export async function leaveMatchAsGuestAction(token: string): Promise<ActionResult> {
     const store = await cookies()
     const guestId = store.get(inviteGuestCookie(token))?.value
-    if (!guestId) return { error: '이 기기에서 등록한 참가 기록이 없습니다. 호스트에게 요청해 주세요.' }
+    if (!guestId) return { error: '이 기기에서 등록한 참가 기록이 없어요. 호스트에게 요청해 주세요.' }
     const supabase = await createClient()
     const { error } = await supabase.rpc('leave_match_as_guest', { p_token: token, p_guest_id: guestId })
-    if (error) return { error: gameErrorMessage(error.message, '취소하지 못했습니다.') }
+    if (error) return { error: gameErrorMessage(error.message, '취소하지 못했어요.') }
     store.delete(inviteGuestCookie(token))
     redraw()
     return { error: null }
@@ -291,25 +291,25 @@ export async function claimInviteGuestAction(token: string, name: string): Promi
         redirect(invitedMatchPath(claim.matchId, true))
     }
     if (claim?.status === 'already_member' && claim.matchId) redirect(invitedMatchPath(claim.matchId, false))
-    return { error: '이 이름의 자리를 가져오지 못했습니다. 이미 다른 회원이 가져갔거나, 가져올 수 있는 기한이 지났습니다.' }
+    return { error: '이 이름의 자리를 가져오지 못했어요. 이미 다른 회원이 가져갔거나, 가져올 수 있는 기한이 지났어요.' }
 }
 
 export async function leaveMatchAction(matchId: string): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('leave_match', { p_match_id: matchId }), '나가지 못했습니다.')
+    return callRpc((s) => s.rpc('leave_match', { p_match_id: matchId }), '나가지 못했어요.')
 }
 
 export async function addMatchMembersAction(matchId: string, userIds: string[]): Promise<ActionResult> {
     if (userIds.length === 0) return { error: '초대할 회원을 선택해 주세요.' }
-    return callRpc((s) => s.rpc('add_match_members', { p_match_id: matchId, p_user_ids: userIds }), '초대하지 못했습니다.')
+    return callRpc((s) => s.rpc('add_match_members', { p_match_id: matchId, p_user_ids: userIds }), '초대하지 못했어요.')
 }
 
 /** 호스트의 최종 확정(잠금) — 되돌릴 수 없다(0118, DB도 `p_confirmed: false`를 거절한다) */
 export async function confirmMatchAction(matchId: string): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('set_match_confirmed', { p_match_id: matchId, p_confirmed: true }), '확정하지 못했습니다.')
+    return callRpc((s) => s.rpc('set_match_confirmed', { p_match_id: matchId, p_confirmed: true }), '확정하지 못했어요.')
 }
 
 export async function deleteMatchAction(matchId: string): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('delete_match', { p_match_id: matchId }), '매칭을 삭제하지 못했습니다.')
+    return callRpc((s) => s.rpc('delete_match', { p_match_id: matchId }), '매칭을 삭제하지 못했어요.')
 }
 
 /**
@@ -327,7 +327,7 @@ export async function saveMatchBoardAction(matchId: string, diff: BoardDiff): Pr
         p_deletes: diff.deletes,
     })
     // stale = 내 보드가 낡았다(남이 먼저 고쳤거나 지웠다) — 보드가 최신 목록을 다시 받아 그 줄만 맞춘다
-    if (error) return { error: gameErrorMessage(error.message, '저장하지 못했습니다.'), rows: [], stale: /game_conflict|game_not_found/.test(error.message) }
+    if (error) return { error: gameErrorMessage(error.message, '저장하지 못했어요.'), rows: [], stale: /game_conflict|game_not_found/.test(error.message) }
     // rows = upsert 순서대로 저장된 게임의 {id, version} — 보드가 그 줄의 기준만 바꾼다(게임별 저장)
     const result = data as { memberIds?: string[]; rows?: SavedRef[] } | null
     recomputeAfterResponse(result?.memberIds)
@@ -359,11 +359,11 @@ export async function updateMatchAction(matchId: string, input: Omit<MatchInput,
             p_listed: input.isListed,
             p_password: input.isListed ? null : input.password || null,
         }),
-        '매칭을 수정하지 못했습니다.',
+        '매칭을 수정하지 못했어요.',
     )
 }
 
 /** 호스트의 [모집 마감] / [마감 해제] — 마감하면 대기 중 신청은 지워지고 신청자에게 알림이 간다(DB) */
 export async function setMatchClosedAction(matchId: string, closed: boolean): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('set_match_closed', { p_match_id: matchId, p_closed: closed }), '처리하지 못했습니다.')
+    return callRpc((s) => s.rpc('set_match_closed', { p_match_id: matchId, p_closed: closed }), '처리하지 못했어요.')
 }

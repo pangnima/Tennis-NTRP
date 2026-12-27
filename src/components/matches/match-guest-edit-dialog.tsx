@@ -54,7 +54,7 @@ export function MatchGuestEditButton({ guest, matchType }: { guest: MatchGuest; 
             const result = await reachable(() => updateMatchGuestAction(guest.id, { ntrp: value, gender, hand }))
             if (result.error) return setError(result.error)
             setOpen(false)
-            notify.success(`${withHonorific(guest.name)}의 정보를 고쳤습니다`)
+            notify.success(`${withHonorific(guest.name)}의 정보를 고쳤어요`)
         })
     }
 
@@ -63,7 +63,7 @@ export function MatchGuestEditButton({ guest, matchType }: { guest: MatchGuest; 
             <ActionButton size="sm" aria-label={`${withHonorific(guest.name)} 정보 수정`} onClick={show}>수정</ActionButton>
             <AppDialog
                 open={open} onOpenChange={setOpen} title={`${withHonorific(guest.name)} 정보 수정`}
-                description="이 사람이 든 이 매칭의 게임에도 고친 값이 들어갑니다. 이름은 바꿀 수 없습니다."
+                description="이 사람이 든 이 매칭의 게임에도 고친 값이 들어가요. 이름은 바꿀 수 없어요."
                 footer={<FormActions submitLabel="저장" pendingLabel="저장 중..." onSubmit={save} onCancel={() => setOpen(false)} isPending={isPending} />}
             >
                 <div className="space-y-3">
@@ -75,7 +75,7 @@ export function MatchGuestEditButton({ guest, matchType }: { guest: MatchGuest; 
                         <SegmentedToggle options={GENDER_OPTIONS} value={gender} onValueChange={setPicked} disabled={fixed !== null} ariaLabel="비회원 성별" />
                         <SegmentedToggle options={HAND_OPTIONS} value={hand} onValueChange={setHand} ariaLabel="비회원 주력손" />
                     </div>
-                    {fixed && <p className={cn(TYPO.caption, 'break-keep')}>{MATCH_TYPE_LABELS[matchType]}이라 성별은 「{fixed === 'male' ? '남' : '여'}」로 정해져 있습니다.</p>}
+                    {fixed && <p className={cn(TYPO.caption, 'break-keep')}>{MATCH_TYPE_LABELS[matchType]}이라 성별은 「{fixed === 'male' ? '남' : '여'}」로 정해져 있어요.</p>}
                     {error && <p role="alert" className={fieldMessageClass('destructive')}>{error}</p>}
                 </div>
             </AppDialog>

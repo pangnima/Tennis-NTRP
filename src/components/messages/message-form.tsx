@@ -48,7 +48,7 @@ export function MessageForm({ toUserId, draft = '' }: { toUserId: string; draft?
             />
             {error && <p role="alert" className={fieldMessageClass('destructive')}>{error}</p>}
             <div className="flex items-center justify-between gap-3">
-                <p className={cn(TYPO.caption, 'break-keep', left < 0 && 'text-destructive')}>{left < 100 ? `${left}자 남음` : '실시간이 아닙니다 — 상대에게 알림이 갑니다'}</p>
+                <p className={cn(TYPO.caption, 'break-keep', left < 0 && 'text-destructive')}>{left < 100 ? `${left}자 남음` : '실시간이 아니에요 — 상대에게 알림이 가요'}</p>
                 <ActionButton type="submit" size="md" variant="solid" disabled={pending || body.trim().length === 0} aria-busy={pending}>
                     {pending ? '보내는 중...' : '보내기'}
                 </ActionButton>

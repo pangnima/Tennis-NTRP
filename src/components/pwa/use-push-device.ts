@@ -8,7 +8,7 @@ import type { PushSupport } from '@/lib/notifications/push'
 import { markPushJustEnabled } from '@/components/pwa/push-synced'
 import { currentSubscription, detectPushSupport, subscribePush, toPushTarget } from '@/lib/notifications/push-browser'
 
-const UNREACHABLE = '연결이 끊겨 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+const UNREACHABLE = '연결이 끊겨 처리하지 못했어요. 잠시 후 다시 시도해 주세요.'
 
 export type PushDevice = {
     /** 이 기기에서 켤 수 있는가 — null = 아직 모른다(첫 그림 · 서버 그림) */
@@ -52,15 +52,15 @@ export function usePushDevice(initialOn: boolean): PushDevice {
         const sub = await subscribePush().catch(() => null)
         if (sub === 'denied') {
             setSupport(detectPushSupport())
-            return '알림이 허용되지 않았습니다.'
+            return '알림이 허용되지 않았어요.'
         }
         const target = sub ? toPushTarget(sub) : null
-        if (!target) return '이 기기에서 알림을 켜지 못했습니다. 잠시 후 다시 시도해 주세요.'
+        if (!target) return '이 기기에서 알림을 켜지 못했어요. 잠시 후 다시 시도해 주세요.'
         // 켜기가 곧 동기화다 — 다시 그려진 레이아웃이 붙일 `PushSync`가 같은 요청을 또 보내지 않게 액션보다 먼저 남긴다
         markPushJustEnabled()
         const result = await enablePushAction(target)
         if (result.error) return result.error
-        notify.success('이 기기로 알림을 받습니다')
+        notify.success('이 기기로 알림을 받아요')
         return null
     }
 
@@ -68,7 +68,7 @@ export function usePushDevice(initialOn: boolean): PushDevice {
         const sub = await currentSubscription().catch(() => null)
         const result = await disablePushAction(sub?.endpoint ?? null)
         if (result.error) return result.error
-        notify.success('이 기기로 알림을 받지 않습니다')
+        notify.success('이 기기로 알림을 받지 않아요')
         return null
     }
 

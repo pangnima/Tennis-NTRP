@@ -40,5 +40,5 @@ export const NTRP_EXAMPLE_WEAK = example(2.4, 6, 4)
 export function ntrpExampleSentence(): string {
     const s = NTRP_EXAMPLE_STRONG
     const w = NTRP_EXAMPLE_WEAK
-    return `NTRP ${formatNtrp(s.before.rating, 2)}인 내가 ${formatNtrp(s.opp)}인 상대를 ${s.score[0]}:${s.score[1]}로 이기면 점수가 ${s.pointDelta}P 오르지만, ${formatNtrp(w.opp)}인 상대를 같은 스코어로 이기면 ${w.pointDelta}P만 오릅니다.`
+    return `NTRP ${formatNtrp(s.before.rating, 2)}인 내가 ${formatNtrp(s.opp)}인 상대를 ${s.score[0]}:${s.score[1]}로 이기면 점수가 ${s.pointDelta}P 오르지만, ${formatNtrp(w.opp)}인 상대를 같은 스코어로 이기면 ${w.pointDelta}P만 올라요.`
 }

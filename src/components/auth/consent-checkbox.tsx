@@ -56,7 +56,7 @@ export function ConsentCheckbox({ checked, onChange }: Props) {
                 <Link href="/privacy" target="_blank" rel="noopener" className={TEXT_LINK}>개인정보처리방침</Link>
                 {'을 확인했으며, '}
                 <label htmlFor="agree_privacy">
-                    개인정보 수집·이용에 동의합니다. 이름·닉네임·휴대폰 번호를 매칭 운영과 경기 기록에 사용합니다. *
+                    개인정보 수집·이용에 동의해요. 이름·닉네임·휴대폰 번호를 매칭 운영과 경기 기록에 사용해요. *
                 </label>
             </span>
         </div>

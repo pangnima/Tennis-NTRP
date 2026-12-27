@@ -28,7 +28,7 @@ export function RestringButton({ racketId, racketName, today }: { racketId: stri
             const result = await reachable(() => markRacketRestrungAction(racketId, date))
             if (result.error) return setError(result.error)
             setOpen(false)
-            notify.success('교체를 기록했습니다')
+            notify.success('교체를 기록했어요')
         })
     }
 
@@ -37,7 +37,7 @@ export function RestringButton({ racketId, racketName, today }: { racketId: stri
             <ActionButton size="sm" onClick={() => { setDate(today); setError(null); setOpen(true) }}>교체 완료</ActionButton>
             <AppDialog
                 open={open} onOpenChange={setOpen} title="스트링 교체 완료"
-                description={`「${racketName}」의 줄을 간 날짜를 고르면 다시 셉니다. 게임 수는 그 다음 날 친 게임부터 셉니다.`}
+                description={`「${racketName}」의 줄을 간 날짜를 고르면 다시 세요. 게임 수는 그 다음 날 친 게임부터 세요.`}
                 footer={<FormActions submitLabel="교체 완료" pendingLabel="기록하는 중..." onSubmit={submit} onCancel={() => setOpen(false)} isPending={pending} />}
             >
                 <TextField

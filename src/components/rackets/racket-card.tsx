@@ -30,7 +30,7 @@ export function RacketCard({ view, today }: { view: RacketView; today: string })
                 </p>
             </div>
             <StringGauges health={health} />
-            {!racket.primary && <p className={cn(TYPO.caption, 'break-keep')}>경기 기록은 주력 라켓에만 더해집니다. 이 라켓은 날짜와 레슨으로만 셉니다.</p>}
+            {!racket.primary && <p className={cn(TYPO.caption, 'break-keep')}>경기 기록은 주력 라켓에만 더해져요. 이 라켓은 날짜와 레슨으로만 세요.</p>}
             <RacketActions racket={racket} today={today} />
         </li>
     )

@@ -36,7 +36,7 @@ export function RecordGameRows({ s }: { s: GameFormState }) {
                 <Plus className="size-3.5" aria-hidden />게임 추가
             </ActionButton>
             <p className={fieldMessageClass()}>
-                줄 하나가 한 게임입니다 — 저장하면 게임마다 전적에 따로 반영됩니다. 내가 뛴 게임이 하나 이상이면, 같은 참가자끼리 친 다른 게임도 함께 적을 수 있습니다.
+                줄 하나가 한 게임이에요 — 저장하면 게임마다 전적에 따로 반영돼요. 내가 뛴 게임이 하나 이상이면, 같은 참가자끼리 친 다른 게임도 함께 적을 수 있어요.
             </p>
         </div>
     )

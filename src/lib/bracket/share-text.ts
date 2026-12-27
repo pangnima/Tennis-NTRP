@@ -79,7 +79,7 @@ export function fairnessLines(setup: BracketSetup, summary: BracketSummary, resu
 export function bracketShareText(setup: BracketSetup, result: Pick<BracketResult, 'rounds'>): string {
     const nameOf = nameLookup(setup)
     const single = isSingleFile(result)
-    const head = [bracketTitle(setup), bracketSubtitle(setup, result), sidesLine(setup), teamSize(setup.event) === 2 ? '이름 순서는 포 · 백입니다.' : null]
+    const head = [bracketTitle(setup), bracketSubtitle(setup, result), sidesLine(setup), teamSize(setup.event) === 2 ? '이름 순서는 포 · 백이에요.' : null]
     const body = result.rounds.flatMap((round, r) => {
         const rest = round.resting.length > 0 ? [`휴식 ${round.resting.map(nameOf).join(', ')}`] : []
         // 1면이어도 조별이면 어느 조의 게임인지 적는다(화면 · 이미지에는 있었다)

@@ -38,9 +38,9 @@ export function LoginIdField({ onTakenChange }: Props) {
     }, [taken, onTakenChange])
 
     const bad = taken || Boolean(invalidMessage)
-    const result = invalidMessage ?? (settled ? (taken ? LOGIN_ID_TAKEN_MESSAGE : '사용 가능한 아이디입니다.') : null)
+    const result = invalidMessage ?? (settled ? (taken ? LOGIN_ID_TAKEN_MESSAGE : '사용 가능한 아이디예요.') : null)
     // 확인 중 → 검사 결과 → 도움말 순. 셋 중 하나만 보인다
-    const message = checking ? '확인 중...' : result ?? '로그인에 쓰는 아이디입니다. 가입 후에는 바꿀 수 없습니다.'
+    const message = checking ? '확인 중...' : result ?? '로그인에 쓰는 아이디예요. 가입 후에는 바꿀 수 없어요.'
 
     return (
         <TextField

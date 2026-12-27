@@ -37,7 +37,7 @@ export default async function ClubJoinPage({ params }: Props) {
     if (!club) {
         return (
             <div className={CARD_WIDTH}>
-                <PageHeader title="초대 링크를 열 수 없습니다" description="링크가 꺼졌거나 다시 만들어졌습니다. 링크를 건넨 분에게 새 링크를 부탁해 주세요" />
+                <PageHeader title="초대 링크를 열 수 없어요" description="링크가 꺼졌거나 다시 만들어졌어요. 링크를 건넨 분에게 새 링크를 부탁해 주세요" />
                 <div className="flex flex-wrap gap-2">
                     {user && <ActionButton href={clubListHref('find')} size="lg" variant="solid">클럽 찾기</ActionButton>}
                     <ActionButton href={user ? CLUBS_PATH : '/'} size="lg">{user ? '내 클럽' : '처음으로'}</ActionButton>
@@ -60,15 +60,15 @@ export default async function ClubJoinPage({ params }: Props) {
             />
             <section aria-label="클럽 가입" className={cn(CARD_BASE, 'space-y-4 p-5')}>
                 {club.full ? (
-                    <p className={cn(TYPO.body2, 'break-keep')}>정원이 찼습니다. 자리가 나면 같은 링크로 들어올 수 있습니다.</p>
+                    <p className={cn(TYPO.body2, 'break-keep')}>정원이 찼어요. 자리가 나면 같은 링크로 들어올 수 있어요.</p>
                 ) : user ? (
                     <>
-                        <p className={cn(TYPO.body2, 'break-keep')}>초대받은 클럽입니다. 가입하면 바로 클럽 회원이 됩니다.</p>
+                        <p className={cn(TYPO.body2, 'break-keep')}>초대받은 클럽이에요. 가입하면 바로 클럽 회원이 돼요.</p>
                         <ClubInviteJoin token={token} />
                     </>
                 ) : (
                     <>
-                        <p className={cn(TYPO.body2, 'break-keep')}>로그인하면 이 클럽에 바로 가입할 수 있습니다. 계정이 없으면 가입한 뒤 이 화면으로 돌아옵니다.</p>
+                        <p className={cn(TYPO.body2, 'break-keep')}>로그인하면 이 클럽에 바로 가입할 수 있어요. 계정이 없으면 가입한 뒤 이 화면으로 돌아와요.</p>
                         <div className="flex flex-wrap gap-2">
                             <ActionButton href={`/login?next=${next}`} size="lg" variant="solid">로그인하고 가입</ActionButton>
                             <ActionButton href={`/signup?next=${next}`} size="lg">회원가입</ActionButton>

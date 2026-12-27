@@ -23,7 +23,7 @@ export function ClubMatches({ clubId, matches }: { clubId: string; matches: Matc
     return (
         <div className="space-y-8">
             <MatchListSection
-                title="예정된 매칭" matches={upcoming} empty="예정된 매칭이 없습니다" showJoined
+                title="예정된 매칭" matches={upcoming} empty="예정된 매칭이 없어요" showJoined
                 action={<ActionButton href={clubMatchNewHref(clubId)} variant="solid" size="sm">+ 클럽 매칭 만들기</ActionButton>}
             />
             {past.length > 0 && <MatchListSection title="지난 매칭" matches={past} showJoined />}

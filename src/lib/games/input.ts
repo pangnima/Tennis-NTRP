@@ -56,11 +56,11 @@ export function seatsOf(matchType: MatchType): Array<{ team: 1 | 2; slot: 1 | 2 
 /** 스코어는 **정확히 하나**(DB `normalize_game_sets`) */
 export function validateSets(sets: GameSet[]): string | null {
     if (sets.length < 1) return '스코어를 입력해 주세요.'
-    if (sets.length > 1) return '한 게임에는 스코어를 하나만 적습니다.'
+    if (sets.length > 1) return '한 게임에는 스코어를 하나만 적어요.'
     const s = sets[0]
     const ok = (n: number) => Number.isInteger(n) && n >= 0 && n <= 99
     if (!ok(s.t1) || !ok(s.t2)) return '스코어는 0~99 사이의 숫자로 입력해 주세요.'
-    if (s.t1 === 0 && s.t2 === 0) return '0:0은 저장할 수 없습니다.'
+    if (s.t1 === 0 && s.t2 === 0) return '0:0은 저장할 수 없어요.'
     return null
 }
 
@@ -77,8 +77,8 @@ function validatePlayers(players: GamePlayerInput[], matchType: MatchType): stri
         if (p.ntrp == null || !(p.ntrp >= 1 && p.ntrp <= 7)) return `${withHonorific(name)}의 NTRP를 1.0~7.0 사이로 입력해 주세요.`
     }
     const memberIds = players.flatMap((p) => (p.userId ? [p.userId] : []))
-    if (new Set(memberIds).size !== memberIds.length) return '같은 회원을 두 번 넣을 수 없습니다.'
-    if (memberIds.length === 0) return '회원이 한 명은 있어야 합니다.'
+    if (new Set(memberIds).size !== memberIds.length) return '같은 회원을 두 번 넣을 수 없어요.'
+    if (memberIds.length === 0) return '회원이 한 명은 있어야 해요.'
     return null
 }
 
@@ -91,16 +91,16 @@ export function validateRecordInput(input: RecordInput, viewerId: string): strin
         return '종료 시각을 다시 선택해 주세요.'
     }
     if (input.courtName && input.courtName.trim().length > 40) return '코트명은 40자 이내로 입력해 주세요.'
-    if (input.courtNo && input.courtNo.trim().length > 10) return '코트 번호는 10자까지 적을 수 있습니다.'
+    if (input.courtNo && input.courtNo.trim().length > 10) return '코트 번호는 10자까지 적을 수 있어요.'
     if (input.notes && input.notes.trim().length > 500) return '메모는 500자 이내로 입력해 주세요.'
 
     if (input.games.length < 1) return '게임을 하나 이상 적어 주세요.'
-    if (input.games.length > MAX_RECORD_GAMES) return `한 번에 ${MAX_RECORD_GAMES}게임까지 기록할 수 있습니다.`
+    if (input.games.length > MAX_RECORD_GAMES) return `한 번에 ${MAX_RECORD_GAMES}게임까지 기록할 수 있어요.`
     for (const [i, game] of input.games.entries()) {
         const reason = validatePlayers(game.players, input.matchType) ?? validateSets(game.sets)
         if (reason) return `${i + 1}게임: ${reason}`
     }
-    if (!input.games.some((g) => g.players.some((p) => p.userId === viewerId))) return '내가 뛴 게임이 하나는 있어야 합니다.'
+    if (!input.games.some((g) => g.players.some((p) => p.userId === viewerId))) return '내가 뛴 게임이 하나는 있어야 해요.'
     return null
 }
 

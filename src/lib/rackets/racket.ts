@@ -108,7 +108,7 @@ const isWholeNumber = (v: string) => /^\d{1,3}$/.test(v.trim())
 /** 교체한 날 — 틀리면 이유, 맞으면 null. 앞날은 안 된다 */
 export function validateStrungDate(date: string, today: string): string | null {
     if (!isValidDate(date)) return '줄을 간 날짜를 골라 주세요.'
-    if (date > today) return '줄을 간 날짜는 오늘까지만 고를 수 있습니다.'
+    if (date > today) return '줄을 간 날짜는 오늘까지만 고를 수 있어요.'
     return null
 }
 
@@ -117,8 +117,8 @@ export function validateRacket(form: RacketForm, today: string): string | null {
     const name = form.name.trim()
     if (name.length < 1 || name.length > RACKET_NAME_MAX) return `라켓 이름을 1~${RACKET_NAME_MAX}자로 적어 주세요.`
     if (!(STRING_TYPES as readonly string[]).includes(form.stringType)) return '스트링 종류를 골라 주세요.'
-    if ((formStringName(form)?.length ?? 0) > STRING_NAME_MAX) return `스트링 이름은 메인과 크로스를 합쳐 ${STRING_NAME_MAX - STRING_SEP.length}자까지 적을 수 있습니다.`
-    if ((formTension(form)?.length ?? 0) > TENSION_MAX) return `텐션은 ${TENSION_MAX}자까지 적을 수 있습니다.`
+    if ((formStringName(form)?.length ?? 0) > STRING_NAME_MAX) return `스트링 이름은 메인과 크로스를 합쳐 ${STRING_NAME_MAX - STRING_SEP.length}자까지 적을 수 있어요.`
+    if ((formTension(form)?.length ?? 0) > TENSION_MAX) return `텐션은 ${TENSION_MAX}자까지 적을 수 있어요.`
     const date = validateStrungDate(form.lastStrungAt, today)
     if (date) return date
     const games = Number(form.targetGames)

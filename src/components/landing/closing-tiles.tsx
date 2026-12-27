@@ -20,7 +20,7 @@ export function StatementTile({ enter, className }: Props) {
             <p className={cn(TYPO.display, 'relative break-keep')}>
                 기록이 쉬워야
                 <br />
-                쌓입니다
+                쌓여요
             </p>
         </BentoTile>
     )
@@ -49,7 +49,7 @@ export function GuideTile({ enter, className }: Props) {
         >
             <span className="min-w-0">
                 <span className={cn(TYPO.h4, 'block group-hover:underline')}>사용 가이드</span>
-                <span className={cn(TYPO.body2Muted, 'mt-1 block break-keep')}>기록·매칭·통계 쓰는 법을 화면별로 안내합니다</span>
+                <span className={cn(TYPO.body2Muted, 'mt-1 block break-keep')}>기록·매칭·통계 쓰는 법을 화면별로 안내해요</span>
             </span>
             <ArrowRight className="size-6 shrink-0 text-primary motion-safe:transition-transform motion-safe:group-hover:translate-x-1" aria-hidden />
         </Link>

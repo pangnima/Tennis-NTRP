@@ -13,9 +13,9 @@ import { buildSampleStats, type SampleStats } from '@/lib/examples/sample-stats'
 import { cn } from '@/lib/utils'
 
 const POINTS: readonly ExamplePoint[] = [
-    { icon: Medal, name: '티어와 점수', text: 'NTRP가 게임마다 움직이고, 티어의 단계와 점수로 지금 위치가 보입니다' },
-    { icon: Swords, name: '상대별 전적', text: '라이벌·파트너·1:1 맞대결로 정리됩니다' },
-    { icon: Activity, name: '강점 · 약점', text: '표면·상대 수준·최근 흐름으로 진단합니다' },
+    { icon: Medal, name: '티어와 점수', text: 'NTRP가 게임마다 움직이고, 티어의 단계와 점수로 지금 위치가 보여요' },
+    { icon: Swords, name: '상대별 전적', text: '라이벌·파트너·1:1 맞대결로 정리돼요' },
+    { icon: Activity, name: '강점 · 약점', text: '표면·상대 수준·최근 흐름으로 진단해요' },
 ]
 
 /**
@@ -49,7 +49,7 @@ export function StatsExample({ today }: { today: string }) {
         <div className="space-y-3">
             <ExamplePanel
                 layout="stack"
-                title="기록이 쌓이면 이런 통계가 나옵니다"
+                title="기록이 쌓이면 이런 통계가 나와요"
                 points={POINTS}
                 label={`통계 화면의 예시 — 티어와 점수, ${CARDS.map((c) => c.title).join(', ')}`}
                 windowClassName="space-y-4"
@@ -65,8 +65,8 @@ export function StatsExample({ today }: { today: string }) {
                 </div>
             </ExamplePanel>
             <p className={cn(TYPO.body2Muted, 'break-keep px-1')}>
-                <span className="lg:hidden">이 밖에 {more([...CARDS.slice(1).map((c) => c.title), ...MORE_TITLES])} 등이 채워집니다.</span>
-                <span className="hidden lg:inline">이 밖에 {more(MORE_TITLES)} 등이 채워집니다.</span>
+                <span className="lg:hidden">이 밖에 {more([...CARDS.slice(1).map((c) => c.title), ...MORE_TITLES])} 등이 채워져요.</span>
+                <span className="hidden lg:inline">이 밖에 {more(MORE_TITLES)} 등이 채워져요.</span>
             </p>
         </div>
     )

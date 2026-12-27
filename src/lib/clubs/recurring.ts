@@ -54,7 +54,7 @@ export function recurringInputError(input: ClubRecurringInput): string | null {
     if (!input.courtName.trim()) return '코트명을 적어 주세요.'
     if (!Number.isInteger(input.capacity) || input.capacity < CAPACITY_MIN || input.capacity > CAPACITY_MAX) return `인원은 ${CAPACITY_MIN}~${CAPACITY_MAX}명으로 정해 주세요.`
     if (input.courtFee != null && (input.courtFee < 0 || input.courtFee > COURT_FEE_MAX)) return '코트 비용은 0~1,000만 원으로 적어 주세요.'
-    if ((input.notes ?? '').trim().length > RECURRING_NOTES_MAX) return `메모는 ${RECURRING_NOTES_MAX}자까지 적을 수 있습니다.`
+    if ((input.notes ?? '').trim().length > RECURRING_NOTES_MAX) return `메모는 ${RECURRING_NOTES_MAX}자까지 적을 수 있어요.`
     return validateMatchTitle(input.title)
 }
 
@@ -110,5 +110,5 @@ export function clubRecurringMatchHref(clubId: string, templateId: string): stri
     return `/matches/new?club=${encodeURIComponent(clubId)}&recurring=${encodeURIComponent(templateId)}`
 }
 
-export const RECURRING_EMPTY_LINE = '매주 같은 요일 · 같은 코트에서 모인다면 정기 모임으로 적어 두세요. 그 값으로 클럽 매칭을 한 번에 엽니다'
-export const RECURRING_DELETE_CONFIRM = { title: '정기 모임을 지울까요?', description: '적어 둔 요일 · 코트 · 인원이 지워집니다. 이미 만든 매칭은 그대로입니다.' }
+export const RECURRING_EMPTY_LINE = '매주 같은 요일 · 같은 코트에서 모인다면 정기 모임으로 적어 두세요. 그 값으로 클럽 매칭을 한 번에 열어요'
+export const RECURRING_DELETE_CONFIRM = { title: '정기 모임을 지울까요?', description: '적어 둔 요일 · 코트 · 인원이 지워져요. 이미 만든 매칭은 그대로예요.' }

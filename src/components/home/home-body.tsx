@@ -102,7 +102,7 @@ export async function HomeBody({ userId }: { userId: string }) {
             {/* 예정된 매칭이 없을 때의 한 줄 — 숫자 아래에서 열려 있는 매칭으로 보낸다 */}
             {upcoming.length === 0 && (
                 <Link href="/matches" className={cn(CARD_BASE, CARD_HOVER, TYPO.body2, 'block p-4')}>
-                    예정된 매칭이 없습니다. 열려 있는 매칭을 둘러보세요 →
+                    예정된 매칭이 없어요. 열려 있는 매칭을 둘러보세요 →
                 </Link>
             )}
 

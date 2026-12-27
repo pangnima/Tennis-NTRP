@@ -23,7 +23,7 @@ describe('commentsClosed', () => {
 
 describe('systemCommentText', () => {
     it('정산 사건을 한 줄로 말한다', () => {
-        expect(systemCommentText('settlement_started', { actorName: '남자10', amount: 10000 })).toBe('남자10님이 정산을 시작했습니다 · 1인당 10,000원')
+        expect(systemCommentText('settlement_started', { actorName: '남자10', amount: 10000 })).toBe('남자10님이 정산을 시작했어요 · 1인당 10,000원')
         expect(systemCommentText('payment_paid', { name: '여자03' })).toBe('여자03님 정산 완료')
         expect(systemCommentText('payment_unpaid', { name: '여자03' })).toBe('여자03님 정산 완료 취소')
     })

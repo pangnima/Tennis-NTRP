@@ -15,15 +15,15 @@ export function OverlayDemos() {
     return (
         <div className="flex flex-wrap items-center gap-2">
             <ConfirmButton
-                size="sm" title="이 게임을 삭제할까요?" description="견본입니다 — 눌러도 아무것도 지워지지 않습니다."
+                size="sm" title="이 게임을 삭제할까요?" description="견본이에요 — 눌러도 아무것도 지워지지 않아요."
                 confirmLabel="삭제" tone="destructive" onConfirm={async () => null}
             >
                 확인 팝업
             </ConfirmButton>
             <ActionButton size="sm" onClick={() => setOpen(true)}>짧은 입력 팝업</ActionButton>
-            <ActionButton size="sm" onClick={() => notify.success('저장했습니다')}>토스트</ActionButton>
+            <ActionButton size="sm" onClick={() => notify.success('저장했어요')}>토스트</ActionButton>
             <AppDialog
-                open={open} onOpenChange={setOpen} title="비밀번호 변경" description="견본입니다 — 저장하지 않습니다."
+                open={open} onOpenChange={setOpen} title="비밀번호 변경" description="견본이에요 — 저장하지 않아요."
                 footer={<FormActions submitLabel="바꾸기" onSubmit={() => setOpen(false)} onCancel={() => setOpen(false)} />}
             >
                 <input aria-label="새 비밀번호" placeholder="4~20자" className={fieldClass()} />

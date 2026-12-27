@@ -54,7 +54,7 @@ export function MatchHostTools({ matchId, viewerId, memberIds, inviteToken, isLi
         if (!inviteToken) return
         const copied = await copyText(`${window.location.origin}/matches/join/${inviteToken}`)
         // 막힌 브라우저에서도 눌렀으면 말한다 — 이 줄에는 오류 한 줄을 세울 자리가 없어 알림으로
-        if (copied) notify.success('초대 링크를 복사했습니다')
+        if (copied) notify.success('초대 링크를 복사했어요')
         else notify.info(COPY_BLOCKED)
     }
 
@@ -66,7 +66,7 @@ export function MatchHostTools({ matchId, viewerId, memberIds, inviteToken, isLi
         })
     }
 
-    const pendingNote = applicantCount > 0 ? `대기 중인 참가 신청 ${applicantCount}명은 자동으로 취소되고 알림이 갑니다. ` : ''
+    const pendingNote = applicantCount > 0 ? `대기 중인 참가 신청 ${applicantCount}명은 자동으로 취소되고 알림이 가요. ` : ''
 
     return (
         <>
@@ -102,7 +102,7 @@ export function MatchHostTools({ matchId, viewerId, memberIds, inviteToken, isLi
             <ConfirmDialog
                 open={confirmClose} onOpenChange={setConfirmClose} finalFocus={menuButton}
                 title="모집을 마감할까요?" confirmLabel="모집 마감"
-                description={`${pendingNote}새 참가 신청·비밀번호 입장·초대 링크 입장을 막습니다(직접 초대는 됩니다). 언제든 마감을 해제할 수 있습니다.`}
+                description={`${pendingNote}새 참가 신청·비밀번호 입장·초대 링크 입장을 막아요(직접 초대는 돼요). 언제든 마감을 해제할 수 있어요.`}
                 onConfirm={() => run(() => setMatchClosedAction(matchId, true))}
             />
         </>

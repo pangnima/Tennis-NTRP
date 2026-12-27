@@ -38,12 +38,12 @@ export default async function WeeklyReportPage({ searchParams }: Props) {
 
     return (
         <PageContainer>
-            <PageHeader title="주간 리포트" info={weekRangeLabel(week)} description="월요일부터 일요일까지 친 게임입니다. 스코어 하나가 한 게임입니다" />
+            <PageHeader title="주간 리포트" info={weekRangeLabel(week)} description="월요일부터 일요일까지 친 게임이에요. 스코어 하나가 한 게임이에요" />
             {report.games === 0 ? (
                 <EmptyState
                     size="md"
-                    title="이 주에는 기록한 게임이 없습니다"
-                    description="게임을 기록하면 한 주의 전적과 NTRP 변화가 여기에 모입니다"
+                    title="이 주에는 기록한 게임이 없어요"
+                    description="게임을 기록하면 한 주의 전적과 NTRP 변화가 여기에 모여요"
                     actions={<ActionButton href="/record" size="md" variant="solid">{NAV_LABEL.record}</ActionButton>}
                 />
             ) : (

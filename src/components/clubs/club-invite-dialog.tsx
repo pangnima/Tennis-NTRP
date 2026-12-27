@@ -40,12 +40,12 @@ export function ClubInviteDialog({ clubId, token: initial }: { clubId: string; t
             if (result.error) return setError(result.error)
             setError(null)
             setToken('token' in result ? result.token ?? null : null)
-            notify.success(enabled ? '새 초대 링크를 만들었습니다' : '초대 링크를 껐습니다')
+            notify.success(enabled ? '새 초대 링크를 만들었어요' : '초대 링크를 껐어요')
         })
     }
 
     async function copy() {
-        if (await copyText(link)) notify.success('초대 링크를 복사했습니다')
+        if (await copyText(link)) notify.success('초대 링크를 복사했어요')
         else setError(COPY_BLOCKED)
     }
 
@@ -54,7 +54,7 @@ export function ClubInviteDialog({ clubId, token: initial }: { clubId: string; t
             <ActionButton size="md" onClick={show}>초대 링크</ActionButton>
             <AppDialog
                 open={open} onOpenChange={setOpen} title="초대 링크"
-                description="링크를 받은 회원은 신청 · 승인 없이 바로 클럽 회원이 됩니다. 믿을 수 있는 분에게만 건네 주세요."
+                description="링크를 받은 회원은 신청 · 승인 없이 바로 클럽 회원이 돼요. 믿을 수 있는 분에게만 건네 주세요."
             >
                 <div className="space-y-4">
                     {token ? (
@@ -65,11 +65,11 @@ export function ClubInviteDialog({ clubId, token: initial }: { clubId: string; t
                                 <ActionButton size="lg" disabled={isPending} onClick={() => change(true)}>다시 만들기</ActionButton>
                                 <ActionButton size="lg" variant="danger" disabled={isPending} onClick={() => change(false)}>끄기</ActionButton>
                             </div>
-                            <p className={cn(TYPO.caption, 'break-keep')}>다시 만들거나 끄면 예전 링크로는 들어올 수 없습니다.</p>
+                            <p className={cn(TYPO.caption, 'break-keep')}>다시 만들거나 끄면 예전 링크로는 들어올 수 없어요.</p>
                         </>
                     ) : (
                         <>
-                            <p className={cn(TYPO.body2, 'break-keep')}>초대 링크가 꺼져 있습니다. 링크를 만들면 받은 회원이 바로 들어옵니다.</p>
+                            <p className={cn(TYPO.body2, 'break-keep')}>초대 링크가 꺼져 있어요. 링크를 만들면 받은 회원이 바로 들어와요.</p>
                             <ActionButton size="lg" variant="solid" disabled={isPending} aria-busy={isPending} onClick={() => change(true)}>
                                 {isPending ? '만드는 중...' : '링크 만들기'}
                             </ActionButton>

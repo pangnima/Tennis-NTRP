@@ -2,7 +2,7 @@ import { imageOutputError, imageSourceError, POST_IMAGE_BUCKET, POST_IMAGE_EDGE,
 import { downscaleImage } from '@/lib/image/downscale-image'
 import { loadBrowserClient } from '@/lib/supabase/client-lazy'
 
-const UPLOAD_FAILED = '사진을 올리지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
+const UPLOAD_FAILED = '사진을 올리지 못했어요. 잠시 뒤 다시 시도해 주세요.'
 
 /**
  * 고른 사진을 올릴 수 있는 모양으로 — 브라우저에서 줄인다(긴 변 1280px · webp, 못 만들면 jpeg).

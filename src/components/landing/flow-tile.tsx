@@ -13,7 +13,7 @@ type Props = { enter?: 0 | 1 | 2 | 3 | 4; className?: string }
 export function FlowTile({ enter, className }: Props) {
     return (
         <BentoTile enter={enter} className={cn('p-5 lg:p-8', className)}>
-            <h2 className={TYPO.h4}>이렇게 씁니다</h2>
+            <h2 className={TYPO.h4}>이렇게 써요</h2>
             <p className={cn(TYPO.body2Muted, 'mt-1.5 max-w-xl break-keep')}>{GUIDE_OVERVIEW.summary}</p>
             <ol className="mt-4 divide-y divide-border lg:mt-6">
                 {GUIDE_OVERVIEW.steps.map((step, i) => (

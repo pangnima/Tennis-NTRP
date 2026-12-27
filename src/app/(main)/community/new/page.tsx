@@ -44,8 +44,8 @@ export default async function NewPostPage({ searchParams }: Props) {
             <PageHeader
                 className={FORM_WIDTH} title={club ? '클럽 글쓰기' : '글쓰기'}
                 description={club
-                    ? `${club.name}의 글입니다. 클럽 회원만 읽습니다. 연락처 같은 개인정보는 적지 마세요`
-                    : '회원 누구나 읽습니다. 연락처 같은 개인정보는 적지 마세요'}
+                    ? `${club.name}의 글이에요. 클럽 회원만 읽어요. 연락처 같은 개인정보는 적지 마세요`
+                    : '회원 누구나 읽어요. 연락처 같은 개인정보는 적지 마세요'}
             />
             <div className={FORM_WIDTH}>
                 <PostForm

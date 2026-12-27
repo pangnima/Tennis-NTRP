@@ -13,7 +13,7 @@ export function MatchNotFound() {
     return (
         <PageContainer>
             <EmptyState
-                size="md" title="없는 매칭입니다" description="삭제됐거나 주소가 잘못됐습니다"
+                size="md" title="없는 매칭이에요" description="삭제됐거나 주소가 잘못됐어요"
                 actions={<ActionButton href="/matches" size="md" variant="outline">{NAV_LABEL.matches}로</ActionButton>}
             />
         </PageContainer>
@@ -24,7 +24,7 @@ export function MatchNotFound() {
 export function GuestClaimedNotice() {
     return (
         <Notice tone="win" icon={<CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-win" />} className="mb-4">
-            초대 링크에서 참가했던 비회원 기록을 내 계정으로 가져왔습니다. 대진·스코어가 내 전적과 통계에 쌓입니다.
+            초대 링크에서 참가했던 비회원 기록을 내 계정으로 가져왔어요. 대진·스코어가 내 전적과 통계에 쌓여요.
         </Notice>
     )
 }
@@ -33,7 +33,7 @@ export function GuestClaimedNotice() {
 export function PayUnavailableNotice() {
     return (
         <Notice tone="spot" className="mb-4">
-            송금 링크를 열지 못했습니다. 정산이 끝났거나 받는 분이 링크를 지웠을 수 있습니다. 잠시 후 다시 누르거나 [계좌 복사]로 보내 주세요.
+            송금 링크를 열지 못했어요. 정산이 끝났거나 받는 분이 링크를 지웠을 수 있어요. 잠시 후 다시 누르거나 [계좌 복사]로 보내 주세요.
         </Notice>
     )
 }
@@ -42,7 +42,7 @@ export function PayUnavailableNotice() {
 export function MatchConfirmedNote() {
     return (
         <p className={cn(CARD_BASE, TYPO.body2Muted, 'p-4 break-keep')}>
-            최종 확정된 매칭입니다. 게임을 추가하거나 고칠 수 없고, 확정은 되돌릴 수 없습니다.
+            최종 확정된 매칭이에요. 게임을 추가하거나 고칠 수 없고, 확정은 되돌릴 수 없어요.
         </p>
     )
 }

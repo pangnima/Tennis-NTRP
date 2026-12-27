@@ -35,7 +35,7 @@ export default async function ResetPasswordPage() {
 
             {loginId && (
                 <p className="mb-6 rounded-md border border-border bg-muted/40 px-4 py-3 text-body text-foreground break-keep">
-                    회원님의 아이디는 <span className="font-semibold">{loginId}</span> 입니다.
+                    회원님의 아이디는 <span className="font-semibold">{loginId}</span> 이에요.
                 </p>
             )}
 

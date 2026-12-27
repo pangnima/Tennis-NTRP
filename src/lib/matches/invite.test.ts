@@ -113,7 +113,7 @@ describe('비회원 자리를 회원 계정으로 승계(0130~0132)', () => {
     })
 
     it('가입·로그인 직전에 **어떤 이름**의 기록이 오는지 말한다', () => {
-        expect(guestClaimCopy('게스트A')).toBe('「게스트A」 이름으로 남긴 대진·스코어가 내 계정으로 이어집니다.')
+        expect(guestClaimCopy('게스트A')).toBe('「게스트A」 이름으로 남긴 대진·스코어가 내 계정으로 이어져요.')
         expect(guestClaimCopy('김손님')).toContain('김손님')
     })
 
@@ -133,7 +133,7 @@ describe('비회원 자리를 회원 계정으로 승계(0130~0132)', () => {
         // 11.30 10:00 + 2시간 = 12:00 종료 → 12.01 12:00 KST(03:00Z)에 닫힌다
         expect(inviteClaimOpen(view, new Date('2026-12-01T02:59:00Z'))).toBe(true)
         expect(inviteClaimOpen(view, new Date('2026-12-01T03:00:00Z'))).toBe(false)
-        expect(claimDeadlineText(view.match)).toBe('12월 1일 (화) 12:00까지만 가져올 수 있습니다(경기 종료 24시간 뒤). 호스트가 먼저 최종 확정하면 그때 닫힙니다.')
+        expect(claimDeadlineText(view.match)).toBe('12월 1일 (화) 12:00까지만 가져올 수 있어요(경기 종료 24시간 뒤). 호스트가 먼저 최종 확정하면 그때 닫혀요.')
         expect(claimClosedText(true)).toContain('확정된 매칭')
         expect(claimClosedText(false)).toContain('24시간이 지나')
     })

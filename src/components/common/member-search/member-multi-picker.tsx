@@ -48,7 +48,7 @@ export function MemberMultiPicker({ selfUserId, picks, onChange, max, disabledId
                 results={lookup.results}
                 hasMore={lookup.hasMore}
                 error={lookup.error}
-                idleText="이름이나 닉네임을 입력하고 검색하세요. 여러 명을 고를 수 있습니다."
+                idleText="이름이나 닉네임을 입력하고 검색하세요. 여러 명을 고를 수 있어요."
                 renderRow={(c) => {
                     const selected = picked.has(c.id)
                     const already = disabledIds.includes(c.id)

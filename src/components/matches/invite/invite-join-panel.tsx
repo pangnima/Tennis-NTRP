@@ -75,28 +75,28 @@ export function InviteJoinPanel({ token, matchType, hostName, takenKeys, guestNa
             {prompt && <InviteClaimPrompt token={token} guestNames={guestNames} deadline={claimDeadline} />}
             <section aria-label="매칭 참가" className={cn(CARD_BASE, 'space-y-3 p-4')}>
                 {blocked ? (
-                    <p className={cn(TYPO.body2, 'break-keep')}>모집이 마감된 매칭입니다. 아래에서 참가자와 대진을 볼 수 있습니다.</p>
+                    <p className={cn(TYPO.body2, 'break-keep')}>모집이 마감된 매칭이에요. 아래에서 참가자와 대진을 볼 수 있어요.</p>
                 ) : (
                     <>
                         <p className={cn(TYPO.body2, 'break-keep')}>
-                            {prompt ? '명단에 내 이름이 없다면 새로 참가해 주세요.' : `${withHonorific(hostName)}이 초대한 매칭입니다. 어떻게 참가할까요?`}
+                            {prompt ? '명단에 내 이름이 없다면 새로 참가해 주세요.' : `${withHonorific(hostName)}이 초대한 매칭이에요. 어떻게 참가할까요?`}
                         </p>
                         <div className="flex flex-wrap gap-2">
                             <ActionButton size="lg" variant={prompt ? 'outline' : 'solid'} href={`/login?next=${encodeURIComponent(back)}`}>회원으로 참가</ActionButton>
                             <ActionButton size="lg" aria-expanded={open} onClick={() => setOpen((v) => !v)}>비회원으로 참가</ActionButton>
                         </div>
                         <p className={cn(TYPO.caption, 'break-keep')}>
-                            회원은 로그인하거나 가입하면 바로 참가자가 되고, 경기가 내 전적과 통계로 쌓입니다.
+                            회원은 로그인하거나 가입하면 바로 참가자가 되고, 경기가 내 전적과 통계로 쌓여요.
                             {' '}<Link href={`/signup?next=${encodeURIComponent(back)}`} className={UNDERLINE_LINK}>가입하기</Link>
                         </p>
                         {open && (
                             <>
                                 <GuestAddForm
                                     matchType={matchType} submitLabel="참가하기" taken={(key) => takenKeys.includes(key)} onAdd={join}
-                                    note="이름·NTRP·성별·주력손을 적으면 참가자 명단에 「비회원」으로 오릅니다. 스코어 입력은 회원 참가자가 합니다."
+                                    note="이름·NTRP·성별·주력손을 적으면 참가자 명단에 「비회원」으로 올라요. 스코어 입력은 회원 참가자가 해요."
                                 />
                                 <p className={cn(TYPO.caption, 'break-keep')}>
-                                    적은 정보는 이 매칭의 참가자에게 보이고 경기 기록에 남습니다. 이 기기는 참가한 사람을 기억합니다.
+                                    적은 정보는 이 매칭의 참가자에게 보이고 경기 기록에 남아요. 이 기기는 참가한 사람을 기억해요.
                                     {' '}<Link href="/privacy" className={UNDERLINE_LINK}>개인정보처리방침</Link>
                                 </p>
                             </>

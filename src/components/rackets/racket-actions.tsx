@@ -33,16 +33,16 @@ export function RacketActions({ racket, today }: { racket: Racket; today: string
     return (
         <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-                <ActionButton size="sm" variant="solid" disabled={pending} onClick={() => run(() => addRacketLessonAction(racket.id), `레슨 1회(+${LESSON_GAMES}게임)를 더했습니다`)}>+ 레슨 1회</ActionButton>
+                <ActionButton size="sm" variant="solid" disabled={pending} onClick={() => run(() => addRacketLessonAction(racket.id), `레슨 1회(+${LESSON_GAMES}게임)를 더했어요`)}>+ 레슨 1회</ActionButton>
                 <RestringButton racketId={racket.id} racketName={racket.name} today={today} />
                 {!racket.primary && (
-                    <ActionButton size="sm" disabled={pending} onClick={() => run(() => setPrimaryRacketAction(racket.id), '주력 라켓을 바꿨습니다')}>주력 지정</ActionButton>
+                    <ActionButton size="sm" disabled={pending} onClick={() => run(() => setPrimaryRacketAction(racket.id), '주력 라켓을 바꿨어요')}>주력 지정</ActionButton>
                 )}
                 <span className="ml-auto flex items-center gap-2">
                     <ActionButton size="sm" variant="ghost" href={`/profile/rackets/${racket.id}/edit`} aria-label={`${racket.name} 수정`}>수정</ActionButton>
                     <ConfirmButton
                         size="sm" variant="ghost" tone="destructive" ariaLabel={`${racket.name} 삭제`}
-                        title="라켓을 지울까요?" description="이 라켓의 레슨 · 교체 이력도 함께 지워집니다. 되돌릴 수 없습니다." confirmLabel="삭제"
+                        title="라켓을 지울까요?" description="이 라켓의 레슨 · 교체 이력도 함께 지워져요. 되돌릴 수 없어요." confirmLabel="삭제"
                         onConfirm={async () => (await deleteRacketAction(racket.id)).error}
                     >
                         삭제

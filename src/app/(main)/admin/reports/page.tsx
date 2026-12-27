@@ -28,11 +28,11 @@ export default async function AdminReportsPage({ searchParams }: Props) {
         <PageContainer>
             <PageHeader
                 title="신고 관리"
-                description="회원이 신고한 글·댓글·쪽지·클럽입니다. 숨기면 쓴 사람(클럽은 클럽 회원) 말고는 볼 수 없고, 언제든 되돌릴 수 있습니다"
+                description="회원이 신고한 글·댓글·쪽지·클럽이에요. 숨기면 쓴 사람(클럽은 클럽 회원) 말고는 볼 수 없고, 언제든 되돌릴 수 있어요"
             />
             <LinkTabs items={TABS} activeKey={status} ariaLabel="신고 상태" />
             {reports.length === 0
-                ? <EmptyState size="md" title={status === 'open' ? '새 신고가 없습니다' : '해당하는 신고가 없습니다'} />
+                ? <EmptyState size="md" title={status === 'open' ? '새 신고가 없어요' : '해당하는 신고가 없어요'} />
                 : <ul className={LIST_CARD}>{reports.map((r) => <ReportRow key={r.id} report={r} />)}</ul>}
         </PageContainer>
     )

@@ -65,8 +65,8 @@ export function friendSearchError(query: string): string | null {
 
 /** 조회 뒤에 — 결과 아래 한 줄(없으면 null). 상한에 걸렸으면 더 좁히라고 말한다 */
 export function friendSearchNote(count: number): string | null {
-    if (count === 0) return '찾는 회원이 없습니다. 닉네임이나 이름을 다시 확인해 주세요.'
-    return count >= FRIEND_SEARCH_LIMIT ? `${FRIEND_SEARCH_LIMIT}명까지만 보입니다. 검색어를 더 길게 적어 보세요.` : null
+    if (count === 0) return '찾는 회원이 없어요. 닉네임이나 이름을 다시 확인해 주세요.'
+    return count >= FRIEND_SEARCH_LIMIT ? `${FRIEND_SEARCH_LIMIT}명까지만 보여요. 검색어를 더 길게 적어 보세요.` : null
 }
 
 export const FRIEND_POLICY_CLOSED = '친구 요청을 받지 않는 회원'
@@ -78,24 +78,24 @@ export function playedTogetherNote(games: number): string {
 
 /** 요청을 보낸 뒤의 알림 — RPC가 돌려준 상태로 가른다(`friends` = 상대의 요청이 와 있어 바로 친구가 됐다 · 이미 친구였다) */
 export function requestedToast(status: string | null | undefined): string {
-    return status === 'friends' ? '서로 친구입니다' : '친구 요청을 보냈습니다'
+    return status === 'friends' ? '서로 친구예요' : '친구 요청을 보냈어요'
 }
 
 /** [친구 해제]의 확인 팝업 — 상대에게 알리지 않는다 */
 export function unfriendConfirm(name: string): { title: string; description: string; confirmLabel: string } {
     return {
         title: `${withHonorific(name)}을 친구에서 뺄까요?`,
-        description: '서로의 친구 목록에서 빠집니다. 상대에게 알리지 않으며, 다시 친구가 되려면 요청부터 다시 보냅니다.',
+        description: '서로의 친구 목록에서 빠져요. 상대에게 알리지 않으며, 다시 친구가 되려면 요청부터 다시 보내요.',
         confirmLabel: '친구 해제',
     }
 }
 
 /** 그룹으로 거른 친구 탭이 비었을 때(0158) */
-export const FRIEND_GROUP_EMPTY = { title: '이 그룹에 든 친구가 없습니다', description: '친구 줄의 「⋯」에서 그룹 지정을 눌러 넣어 보세요.' } as const
+export const FRIEND_GROUP_EMPTY = { title: '이 그룹에 든 친구가 없어요', description: '친구 줄의 「⋯」에서 그룹 지정을 눌러 넣어 보세요.' } as const
 
 /** 탭마다의 빈 자리 문구 */
 export const FRIEND_EMPTY: Record<FriendTab, { title: string; description: string }> = {
-    friends: { title: '아직 친구가 없습니다', description: '위의 「친구 찾기」에서 닉네임으로 찾거나 함께 친 회원에게 [친구 요청]을 보내 보세요. 상대가 친구를 맺으면 서로의 목록에 올라갑니다.' },
-    received: { title: '받은 요청이 없습니다', description: '요청이 오면 알림으로 알려 드립니다.' },
-    sent: { title: '보낸 요청이 없습니다', description: '상대가 친구를 맺으면 알림으로 알려 드립니다.' },
+    friends: { title: '아직 친구가 없어요', description: '위의 「친구 찾기」에서 닉네임으로 찾거나 함께 친 회원에게 [친구 요청]을 보내 보세요. 상대가 친구를 맺으면 서로의 목록에 올라가요.' },
+    received: { title: '받은 요청이 없어요', description: '요청이 오면 알림으로 알려 드려요.' },
+    sent: { title: '보낸 요청이 없어요', description: '상대가 친구를 맺으면 알림으로 알려 드려요.' },
 }

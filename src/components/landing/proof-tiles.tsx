@@ -43,7 +43,7 @@ export function MatchProofTile(props: TileProps) {
         <ProofTile
             {...props}
             title="공개 · 비공개 매칭"
-            body="함께 칠 사람을 목록에서 모으거나, 초대 링크 하나로 아는 사람끼리만 엽니다. 매칭 안에서도 같은 화면으로 기록합니다."
+            body="함께 칠 사람을 목록에서 모으거나, 초대 링크 하나로 아는 사람끼리만 열어요. 매칭 안에서도 같은 화면으로 기록해요."
             label="매칭 목록의 카드 미리보기"
             links={[{ href: '/matches', label: NAV_LABEL.matches }, { href: MATCH_NEW_PATH, label: NAV_LABEL.newMatch }]}
         >
@@ -59,7 +59,7 @@ export function RecordProofTile(props: TileProps) {
         <ProofTile
             {...props}
             title="한 장으로 끝나는 기록"
-            body="상대와 스코어를 한 화면에 넣으면 저장됩니다. 상대가 회원이 아니어도 기록할 수 있고, 틀리면 참가자 누구나 고칩니다."
+            body="상대와 스코어를 한 화면에 넣으면 저장돼요. 상대가 회원이 아니어도 기록할 수 있고, 틀리면 참가자 누구나 고쳐요."
             label="기록된 경기 묶음의 미리보기"
             links={[{ href: RECORD_PATH, label: NAV_LABEL.record }, { href: '/games', label: NAV_LABEL.games }]}
         >

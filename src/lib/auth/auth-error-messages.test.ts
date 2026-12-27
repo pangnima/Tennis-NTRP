@@ -6,14 +6,14 @@ describe('mapAuthError', () => {
     it.each([
         ['Invalid login credentials', INVALID_CREDENTIALS_MESSAGE],
         ['New password should be different from the old password.', '기존 비밀번호와 다른 비밀번호를 입력해 주세요.'],
-        ['User already registered', '이미 가입된 이메일입니다.'],
-        ['Database error saving new user', '가입 정보가 방금 다른 회원과 겹쳤습니다. 아이디·닉네임을 확인하고 다시 시도해 주세요.'],
+        ['User already registered', '이미 가입된 이메일이에요.'],
+        ['Database error saving new user', '가입 정보가 방금 다른 회원과 겹쳤어요. 아이디·닉네임을 확인하고 다시 시도해 주세요.'],
     ])('%s → %s', (input, expected) => {
         expect(mapAuthError(input)).toBe(expected)
     })
 
     it('모르는 문장과 빈 값은 폴백', () => {
-        expect(mapAuthError('Something odd')).toBe('오류가 발생했습니다. 잠시 후 다시 시도해 주세요.')
-        expect(mapAuthError(null)).toBe('오류가 발생했습니다. 잠시 후 다시 시도해 주세요.')
+        expect(mapAuthError('Something odd')).toBe('오류가 발생했어요. 잠시 후 다시 시도해 주세요.')
+        expect(mapAuthError(null)).toBe('오류가 발생했어요. 잠시 후 다시 시도해 주세요.')
     })
 })

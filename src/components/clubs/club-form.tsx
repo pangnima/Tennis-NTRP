@@ -26,8 +26,8 @@ const ACCESS_OPTIONS: { value: Access; label: string }[] = [
     { value: 'unlisted', label: '비공개' },
 ]
 const ACCESS_HINT: Record<Access, string> = {
-    listed: '클럽 찾기에 보이고, 회원 누구나 가입을 신청합니다. 클럽장 · 운영진이 승인한 사람만 클럽 회원이 됩니다.',
-    unlisted: '클럽 찾기에 보이지 않습니다. 초대 링크를 받은 회원만 들어옵니다.',
+    listed: '클럽 찾기에 보이고, 회원 누구나 가입을 신청해요. 클럽장 · 운영진이 승인한 사람만 클럽 회원이 돼요.',
+    unlisted: '클럽 찾기에 보이지 않아요. 초대 링크를 받은 회원만 들어와요.',
 }
 const REGION_OPTIONS = CLUB_REGIONS.map((r) => ({ value: r.key, label: r.label }))
 
@@ -71,12 +71,12 @@ export function ClubForm({ initial, clubId }: { initial: ClubFormValues; clubId?
                 <TextField
                     id="club-name" label="클럽 이름 *" value={values.name} maxLength={CLUB_NAME_MAX}
                     onChange={(e) => set({ name: e.target.value })} placeholder="예: 양재 새벽 테니스"
-                    message={`${CLUB_NAME_MIN}~${CLUB_NAME_MAX}자 · 다른 클럽과 같은 이름은 쓸 수 없습니다`}
+                    message={`${CLUB_NAME_MIN}~${CLUB_NAME_MAX}자 · 다른 클럽과 같은 이름은 쓸 수 없어요`}
                 />
                 <Field label="지역" required>
                     <EnumSelect value={values.region} options={REGION_OPTIONS} ariaLabel="지역" placeholder="주로 치는 지역" onValueChange={(region) => set({ region })} />
                 </Field>
-                <Field id="club-intro" label="소개" optional message={`${values.intro.length}/${CLUB_INTRO_MAX}자 · 클럽 찾기와 초대 링크에 보입니다`}>
+                <Field id="club-intro" label="소개" optional message={`${values.intro.length}/${CLUB_INTRO_MAX}자 · 클럽 찾기와 초대 링크에 보여요`}>
                     <textarea
                         id="club-intro" rows={4} value={values.intro} maxLength={CLUB_INTRO_MAX}
                         onChange={(e) => set({ intro: e.target.value })} placeholder="언제 · 어디서 · 어떤 분들과 치는지 적어 주세요"
@@ -88,7 +88,7 @@ export function ClubForm({ initial, clubId }: { initial: ClubFormValues; clubId?
                 <FieldToggle label="공개 범위" required options={ACCESS_OPTIONS} value={access} onChange={(next) => set({ listed: next === 'listed' })} />
                 <p className={cn(TYPO.body2Muted, 'break-keep')}>{ACCESS_HINT[access]}</p>
                 {clubId && initial.listed && !values.listed && (
-                    <p className={cn(TYPO.body2, 'break-keep')}>비공개로 바꾸면 승인을 기다리던 가입 신청은 지워집니다.</p>
+                    <p className={cn(TYPO.body2, 'break-keep')}>비공개로 바꾸면 승인을 기다리던 가입 신청은 지워져요.</p>
                 )}
             </FormSectionCard>
 

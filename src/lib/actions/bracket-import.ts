@@ -8,8 +8,8 @@ import { createClient } from '@/lib/supabase/server'
 import type { MatchType } from '@/types'
 import type { Json } from '@/types/supabase'
 
-const NOT_FOUND = '가져올 매칭을 찾지 못했습니다.'
-const READ_FAILED = '매칭의 지금 상태를 읽지 못했습니다. 잠시 후 다시 눌러 주세요.'
+const NOT_FOUND = '가져올 매칭을 찾지 못했어요.'
+const READ_FAILED = '매칭의 지금 상태를 읽지 못했어요. 잠시 후 다시 눌러 주세요.'
 
 /**
  * 대진표(`/bracket`)의 명단 · 대진을 **방금 만든 내 매칭**에 넣는다 — 비회원(`add_match_guest`)을 명단 순서대로, 그다음 예정 게임을
@@ -41,7 +41,7 @@ export async function importBracketAction(matchId: string, plan: ImportPlan): Pr
             p_match_id: matchId, p_name: name, p_ntrp: guest.ntrp, p_gender: guest.gender ?? null, p_hand: null,
         })
         // 같은 이름이 이미 있다 = 앞선 시도가 넣었다(읽은 뒤에 들어온 것) — 넣은 것으로 본다
-        if (error && !/guest_name_taken/.test(error.message)) return { error: gameErrorMessage(error.message, '참가자를 넣지 못했습니다.') }
+        if (error && !/guest_name_taken/.test(error.message)) return { error: gameErrorMessage(error.message, '참가자를 넣지 못했어요.') }
     }
 
     if (plan.games.length === 0) return { error: null }
@@ -51,6 +51,6 @@ export async function importBracketAction(matchId: string, plan: ImportPlan): Pr
     const { error } = await supabase.rpc('save_match_games', {
         p_match_id: matchId, p_upserts: planUpserts(plan, user.id, matchType) as unknown as Json, p_deletes: [],
     })
-    if (error) return { error: gameErrorMessage(error.message, '대진을 넣지 못했습니다.') }
+    if (error) return { error: gameErrorMessage(error.message, '대진을 넣지 못했어요.') }
     return { error: null }
 }

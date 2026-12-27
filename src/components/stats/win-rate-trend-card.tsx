@@ -47,7 +47,7 @@ export function WinRateTrendCard({ years }: Props) {
         <SectionCard
             title="내 승률 추이"
             isEmpty={years.length === 0}
-            emptyMessage="기록된 경기가 없습니다"
+            emptyMessage="기록된 경기가 없어요"
             emptyImage="/empty/win-trend.svg"
             contentClass="p-4 flex flex-col gap-3"
             headerRight={
@@ -97,7 +97,7 @@ export function WinRateTrendCard({ years }: Props) {
                 </>
             )}
             {result && isEmpty && years.length > 0 && (
-                <p className="text-body2 text-foreground text-center py-6">{year}년 기록이 없습니다</p>
+                <p className="text-body2 text-foreground text-center py-6">{year}년 기록이 없어요</p>
             )}
         </SectionCard>
     )

@@ -10,7 +10,7 @@ import { createClient } from '@/lib/supabase/server'
  * 「이 기기 알림」(PWA 2단계, 0129). 브라우저가 만든 구독(endpoint + 키)을 저장·삭제한다.
  * 저장하면 쿠키에 「이 회원이 이 기기에서 켰다」를 남긴다(`push-device.ts`) — 동기화·로그아웃이 그 쿠키를 읽는다.
  */
-const SAVE_FAILED = '알림을 켜지 못했습니다. 잠시 후 다시 시도해 주세요.'
+const SAVE_FAILED = '알림을 켜지 못했어요. 잠시 후 다시 시도해 주세요.'
 
 export async function enablePushAction(target: PushTarget): Promise<ActionResult> {
     const supabase = await createClient()
@@ -32,7 +32,7 @@ export async function disablePushAction(endpoint: string | null): Promise<Action
     const target = endpoint ?? device?.endpoint
     if (target) {
         const { error } = await supabase.rpc('delete_push_subscription', { p_endpoint: target })
-        if (error) return { error: '알림을 끄지 못했습니다. 잠시 후 다시 시도해 주세요.' }
+        if (error) return { error: '알림을 끄지 못했어요. 잠시 후 다시 시도해 주세요.' }
     }
     await clearPushDevice()
     return { error: null }

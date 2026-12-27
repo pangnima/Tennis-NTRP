@@ -72,7 +72,7 @@ export function buildGroupBracket(setup: BracketSetup): BracketResult {
     const total = counts.reduce((sum, n) => sum + n, 0)
     if (total > BRACKET_MAX_GAMES) {
         counts = counts.map((n) => (n > 0 ? Math.max(1, Math.floor((n * BRACKET_MAX_GAMES) / total)) : 0))
-        warnings.push(`한 번에 만들 수 있는 게임은 ${BRACKET_MAX_GAMES}개까지입니다.`)
+        warnings.push(`한 번에 만들 수 있는 게임은 ${BRACKET_MAX_GAMES}개까지예요.`)
     }
 
     let offset = 0
@@ -87,7 +87,7 @@ export function buildGroupBracket(setup: BracketSetup): BracketResult {
         offset += alloc[side]
         return { side, games }
     })
-    if (!alternate && unused > 0) warnings.push(`참가자 구성상 ${setup.courts - unused}면만 씁니다.`)
+    if (!alternate && unused > 0) warnings.push(`참가자 구성상 ${setup.courts - unused}면만 써요.`)
 
     const participants = active.flatMap((side) => lists[side].map((p) => p.id))
     return { rounds: withResting(alternate ? takeTurns(built, setup.courts) : inParallel(built), participants), warnings }

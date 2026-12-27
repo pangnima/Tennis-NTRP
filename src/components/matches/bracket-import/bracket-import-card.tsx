@@ -51,19 +51,19 @@ export function BracketImportCard({ handoff, meId, onMeChange, fill, onFillChang
 
             {isOddMixed(setup) && (
                 <p className={cn(TYPO.caption, 'break-keep')}>
-                    남녀 수가 같지 않거나 성별을 적지 않은 복식은 종목이 「{ODD_MIXED_LABEL}」으로 들어갑니다(매칭에는 혼복으로 저장됩니다). 아래 종목 칸에서 바꿀 수 있습니다.
+                    남녀 수가 같지 않거나 성별을 적지 않은 복식은 종목이 「{ODD_MIXED_LABEL}」으로 들어가요(매칭에는 혼복으로 저장돼요). 아래 종목 칸에서 바꿀 수 있어요.
                 </p>
             )}
 
             <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="명단에서 나" message="고른 줄은 비회원이 아니라 내 계정으로 들어갑니다. 치지 않으면 「명단에 없음」으로 둡니다.">
+                <Field label="명단에서 나" message="고른 줄은 비회원이 아니라 내 계정으로 들어가요. 치지 않으면 「명단에 없음」으로 둬요.">
                     <EnumSelect
                         value={meId ?? NOT_LISTED} options={options} ariaLabel="명단에서 나"
                         onValueChange={(value) => onMeChange(value === NOT_LISTED ? null : value)}
                     />
                 </Field>
                 {missing > 0 && (
-                    <Field id="bracket-import-ntrp" label={`NTRP를 적지 않은 ${missing}명에게 넣을 값`} message="만든 뒤 참가자 표의 [수정]으로 한 명씩 고칠 수 있습니다.">
+                    <Field id="bracket-import-ntrp" label={`NTRP를 적지 않은 ${missing}명에게 넣을 값`} message="만든 뒤 참가자 표의 [수정]으로 한 명씩 고칠 수 있어요.">
                         <input
                             id="bracket-import-ntrp" inputMode="decimal" autoComplete="off" className={fieldClass()}
                             value={fill} onChange={(e) => onFillChange(e.target.value)} aria-describedby="bracket-import-ntrp-message"
@@ -78,7 +78,7 @@ export function BracketImportCard({ handoff, meId, onMeChange, fill, onFillChang
             </label>
 
             <p className={cn(TYPO.caption, 'break-keep')}>
-                명단의 사람은 비회원 참가자로 들어갑니다. 회원인 분은 매칭을 만든 뒤 초대 링크에서 자기 이름을 골라 로그인 · 가입하면 그 자리와 대진을 이어받습니다.
+                명단의 사람은 비회원 참가자로 들어가요. 회원인 분은 매칭을 만든 뒤 초대 링크에서 자기 이름을 골라 로그인 · 가입하면 그 자리와 대진을 이어받아요.
             </p>
 
             {blockers.length > 0 && (

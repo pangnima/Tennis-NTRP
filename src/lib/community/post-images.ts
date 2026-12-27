@@ -20,13 +20,13 @@ const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
 /** 고른 원본 — 틀리면 이유, 맞으면 null */
 export function imageSourceError(file: { type: string }): string | null {
-    return (POST_IMAGE_SOURCE_TYPES as readonly string[]).includes(file.type) ? null : 'JPG · PNG · WebP 사진만 붙일 수 있습니다.'
+    return (POST_IMAGE_SOURCE_TYPES as readonly string[]).includes(file.type) ? null : 'JPG · PNG · WebP 사진만 붙일 수 있어요.'
 }
 
 /** 줄인 뒤의 파일 — 줄이지 못했거나(원본 그대로) 아직 크면 거절한다. 원본을 올리지 않는다(촬영 위치가 든 사진일 수 있다) */
 export function imageOutputError(file: { type: string; size: number }, unchanged: boolean): string | null {
-    if (unchanged || (file.type !== 'image/webp' && file.type !== 'image/jpeg')) return '이 사진은 줄이지 못했습니다. 다른 사진을 골라 주세요.'
-    if (file.size > POST_IMAGE_MAX_BYTES) return '사진이 너무 큽니다(줄인 뒤 1MB까지). 다른 사진을 골라 주세요.'
+    if (unchanged || (file.type !== 'image/webp' && file.type !== 'image/jpeg')) return '이 사진은 줄이지 못했어요. 다른 사진을 골라 주세요.'
+    if (file.size > POST_IMAGE_MAX_BYTES) return '사진이 너무 커요(줄인 뒤 1MB까지). 다른 사진을 골라 주세요.'
     return null
 }
 
@@ -47,7 +47,7 @@ export function isOwnImagePath(path: string, userId: string): boolean {
 
 /** 글에 적을 경로 묶음 — 틀리면 이유, 맞으면 null */
 export function postImagesError(paths: string[], userId: string): string | null {
-    if (paths.length > POST_IMAGES_MAX) return `사진은 ${POST_IMAGES_MAX}장까지 붙일 수 있습니다.`
-    if (new Set(paths).size !== paths.length || paths.some((p) => !isOwnImagePath(p, userId))) return '붙일 수 없는 사진이 있습니다.'
+    if (paths.length > POST_IMAGES_MAX) return `사진은 ${POST_IMAGES_MAX}장까지 붙일 수 있어요.`
+    if (new Set(paths).size !== paths.length || paths.some((p) => !isOwnImagePath(p, userId))) return '붙일 수 없는 사진이 있어요.'
     return null
 }

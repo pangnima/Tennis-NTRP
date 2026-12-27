@@ -62,18 +62,18 @@ export const ROUND_MINUTES = 30
 
 export const MODE_LABEL: Record<BracketMode, string> = { random: '무작위', ntrp: 'NTRP 균형', group: '조별', interclub: '교류전' }
 export const MODE_HINT: Record<BracketMode, string> = {
-    random: '실력과 상관없이 파트너와 상대가 골고루 섞입니다.',
-    ntrp: '팀의 NTRP 합이 비슷해지도록 짝을 맞춥니다.',
-    group: '조를 나눠 같은 조 안에서만 대진을 만듭니다.',
-    interclub: '같은 팀끼리 짝이 되어 상대 팀과만 겨룹니다.',
+    random: '실력과 상관없이 파트너와 상대가 골고루 섞여요.',
+    ntrp: '팀의 NTRP 합이 비슷해지도록 짝을 맞춰요.',
+    group: '조를 나눠 같은 조 안에서만 대진을 만들어요.',
+    interclub: '같은 팀끼리 짝이 되어 상대 팀과만 겨뤄요.',
 }
 /**
  * 종목의 안내 한 줄 — 설명이 필요한 종목에만 둔다. 「복식」은 성별을 받지 않아, 남자만 넣어도 매칭으로 가져가면
  * 혼복(잡)에서 시작한다(`lib/matches/bracket-import.ts`의 `importMatchType` — 성별을 모르면 혼복).
  */
 export const EVENT_HINT: Partial<Record<BracketEvent, string>> = {
-    doubles: '성별을 묻지 않고 짝만 짜는 복식입니다. 매칭으로 가져가면 혼복(잡)으로 시작하며, 가져오기 화면에서 남복 · 여복 · 혼복으로 직접 바꿀 수 있습니다.',
-    mixed_doubles: '혼복은 명단에서 성별을 받아 팀마다 1남 1녀로 짝을 맞춥니다.',
+    doubles: '성별을 묻지 않고 짝만 짜는 복식이에요. 매칭으로 가져가면 혼복(잡)으로 시작하며, 가져오기 화면에서 남복 · 여복 · 혼복으로 직접 바꿀 수 있어요.',
+    mixed_doubles: '혼복은 명단에서 성별을 받아 팀마다 1남 1녀로 짝을 맞춰요.',
 }
 export const EVENT_LABEL: Record<BracketEvent, string> = { doubles: '복식', mixed_doubles: '혼복', men_doubles: '남복', women_doubles: '여복', singles: '단식' }
 export const EVENT_ORDER: readonly BracketEvent[] = ['doubles', 'mixed_doubles', 'men_doubles', 'women_doubles', 'singles']

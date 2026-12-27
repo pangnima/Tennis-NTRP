@@ -36,8 +36,8 @@ export function InviteClaimPrompt({ token, guestNames, deadline, member = false 
                 <h2 id="invite-claim-title" className={cn(TYPO.h4, 'break-keep')}>{member ? '명단에 내 이름이 있나요?' : '명단에서 내 이름을 골라 주세요'}</h2>
                 <p className={cn(TYPO.body2, 'break-keep')}>
                     {member
-                        ? '참가자가 대신 올려 둔 내 이름을 고르면 그 자리를 이 계정으로 가져옵니다. 그 이름으로 남긴 대진·스코어가 내 전적과 통계가 됩니다.'
-                        : '이름을 고르고 가입하면 그 이름으로 남긴 대진·스코어가 내 계정의 전적과 통계가 됩니다.'}
+                        ? '참가자가 대신 올려 둔 내 이름을 고르면 그 자리를 이 계정으로 가져와요. 그 이름으로 남긴 대진·스코어가 내 전적과 통계가 돼요.'
+                        : '이름을 고르고 가입하면 그 이름으로 남긴 대진·스코어가 내 계정의 전적과 통계가 돼요.'}
                 </p>
             </div>
             <div className="flex flex-wrap gap-2">

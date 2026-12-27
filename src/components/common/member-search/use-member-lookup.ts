@@ -18,7 +18,7 @@ type Lookup = {
 }
 
 const IDLE: Lookup = { query: '', status: 'idle', results: [], hasMore: false, error: null }
-const LOOKUP_UNREACHABLE = '검색하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.'
+const LOOKUP_UNREACHABLE = '검색하지 못했어요. 연결을 확인하고 다시 시도해 주세요.'
 
 /**
  * 회원을 **고르는** 자리의 명시 조회 — [검색] 버튼이나 Enter가 부른다(타이핑 중에는 조회하지 않는다).

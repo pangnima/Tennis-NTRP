@@ -22,7 +22,7 @@ export function NtrpDifferentialCard({ ntrpStats }: Props) {
         <SectionCard
             title="NTRP 대비 성적"
             isEmpty={!hasData}
-            emptyMessage="경기 데이터가 없거나 상대 NTRP 정보가 부족합니다"
+            emptyMessage="경기 데이터가 없거나 상대 NTRP 정보가 부족해요"
             emptyImage="/empty/ntrp.svg"
         >
             <div className="grid grid-cols-3 gap-3">

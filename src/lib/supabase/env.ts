@@ -12,7 +12,7 @@ export type SupabaseEnv = { url: string; anonKey: string }
 
 function missing(name: string): never {
     throw new Error(
-        `${name}이(가) 설정되어 있지 않습니다. 로컬이면 .env.example을 .env.local로 복사해 값을 채우고, ` +
+        `${name}이(가) 설정되어 있지 않아요. 로컬이면 .env.example을 .env.local로 복사해 값을 채우고, ` +
             `배포면 Vercel의 Environment Variables를 확인하세요.`,
     )
 }

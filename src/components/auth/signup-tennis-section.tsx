@@ -65,11 +65,11 @@ export function SignupTennisSection({ onMissingChange, initialRacket }: Props) {
                 <FieldToggle label="주력손" required labelClassName={labelCls} options={HANDS} value={hand} onChange={setHand} />
             </div>
 
-            <YearMonthField required hint="년/월만 입력합니다 (예: 2022/07)" onValueChange={setStart} />
+            <YearMonthField required hint="년/월만 입력해요 (예: 2022/07)" onValueChange={setStart} />
 
             <div>
                 <FieldToggle label="NTRP" required labelClassName={labelCls} options={NTRPS} value={ntrp} onChange={setNtrp} columns={7} />
-                <p className="mt-1 text-caption text-muted-foreground">1.0 ~ 4.0 (0.5 단위) · 가입 후 변경할 수 없습니다</p>
+                <p className="mt-1 text-caption text-muted-foreground">1.0 ~ 4.0 (0.5 단위) · 가입 후 변경할 수 없어요</p>
             </div>
 
             <RacketField initialBrand={initialRacket?.brand} initialModel={initialRacket?.model} />
@@ -77,7 +77,7 @@ export function SignupTennisSection({ onMissingChange, initialRacket }: Props) {
             {/* 왜 제출이 잠겼는지는 아는 쪽이 말한다 — 부모 둘에 문구를 복제하지 않는다 */}
             {missing && (
                 <p className="text-caption text-muted-foreground">
-                    성별·주력손·테니스 시작일·NTRP를 모두 채워야 다음으로 넘어갈 수 있습니다.
+                    성별·주력손·테니스 시작일·NTRP를 모두 채워야 다음으로 넘어갈 수 있어요.
                 </p>
             )}
         </div>

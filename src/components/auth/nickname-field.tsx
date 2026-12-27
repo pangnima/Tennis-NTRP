@@ -52,7 +52,7 @@ export function NicknameField({ defaultValue = '', excludeUserId, onTakenChange,
     const result = showServerError
         ? serverError
         : invalidMessage ??
-          (settled && !untouched ? (taken ? NICKNAME_TAKEN_MESSAGE : '사용 가능한 닉네임입니다.') : null)
+          (settled && !untouched ? (taken ? NICKNAME_TAKEN_MESSAGE : '사용 가능한 닉네임이에요.') : null)
     const message = checking ? '확인 중...' : result
 
     return (

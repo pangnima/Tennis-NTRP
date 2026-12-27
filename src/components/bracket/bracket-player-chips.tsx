@@ -27,7 +27,7 @@ export function BracketPlayerChips({ setup, summary, nameOf, picked, onPick }: P
 
     return (
         <div className="space-y-2">
-            <p className={cn(TYPO.label, 'break-keep')}>이름을 누르면 그 사람의 게임만 강조합니다</p>
+            <p className={cn(TYPO.label, 'break-keep')}>이름을 누르면 그 사람의 게임만 강조해요</p>
             {groups.filter((group) => group.list.length > 0).map((group, i) => (
                 <div key={i} className="flex flex-wrap items-center gap-1.5">
                     {group.label && <span className={cn(TYPO.captionStrong, 'mr-1 break-keep wrap-anywhere')}>{group.label}</span>}

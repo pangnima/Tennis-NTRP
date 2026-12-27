@@ -92,7 +92,7 @@ export default async function InvitePage({ params, searchParams }: Props) {
             ) : (
                 <section className="space-y-3">
                     <h2 className={TYPO.h3}>게임 0</h2>
-                    <EmptyState title="아직 대진이 없습니다" description="참가자가 대진을 짜면 여기에 보입니다" />
+                    <EmptyState title="아직 대진이 없어요" description="참가자가 대진을 짜면 여기에 보여요" />
                 </section>
             )}
         </PageContainer>

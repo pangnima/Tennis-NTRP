@@ -31,4 +31,4 @@ function legacyCopy(text: string): boolean {
     }
 }
 
-export const COPY_BLOCKED = '복사하지 못했습니다. 브라우저가 복사를 막았을 수 있습니다.'
+export const COPY_BLOCKED = '복사하지 못했어요. 브라우저가 복사를 막았을 수 있어요.'

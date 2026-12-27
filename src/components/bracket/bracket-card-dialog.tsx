@@ -41,14 +41,14 @@ export function BracketCardDialog({ setup, result, onClose }: Props) {
             await navigator.share({ files: pages.map((item) => item.file), text: bracketShareText(setup, result) })
         } catch (e) {
             // 공유 시트를 그냥 닫은 것은 오류가 아니다
-            if (!(e instanceof DOMException && e.name === 'AbortError')) setError('공유하지 못했습니다. [이미지 저장]으로 받아 보내 주세요.')
+            if (!(e instanceof DOMException && e.name === 'AbortError')) setError('공유하지 못했어요. [이미지 저장]으로 받아 보내 주세요.')
         }
     }
 
     return (
         <AppDialog
             open onOpenChange={(next) => { if (!next) onClose() }} title="대진표 이미지"
-            description={many ? `게임이 많아 ${pages?.length}장으로 나눴습니다. 저장은 보고 있는 장을 받습니다.` : '단톡방에 올리기 좋은 세로 이미지입니다.'}
+            description={many ? `게임이 많아 ${pages?.length}장으로 나눴어요. 저장은 보고 있는 장을 받아요.` : '단톡방에 올리기 좋은 세로 이미지예요.'}
             footer={
                 <FormActions
                     submitLabel={canShare ? '공유하기' : '이미지 저장'} onSubmit={canShare ? share : save} disabled={!page}
@@ -62,7 +62,7 @@ export function BracketCardDialog({ setup, result, onClose }: Props) {
                     {page
                         ? <Image src={page.url} alt={`${bracketTitle(setup)} 대진표 이미지 미리보기`} fill unoptimized sizes="384px" className="object-contain" />
                         : <p className={cn(TYPO.body2Muted, 'absolute inset-0 flex items-center justify-center px-4 text-center break-keep')}>
-                            {failed ? '이미지를 만들지 못했습니다. [문구 복사]는 쓸 수 있습니다.' : '이미지를 만드는 중...'}
+                            {failed ? '이미지를 만들지 못했어요. [문구 복사]는 쓸 수 있어요.' : '이미지를 만드는 중...'}
                         </p>}
                 </div>
                 {(many || canShare) && (

@@ -55,7 +55,7 @@ export function parseReportStatus(raw: string | undefined | null): ReportStatus 
 /** 틀리면 이유, 맞으면 null */
 export function validateReport(reason: string, note: string): string | null {
     if (!REPORT_REASONS.some((r) => r === reason)) return '신고 사유를 골라 주세요.'
-    if (note.trim().length > REPORT_NOTE_MAX) return `신고 내용은 ${REPORT_NOTE_MAX}자까지 적을 수 있습니다.`
+    if (note.trim().length > REPORT_NOTE_MAX) return `신고 내용은 ${REPORT_NOTE_MAX}자까지 적을 수 있어요.`
     return null
 }
 

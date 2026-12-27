@@ -23,14 +23,14 @@ export function AccountLoginCard({ loginId, email, hasPassword, providerLabel }:
     // provider가 이메일을 주지 않은 계정(카카오) — 자리 채움 주소를 진짜처럼 보이지 않는다
     const noEmail = !email || isPlaceholderEmail(email)
     const hint = !hasPassword
-        ? noEmail ? `${providerLabel ?? '소셜'} 계정으로 로그인합니다. 받은 이메일이 없습니다.` : `${providerLabel ?? '소셜'} 계정의 이메일입니다.`
-        : '아이디·비밀번호 찾기 메일을 받는 주소입니다.'
+        ? noEmail ? `${providerLabel ?? '소셜'} 계정으로 로그인해요. 받은 이메일이 없어요.` : `${providerLabel ?? '소셜'} 계정의 이메일이에요.`
+        : '아이디·비밀번호 찾기 메일을 받는 주소예요.'
 
     return (
         <div className={cn(CARD_BASE, 'p-5 sm:p-6 space-y-4')}>
             <div>
                 <h2 className={TYPO.h4}>로그인 정보</h2>
-                <p className={cn(TYPO.caption, 'mt-1 break-keep')}>다른 회원에게는 보이지 않습니다.</p>
+                <p className={cn(TYPO.caption, 'mt-1 break-keep')}>다른 회원에게는 보이지 않아요.</p>
             </div>
 
             {loginId && (

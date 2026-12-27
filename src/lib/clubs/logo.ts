@@ -14,19 +14,19 @@ export const CLUB_LOGO_MAX_BYTES = 2 * 1024 * 1024
 /** 고를 수 있는 원본 — SVG는 받지 않는다(스크립트를 담을 수 있다) */
 export const CLUB_LOGO_SOURCE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
 export const CLUB_LOGO_ACCEPT = CLUB_LOGO_SOURCE_TYPES.join(',')
-export const CLUB_LOGO_HINT = 'JPG · PNG · WebP · 가운데를 정사각으로 잘라 올립니다. 클럽 찾기와 초대 링크에도 보입니다'
+export const CLUB_LOGO_HINT = 'JPG · PNG · WebP · 가운데를 정사각으로 잘라 올려요. 클럽 찾기와 초대 링크에도 보여요'
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
 /** 고른 원본 — 틀리면 이유, 맞으면 null */
 export function logoSourceError(file: { type: string }): string | null {
-    return (CLUB_LOGO_SOURCE_TYPES as readonly string[]).includes(file.type) ? null : 'JPG · PNG · WebP 그림만 올릴 수 있습니다.'
+    return (CLUB_LOGO_SOURCE_TYPES as readonly string[]).includes(file.type) ? null : 'JPG · PNG · WebP 그림만 올릴 수 있어요.'
 }
 
 /** 줄인 뒤의 파일 — 줄이지 못했거나(원본 그대로) 아직 크면 거절한다. 원본을 올리지 않는다(촬영 위치가 든 사진일 수 있다) */
 export function logoOutputError(file: { type: string; size: number }, unchanged: boolean): string | null {
-    if (unchanged || (file.type !== 'image/webp' && file.type !== 'image/jpeg')) return '이 그림은 줄이지 못했습니다. 다른 그림을 골라 주세요.'
-    if (file.size > CLUB_LOGO_MAX_BYTES) return '그림이 너무 큽니다. 다른 그림을 골라 주세요.'
+    if (unchanged || (file.type !== 'image/webp' && file.type !== 'image/jpeg')) return '이 그림은 줄이지 못했어요. 다른 그림을 골라 주세요.'
+    if (file.size > CLUB_LOGO_MAX_BYTES) return '그림이 너무 커요. 다른 그림을 골라 주세요.'
     return null
 }
 

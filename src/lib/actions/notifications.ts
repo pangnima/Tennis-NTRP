@@ -21,10 +21,10 @@ import { createClient } from '@/lib/supabase/server'
 export async function markNotificationsReadAction(ids?: string[], options: { redraw?: boolean } = {}): Promise<{ error: string | null }> {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { error: '로그인이 필요합니다.' }
+    if (!user) return { error: '로그인이 필요해요.' }
 
     const { error } = await supabase.rpc('mark_notifications_read', ids && ids.length > 0 ? { p_ids: ids } : {})
-    if (error) return { error: '읽음 처리에 실패했습니다. 잠시 후 다시 시도해 주세요.' }
+    if (error) return { error: '읽음 처리에 실패했어요. 잠시 후 다시 시도해 주세요.' }
 
     if (options.redraw) refresh()
     return { error: null }
@@ -35,9 +35,9 @@ export async function markNotificationsReadAction(ids?: string[], options: { red
  * (목록을 통째로 보내면 두 기기의 저장이 서로를 덮는다). 계정의 설정이라 모든 기기에 적용된다.
  */
 export async function setPushGroupMutedAction(group: string, muted: boolean): Promise<ActionResult> {
-    if (!isPushGroupKey(group)) return { error: '알 수 없는 알림 묶음입니다.' }
+    if (!isPushGroupKey(group)) return { error: '알 수 없는 알림 묶음이에요.' }
     return callRpc(
         (supabase) => supabase.rpc('set_push_group_muted', { p_group: group, p_muted: muted }),
-        '설정을 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.',
+        '설정을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.',
     )
 }

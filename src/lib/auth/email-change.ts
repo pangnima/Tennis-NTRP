@@ -13,7 +13,7 @@ export type EmailChangeCheck = { ok: true; email: string } | { ok: false; error:
 export function validateEmailChange(current: string | null | undefined, raw: string | null | undefined): EmailChangeCheck {
     const email = normalizeEmail(raw)
     if (!email) return { ok: false, error: '새 이메일을 입력해 주세요.' }
-    if (!looksLikeEmail(email)) return { ok: false, error: '이메일 형식이 올바르지 않습니다.' }
-    if (email === normalizeEmail(current)) return { ok: false, error: '지금 쓰는 이메일과 같습니다.' }
+    if (!looksLikeEmail(email)) return { ok: false, error: '이메일 형식이 올바르지 않아요.' }
+    if (email === normalizeEmail(current)) return { ok: false, error: '지금 쓰는 이메일과 같아요.' }
     return { ok: true, email }
 }

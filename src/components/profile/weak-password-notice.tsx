@@ -9,10 +9,10 @@ import { UNDERLINE_LINK } from '@/lib/design/tokens'
  */
 export function WeakPasswordNotice() {
     return (
-        <Notice title="비밀번호 규칙이 강화되었습니다.">
+        <Notice title="비밀번호 규칙이 강화되었어요.">
             {PASSWORD_POLICY_MESSAGE} 지금 비밀번호는 그대로 쓸 수 있지만,{' '}
             <Link href="/profile/settings" className={UNDERLINE_LINK}>내 정보 수정</Link>에서
-            바꿔 두는 것이 안전합니다.
+            바꿔 두는 것이 안전해요.
         </Notice>
     )
 }

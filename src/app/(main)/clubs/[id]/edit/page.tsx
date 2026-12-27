@@ -35,7 +35,7 @@ export default async function EditClubPage({ params }: Props) {
 
     return (
         <PageContainer>
-            <PageHeader className={FORM_WIDTH} title="클럽 수정" description="로고 · 이름 · 소개 · 지역 · 공개 범위를 고칩니다. 클럽장만 고칠 수 있습니다" />
+            <PageHeader className={FORM_WIDTH} title="클럽 수정" description="로고 · 이름 · 소개 · 지역 · 공개 범위를 고쳐요. 클럽장만 고칠 수 있어요" />
             <div className={FORM_STACK}>
                 <ClubLogoField clubId={club.id} name={club.name} logoUrl={club.logoUrl} />
                 <ClubForm clubId={club.id} initial={{ name: club.name, intro: club.intro ?? '', region: parseClubRegion(club.region) ?? '', listed: club.listed }} />

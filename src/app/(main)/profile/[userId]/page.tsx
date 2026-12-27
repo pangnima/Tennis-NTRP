@@ -85,7 +85,7 @@ export default async function MemberProfilePage({ params, searchParams }: Props)
         return (
             <PageContainer>
                 <MemberProfileHeader user={target} />
-                <p className="text-body2 text-foreground">탈퇴한 회원입니다.</p>
+                <p className="text-body2 text-foreground">탈퇴한 회원이에요.</p>
             </PageContainer>
         )
     }

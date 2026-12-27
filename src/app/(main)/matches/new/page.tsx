@@ -64,10 +64,10 @@ export default async function NewMatchPage({ searchParams }: { searchParams: Pro
                 className={FORM_PAGE_WIDE}
                 title={club ? '클럽 매칭 만들기' : '매칭 만들기'}
                 description={recurring
-                    ? `${club?.name ?? ''}의 정기 모임 값으로 채웠습니다. 날짜와 내용을 확인하고 만드세요. 만들면 클럽 회원에게 알림이 갑니다`
+                    ? `${club?.name ?? ''}의 정기 모임 값으로 채웠어요. 날짜와 내용을 확인하고 만드세요. 만들면 클럽 회원에게 알림이 가요`
                     : club
-                    ? `${club.name}의 매칭입니다. 만들면 클럽 회원에게 알림이 갑니다. 스코어는 매칭 안에서 게임마다 기록합니다`
-                    : '일정과 장소를 정하고 사람을 부릅니다. 스코어는 매칭 안에서 게임마다 기록합니다'}
+                    ? `${club.name}의 매칭이에요. 만들면 클럽 회원에게 알림이 가요. 스코어는 매칭 안에서 게임마다 기록해요`
+                    : '일정과 장소를 정하고 사람을 불러요. 스코어는 매칭 안에서 게임마다 기록해요'}
             />
             <div className={FORM_PAGE_WIDE}>
                 {importing

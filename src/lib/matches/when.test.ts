@@ -138,7 +138,7 @@ describe('자동 확정 시각 — 경기 종료 + 24시간(0133, DB match_auto_
         const guide = confirmGuide(match, { hasScore: true, isHost: true }, new Date('2026-12-16T11:29:00Z'))
         expect(guide).toMatchObject({ overdue: false, canConfirm: true })
         expect(guide?.text).toContain('맞으면 [최종 확정]을 눌러')
-        expect(guide?.text).toContain('12월 16일 (수) 20:30에 자동으로 확정됩니다')
+        expect(guide?.text).toContain('12월 16일 (수) 20:30에 자동으로 확정돼요')
     })
 
     it('기록 마무리 — 참가자에게는 버튼 없이 [수정]과 잠기는 때만(0118 — 잠그는 손은 호스트 하나)', () => {

@@ -20,7 +20,7 @@ export default async function NewRacketPage() {
     const today = todayIsoKst()
     return (
         <PageContainer>
-            <PageHeader className={FORM_WIDTH} title="라켓 추가" description="처음 적는 라켓이 주력이 됩니다. 경기 기록의 게임 수는 주력 라켓에 더해집니다" />
+            <PageHeader className={FORM_WIDTH} title="라켓 추가" description="처음 적는 라켓이 주력이 돼요. 경기 기록의 게임 수는 주력 라켓에 더해져요" />
             <div className={FORM_WIDTH}>
                 <RacketForm initial={emptyRacketForm(today)} today={today} />
             </div>

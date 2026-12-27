@@ -9,9 +9,9 @@ import { buildSampleStats } from '@/lib/examples/sample-stats'
 import { groupSessionsByMonth, type GameSession } from '@/lib/games/list'
 
 const POINTS: readonly ExamplePoint[] = [
-    { icon: Layers, name: '묶음', text: '같은 자리에서 친 게임이 한 덩어리로 모입니다' },
-    { icon: Pencil, name: '스코어 수정', text: '틀린 스코어는 참가자 누구나 고칩니다' },
-    { icon: History, name: '수정 기록', text: '누가 언제 무엇을 바꿨는지 남습니다' },
+    { icon: Layers, name: '묶음', text: '같은 자리에서 친 게임이 한 덩어리로 모여요' },
+    { icon: Pencil, name: '스코어 수정', text: '틀린 스코어는 참가자 누구나 고쳐요' },
+    { icon: History, name: '수정 기록', text: '누가 언제 무엇을 바꿨는지 남아요' },
 ]
 
 /** 실제 목록과 같은 그릇 — 달 이름표의 전적은 그 아래 보이는 묶음만 센다 */
@@ -39,10 +39,10 @@ export function GamesExample({ today }: { today: string }) {
     return (
         <ExamplePanel
             layout="stack"
-            title="아직 기록한 경기가 없습니다"
-            body="오늘 친 경기를 한 장에 기록해 보세요. 상대가 회원이 아니어도 됩니다."
+            title="아직 기록한 경기가 없어요"
+            body="오늘 친 경기를 한 장에 기록해 보세요. 상대가 회원이 아니어도 돼요."
             points={POINTS}
-            label="경기 결과 목록의 예시 — 같은 자리에서 친 게임이 묶음으로 모이고 게임마다 승패와 스코어가 보입니다"
+            label="경기 결과 목록의 예시 — 같은 자리에서 친 게임이 묶음으로 모이고 게임마다 승패와 스코어가 보여요"
         >
             <SessionList sessions={[direct]} viewerId={sample.viewerId} className="lg:hidden" />
             <SessionList sessions={[match, direct]} viewerId={sample.viewerId} className="hidden lg:block" />

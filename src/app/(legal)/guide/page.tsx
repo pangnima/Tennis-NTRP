@@ -13,7 +13,7 @@ import { GUIDE_OVERVIEW, guideFaq, guideFlows } from '@/lib/guide/content'
 // `openGraph`는 여기서 다시 적지 않는다: 화면이 적으면 root의 것을 통째로 갈아 **미리보기 그림(og:image)이 빠진다**(실측)
 export const metadata = {
     title: '사용 가이드',
-    description: '매칭 만들기 · 초대 링크로 참가하기 · 게임 기록 · 통계와 랭킹까지, ntrp.me를 쓰는 순서를 화면과 함께 안내합니다.',
+    description: '매칭 만들기 · 초대 링크로 참가하기 · 게임 기록 · 통계와 랭킹까지, ntrp.me를 쓰는 순서를 화면과 함께 안내해요.',
     alternates: { canonical: '/guide' },
 }
 
@@ -42,7 +42,7 @@ export default function GuidePage() {
     return (
         <PageContainer>
             <GuideHashScroll />
-            <PageHeader title="사용 가이드" description="하려는 일의 순서대로 적었습니다. 화면에서 누를 버튼 이름은 굵은 글자로 표시했습니다" />
+            <PageHeader title="사용 가이드" description="하려는 일의 순서대로 적었어요. 화면에서 누를 버튼 이름은 굵은 글자로 표시했어요" />
             <GuideCta />
             <div className="space-y-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-10 lg:space-y-0">
                 <div className="lg:sticky lg:top-0 lg:self-start">

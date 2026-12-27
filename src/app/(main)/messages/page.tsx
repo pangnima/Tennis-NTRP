@@ -21,10 +21,10 @@ export default async function MessagesPage() {
     const threads = await fetchMessageThreads()
     return (
         <PageContainer>
-            <PageHeader className={WIDTH} title={NAV_LABEL.messages} description="회원과 주고받은 쪽지입니다. 실시간이 아니라 새 쪽지는 알림으로 알려 드립니다" />
+            <PageHeader className={WIDTH} title={NAV_LABEL.messages} description="회원과 주고받은 쪽지예요. 실시간이 아니라 새 쪽지는 알림으로 알려 드려요" />
             <div className={WIDTH}>
                 {threads.length === 0
-                    ? <EmptyState size="md" title="주고받은 쪽지가 없습니다" description="회원의 프로필이나 커뮤니티 글에서 [쪽지]를 눌러 보내 보세요" />
+                    ? <EmptyState size="md" title="주고받은 쪽지가 없어요" description="회원의 프로필이나 커뮤니티 글에서 [쪽지]를 눌러 보내 보세요" />
                     : <ul className={LIST_CARD}>{threads.map((t) => <ThreadRow key={t.peer.id} thread={t} />)}</ul>}
             </div>
         </PageContainer>

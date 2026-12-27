@@ -23,20 +23,20 @@ export function parseFriendInviteState(raw: unknown): FriendInviteState {
 
 /** 초대 화면의 제목 — 내 링크를 내가 열었으면 「받았습니다」라고 하지 않는다 */
 export const FRIEND_INVITE_TITLE: Record<FriendInviteState, string> = {
-    open: '친구 초대를 받았습니다',
-    friends: '친구 초대를 받았습니다',
+    open: '친구 초대를 받았어요',
+    friends: '친구 초대를 받았어요',
     self: '내 친구 초대 링크',
 }
 
 /** 초대 화면의 안내 한 줄 — 사이마다 */
 export const FRIEND_INVITE_GUIDE: Record<FriendInviteState, string> = {
-    open: '초대받은 링크입니다. 친구를 맺으면 바로 서로의 친구 목록에 올라갑니다.',
-    friends: '이미 친구입니다.',
-    self: '내 초대 링크입니다. 이 주소를 친구가 될 회원에게 건네 주세요.',
+    open: '초대받은 링크예요. 친구를 맺으면 바로 서로의 친구 목록에 올라가요.',
+    friends: '이미 친구예요.',
+    self: '내 초대 링크예요. 이 주소를 친구가 될 회원에게 건네 주세요.',
 }
 
 /** 열 수 없는 링크 — 없는 · 꺼진 · 다시 만들어진 링크와 탈퇴 · 차단을 가르지 않는다 */
 export const FRIEND_INVITE_CLOSED = {
-    title: '초대 링크를 열 수 없습니다',
-    description: '링크가 꺼졌거나 다시 만들어졌습니다. 링크를 건넨 분에게 새 링크를 부탁해 주세요',
+    title: '초대 링크를 열 수 없어요',
+    description: '링크가 꺼졌거나 다시 만들어졌어요. 링크를 건넨 분에게 새 링크를 부탁해 주세요',
 } as const

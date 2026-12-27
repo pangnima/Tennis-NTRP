@@ -25,8 +25,8 @@ export function MatchFeeFields({ fee, onFeeChange, capacity, onCapacityChange }:
     const people = parseAmount(capacity)
     const per = amount != null && people != null && people >= CAPACITY_MIN ? perPersonFee(amount, people) : null
     const message = amount == null
-        ? '코트 비용을 적지 않았어요 — 신청하는 사람이 얼마를 내는지 알 수 없습니다.'
-        : amount === 0 ? '무료 코트로 안내합니다.' : per != null ? `1인당 약 ${formatWon(per)} (${people}명 기준)` : undefined
+        ? '코트 비용을 적지 않았어요 — 신청하는 사람이 얼마를 내는지 알 수 없어요.'
+        : amount === 0 ? '무료 코트로 안내해요.' : per != null ? `1인당 약 ${formatWon(per)} (${people}명 기준)` : undefined
 
     return (
         <div className="grid grid-cols-4 items-start gap-x-1.5">

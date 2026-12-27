@@ -73,7 +73,7 @@ export async function ProfileSettingsBody({ viewer }: { viewer: ViewerAccount })
                 <div className={cn(CARD_BASE, 'flex items-center justify-between gap-3 p-5 sm:p-6')}>
                     <div>
                         <h2 className={TYPO.h4}>관리자</h2>
-                        <p className={cn(TYPO.caption, 'mt-1 break-keep')}>코트명을 정식 명칭으로 합치고, 신고된 글·댓글·쪽지를 처리합니다.</p>
+                        <p className={cn(TYPO.caption, 'mt-1 break-keep')}>코트명을 정식 명칭으로 합치고, 신고된 글·댓글·쪽지를 처리해요.</p>
                     </div>
                     <div className="flex shrink-0 flex-wrap justify-end gap-2">
                         <ActionButton href="/admin/courts" size="sm">코트명 정리</ActionButton>
@@ -107,7 +107,7 @@ export async function ProfileSettingsBody({ viewer }: { viewer: ViewerAccount })
             <form action={logoutAction} className={cn(CARD_BASE, 'flex items-center justify-between gap-3 p-5 sm:p-6')}>
                 <div>
                     <h2 className={TYPO.h4}>로그아웃</h2>
-                    <p className={cn(TYPO.caption, 'mt-1 break-keep')}>이 기기에서 로그아웃합니다.</p>
+                    <p className={cn(TYPO.caption, 'mt-1 break-keep')}>이 기기에서 로그아웃해요.</p>
                 </div>
                 <LogoutButton />
             </form>

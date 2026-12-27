@@ -25,13 +25,13 @@ export function BracketSharedView({ setup, result }: { setup: BracketSetup; resu
 
     return (
         <div className="mx-auto max-w-3xl space-y-5">
-            <Notice tone="primary" title="공유받은 대진표입니다" className="print:hidden">보기 전용입니다 — 만든 사람이 보낸 대진 그대로입니다.</Notice>
+            <Notice tone="primary" title="공유받은 대진표예요" className="print:hidden">보기 전용이에요 — 만든 사람이 보낸 대진 그대로예요.</Notice>
             <BracketResult setup={setup} result={result} />
             <div className="flex flex-wrap gap-2 print:hidden">
                 {mine.players.length > 0 ? (
                     <ConfirmButton
                         size="lg" title="만들던 대진표를 덮어쓸까요?" confirmLabel="이 명단으로 수정하기"
-                        description={`이 기기에서 만들던 명단 ${mine.players.length}명이 이 대진표의 명단으로 바뀝니다.`}
+                        description={`이 기기에서 만들던 명단 ${mine.players.length}명이 이 대진표의 명단으로 바뀌어요.`}
                         onConfirm={async () => {
                             edit()
                             return null

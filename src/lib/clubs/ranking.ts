@@ -54,12 +54,12 @@ export function clubRankingHref(clubId: string, kind: ClubRankingKind = 'all', p
 /** 목록 위의 한 줄 — 지금 무엇의 순위인지 말한다 */
 export function clubRankingNote(period: ClubRankingPeriod): string {
     return period === 'month'
-        ? '이번 달에 친 게임의 순위입니다. 승이 많은 순 · 같으면 승률 · 게임 수 순으로 섭니다'
-        : `${RANKING_MIN_GAMES}게임 이상 친 클럽 회원의 티어 순위입니다. 통계를 비공개로 둔 회원은 오르지 않습니다`
+        ? '이번 달에 친 게임의 순위예요. 승이 많은 순 · 같으면 승률 · 게임 수 순으로 서요'
+        : `${RANKING_MIN_GAMES}게임 이상 친 클럽 회원의 티어 순위예요. 통계를 비공개로 둔 회원은 오르지 않아요`
 }
 
 /** 기간마다의 빈 자리 */
 export const CLUB_RANKING_EMPTY: Record<ClubRankingPeriod, { title: string; description: string }> = {
-    all: { title: '아직 순위에 오른 클럽 회원이 없습니다', description: `${RANKING_MIN_GAMES}게임을 채우면 순위에 오릅니다` },
-    month: { title: '이번 달에 친 게임이 아직 없습니다', description: '스코어를 기록하면 바로 순위에 오릅니다' },
+    all: { title: '아직 순위에 오른 클럽 회원이 없어요', description: `${RANKING_MIN_GAMES}게임을 채우면 순위에 올라요` },
+    month: { title: '이번 달에 친 게임이 아직 없어요', description: '스코어를 기록하면 바로 순위에 올라요' },
 }

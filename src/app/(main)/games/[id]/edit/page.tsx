@@ -31,7 +31,7 @@ export default async function EditGamePage({ params }: Props) {
             <PageHeader
                 className="mx-auto w-full max-w-2xl"
                 title="경기 수정"
-                description="고치면 다른 참가자에게 알림이 갑니다. 참가자를 바꾸려면 삭제하고 다시 기록해 주세요"
+                description="고치면 다른 참가자에게 알림이 가요. 참가자를 바꾸려면 삭제하고 다시 기록해 주세요"
             />
             <div className="mx-auto w-full max-w-2xl">
                 <GameEditForm game={game} viewerId={user.id} recentCourtNames={defaults.recentCourtNames} returnTo="/games" />

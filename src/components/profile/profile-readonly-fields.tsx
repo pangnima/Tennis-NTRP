@@ -77,7 +77,7 @@ export function ProfileReadonlyFields({ gender, dominantHand, tennisStartDate, n
                         <div className={readonlyFieldCls}>{formatYearMonthLabel(tennisStartDate)}</div>
                     </div>
                 ) : (
-                    <YearMonthField hint="한 번만 입력할 수 있습니다" />
+                    <YearMonthField hint="한 번만 입력할 수 있어요" />
                 )}
                 <div>
                     <ReadonlyLabel>NTRP</ReadonlyLabel>

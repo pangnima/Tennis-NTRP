@@ -45,8 +45,8 @@ export function EmailField({ onTakenChange }: Props) {
     ) : checking ? '확인 중...' : (
         // 가입 때 이메일을 확인하지 않는다(12-11 오너 결정) — 오타 난 주소면 찾기 메일이 남에게 간다. 그래서 강조한다
         <>
-            <span className="font-semibold text-foreground">아이디·비밀번호를 찾을 때 이 주소로 메일이 갑니다.</span>{' '}
-            정확히 입력해 주세요(가입 뒤 내 정보에서 확인·변경할 수 있습니다).
+            <span className="font-semibold text-foreground">아이디·비밀번호를 찾을 때 이 주소로 메일이 가요.</span>{' '}
+            정확히 입력해 주세요(가입 뒤 내 정보에서 확인·변경할 수 있어요).
         </>
     )
 

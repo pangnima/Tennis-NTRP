@@ -43,7 +43,7 @@ export function PostCommentForm({ postId }: { postId: string }) {
             <div className="flex items-center justify-between gap-3">
                 {error
                     ? <p role="alert" className={fieldMessageClass('destructive')}>{error}</p>
-                    : <p className={cn(TYPO.caption, left < 0 && 'text-destructive')}>{left < 50 ? `${left}자 남음` : '글쓴이에게 알림이 갑니다'}</p>}
+                    : <p className={cn(TYPO.caption, left < 0 && 'text-destructive')}>{left < 50 ? `${left}자 남음` : '글쓴이에게 알림이 가요'}</p>}
                 <ActionButton type="submit" size="sm" variant="outline" disabled={pending || body.trim().length === 0}>
                     {pending ? '등록하는 중...' : '등록'}
                 </ActionButton>

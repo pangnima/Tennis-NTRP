@@ -34,12 +34,12 @@ export function MatchConfirmBar({ matchId, guide, unsaved, busy, after }: Props)
         <div className={cn(guide.canConfirm || guide.overdue ? CARD_EMPHASIS : CARD_BASE, 'flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3')}>
             <div className="min-w-0 flex-1 basis-64 space-y-1">
                 <p className={cn(TYPO.body2, 'break-keep')}>{guide.text}</p>
-                {blocked && <p className={cn(TYPO.body2Muted, 'break-keep')}>저장하지 않은 변경 {unsaved}건이 있습니다. 먼저 저장하거나 되돌려 주세요.</p>}
+                {blocked && <p className={cn(TYPO.body2Muted, 'break-keep')}>저장하지 않은 변경 {unsaved}건이 있어요. 먼저 저장하거나 되돌려 주세요.</p>}
             </div>
             {guide.canConfirm && (
                 <ConfirmButton
                     size="sm" variant="solid" title="매칭을 최종 확정할까요?" confirmLabel="최종 확정" disabled={blocked || busy}
-                    description="확정하면 호스트를 포함해 누구도 게임을 추가하거나 고치거나 지울 수 없고, 되돌릴 수 없습니다. 스코어가 없는 예정 게임과 처리하지 않은 참가 신청은 지워집니다."
+                    description="확정하면 호스트를 포함해 누구도 게임을 추가하거나 고치거나 지울 수 없고, 되돌릴 수 없어요. 스코어가 없는 예정 게임과 처리하지 않은 참가 신청은 지워져요."
                     onConfirm={() => run(() => confirmMatchAction(matchId), after)}
                 >
                     최종 확정

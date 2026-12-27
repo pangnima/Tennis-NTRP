@@ -2,7 +2,7 @@ import { CLUB_LOGO_BUCKET, CLUB_LOGO_EDGE, CLUB_LOGO_QUALITY, clubLogoPath, logo
 import { downscaleImage } from '@/lib/image/downscale-image'
 import { loadBrowserClient } from '@/lib/supabase/client-lazy'
 
-const UPLOAD_FAILED = '로고를 올리지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
+const UPLOAD_FAILED = '로고를 올리지 못했어요. 잠시 뒤 다시 시도해 주세요.'
 
 /**
  * 고른 그림을 로고로 올릴 모양으로(0159) — 브라우저에서 가운데를 정사각으로 잘라 줄인다(512px · webp, 못 만들면 jpeg).

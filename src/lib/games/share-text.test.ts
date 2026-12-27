@@ -135,7 +135,7 @@ describe('대진의 이름 — [이름 표시]', () => {
         expect(mine('평우')).toBe('평우 · 백핸드장인')
         expect(mine('  ')).toBe('나 · 백핸드장인')
         expect(mine(null)).toBe('나 · 백핸드장인')
-        expect(mine('아주아주아주긴닉네임입니다')).toBe('아주아주아주긴… · 백핸드장인')
+        expect(mine('아주아주아주긴닉네임이에요')).toBe('아주아주아주긴… · 백핸드장인')
         expect(JSON.stringify(sessionShareCard(sessionOf([doubles('g1', four)]), ME, { names: true, myName: '평우' }))).not.toMatch(/홍길동/)
     })
 
@@ -151,7 +151,7 @@ describe('대진의 이름 — [이름 표시]', () => {
     })
 
     it('긴 이름은 8자에서 말줄임 — 좁은 줄(400px · 20px)에 이름 둘이 선다', () => {
-        const long = [p(1, 1, '나', ME), p(1, 2, '가나다라마바사아자차카타파하', 'u2'), p(2, 1, '아주아주아주긴닉네임입니다요(김*수)', 'u3'), p(2, 2, 'abcdefghijklmnopqrst')]
+        const long = [p(1, 1, '나', ME), p(1, 2, '가나다라마바사아자차카타파하', 'u2'), p(2, 1, '아주아주아주긴닉네임이에요요(김*수)', 'u3'), p(2, 2, 'abcdefghijklmnopqrst')]
         const lineup = sessionShareCard(sessionOf([doubles('g1', long)]), ME, { names: true }).rows[0].lineup
         expect(lineup).toEqual({ mine: '나 · 가나다라마바사…', opp: '아주아주아주긴… · abcdefg…' })
         for (const name of [...lineup!.mine.split(' · '), ...lineup!.opp.split(' · ')]) expect(name.length).toBeLessThanOrEqual(SHARE_NAME_MAX)

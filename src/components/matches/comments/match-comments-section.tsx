@@ -38,9 +38,9 @@ export function MatchCommentsSection({ matchId, comments, total, viewerId, isHos
                         ))}
                     </ul>
                 )}
-                {comments.length === 0 && closed && <p className={cn(TYPO.body2Muted, 'p-4')}>댓글이 없습니다.</p>}
+                {comments.length === 0 && closed && <p className={cn(TYPO.body2Muted, 'p-4')}>댓글이 없어요.</p>}
                 {closed
-                    ? comments.length > 0 && <p className={cn(TYPO.caption, 'p-4 break-keep')}>매칭이 끝나고 30일이 지나 댓글이 닫혔습니다.</p>
+                    ? comments.length > 0 && <p className={cn(TYPO.caption, 'p-4 break-keep')}>매칭이 끝나고 30일이 지나 댓글이 닫혔어요.</p>
                     : <MatchCommentForm matchId={matchId} />}
             </div>
         </section>

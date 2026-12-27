@@ -20,7 +20,7 @@ export function FindIdMailButton({ query }: Props) {
     if (state?.success) {
         return (
             <p className="text-body2 text-foreground break-keep">
-                가입한 이메일로 링크를 보냈습니다. 링크를 열면 전체 아이디를 보여 드리고, 비밀번호도 새로 정할 수 있습니다.
+                가입한 이메일로 링크를 보냈어요. 링크를 열면 전체 아이디를 보여 드리고, 비밀번호도 새로 정할 수 있어요.
             </p>
         )
     }

@@ -64,4 +64,4 @@ export function isValidMobilePhone(value: string | null | undefined): boolean {
     return MOBILE_PATTERN.test(normalizePhone(value))
 }
 
-export const PHONE_INVALID_MESSAGE = '휴대폰 번호 형식이 올바르지 않습니다. (예: 010-1234-5678)'
+export const PHONE_INVALID_MESSAGE = '휴대폰 번호 형식이 올바르지 않아요. (예: 010-1234-5678)'

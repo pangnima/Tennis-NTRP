@@ -11,7 +11,7 @@ export const metadata = { title: NAV_LABEL.settings }
 
 /** 휴대폰 알림(웹 푸시)을 켤 수 있는 배포인가 — 공개 키는 빌드 때 박힌다(가이드 화면과 같은 판정). 없으면 설명에서도 알림·앱 설치를 말하지 않는다 */
 const PUSH = Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY)
-const DESCRIPTION = `닉네임, 휴대폰 번호, 주력 라켓, 프로필 사진, 통계 공개 여부, 정산 계좌, ${PUSH ? '이 기기 알림, 앱 설치, ' : ''}쪽지 받기를 수정하고 로그인 정보를 확인합니다.`
+const DESCRIPTION = `닉네임, 휴대폰 번호, 주력 라켓, 프로필 사진, 통계 공개 여부, 정산 계좌, ${PUSH ? '이 기기 알림, 앱 설치, ' : ''}쪽지 받기를 수정하고 로그인 정보를 확인해요.`
 
 /**
  * 내 정보 — **제목이 먼저 뜨고 본문 카드가 스트리밍**된다(12-17 스트리밍 — `docs/perf/navigation-latency.md`).

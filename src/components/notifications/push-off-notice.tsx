@@ -37,17 +37,17 @@ export function PushOffNotice({ deviceOn }: { deviceOn: boolean }) {
         <Notice tone="primary" icon={<BellRing aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />} className="mb-4">
             {mode === 'ios_install' ? (
                 <>
-                    아이폰은 홈 화면에 추가한 앱에서 휴대폰 알림을 받습니다. {IOS_INSTALL_STEPS}{' '}
+                    아이폰은 홈 화면에 추가한 앱에서 휴대폰 알림을 받아요. {IOS_INSTALL_STEPS}{' '}
                     <Link href="/guide#notifications" className={NOTICE_LINK}>자세히 보기</Link>
                 </>
             ) : desktop ? (
                 <>
-                    이 브라우저의 알림이 꺼져 있습니다. 쪽지·댓글·참가 신청을 이 기기로 바로 받으려면{' '}
+                    이 브라우저의 알림이 꺼져 있어요. 쪽지·댓글·참가 신청을 이 기기로 바로 받으려면{' '}
                     <Link href="/profile/settings#push" className={NOTICE_LINK}>내 정보에서 켜 주세요</Link>.
                 </>
             ) : (
                 <>
-                    이 기기의 휴대폰 알림이 꺼져 있습니다. 쪽지·댓글·참가 신청을 바로 받으려면{' '}
+                    이 기기의 휴대폰 알림이 꺼져 있어요. 쪽지·댓글·참가 신청을 바로 받으려면{' '}
                     <Link href="/profile/settings#push" className={NOTICE_LINK}>내 정보에서 켜 주세요</Link>.
                 </>
             )}

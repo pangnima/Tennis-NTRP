@@ -22,7 +22,7 @@ describe('그룹 이름', () => {
         expect(groupNameError('   ')).toBe('그룹 이름을 적어 주세요.')
         expect(groupNameError('가'.repeat(21))).toContain('20자')
         expect(groupNameError('가'.repeat(20))).toBeNull()
-        expect(groupNameError('abc', ['ABC'])).toBe('같은 이름의 그룹이 이미 있습니다.')
+        expect(groupNameError('abc', ['ABC'])).toBe('같은 이름의 그룹이 이미 있어요.')
         expect(groupNameError('화요 모임', ['주말반'])).toBeNull()
     })
 })

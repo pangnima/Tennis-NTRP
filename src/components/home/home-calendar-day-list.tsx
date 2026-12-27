@@ -48,7 +48,7 @@ export function HomeCalendarDayList({ date, day, holiday }: { date: string; day:
                 {holiday && <span className="ml-2 font-medium text-holiday">{holiday}</span>}
             </p>
             {empty ? (
-                <p className={cn(TYPO.body2Muted, 'px-2 py-3')}>일정이 없습니다</p>
+                <p className={cn(TYPO.body2Muted, 'px-2 py-3')}>일정이 없어요</p>
             ) : (
                 <ul className="mt-1.5 space-y-0.5">
                     {day.live.map((m) => <MatchLine key={m.id} match={m} kind="live" />)}

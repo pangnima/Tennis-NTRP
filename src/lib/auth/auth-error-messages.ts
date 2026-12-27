@@ -4,20 +4,20 @@
 import { PASSWORD_POLICY_MESSAGE } from '@/lib/auth/password-policy'
 
 /** 로그인 실패 문구 — 아이디·이메일이 없을 때도 같은 말을 해야 한다(0085, 존재 여부 비노출) */
-export const INVALID_CREDENTIALS_MESSAGE = '아이디 또는 비밀번호가 올바르지 않습니다.'
+export const INVALID_CREDENTIALS_MESSAGE = '아이디 또는 비밀번호가 올바르지 않아요.'
 
 // 부분 일치(소문자 비교) 규칙 — Supabase 메시지가 버전에 따라 미세하게 달라질 수 있어
 // 정확 일치 대신 핵심 키워드 포함 여부로 매핑한다.
 const ERROR_RULES: ReadonlyArray<{ match: string; message: string }> = [
     { match: 'invalid login credentials', message: INVALID_CREDENTIALS_MESSAGE },
-    { match: 'email not confirmed', message: '이메일 인증이 완료되지 않았습니다. 메일함을 확인해 주세요.' },
-    { match: 'user already registered', message: '이미 가입된 이메일입니다.' },
-    { match: 'already been registered', message: '이미 가입된 이메일입니다.' },
+    { match: 'email not confirmed', message: '이메일 인증이 완료되지 않았어요. 메일함을 확인해 주세요.' },
+    { match: 'user already registered', message: '이미 가입된 이메일이에요.' },
+    { match: 'already been registered', message: '이미 가입된 이메일이에요.' },
     // 비밀번호 규칙 둘 — 앱 검사(`validatePassword`)를 우회한 제출만 여기까지 온다. 문구는 정책 단일 출처.
     { match: 'password should be at least', message: PASSWORD_POLICY_MESSAGE },
     { match: 'password should contain at least one character', message: PASSWORD_POLICY_MESSAGE },
-    { match: 'unable to validate email address', message: '이메일 형식이 올바르지 않습니다.' },
-    { match: 'invalid email', message: '이메일 형식이 올바르지 않습니다.' },
+    { match: 'unable to validate email address', message: '이메일 형식이 올바르지 않아요.' },
+    { match: 'invalid email', message: '이메일 형식이 올바르지 않아요.' },
     { match: 'email rate limit exceeded', message: '잠시 후 다시 시도해 주세요.' },
     { match: 'for security purposes', message: '잠시 후 다시 시도해 주세요.' },
     { match: 'over_email_send_rate_limit', message: '잠시 후 다시 시도해 주세요.' },
@@ -27,13 +27,13 @@ const ERROR_RULES: ReadonlyArray<{ match: string; message: string }> = [
     { match: 'same as the old password', message: '기존 비밀번호와 다른 비밀번호를 입력해 주세요.' },
     // handle_new_user 트리거가 CHECK·유니크에 걸려 가입이 롤백된 경우(0079·0085). 서버 액션이 signUp 전에
     // 같은 검사를 하므로 동시 제출의 경합에서만 여기까지 온다.
-    { match: 'database error saving new user', message: '가입 정보가 방금 다른 회원과 겹쳤습니다. 아이디·닉네임을 확인하고 다시 시도해 주세요.' },
+    { match: 'database error saving new user', message: '가입 정보가 방금 다른 회원과 겹쳤어요. 아이디·닉네임을 확인하고 다시 시도해 주세요.' },
 ]
 
-const FALLBACK_MESSAGE = '오류가 발생했습니다. 잠시 후 다시 시도해 주세요.'
+const FALLBACK_MESSAGE = '오류가 발생했어요. 잠시 후 다시 시도해 주세요.'
 
 /** RPC 시도 제한(0093·0113)에 걸렸을 때 — DB가 `rate_limited`를 raise하고 PostgREST가 그 문자열을 message로 돌려준다 */
-export const RATE_LIMITED_MESSAGE = '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.'
+export const RATE_LIMITED_MESSAGE = '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.'
 
 /** PostgREST 에러가 0093의 raise인지 — 서버 액션이 "없는 아이디"와 구분해 말하기 위해 */
 export function isRateLimited(error: { message?: string } | null | undefined): boolean {
@@ -41,7 +41,7 @@ export function isRateLimited(error: { message?: string } | null | undefined): b
 }
 
 /** 로그인 전 조회(0113, `lib/auth/server-lookup.ts`)를 할 수 없을 때 — 서버 설정 문제라 사용자가 고칠 수 없다 */
-export const LOOKUP_UNAVAILABLE_MESSAGE = '지금은 로그인을 처리할 수 없습니다. 잠시 후 다시 시도해 주세요.'
+export const LOOKUP_UNAVAILABLE_MESSAGE = '지금은 로그인을 처리할 수 없어요. 잠시 후 다시 시도해 주세요.'
 
 /** 조회 실패 → 화면 문구. 시도 제한과 서버 문제를 구분해 말한다 */
 export function lookupFailureMessage(f: { failure: 'rate_limited' | 'unavailable' }): string {
@@ -67,12 +67,12 @@ export const DELETED_ERROR_PARAM = 'deleted'
 export const ID_ACCOUNT_ERROR_PARAM = 'id_account'
 
 /** 탈퇴 계정 차단 문구 — 비밀번호 로그인(loginAction)과 소셜 콜백이 같은 말을 해야 한다 */
-export const DELETED_ACCOUNT_MESSAGE = '탈퇴한 계정입니다.'
+export const DELETED_ACCOUNT_MESSAGE = '탈퇴한 계정이에요.'
 
 const QUERY_ERROR_MESSAGES: Readonly<Record<string, string>> = {
-    [OAUTH_ERROR_PARAM]: '소셜 로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    [OAUTH_ERROR_PARAM]: '소셜 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.',
     [DELETED_ERROR_PARAM]: DELETED_ACCOUNT_MESSAGE,
-    [ID_ACCOUNT_ERROR_PARAM]: '이 이메일로 아이디 가입한 계정이 있어 구글로는 로그인할 수 없습니다. 아이디로 로그인해 주세요. 직접 가입한 적이 없다면 운영자에게 문의해 주세요.',
+    [ID_ACCOUNT_ERROR_PARAM]: '이 이메일로 아이디 가입한 계정이 있어 구글로는 로그인할 수 없어요. 아이디로 로그인해 주세요. 직접 가입한 적이 없다면 운영자에게 문의해 주세요.',
 }
 
 /** `?error=` 값 → 화면 문구. 모르는 값이면 null(배너를 그리지 않는다). */
@@ -89,8 +89,8 @@ export const PASSWORD_RESET_NOTICE = 'password_reset'
 export const ACCOUNT_DELETED_NOTICE = 'account_deleted'
 
 const QUERY_NOTICE_MESSAGES: Readonly<Record<string, string>> = {
-    [PASSWORD_RESET_NOTICE]: '비밀번호를 바꿨습니다. 새 비밀번호로 로그인해 주세요.',
-    [ACCOUNT_DELETED_NOTICE]: '탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다.',
+    [PASSWORD_RESET_NOTICE]: '비밀번호를 바꿨어요. 새 비밀번호로 로그인해 주세요.',
+    [ACCOUNT_DELETED_NOTICE]: '탈퇴가 완료되었어요. 그동안 이용해 주셔서 감사해요.',
 }
 
 /** `?notice=` 값 → 화면 문구. 모르는 값이면 null. */
@@ -106,7 +106,7 @@ export function mapAuthQueryNotice(code: string | null | undefined): string | nu
 export const RESET_EXPIRED_ERROR_PARAM = 'expired'
 
 const RESET_QUERY_ERROR_MESSAGES: Readonly<Record<string, string>> = {
-    [RESET_EXPIRED_ERROR_PARAM]: '재설정 링크가 만료되었거나 이미 사용되었습니다. 다시 요청해 주세요.',
+    [RESET_EXPIRED_ERROR_PARAM]: '재설정 링크가 만료되었거나 이미 사용되었어요. 다시 요청해 주세요.',
 }
 
 /** `/forgot-password?error=` 값 → 화면 문구. 모르는 값이면 null. */

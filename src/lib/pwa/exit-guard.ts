@@ -18,7 +18,7 @@ import { buildTabItems, isNavItemRoot } from '@/lib/nav-items'
 export const EXIT_ARM_MS = 2000
 
 /** 토스트 문구 — 한 줄, 마침표 없음(docs/design-system.md §8) */
-export const EXIT_HINT = '한 번 더 누르면 종료됩니다'
+export const EXIT_HINT = '한 번 더 누르면 종료돼요'
 
 /**
  * 가드 히스토리 엔트리의 표식. 이 표식이 붙은 칸이 하나 있으면, 뒤로가기 한 번은 **같은 주소로** 되돌아온다

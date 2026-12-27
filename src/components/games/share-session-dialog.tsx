@@ -61,20 +61,20 @@ function ShareSessionDialog({ gameId, text, fileName, onClose }: Pick<Props, 'ga
             await navigator.share({ files: [loaded.file], text })
         } catch (e) {
             // 공유 시트를 그냥 닫은 것은 오류가 아니다
-            if (!(e instanceof DOMException && e.name === 'AbortError')) setError('공유하지 못했습니다. [이미지 저장]으로 받아 보내 주세요.')
+            if (!(e instanceof DOMException && e.name === 'AbortError')) setError('공유하지 못했어요. [이미지 저장]으로 받아 보내 주세요.')
         }
     }
 
     async function copy() {
         // 앱 안 브라우저가 새 복사 방식을 막으면 옛 방식으로 한 번 더 해 본다(`copyText`)
-        if (await copyText(text)) notify.success('공유 문구를 복사했습니다')
-        else setError('문구를 복사하지 못했습니다.')
+        if (await copyText(text)) notify.success('공유 문구를 복사했어요')
+        else setError('문구를 복사하지 못했어요.')
     }
 
     return (
         <AppDialog
             open onOpenChange={(next) => { if (!next) onClose() }} title="경기 결과 공유"
-            description={names ? '함께 친 사람은 닉네임만 들어갑니다. 공개된 곳에 올릴 때는 이름 표시를 꺼 주세요.' : '내 전적과 스코어만 담긴 카드입니다. 함께 친 사람의 이름은 들어가지 않습니다.'}
+            description={names ? '함께 친 사람은 닉네임만 들어가요. 공개된 곳에 올릴 때는 이름 표시를 꺼 주세요.' : '내 전적과 스코어만 담긴 카드예요. 함께 친 사람의 이름은 들어가지 않아요.'}
             footer={
                 <FormActions
                     submitLabel={canShare ? '공유하기' : '이미지 저장'} onSubmit={canShare ? share : save} disabled={!loaded}
@@ -90,7 +90,7 @@ function ShareSessionDialog({ gameId, text, fileName, onClose }: Pick<Props, 'ga
                 {loaded
                     ? <Image src={loaded.url} alt="경기 결과 공유 카드 미리보기" fill unoptimized sizes="384px" className="object-contain" />
                     : <p className={cn(TYPO.body2Muted, 'absolute inset-0 flex items-center justify-center px-4 text-center break-keep')}>
-                        {failed ? '카드를 만들지 못했습니다. 문구 복사는 쓸 수 있습니다.' : '카드를 만드는 중...'}
+                        {failed ? '카드를 만들지 못했어요. 문구 복사는 쓸 수 있어요.' : '카드를 만드는 중...'}
                     </p>}
             </div>
             <div className="flex flex-wrap gap-2">

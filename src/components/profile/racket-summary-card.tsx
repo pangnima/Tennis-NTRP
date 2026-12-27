@@ -17,7 +17,7 @@ export function RacketSummaryCard({ rackets }: { rackets: Racket[] }) {
                 <p className={cn(TYPO.caption, 'mt-1 break-keep wrap-anywhere')}>
                     {primary
                         ? `주력 ${primary.name} · 줄 간 날 ${formatShortDate(primary.lastStrungAt)}${rackets.length > 1 ? ` · 모두 ${rackets.length}자루` : ''}`
-                        : '라켓과 줄을 간 날을 적어 두면 스트링을 교체할 때를 알려 줍니다. 나만 봅니다.'}
+                        : '라켓과 줄을 간 날을 적어 두면 스트링을 교체할 때를 알려 줘요. 나만 봐요.'}
                 </p>
             </div>
             <ActionButton href="/profile/rackets" size="sm" className="shrink-0">{primary ? '관리' : '라켓 추가'}</ActionButton>

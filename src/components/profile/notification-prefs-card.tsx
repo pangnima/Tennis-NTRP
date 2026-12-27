@@ -39,7 +39,7 @@ export function NotificationPrefsCard({ initialMuted, clubsOpen }: { initialMute
         <div id="push-prefs" className={cn(CARD_BASE, 'scroll-mt-4 p-5 sm:p-6')}>
             <h2 className={TYPO.h4}>받을 알림</h2>
             <p className={cn(TYPO.caption, 'mt-2 break-keep')}>
-                휴대폰 알림으로 받을 소식을 고릅니다. 모든 기기에 적용됩니다. 끄더라도 알림 목록에는 남습니다.
+                휴대폰 알림으로 받을 소식을 골라요. 모든 기기에 적용돼요. 끄더라도 알림 목록에는 남아요.
             </p>
             <ul className="mt-2 divide-y divide-border">
                 {visiblePushGroups(clubsOpen).map((group) => (
@@ -56,7 +56,7 @@ export function NotificationPrefsCard({ initialMuted, clubsOpen }: { initialMute
                 ))}
             </ul>
             <p className={cn(TYPO.caption, 'mt-2 break-keep')}>
-                참가 신청 · 매칭 변경 · 내일 매칭 · 경기 종료 · 정산처럼 매칭이 진행되는 알림은 끌 수 없습니다.
+                참가 신청 · 매칭 변경 · 내일 매칭 · 경기 종료 · 정산처럼 매칭이 진행되는 알림은 끌 수 없어요.
             </p>
             {error && <p role="alert" className={cn(TYPO.body2, 'mt-2 text-destructive')}>{error}</p>}
         </div>

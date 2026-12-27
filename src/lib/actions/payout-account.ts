@@ -19,11 +19,11 @@ export async function savePayoutAccountAction(input: PayoutForm): Promise<Action
             if (saved.error) return saved
             return s.rpc('set_my_pay_link', { p_pay_link: link.value })
         },
-        '정산 계좌를 저장하지 못했습니다.',
+        '정산 계좌를 저장하지 못했어요.',
     )
 }
 
 /** 정산 계좌 삭제 — 정산 중인 매칭에서도 곧바로 보이지 않게 된다 */
 export async function deletePayoutAccountAction(): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('delete_my_payout_account'), '정산 계좌를 지우지 못했습니다.')
+    return callRpc((s) => s.rpc('delete_my_payout_account'), '정산 계좌를 지우지 못했어요.')
 }

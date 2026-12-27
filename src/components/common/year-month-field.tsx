@@ -30,7 +30,7 @@ export function YearMonthField({
     required = false,
     name = 'tennis_start_date',
     defaultValue = '',
-    hint = '년/월만 입력합니다',
+    hint = '년/월만 입력해요',
     onValueChange,
 }: Props) {
     const [value, setValue] = useState(defaultValue)
@@ -62,7 +62,7 @@ export function YearMonthField({
             />
             {invalid ? (
                 <p id={`${name}-message`} className="mt-1 text-caption text-destructive">
-                    년/월 형식으로 입력해 주세요 (예: 2022/07). 미래 월은 입력할 수 없습니다.
+                    년/월 형식으로 입력해 주세요 (예: 2022/07). 미래 월은 입력할 수 없어요.
                 </p>
             ) : (
                 <p id={`${name}-message`} className="mt-1 text-caption text-muted-foreground">

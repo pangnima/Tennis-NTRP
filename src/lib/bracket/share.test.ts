@@ -34,7 +34,7 @@ describe('공유 문구 — 단톡방에 붙이는 글자 대진표', () => {
         const base = setup({ mode: 'random', title: '12월 정기모임', courts: 2, perPlayer: 2, players: roster(9) })
         const text = bracketShareText(base, buildBracket(base))
         const lines = text.split('\n')
-        expect(lines.slice(0, 3)).toEqual(['12월 정기모임', '복식 · 무작위 · 9명 · 총 5게임', '이름 순서는 포 · 백입니다.'])
+        expect(lines.slice(0, 3)).toEqual(['12월 정기모임', '복식 · 무작위 · 9명 · 총 5게임', '이름 순서는 포 · 백이에요.'])
         expect(lines).toContain('1라운드')
         expect(lines.filter((line) => /^[12]코트 .+ · .+ vs .+ · .+$/.test(line))).toHaveLength(5)
         expect(lines.some((line) => line.startsWith('휴식 선수'))).toBe(true)
@@ -47,7 +47,7 @@ describe('공유 문구 — 단톡방에 붙이는 글자 대진표', () => {
         const lines = bracketShareText(base, buildBracket(base)).split('\n')
         expect(lines[0]).toBe('테니스 대진표')
         expect(lines.filter((line) => /^\d게임 선수\d vs 선수\d$/.test(line))).toHaveLength(3)
-        expect(lines).not.toContain('이름 순서는 포 · 백입니다.')
+        expect(lines).not.toContain('이름 순서는 포 · 백이에요.')
         expect(lines).not.toContain('1라운드')
     })
 

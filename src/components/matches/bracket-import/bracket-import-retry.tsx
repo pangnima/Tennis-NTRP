@@ -32,9 +32,9 @@ export function BracketImportRetry({ matchId, plan, error }: Props) {
 
     return (
         <section aria-labelledby="bracket-import-retry-title" className={cn(CARD_BASE, 'space-y-3 p-4 sm:p-5')}>
-            <h2 id="bracket-import-retry-title" className={TYPO.h4}>매칭은 만들어졌습니다</h2>
+            <h2 id="bracket-import-retry-title" className={TYPO.h4}>매칭은 만들어졌어요</h2>
             <p className={cn(TYPO.body2Muted, 'break-keep')}>
-                대진표의 명단 · 대진을 다 넣지 못했습니다. 다시 가져오면 빠진 것만 이어서 넣습니다. 이 화면을 떠나면 대진표에서 다시 시작해야 합니다.
+                대진표의 명단 · 대진을 다 넣지 못했어요. 다시 가져오면 빠진 것만 이어서 넣어요. 이 화면을 떠나면 대진표에서 다시 시작해야 해요.
             </p>
             <p role="alert" className="text-body2 text-destructive break-keep wrap-anywhere">{message}</p>
             <div className="flex flex-wrap gap-2">

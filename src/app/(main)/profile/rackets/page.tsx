@@ -31,14 +31,14 @@ export default async function RacketsPage() {
         <PageContainer>
             <PageHeader
                 className={PAGE_WIDTH} title="내 라켓 · 스트링"
-                description="줄을 갈고 지난 날과 그 뒤에 친 게임 수로 교체할 때를 알려 줍니다. 나만 봅니다"
+                description="줄을 갈고 지난 날과 그 뒤에 친 게임 수로 교체할 때를 알려 줘요. 나만 봐요"
                 actions={views.length > 0 && views.length < RACKETS_MAX && <ActionButton href={NEW_PATH} size="md" variant="solid">라켓 추가</ActionButton>}
             />
             <div className={`${PAGE_WIDTH} space-y-8`}>
                 {views.length === 0 ? (
                     <EmptyState
-                        size="md" title="적어 둔 라켓이 없습니다"
-                        description="라켓과 줄을 간 날을 적어 두면, 경기 기록에서 게임 수를 세어 교체할 때를 알려 줍니다"
+                        size="md" title="적어 둔 라켓이 없어요"
+                        description="라켓과 줄을 간 날을 적어 두면, 경기 기록에서 게임 수를 세어 교체할 때를 알려 줘요"
                         actions={<ActionButton href={NEW_PATH} size="md" variant="solid">라켓 추가</ActionButton>}
                     />
                 ) : (

@@ -78,7 +78,7 @@ export type PayLinkResult = { ok: true; value: string | null; provider: PayProvi
 export function validatePayLink(raw: string): PayLinkResult {
     const value = raw.trim()
     if (!value) return { ok: true, value: null, provider: null }
-    const bad = { ok: false as const, message: '토스(toss.me) 또는 카카오페이(qr.kakaopay.com)의 받기 링크만 넣을 수 있습니다.' }
+    const bad = { ok: false as const, message: '토스(toss.me) 또는 카카오페이(qr.kakaopay.com)의 받기 링크만 넣을 수 있어요.' }
     // eslint 제어 문자 규칙을 피해 코드값으로 본다 — 공백 · 제어 문자가 섞인 주소는 받지 않는다
     if (value.length > PAY_LINK_MAX || [...value].some((ch) => ch.charCodeAt(0) <= 32 || ch.charCodeAt(0) === 127)) return bad
     if (!PAY_LINK_SHAPE.test(value)) return bad

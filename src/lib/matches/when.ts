@@ -119,13 +119,13 @@ export function confirmGuide(m: WhenInput, { hasScore, isHost }: { hasScore: boo
     const at = matchAutoConfirmAt(m)
     const canConfirm = isHost && hasScore
     if (at.getTime() <= now.getTime()) {
-        return { overdue: true, canConfirm, text: '자동 확정 시각(경기 종료 24시간 뒤)이 지났습니다. 지금 저장하는 스코어는 30분 안에 확정되어 누구도 고칠 수 없습니다.' }
+        return { overdue: true, canConfirm, text: '자동 확정 시각(경기 종료 24시간 뒤)이 지났어요. 지금 저장하는 스코어는 30분 안에 확정되어 누구도 고칠 수 없어요.' }
     }
     if (!hasScore) return null
     const deadline = formatDeadline(at)
     const text = isHost
-        ? `스코어가 맞는지 확인해 주세요. 맞으면 [최종 확정]을 눌러 기록을 잠급니다. 누르지 않아도 ${deadline}에 자동으로 확정됩니다.`
-        : `스코어가 맞는지 확인해 주세요. 틀린 곳은 줄의 [수정]으로 고칩니다. 호스트가 [최종 확정]을 누르거나 ${deadline}에 자동으로 확정되면 누구도 고칠 수 없습니다.`
+        ? `스코어가 맞는지 확인해 주세요. 맞으면 [최종 확정]을 눌러 기록을 잠가요. 누르지 않아도 ${deadline}에 자동으로 확정돼요.`
+        : `스코어가 맞는지 확인해 주세요. 틀린 곳은 줄의 [수정]으로 고쳐요. 호스트가 [최종 확정]을 누르거나 ${deadline}에 자동으로 확정되면 누구도 고칠 수 없어요.`
     return { overdue: false, canConfirm, text }
 }
 

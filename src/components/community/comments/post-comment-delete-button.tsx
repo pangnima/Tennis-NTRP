@@ -11,7 +11,7 @@ export function PostCommentDeleteButton({ commentId, authorName, replyCount = 0 
     return (
         <ConfirmButton
             size="xs" variant="ghost" tone="destructive" ariaLabel={`${withHonorific(authorName)}의 댓글 삭제`}
-            title="댓글을 지울까요?" description={replyCount > 0 ? `답글 ${replyCount}개도 함께 지워집니다. 지운 댓글은 되돌릴 수 없습니다.` : '지운 댓글은 되돌릴 수 없습니다.'} confirmLabel="삭제"
+            title="댓글을 지울까요?" description={replyCount > 0 ? `답글 ${replyCount}개도 함께 지워져요. 지운 댓글은 되돌릴 수 없어요.` : '지운 댓글은 되돌릴 수 없어요.'} confirmLabel="삭제"
             onConfirm={() => run(() => deletePostCommentAction(commentId))}
         >
             삭제

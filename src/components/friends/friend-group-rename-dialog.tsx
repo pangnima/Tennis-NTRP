@@ -39,7 +39,7 @@ export function FriendGroupRenameDialog({ group, taken, onClose }: Props) {
         startTransition(async () => {
             const result = await reachable(() => renameFriendGroupAction(group.id, name))
             if (result.error) return setError(result.error)
-            notify.success('그룹 이름을 바꿨습니다')
+            notify.success('그룹 이름을 바꿨어요')
             onClose()
         })
     }

@@ -40,7 +40,7 @@ export function FindIdForm() {
                 value={email} onChange={(e) => setEmail(e.target.value)}
             />
 
-            <FormError>{state?.error ?? (notFound ? '입력한 이름과 이메일이 일치하는 회원이 없습니다.' : null)}</FormError>
+            <FormError>{state?.error ?? (notFound ? '입력한 이름과 이메일이 일치하는 회원이 없어요.' : null)}</FormError>
 
             <ActionButton variant="solid" size="lg" type="submit" disabled={isPending} className="w-full">
                 {isPending ? '확인 중...' : '아이디 찾기'}

@@ -31,7 +31,7 @@ export function FriendGroupCreateForm({ names }: { names: string[] }) {
             if (result.error) return setError(result.error)
             setError(null)
             setName('')
-            notify.success('그룹을 만들었습니다')
+            notify.success('그룹을 만들었어요')
         })
     }
 
@@ -50,7 +50,7 @@ export function FriendGroupCreateForm({ names }: { names: string[] }) {
                     {isPending ? '만드는 중...' : '그룹 만들기'}
                 </ActionButton>
             </div>
-            {full && <p className={cn(TYPO.caption, 'break-keep')}>그룹은 {FRIEND_GROUP_MAX}개까지 만들 수 있습니다. 쓰지 않는 그룹을 지우면 새로 만들 수 있습니다.</p>}
+            {full && <p className={cn(TYPO.caption, 'break-keep')}>그룹은 {FRIEND_GROUP_MAX}개까지 만들 수 있어요. 쓰지 않는 그룹을 지우면 새로 만들 수 있어요.</p>}
             <FormError>{error}</FormError>
         </form>
     )

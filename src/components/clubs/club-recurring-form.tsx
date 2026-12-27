@@ -73,7 +73,7 @@ export function ClubRecurringForm({ clubId, initial, recentCourtNames, exists }:
         startTransition(async () => {
             const result = await reachable(() => saveClubRecurringAction(clubId, input))
             if (result.error) return setError(result.error)
-            notify.success('정기 모임을 저장했습니다')
+            notify.success('정기 모임을 저장했어요')
             router.push(back)
         })
     }
@@ -98,7 +98,7 @@ export function ClubRecurringForm({ clubId, initial, recentCourtNames, exists }:
                 />
                 <MatchFeeFields fee={v.courtFee} onFeeChange={set('courtFee')} capacity={v.capacity} onCapacityChange={set('capacity')} />
                 <MatchTitleField value={v.title} onChange={set('title')} />
-                <NotesSection notes={v.notes} onNotesChange={set('notes')} label="메모" rows={3} placeholder="준비물·회비·주차 등 — 매칭을 만들 때 그대로 채워집니다" />
+                <NotesSection notes={v.notes} onNotesChange={set('notes')} label="메모" rows={3} placeholder="준비물·회비·주차 등 — 매칭을 만들 때 그대로 채워져요" />
             </FormSectionCard>
 
             <FormError>{error}</FormError>
@@ -110,7 +110,7 @@ export function ClubRecurringForm({ clubId, initial, recentCourtNames, exists }:
                         onConfirm={async () => {
                             const result = await deleteClubRecurringAction(clubId)
                             if (result.error) return result.error
-                            notify.success('정기 모임을 지웠습니다')
+                            notify.success('정기 모임을 지웠어요')
                             router.push(back)
                             return null
                         }}

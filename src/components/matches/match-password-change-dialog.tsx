@@ -28,14 +28,14 @@ export function PasswordChangeDialog({ matchId, open, onOpenChange }: { matchId:
             if (result.error) return setError(result.error)
             onOpenChange(false)
             setValue('')
-            notify.success('비밀번호를 바꿨습니다')
+            notify.success('비밀번호를 바꿨어요')
         })
     }
 
     return (
         <AppDialog
             open={open} onOpenChange={onOpenChange} title="비밀번호 변경"
-            description="이미 참가한 회원은 그대로입니다. 새 비밀번호는 다시 볼 수 없으니 바로 알려 주세요."
+            description="이미 참가한 회원은 그대로예요. 새 비밀번호는 다시 볼 수 없으니 바로 알려 주세요."
             footer={<FormActions submitLabel="바꾸기" pendingLabel="바꾸는 중..." onSubmit={save} onCancel={() => onOpenChange(false)} isPending={isPending} disabled={!value} />}
         >
             <input

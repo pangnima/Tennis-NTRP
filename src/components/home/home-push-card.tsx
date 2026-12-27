@@ -57,7 +57,7 @@ export function HomePushCard({ deviceOn }: { deviceOn: boolean }) {
     const ios = mode === 'ios_install'
     // 설치를 마치고 앱으로 처음 연 자리 — 카드가 아니라 배너처럼 눈에 띄게(노랑은 「지금 할 일」의 색이다)
     const banner = mode === 'standalone'
-    const title = banner ? '알림을 켜면 바로 알려 드립니다' : ios ? '아이폰은 앱으로 설치하면 알림을 받습니다' : '휴대폰 알림 받기'
+    const title = banner ? '알림을 켜면 바로 알려 드려요' : ios ? '아이폰은 앱으로 설치하면 알림을 받아요' : '휴대폰 알림 받기'
     return (
         <section
             aria-labelledby="home-push-title"
@@ -70,7 +70,7 @@ export function HomePushCard({ deviceOn }: { deviceOn: boolean }) {
                     <p className={cn(TYPO.body2Muted, 'break-keep')}>
                         {ios
                             ? IOS_INSTALL_STEPS
-                            : '새 쪽지 · 댓글 · 참가 신청처럼 내가 볼 일이 생기면 이 기기로 바로 알려 드립니다.'}
+                            : '새 쪽지 · 댓글 · 참가 신청처럼 내가 볼 일이 생기면 이 기기로 바로 알려 드려요.'}
                     </p>
                 </div>
             </div>

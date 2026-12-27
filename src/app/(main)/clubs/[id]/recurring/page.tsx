@@ -49,7 +49,7 @@ export default async function ClubRecurringPage({ params }: Props) {
         <PageContainer>
             <PageHeader
                 className={FORM_WIDTH} title="정기 모임"
-                description={`${club.name}의 정기 모임입니다. 매주 모이는 요일 · 시각 · 코트를 적어 두면 클럽 화면에서 그 값으로 매칭을 한 번에 엽니다. 매칭이 저절로 생기지는 않습니다`}
+                description={`${club.name}의 정기 모임이에요. 매주 모이는 요일 · 시각 · 코트를 적어 두면 클럽 화면에서 그 값으로 매칭을 한 번에 열어요. 매칭이 저절로 생기지는 않아요`}
             />
             <div className={FORM_WIDTH}>
                 <ClubRecurringForm clubId={club.id} initial={initial} recentCourtNames={defaults.recentCourtNames} exists={!!recurring} />

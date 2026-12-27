@@ -34,7 +34,7 @@ export function EmailChangeButton() {
             const result = await reachable(() => changeEmailAction(email, password))
             if (result.error) return setError(result.error)
             setOpen(false)
-            notify.success('새 주소로 확인 메일을 보냈습니다. 메일의 링크를 누르면 바뀝니다')
+            notify.success('새 주소로 확인 메일을 보냈어요. 메일의 링크를 누르면 바뀌어요')
         })
     }
 
@@ -43,7 +43,7 @@ export function EmailChangeButton() {
             <ActionButton size="sm" onClick={openDialog}>이메일 변경</ActionButton>
             <AppDialog
                 open={open} onOpenChange={setOpen} title="이메일 변경"
-                description="새 주소로 확인 메일을 보냅니다. 메일의 링크를 눌러야 바뀝니다."
+                description="새 주소로 확인 메일을 보내요. 메일의 링크를 눌러야 바뀌어요."
                 footer={<FormActions submitLabel="확인 메일 보내기" pendingLabel="보내는 중..." onSubmit={save} onCancel={() => setOpen(false)} isPending={isPending} disabled={!email || !password} />}
             >
                 <div className="space-y-3">

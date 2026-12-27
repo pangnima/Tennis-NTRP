@@ -21,7 +21,7 @@ type Props = {
 export function PostMatchField({ options, value, onChange }: Props) {
     if (options.length === 0) {
         return (
-            <Field label="매칭 붙이기" optional message="붙일 수 있는 매칭이 없습니다. 내가 호스트인 확정 전 매칭만 붙일 수 있습니다.">
+            <Field label="매칭 붙이기" optional message="붙일 수 있는 매칭이 없어요. 내가 호스트인 확정 전 매칭만 붙일 수 있어요.">
                 {null}
             </Field>
         )

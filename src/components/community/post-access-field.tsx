@@ -19,7 +19,7 @@ export function PostAccessToggle({ secret, onChange }: { secret: boolean; onChan
     return (
         <div>
             <FieldToggle label="공개 범위" options={OPTIONS} value={secret ? 'secret' : 'open'} onChange={(v) => onChange(v === 'secret')} />
-            {secret && <p className={fieldMessageClass()}>목록에는 제목만 보이고, 비밀번호를 넣은 회원만 읽습니다. 비밀번호는 맨 아래에서 정합니다.</p>}
+            {secret && <p className={fieldMessageClass()}>목록에는 제목만 보이고, 비밀번호를 넣은 회원만 읽어요. 비밀번호는 맨 아래에서 정해요.</p>}
         </div>
     )
 }
@@ -41,8 +41,8 @@ export function PostPasswordField({ value, onChange, optional = false }: Passwor
             value={value} onChange={(e) => onChange(e.target.value)}
             messageTone={invalid ? 'destructive' : 'muted'}
             message={invalid ?? (optional
-                ? '비워 두면 지금 비밀번호를 그대로 씁니다. 바꾸면 이미 연 회원도 다시 넣어야 합니다.'
-                : '읽을 회원에게 직접(쪽지로) 알려 주세요. 올린 뒤에는 다시 볼 수 없고 바꿀 수만 있습니다.')}
+                ? '비워 두면 지금 비밀번호를 그대로 써요. 바꾸면 이미 연 회원도 다시 넣어야 해요.'
+                : '읽을 회원에게 직접(쪽지로) 알려 주세요. 올린 뒤에는 다시 볼 수 없고 바꿀 수만 있어요.')}
         />
     )
 }

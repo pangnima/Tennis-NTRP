@@ -29,7 +29,7 @@ export function MatchGamesSection({ matchId, matchType, durationMinutes, games, 
         return (
             <section className="space-y-3">
                 <h2 className={TYPO.h3}>게임 0</h2>
-                <EmptyState title="아직 기록된 게임이 없습니다" description={confirmed ? '확정된 매칭입니다' : '참가자가 되면 대진을 짜고 스코어를 입력할 수 있습니다'} />
+                <EmptyState title="아직 기록된 게임이 없어요" description={confirmed ? '확정된 매칭이에요' : '참가자가 되면 대진을 짜고 스코어를 입력할 수 있어요'} />
             </section>
         )
     }

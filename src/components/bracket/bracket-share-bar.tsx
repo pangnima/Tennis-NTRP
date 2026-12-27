@@ -44,11 +44,11 @@ export function BracketShareBar({ setup, result }: { setup: BracketSetup; result
     /** 링크 — 공유 시트가 있으면 시트로, 없거나 실패하면 복사. 시트를 닫은 것(취소)은 아무 일도 아니다 */
     async function sendLink() {
         const url = shareUrl(encodeShare(setup, result))
-        if (!canShare) return copy(url, '링크를 복사했습니다')
+        if (!canShare) return copy(url, '링크를 복사했어요')
         try {
             await navigator.share({ title: bracketTitle(setup), url })
         } catch (cause) {
-            if (!(cause instanceof DOMException && cause.name === 'AbortError')) await copy(url, '링크를 복사했습니다')
+            if (!(cause instanceof DOMException && cause.name === 'AbortError')) await copy(url, '링크를 복사했어요')
         }
     }
 
@@ -62,13 +62,13 @@ export function BracketShareBar({ setup, result }: { setup: BracketSetup; result
     return (
         <div className="space-y-2">
             <div className="grid grid-cols-3 gap-2 sm:flex">
-                <ActionButton size="lg" className="px-2 sm:px-4" onClick={() => copy(bracketShareText(setup, result), '대진표 문구를 복사했습니다')}>문구 복사</ActionButton>
+                <ActionButton size="lg" className="px-2 sm:px-4" onClick={() => copy(bracketShareText(setup, result), '대진표 문구를 복사했어요')}>문구 복사</ActionButton>
                 <ActionButton size="lg" className="px-2 sm:px-4" onClick={() => setCardOpen(true)}>이미지 저장</ActionButton>
                 <ActionButton size="lg" className="px-2 sm:px-4" onClick={sendLink}>{canShare ? '링크 보내기' : '링크 복사'}</ActionButton>
             </div>
             {inApp && (
                 <Notice variant="inline" tone="muted">
-                    {inApp === 'kakaotalk' ? '카카오톡 안에서는 ' : '앱 안 브라우저에서는 '}이미지 저장이 안 될 수 있습니다.{' '}
+                    {inApp === 'kakaotalk' ? '카카오톡 안에서는 ' : '앱 안 브라우저에서는 '}이미지 저장이 안 될 수 있어요.{' '}
                     {inApp === 'kakaotalk'
                         ? <a href={kakaoTalkExternalUrl(shareUrl(encodeShare(setup, result)))} className={NOTICE_LINK}>다른 브라우저로 열기</a>
                         : '링크를 복사해 크롬이나 사파리에서 열어 주세요.'}

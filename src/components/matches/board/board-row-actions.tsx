@@ -17,7 +17,7 @@ export function BoardRowActions({ row, label, board }: { row: BoardRow; label: s
     const remove = row.id ? (
         <ConfirmButton
             size="sm" variant="danger" ariaLabel={`${label} 삭제`} tone="destructive" confirmLabel="삭제"
-            title={`${label}을 삭제할까요?`} description="참가자 전적과 통계에서도 사라집니다."
+            title={`${label}을 삭제할까요?`} description="참가자 전적과 통계에서도 사라져요."
             onConfirm={() => board.deleteRow(row)}
         >
             삭제

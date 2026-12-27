@@ -7,7 +7,7 @@
  *
  * `redirect()` · `notFound()`는 Next가 예외로 실어 나른다(`digest`가 `NEXT_`로 시작) — 삼키면 이동이 사라지므로 **다시 던진다**.
  */
-export const UNREACHABLE_MESSAGE = '연결이 끊겨 처리하지 못했습니다. 연결을 확인하고 다시 눌러 주세요.'
+export const UNREACHABLE_MESSAGE = '연결이 끊겨 처리하지 못했어요. 연결을 확인하고 다시 눌러 주세요.'
 
 /** Next가 흐름 제어에 쓰는 예외인가 — 화면 이동 · 404 */
 export function isNextControlError(error: unknown): boolean {

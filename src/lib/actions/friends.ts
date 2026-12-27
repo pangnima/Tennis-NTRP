@@ -18,7 +18,7 @@ export async function requestFriendAction(userId: string): Promise<ActionResult 
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: LOGIN_REQUIRED }
     const { data, error } = await supabase.rpc('request_friend', { p_user_id: userId })
-    if (error) return { error: gameErrorMessage(error.message, '친구 요청을 보내지 못했습니다.') }
+    if (error) return { error: gameErrorMessage(error.message, '친구 요청을 보내지 못했어요.') }
     refresh()
     return { error: null, status: data ?? undefined }
 }
@@ -33,7 +33,7 @@ export async function searchFriendCandidatesAction(query: string): Promise<Actio
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: LOGIN_REQUIRED }
     const { data, error } = await supabase.rpc('search_friends_candidates', { p_query: query })
-    if (error) return { error: gameErrorMessage(error.message, '회원을 검색하지 못했습니다.') }
+    if (error) return { error: gameErrorMessage(error.message, '회원을 검색하지 못했어요.') }
     const candidates = (data ?? []).map((row): FriendCandidate => ({
         id: row.user_id, label: memberLabel({ name: row.name, nickname: row.nickname }), nickname: row.nickname ?? '',
         profileImage: row.profile_image ?? undefined, state: parseFriendState(row.state), accepts: row.accepts,
@@ -45,18 +45,18 @@ export async function searchFriendCandidatesAction(query: string): Promise<Actio
 export async function respondFriendRequestAction(userId: string, accept: boolean): Promise<ActionResult> {
     return callRpc(
         (s) => s.rpc('respond_friend_request', { p_user_id: userId, p_accept: accept }),
-        accept ? '친구를 맺지 못했습니다.' : '친구 요청을 거절하지 못했습니다.',
+        accept ? '친구를 맺지 못했어요.' : '친구 요청을 거절하지 못했어요.',
     )
 }
 
 /** 보낸 요청 취소 — 알리지 않는다 */
 export async function cancelFriendRequestAction(userId: string): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('cancel_friend_request', { p_user_id: userId }), '요청을 취소하지 못했습니다.')
+    return callRpc((s) => s.rpc('cancel_friend_request', { p_user_id: userId }), '요청을 취소하지 못했어요.')
 }
 
 /** 친구 해제 — 서로의 목록에서 빠진다. 알리지 않는다 */
 export async function removeFriendAction(userId: string): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('remove_friend', { p_user_id: userId }), '친구에서 빼지 못했습니다.')
+    return callRpc((s) => s.rpc('remove_friend', { p_user_id: userId }), '친구에서 빼지 못했어요.')
 }
 
 /** 내 정보의 「친구 요청 받기」(0147) — 끄면 새 요청을 받지 않는다(내가 보내는 요청 · 이미 온 요청 · 친구 사이는 그대로) */
@@ -65,7 +65,7 @@ export async function setFriendPolicyAction(open: boolean): Promise<ActionResult
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: LOGIN_REQUIRED }
     const { error } = await supabase.from('users').update({ friend_policy: open ? 'all' : 'none' }).eq('id', user.id)
-    if (error) return { error: '설정을 바꾸지 못했습니다.' }
+    if (error) return { error: '설정을 바꾸지 못했어요.' }
     refresh()
     return { error: null }
 }
@@ -80,7 +80,7 @@ export async function setFriendInviteAction(enabled: boolean): Promise<ActionRes
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: LOGIN_REQUIRED }
     const { data, error } = await supabase.rpc('set_my_friend_invite', { p_enabled: enabled })
-    if (error) return { error: gameErrorMessage(error.message, enabled ? '초대 링크를 만들지 못했습니다.' : '초대 링크를 끄지 못했습니다.') }
+    if (error) return { error: gameErrorMessage(error.message, enabled ? '초대 링크를 만들지 못했어요.' : '초대 링크를 끄지 못했어요.') }
     refresh()
     return { error: null, token: data ?? null }
 }
@@ -94,29 +94,29 @@ export async function acceptFriendInviteAction(token: string): Promise<ActionRes
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: LOGIN_REQUIRED }
     const { error } = await supabase.rpc('accept_friend_invite', { p_token: token })
-    return { error: error ? gameErrorMessage(error.message, '친구를 맺지 못했습니다.') : null }
+    return { error: error ? gameErrorMessage(error.message, '친구를 맺지 못했어요.') : null }
 }
 
 // ── 친구 그룹(0158) — 주인만 보는 묶음. 아무에게도 알리지 않는다 ─────────
 export async function createFriendGroupAction(name: string): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('create_friend_group', { p_name: name }), '그룹을 만들지 못했습니다.')
+    return callRpc((s) => s.rpc('create_friend_group', { p_name: name }), '그룹을 만들지 못했어요.')
 }
 
 export async function renameFriendGroupAction(groupId: string, name: string): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('rename_friend_group', { p_group_id: groupId, p_name: name }), '그룹 이름을 바꾸지 못했습니다.')
+    return callRpc((s) => s.rpc('rename_friend_group', { p_group_id: groupId, p_name: name }), '그룹 이름을 바꾸지 못했어요.')
 }
 
 /** 순서 바꾸기 — 받은 차례가 곧 순서다 */
 export async function reorderFriendGroupsAction(groupIds: string[]): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('reorder_friend_groups', { p_group_ids: groupIds }), '순서를 바꾸지 못했습니다.')
+    return callRpc((s) => s.rpc('reorder_friend_groups', { p_group_ids: groupIds }), '순서를 바꾸지 못했어요.')
 }
 
 /** 그룹 삭제 — 묶음만 지운다(친구 관계는 그대로) */
 export async function deleteFriendGroupAction(groupId: string): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('delete_friend_group', { p_group_id: groupId }), '그룹을 삭제하지 못했습니다.')
+    return callRpc((s) => s.rpc('delete_friend_group', { p_group_id: groupId }), '그룹을 삭제하지 못했어요.')
 }
 
 /** 한 친구가 든 그룹을 통째로 정한다 — 받은 그룹에만 들고 나머지에서는 빠진다(빈 배열 = 모든 그룹에서 빠짐) */
 export async function setFriendGroupsAction(friendId: string, groupIds: string[]): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('set_friend_groups', { p_friend_id: friendId, p_group_ids: groupIds }), '그룹을 정하지 못했습니다.')
+    return callRpc((s) => s.rpc('set_friend_groups', { p_friend_id: friendId, p_group_ids: groupIds }), '그룹을 정하지 못했어요.')
 }

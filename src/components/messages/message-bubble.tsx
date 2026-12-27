@@ -20,7 +20,7 @@ export function MessageBubble({ message, actions }: { message: Message; actions?
                 {message.body}
             </p>
             <div className="flex items-center gap-2">
-                {message.hidden && <span className={TYPO.caption}>운영자가 숨긴 쪽지 · 상대에게 보이지 않습니다</span>}
+                {message.hidden && <span className={TYPO.caption}>운영자가 숨긴 쪽지 · 상대에게 보이지 않아요</span>}
                 <time dateTime={message.createdAt} className={cn(TYPO.caption, 'tabular-nums')}>{editStamp(message.createdAt)}</time>
                 {actions}
             </div>

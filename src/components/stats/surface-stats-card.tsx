@@ -16,7 +16,7 @@ export function SurfaceStatsCard({ surfaceStats }: Props) {
         <SectionCard
             title="코트 표면별 성적"
             isEmpty={entries.length === 0}
-            emptyMessage="경기 데이터가 없습니다"
+            emptyMessage="경기 데이터가 없어요"
             emptyImage="/empty/court-surface.svg"
             contentClass="p-4 space-y-3"
         >

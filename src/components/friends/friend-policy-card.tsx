@@ -24,7 +24,7 @@ export function FriendPolicyCard({ initialOpen }: { initialOpen: boolean }) {
         startTransition(async () => {
             const result = await reachable(() => setFriendPolicyAction(next))
             if (result.error) { setOpen(!next); return setError(result.error) }
-            notify.success(next ? '친구 요청을 받습니다' : '친구 요청을 받지 않습니다')
+            notify.success(next ? '친구 요청을 받아요' : '친구 요청을 받지 않아요')
         })
     }
 
@@ -34,7 +34,7 @@ export function FriendPolicyCard({ initialOpen }: { initialOpen: boolean }) {
                 <label htmlFor="friend-open" className={cn(TYPO.h4, 'cursor-pointer')}>친구 요청 받기</label>
                 <Switch id="friend-open" checked={open} disabled={pending} onCheckedChange={(checked) => change(checked === true)} />
             </div>
-            <p className={cn(TYPO.caption, 'break-keep')}>끄면 다른 회원이 나에게 친구 요청을 보낼 수 없습니다. 내가 보내는 요청과 지금의 친구는 그대로입니다.</p>
+            <p className={cn(TYPO.caption, 'break-keep')}>끄면 다른 회원이 나에게 친구 요청을 보낼 수 없어요. 내가 보내는 요청과 지금의 친구는 그대로예요.</p>
             {error && <p role="alert" className={cn(TYPO.body2, 'text-destructive')}>{error}</p>}
         </div>
     )

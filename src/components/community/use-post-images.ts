@@ -25,7 +25,7 @@ export function usePostImages(userId: string, initial: PostImage[]) {
     async function add(files: File[]) {
         setError(null)
         const room = imageSlotsLeft(images.length)
-        if (files.length > room) setError(`사진은 ${POST_IMAGES_MAX}장까지 붙일 수 있습니다.`)
+        if (files.length > room) setError(`사진은 ${POST_IMAGES_MAX}장까지 붙일 수 있어요.`)
         setBusy(true)
         const picked: PickedImage[] = []
         for (const source of files.slice(0, room)) {

@@ -34,7 +34,7 @@ export async function CommunityPostList({ viewerId, category, q, shown, write }:
             {posts.length + notices.length === 0 ? (
                 <EmptyState
                     size="md"
-                    title={q ? `「${q}」가 들어간 제목이 없습니다` : '아직 글이 없습니다'}
+                    title={q ? `「${q}」가 들어간 제목이 없어요` : '아직 글이 없어요'}
                     description={q ? '다른 말로 찾아보세요' : '첫 글을 올려 보세요'}
                     actions={q ? <ActionButton href={communityHref({ category })} size="md" variant="outline">검색 지우기</ActionButton> : write}
                 />

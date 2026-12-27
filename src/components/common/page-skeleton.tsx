@@ -14,7 +14,7 @@ const LIST_ROWS = [0, 1, 2, 3, 4, 5]
 export function PageSkeleton() {
     return (
         <PageContainer>
-            <p role="status" className="sr-only">불러오는 중입니다</p>
+            <p role="status" className="sr-only">불러오는 중이에요</p>
             <div className="animate-pulse space-y-6">
                 {/* 제목 · 설명 */}
                 <div className="space-y-2">

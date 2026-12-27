@@ -55,7 +55,7 @@ export function PostReplyForm({ parentId, authorName }: { parentId: string; auth
             <div className="flex items-center justify-between gap-3">
                 {error
                     ? <p role="alert" className={fieldMessageClass('destructive')}>{error}</p>
-                    : <p className={cn(TYPO.caption, left < 0 && 'text-destructive')}>{left < 50 ? `${left}자 남음` : '댓글 쓴 사람에게 알림이 갑니다'}</p>}
+                    : <p className={cn(TYPO.caption, left < 0 && 'text-destructive')}>{left < 50 ? `${left}자 남음` : '댓글 쓴 사람에게 알림이 가요'}</p>}
                 <div className="flex shrink-0 items-center gap-2">
                     <ActionButton type="submit" size="sm" variant="outline" disabled={pending || body.trim().length === 0}>
                         {pending ? '등록하는 중...' : '등록'}

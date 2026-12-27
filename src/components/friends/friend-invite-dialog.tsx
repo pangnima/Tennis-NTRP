@@ -46,12 +46,12 @@ export function FriendInviteDialog({ token: initial }: { token: string | null })
             if (result.error) return setError(result.error)
             setError(null)
             setToken('token' in result ? result.token ?? null : null)
-            notify.success(enabled ? '새 초대 링크를 만들었습니다' : '초대 링크를 껐습니다')
+            notify.success(enabled ? '새 초대 링크를 만들었어요' : '초대 링크를 껐어요')
         })
     }
 
     async function copy() {
-        if (await copyText(link)) notify.success('초대 링크를 복사했습니다')
+        if (await copyText(link)) notify.success('초대 링크를 복사했어요')
         else setError(COPY_BLOCKED)
     }
 
@@ -69,7 +69,7 @@ export function FriendInviteDialog({ token: initial }: { token: string | null })
             <ActionButton size="md" onClick={show}>초대 링크</ActionButton>
             <AppDialog
                 open={open} onOpenChange={setOpen} title="친구 초대 링크"
-                description="링크를 연 회원이 친구 맺기를 누르면 요청 · 승인 없이 바로 서로 친구가 됩니다. 믿을 수 있는 분에게만 건네 주세요."
+                description="링크를 연 회원이 친구 맺기를 누르면 요청 · 승인 없이 바로 서로 친구가 돼요. 믿을 수 있는 분에게만 건네 주세요."
             >
                 <div className="space-y-4">
                     {token ? (
@@ -81,11 +81,11 @@ export function FriendInviteDialog({ token: initial }: { token: string | null })
                                 <ActionButton size="lg" disabled={isPending} onClick={() => change(true)}>다시 만들기</ActionButton>
                                 <ActionButton size="lg" variant="danger" disabled={isPending} onClick={() => change(false)}>끄기</ActionButton>
                             </div>
-                            <p className={cn(TYPO.caption, 'break-keep')}>다시 만들거나 끄면 예전 링크로는 친구를 맺을 수 없습니다. 이미 맺은 친구는 그대로입니다.</p>
+                            <p className={cn(TYPO.caption, 'break-keep')}>다시 만들거나 끄면 예전 링크로는 친구를 맺을 수 없어요. 이미 맺은 친구는 그대로예요.</p>
                         </>
                     ) : (
                         <>
-                            <p className={cn(TYPO.body2, 'break-keep')}>초대 링크가 꺼져 있습니다. 링크를 만들어 단톡방이나 쪽지로 건네 보세요.</p>
+                            <p className={cn(TYPO.body2, 'break-keep')}>초대 링크가 꺼져 있어요. 링크를 만들어 단톡방이나 쪽지로 건네 보세요.</p>
                             <ActionButton size="lg" variant="solid" disabled={isPending} aria-busy={isPending} onClick={() => change(true)}>
                                 {isPending ? '만드는 중...' : '링크 만들기'}
                             </ActionButton>

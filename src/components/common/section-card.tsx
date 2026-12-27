@@ -25,7 +25,7 @@ type Props = {
  */
 export function SectionCard({
     title,
-    emptyMessage = '데이터가 없습니다',
+    emptyMessage = '데이터가 없어요',
     emptyImage,
     isEmpty = false,
     children,

@@ -30,7 +30,7 @@ const TILE = 'relative size-24 shrink-0 overflow-hidden rounded-md border border
 export function PostImagePicker({ images, error, busy, onAdd, onRemove }: Props) {
     const full = images.length >= POST_IMAGES_MAX
     return (
-        <Field label="사진" optional message={error ? undefined : `${POST_IMAGES_MAX}장까지 · 글을 읽을 수 있는 회원에게만 보입니다`}>
+        <Field label="사진" optional message={error ? undefined : `${POST_IMAGES_MAX}장까지 · 글을 읽을 수 있는 회원에게만 보여요`}>
             <ul className="flex flex-wrap items-start gap-2">
                 {images.map((image, i) => (
                     <li key={image.key} className="flex flex-col items-center gap-1">

@@ -33,7 +33,7 @@ export async function completeProfileAction(
 ): Promise<OnboardingActionState> {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { error: '로그인이 필요합니다.' }
+    if (!user) return { error: '로그인이 필요해요.' }
 
     // 이미 채운 사람은 여기로 오지 않는다 — 직접 POST하는 경로를 막는 가드다.
     const { data: current } = await supabase
@@ -41,7 +41,7 @@ export async function completeProfileAction(
         .select('ntrp')
         .eq('id', user.id)
         .single()
-    if (current?.ntrp != null) return { error: '이미 입력된 정보입니다.' }
+    if (current?.ntrp != null) return { error: '이미 입력된 정보예요.' }
 
     // 개인정보 수집·이용 동의 — 폼의 required는 브라우저가 지키는 것이라 서버에서 한 번 더 본다.
     // **아이디 가입자는 1단계에서 이미 동의했다**(12-27) — `signupAction`은 동의 없이는 계정을 만들지 않는다. 그래서 이 화면은

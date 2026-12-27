@@ -120,17 +120,17 @@ export function importBlockers(handoff: Handoff, choice: ImportChoice): string[]
     const { setup, result } = handoff
     const blockers: string[] = []
     if (choice.meId !== null && !setup.players.some((p) => p.id === choice.meId)) blockers.push('「명단에서 나」를 다시 골라 주세요.')
-    if (setup.players.length > BRACKET_MAX_PLAYERS) blockers.push(`명단은 ${BRACKET_MAX_PLAYERS}명까지 가져올 수 있습니다.`)
+    if (setup.players.length > BRACKET_MAX_PLAYERS) blockers.push(`명단은 ${BRACKET_MAX_PLAYERS}명까지 가져올 수 있어요.`)
     const names = guestRows(setup, choice.meId).map((p) => cleanName(p.name))
-    if (names.some((name) => name === '')) blockers.push('이름이 빈 사람이 있습니다. 대진표에서 이름을 채워 주세요.')
-    if (names.some((name) => name.length > NAME_MAX)) blockers.push(`이름은 ${NAME_MAX}자까지 적을 수 있습니다.`)
-    if (new Set(names).size !== names.length) blockers.push('같은 이름이 둘 이상 있습니다. 매칭은 이름으로 사람을 구별하니 대진표에서 다르게 고쳐 주세요.')
+    if (names.some((name) => name === '')) blockers.push('이름이 빈 사람이 있어요. 대진표에서 이름을 채워 주세요.')
+    if (names.some((name) => name.length > NAME_MAX)) blockers.push(`이름은 ${NAME_MAX}자까지 적을 수 있어요.`)
+    if (new Set(names).size !== names.length) blockers.push('같은 이름이 둘 이상 있어요. 매칭은 이름으로 사람을 구별하니 대진표에서 다르게 고쳐 주세요.')
     if (missingNtrpCount(setup, choice.meId) > 0 && !(choice.fillNtrp >= 1 && choice.fillNtrp <= 7)) blockers.push('빈 NTRP에 넣을 값을 1.0~7.0으로 적어 주세요.')
     if (choice.withGames) {
         const games = result.rounds.flatMap((round) => round.games)
-        if (games.length > BRACKET_MAX_GAMES) blockers.push(`대진은 ${BRACKET_MAX_GAMES}게임까지 가져올 수 있습니다.`)
+        if (games.length > BRACKET_MAX_GAMES) blockers.push(`대진은 ${BRACKET_MAX_GAMES}게임까지 가져올 수 있어요.`)
         if (games.some((game) => gamePlayers(game).length !== seatCount(choice.matchType))) {
-            blockers.push('대진의 자리 수와 종목이 맞지 않습니다. 단식 대진은 단식, 복식 대진은 복식으로만 가져올 수 있습니다.')
+            blockers.push('대진의 자리 수와 종목이 맞지 않아요. 단식 대진은 단식, 복식 대진은 복식으로만 가져올 수 있어요.')
         }
     }
     return blockers
@@ -157,23 +157,23 @@ const isIndex = (value: unknown, max: number) => typeof value === 'number' && Nu
  * 이름 1~20자 · 매칭 안에서 유일 · NTRP 1~7 · 40명 · 48게임 · 게임마다 종목의 자리 수 · 한 게임에 같은 사람이 두 번 서지 않는다.
  */
 export function validateImportPlan(plan: ImportPlan, matchType: MatchType): string | null {
-    if (!plan || !Array.isArray(plan.guests) || !Array.isArray(plan.games)) return '가져올 대진표를 읽지 못했습니다.'
-    if (plan.guests.length > BRACKET_MAX_PLAYERS) return `명단은 ${BRACKET_MAX_PLAYERS}명까지 가져올 수 있습니다.`
-    if (plan.games.length > BRACKET_MAX_GAMES) return `대진은 ${BRACKET_MAX_GAMES}게임까지 가져올 수 있습니다.`
+    if (!plan || !Array.isArray(plan.guests) || !Array.isArray(plan.games)) return '가져올 대진표를 읽지 못했어요.'
+    if (plan.guests.length > BRACKET_MAX_PLAYERS) return `명단은 ${BRACKET_MAX_PLAYERS}명까지 가져올 수 있어요.`
+    if (plan.games.length > BRACKET_MAX_GAMES) return `대진은 ${BRACKET_MAX_GAMES}게임까지 가져올 수 있어요.`
     const names: string[] = []
     for (const guest of plan.guests) {
-        if (!guest || typeof guest.name !== 'string' || typeof guest.ntrp !== 'number') return '가져올 대진표를 읽지 못했습니다.'
+        if (!guest || typeof guest.name !== 'string' || typeof guest.ntrp !== 'number') return '가져올 대진표를 읽지 못했어요.'
         const name = guest.name.trim()
         if (name.length < 1 || name.length > NAME_MAX) return `이름을 1~${NAME_MAX}자로 적어 주세요.`
         if (!(guest.ntrp >= 1 && guest.ntrp <= 7)) return 'NTRP는 1.0~7.0 사이로 적어 주세요.'
-        if (guest.gender !== undefined && guest.gender !== 'male' && guest.gender !== 'female') return '가져올 대진표를 읽지 못했습니다.'
+        if (guest.gender !== undefined && guest.gender !== 'male' && guest.gender !== 'female') return '가져올 대진표를 읽지 못했어요.'
         names.push(name)
     }
-    if (new Set(names).size !== names.length) return '같은 이름이 둘 이상 있습니다.'
+    if (new Set(names).size !== names.length) return '같은 이름이 둘 이상 있어요.'
     const seats = seatCount(matchType)
     for (const game of plan.games) {
-        if (!Array.isArray(game) || game.length !== seats) return '대진의 자리 수와 종목이 맞지 않습니다.'
-        if (game.some((value) => !isIndex(value, plan.guests.length)) || new Set(game).size !== game.length) return '가져올 대진표를 읽지 못했습니다.'
+        if (!Array.isArray(game) || game.length !== seats) return '대진의 자리 수와 종목이 맞지 않아요.'
+        if (game.some((value) => !isIndex(value, plan.guests.length)) || new Set(game).size !== game.length) return '가져올 대진표를 읽지 못했어요.'
     }
     return null
 }

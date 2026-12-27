@@ -41,8 +41,8 @@ export function BracketResult({ setup, result, editable = false }: Props) {
     const single = isSingleFile(result)
     /** 줄을 읽는 법 — 복식의 이름 순서 · 교류전의 왼쪽과 오른쪽 */
     const legend = [
-        teamSize(setup.event) === 2 ? '이름 순서는 포 · 백입니다.' : null,
-        setup.mode === 'interclub' ? `왼쪽이 ${setup.sideNames[0]}, 오른쪽이 ${setup.sideNames[1]}입니다.` : null,
+        teamSize(setup.event) === 2 ? '이름 순서는 포 · 백이에요.' : null,
+        setup.mode === 'interclub' ? `왼쪽이 ${setup.sideNames[0]}, 오른쪽이 ${setup.sideNames[1]}이에요.` : null,
     ].filter(Boolean).join(' ')
 
     function reroll() {
@@ -64,7 +64,7 @@ export function BracketResult({ setup, result, editable = false }: Props) {
                 <div className={EMPTY_BLOCK}>
                     {setup.players.length === 0 ? (
                         <>
-                            <p>명단을 채우면 여기에 대진표가 만들어집니다.</p>
+                            <p>명단을 채우면 여기에 대진표가 만들어져요.</p>
                             {/* 처음 온 사람은 치기 전에 결과부터 본다 — 빈 명단에만 선다(적어 둔 명단을 덮지 않는다) */}
                             {editable && <ActionButton size="sm" className="mt-3" onClick={() => setDraft(fillExample)}>예시로 채워 보기</ActionButton>}
                         </>
@@ -72,7 +72,7 @@ export function BracketResult({ setup, result, editable = false }: Props) {
                 </div>
             ) : (
                 <>
-                    {stuckAt === shape && <p role="status" className={cn(TYPO.caption, 'break-keep')}>이 구성은 다시 뽑아도 같은 대진입니다. 인원 · 방식 · 1인당 게임 수를 바꿔 보세요.</p>}
+                    {stuckAt === shape && <p role="status" className={cn(TYPO.caption, 'break-keep')}>이 구성은 다시 뽑아도 같은 대진이에요. 인원 · 방식 · 1인당 게임 수를 바꿔 보세요.</p>}
                     <ul className={cn(TYPO.caption, 'space-y-0.5 break-keep wrap-anywhere')}>
                         {fairnessLines(setup, summary, result).map((line) => <li key={line}>{line}</li>)}
                     </ul>

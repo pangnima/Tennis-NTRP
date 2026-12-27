@@ -26,7 +26,7 @@ export async function findLoginIdAction(_prev: FindIdActionState | null, formDat
     const name = ((formData.get('name') as string | null) ?? '').trim()
     const email = normalizeEmail(formData.get('email') as string | null)
     if (!name) return { error: '이름을 입력해 주세요.' }
-    if (!looksLikeEmail(email)) return { error: '이메일 형식이 올바르지 않습니다.' }
+    if (!looksLikeEmail(email)) return { error: '이메일 형식이 올바르지 않아요.' }
 
     const lookup = await lookupFindId(name, email)
     if ('failure' in lookup) return { error: lookupFailureMessage(lookup) }
@@ -77,9 +77,9 @@ export async function requestPasswordResetAction(_prev: MailActionState | null, 
 export async function resetPasswordAction(_prev: { error: string } | null, formData: FormData): Promise<{ error: string } | null> {
     const supabase = await createClient()
     const state = await recoveryState(supabase)
-    if (state === 'none') return { error: '재설정 세션이 만료되었습니다. 다시 시도해 주세요.' }
+    if (state === 'none') return { error: '재설정 세션이 만료되었어요. 다시 시도해 주세요.' }
     if (state === 'normal') {
-        return { error: '재설정 링크로 들어온 경우에만 여기서 비밀번호를 바꿀 수 있습니다. 링크를 다시 요청해 주세요.' }
+        return { error: '재설정 링크로 들어온 경우에만 여기서 비밀번호를 바꿀 수 있어요. 링크를 다시 요청해 주세요.' }
     }
 
     const newPassword = formData.get('new_password') as string

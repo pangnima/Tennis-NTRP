@@ -19,15 +19,15 @@ describe('nextMilestone', () => {
     })
 
     it('문구', () => {
-        expect(milestoneText({ kind: 'ranking', remaining: 2 })).toBe('랭킹까지 2게임 남았습니다')
-        expect(milestoneText({ kind: 'provisional', remaining: 4 })).toBe('4게임 더 기록하면 티어의 「잠정」 표시가 사라집니다')
+        expect(milestoneText({ kind: 'ranking', remaining: 2 })).toBe('랭킹까지 2게임 남았어요')
+        expect(milestoneText({ kind: 'provisional', remaining: 4 })).toBe('4게임 더 기록하면 티어의 「잠정」 표시가 사라져요')
     })
 })
 
 describe('rankingGapText', () => {
     it('모자란 만큼만 말하고, 채웠으면 없다', () => {
-        expect(rankingGapText(0)).toBe('5게임 더 기록하면 순위에 오릅니다')
-        expect(rankingGapText(3)).toBe('2게임 더 기록하면 순위에 오릅니다')
+        expect(rankingGapText(0)).toBe('5게임 더 기록하면 순위에 올라요')
+        expect(rankingGapText(3)).toBe('2게임 더 기록하면 순위에 올라요')
         expect(rankingGapText(5)).toBeNull()
     })
 })

@@ -32,7 +32,7 @@ const TABS = [
 /** 순위에 없는 나에게 건네는 한 줄. 게임을 채웠는데 없으면(100위 밖) 말하지 않는다 */
 async function myRankingNote(userId: string, kind: 'all' | 'singles' | 'doubles'): Promise<string | null> {
     const [me, games] = await Promise.all([fetchUserById(userId), fetchUserGames(userId, userId)])
-    if (me?.statsHidden) return '통계를 비공개로 두어 순위에 오르지 않습니다'
+    if (me?.statsHidden) return '통계를 비공개로 두어 순위에 오르지 않아요'
     const mine = games.filter((g) => kind === 'all' || (kind === 'singles') === (g.matchType === 'singles'))
     return rankingGapText(summarizeGames(mine, userId).games)
 }
@@ -58,11 +58,11 @@ export default async function RankingPage({ searchParams }: Props) {
 
     return (
         <PageContainer>
-            <PageHeader title={NAV_LABEL.ranking} tabs={<RecordHubTabs active="ranking" userId={user.id} />} description={`${MIN_GAMES}게임 이상 뛴 회원의 티어 순위입니다. 스코어 하나가 한 게임입니다`} />
+            <PageHeader title={NAV_LABEL.ranking} tabs={<RecordHubTabs active="ranking" userId={user.id} />} description={`${MIN_GAMES}게임 이상 뛴 회원의 티어 순위예요. 스코어 하나가 한 게임이에요`} />
             <LinkTabs items={TABS} activeKey={kind} ariaLabel="랭킹 종목" />
             {myNote && <p className={cn(TYPO.body2Muted, 'px-1')}>{myNote}</p>}
             {rows.length === 0 ? (
-                <EmptyState size="md" title="아직 순위에 오른 회원이 없습니다" description={`${MIN_GAMES}게임을 채우면 순위에 오릅니다`} />
+                <EmptyState size="md" title="아직 순위에 오른 회원이 없어요" description={`${MIN_GAMES}게임을 채우면 순위에 올라요`} />
             ) : (
                 <RankingRows rows={rows} viewerId={user.id} />
             )}

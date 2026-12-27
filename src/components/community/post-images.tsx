@@ -15,7 +15,7 @@ export function PostImages({ images }: { images: PostImage[] }) {
                 <li key={image.path}>
                     <a href={image.url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg border border-border bg-muted">
                         <Image
-                            src={image.url} alt={`글에 붙인 사진 ${i + 1}/${images.length} — 누르면 새 탭에서 크게 봅니다`}
+                            src={image.url} alt={`글에 붙인 사진 ${i + 1}/${images.length} — 누르면 새 탭에서 크게 봐요`}
                             width={1280} height={960} unoptimized loading="lazy" className="h-auto max-h-[80vh] w-full object-contain"
                         />
                     </a>

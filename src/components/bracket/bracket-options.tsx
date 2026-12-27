@@ -29,7 +29,7 @@ export function BracketOptions({ setup, result }: { setup: BracketSetup; result:
     const summary = summarizeBracket(result)
     const total = summary.games > 0
         ? `총 ${summary.games}게임 · ${summary.rounds}라운드 · ${durationText(summary.minutes)}`
-        : '명단을 채우면 총 게임 수와 걸리는 시간을 알려 드립니다.'
+        : '명단을 채우면 총 게임 수와 걸리는 시간을 알려 드려요.'
 
     return (
         <section aria-labelledby="bracket-options-title" className={cn(CARD_BASE, 'space-y-4 p-4 sm:p-5')}>

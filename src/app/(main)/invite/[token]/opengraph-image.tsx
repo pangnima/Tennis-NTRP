@@ -65,7 +65,7 @@ function MatchCard({ view }: { view: InviteView }) {
                     <div style={{ display: 'flex', fontSize: 30, color: OG.muted }}>{`${lines.place} · ${lines.meta}`}</div>
                 </div>
             </div>
-            <Foot>초대 링크를 열면 참가자와 대진을 볼 수 있습니다</Foot>
+            <Foot>초대 링크를 열면 참가자와 대진을 볼 수 있어요</Foot>
         </div>
     )
 }
@@ -75,7 +75,7 @@ function FallbackCard() {
         <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: PAD, background: OG.background, fontFamily: 'Pretendard' }}>
             <TopRow />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-                <div style={{ display: 'flex', fontSize: 66, lineHeight: 1.24, letterSpacing: -1.5, color: OG.foreground }}>테니스 매칭에 초대받았습니다</div>
+                <div style={{ display: 'flex', fontSize: 66, lineHeight: 1.24, letterSpacing: -1.5, color: OG.foreground }}>테니스 매칭에 초대받았어요</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 30, lineHeight: 1.5, color: OG.muted }}>
                     {INVITE_SHARE_FALLBACK.reasonLines.map((line) => <div key={line} style={{ display: 'flex' }}>{line}</div>)}
                 </div>

@@ -24,7 +24,7 @@ export function MessagePolicyCard({ initialOpen }: { initialOpen: boolean }) {
         startTransition(async () => {
             const result = await reachable(() => setMessagePolicyAction(next))
             if (result.error) { setOpen(!next); return setError(result.error) }
-            notify.success(next ? '쪽지를 받습니다' : '쪽지를 받지 않습니다')
+            notify.success(next ? '쪽지를 받아요' : '쪽지를 받지 않아요')
         })
     }
 
@@ -34,7 +34,7 @@ export function MessagePolicyCard({ initialOpen }: { initialOpen: boolean }) {
                 <label htmlFor="message-open" className={cn(TYPO.h4, 'cursor-pointer')}>쪽지 받기</label>
                 <Switch id="message-open" checked={open} disabled={pending} onCheckedChange={(checked) => change(checked === true)} />
             </div>
-            <p className={cn(TYPO.caption, 'break-keep')}>끄면 다른 회원이 나에게 쪽지를 보낼 수 없고, 나도 보낼 수 없습니다. 이미 주고받은 쪽지는 남습니다.</p>
+            <p className={cn(TYPO.caption, 'break-keep')}>끄면 다른 회원이 나에게 쪽지를 보낼 수 없고, 나도 보낼 수 없어요. 이미 주고받은 쪽지는 남아요.</p>
             {error && <p role="alert" className={cn(TYPO.body2, 'text-destructive')}>{error}</p>}
         </div>
     )

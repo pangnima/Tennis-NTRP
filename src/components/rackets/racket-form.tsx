@@ -70,7 +70,7 @@ export function RacketForm({ initial, today, racketId }: Props) {
                 <RacketStringFields values={values} onChange={set} />
                 <TextField
                     id="racket-strung" label="줄을 간 날 *" type="date" value={values.lastStrungAt} max={today}
-                    onChange={(e) => set({ lastStrungAt: e.target.value })} message="다음 날부터 친 게임을 셉니다. 지난 날은 이날부터 셉니다."
+                    onChange={(e) => set({ lastStrungAt: e.target.value })} message="다음 날부터 친 게임을 세요. 지난 날은 이날부터 세요."
                 />
             </FormSectionCard>
             <FormSectionCard title="교체 기준" contentClassName="space-y-3">
@@ -78,7 +78,7 @@ export function RacketForm({ initial, today, racketId }: Props) {
                     <TextField
                         id="racket-target-games" label="게임 수 *" inputMode="numeric" value={values.targetGames} maxLength={3}
                         onChange={(e) => set({ targetGames: e.target.value.replace(/\D/g, '') })}
-                        message={`${TARGET_GAMES_RANGE.min}~${TARGET_GAMES_RANGE.max}게임 · 단식은 2게임으로 셉니다`}
+                        message={`${TARGET_GAMES_RANGE.min}~${TARGET_GAMES_RANGE.max}게임 · 단식은 2게임으로 세요`}
                     />
                     <TextField
                         id="racket-target-days" label="날 수 *" inputMode="numeric" value={values.targetDays} maxLength={3}

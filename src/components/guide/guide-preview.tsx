@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
 const LABEL: Record<NonNullable<GuideFlow['preview']>, string> = {
     match: '매칭 목록의 카드 미리보기',
     record: '기록된 경기 묶음의 미리보기',
-    tier: '티어와 점수의 예시 — 같은 6:4 승리도 상대의 NTRP가 높으면 더 많이 오릅니다',
+    tier: '티어와 점수의 예시 — 같은 6:4 승리도 상대의 NTRP가 높으면 더 많이 올라요',
 }
 
 /** 미리보기에서는 남이 만든 매칭으로 그린다(랜딩과 같다 — 좁은 조각에서 제목 뒤 「호스트」 칩 자리를 아낀다) */

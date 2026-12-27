@@ -34,7 +34,7 @@ export function SocialLoginButtons({ next, only, inApp, currentUrl }: Props) {
         <div className="grid gap-3">
             {providers.map((provider) => inApp && BLOCKED_IN_APP.has(provider.id) ? (
                 <Notice key={provider.id} variant="inline" tone="muted">
-                    {provider.label} 로그인은 이 앱 안의 브라우저에서는 열리지 않습니다.{' '}
+                    {provider.label} 로그인은 이 앱 안의 브라우저에서는 열리지 않아요.{' '}
                     {inApp === 'kakaotalk' && currentUrl
                         ? <a href={kakaoTalkExternalUrl(currentUrl)} className={TEXT_LINK}>다른 브라우저로 열기</a>
                         : 'Safari나 Chrome에서 이 주소를 열어 주세요.'}

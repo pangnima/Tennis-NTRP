@@ -63,12 +63,12 @@ export function HeadToHeadCard({ h2hList, bundle, userId, userMap }: Props) {
                         <H2HDetail detail={detail} myName={myName} opponentDisplayName={opponentDisplayName} />
                     ) : (
                         <p className="text-body2 text-foreground text-center py-4">
-                            해당 상대와의 맞대결 기록이 없습니다
+                            해당 상대와의 맞대결 기록이 없어요
                         </p>
                     )
                 ) : (
                     <p className="text-body2 text-foreground text-center py-6">
-                        상대를 선택하면 1:1 대결 기록을 확인할 수 있습니다
+                        상대를 선택하면 1:1 대결 기록을 확인할 수 있어요
                     </p>
                 )}
             </div>

@@ -30,13 +30,13 @@ export default async function FriendGroupsPage() {
         <PageContainer>
             <PageHeader
                 className={PAGE_WIDTH} title="친구 그룹"
-                description="친구를 묶어 두면 매칭에 한 번에 초대합니다. 그룹은 나만 보고, 친구에게 알리지 않습니다"
+                description="친구를 묶어 두면 매칭에 한 번에 초대해요. 그룹은 나만 보고, 친구에게 알리지 않아요"
                 actions={<ActionButton href={FRIENDS_PATH} size="md">친구 목록</ActionButton>}
             />
             <div className={cn(PAGE_WIDTH, 'space-y-4')}>
                 <FriendGroupCreateForm names={groups.map((g) => g.name)} />
                 {groups.length === 0
-                    ? <EmptyState title="아직 그룹이 없습니다" description="「화요 모임」처럼 이름을 붙여 만들고, 친구 목록에서 친구를 넣어 보세요." />
+                    ? <EmptyState title="아직 그룹이 없어요" description="「화요 모임」처럼 이름을 붙여 만들고, 친구 목록에서 친구를 넣어 보세요." />
                     : <FriendGroupList groups={groups} />}
             </div>
         </PageContainer>

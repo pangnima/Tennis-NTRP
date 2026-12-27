@@ -35,7 +35,7 @@ export function ReportRow({ report }: { report: Report }) {
                 <p className={cn(TYPO.caption, 'break-keep wrap-anywhere')}>{reportAuthorLine(report.kind, s)}</p>
                 {s.title && <p className={cn(TYPO.body2Strong, 'break-keep wrap-anywhere')}>{s.title}</p>}
                 {s.body && <p className={cn(TYPO.body2, 'relative max-h-48 overflow-y-auto whitespace-pre-line break-keep wrap-anywhere')}>{s.body}</p>}
-                {s.imageCount != null && s.imageCount > 0 && <p className={TYPO.caption}>사진 {s.imageCount}장 — 사진은 글을 열어 봅니다</p>}
+                {s.imageCount != null && s.imageCount > 0 && <p className={TYPO.caption}>사진 {s.imageCount}장 — 사진은 글을 열어 봐요</p>}
                 {logoUrl && (
                     <p className={cn(TYPO.caption, 'flex items-center gap-2')}>
                         <ClubAvatar clubId={s.clubId ?? null} name={s.title ?? ''} logoUrl={logoUrl} size="lg" />신고한 때의 로고

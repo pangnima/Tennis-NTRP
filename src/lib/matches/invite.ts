@@ -48,16 +48,16 @@ export const isGuestKey = (value?: string): value is string =>
     !!value && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
 
 /** 가입·로그인 직전에 보이는 한 줄 — **어떤 비회원 기록**이 내 계정으로 오는지 이름으로 말한다(0130) */
-export const guestClaimCopy = (name: string): string => `「${name}」 이름으로 남긴 대진·스코어가 내 계정으로 이어집니다.`
+export const guestClaimCopy = (name: string): string => `「${name}」 이름으로 남긴 대진·스코어가 내 계정으로 이어져요.`
 /**
  * 승계의 기한 — 가져오기를 권하는 자리마다 함께 적는다(0132·0133). 기한은 **자동 확정 시각(경기 종료 + 24시간)**이고
  * 스코어를 고쳐도 늦춰지지 않아, 규칙이 아니라 시각으로 말한다. 호스트가 먼저 확정하면 그때 닫힌다.
  */
 export const claimDeadlineText = (match: Pick<TennisMatch, 'playedAt' | 'playedTime' | 'durationMinutes'>): string =>
-    `${formatDeadline(matchAutoConfirmAt(match))}까지만 가져올 수 있습니다(경기 종료 24시간 뒤). 호스트가 먼저 최종 확정하면 그때 닫힙니다.`
+    `${formatDeadline(matchAutoConfirmAt(match))}까지만 가져올 수 있어요(경기 종료 24시간 뒤). 호스트가 먼저 최종 확정하면 그때 닫혀요.`
 /** 가져올 수 없게 된 자리의 한 줄 — 확정됐거나(호스트·자동), 스코어가 없어 확정은 안 됐지만 기한이 지났다 */
 export const claimClosedText = (confirmed: boolean): string =>
-    confirmed ? '확정된 매칭이라 이 기록은 계정으로 가져올 수 없습니다.' : '경기가 끝나고 24시간이 지나 이 기록은 계정으로 가져올 수 없습니다.'
+    confirmed ? '확정된 매칭이라 이 기록은 계정으로 가져올 수 없어요.' : '경기가 끝나고 24시간이 지나 이 기록은 계정으로 가져올 수 없어요.'
 
 export type InviteView = {
     match: TennisMatch
@@ -153,11 +153,11 @@ export function inviteJoinBlocked(view: Pick<InviteView, 'match' | 'roster'>): b
  * 까닭이 없는데 막혔으면(시도 제한 등 잠깐의 실패) 다시 시도하게 한다 — 화면이 [다시 참가하기]를 함께 세운다.
  */
 export const INVITE_BLOCKED_TEXT: Record<InviteBlockedReason, string> = {
-    confirmed: '최종 확정된 매칭이라 새로 참가할 수 없습니다.',
-    closed: '호스트가 모집을 마감한 매칭이라 새로 참가할 수 없습니다.',
-    full: '정원이 다 찬 매칭이라 새로 참가할 수 없습니다.',
+    confirmed: '최종 확정된 매칭이라 새로 참가할 수 없어요.',
+    closed: '호스트가 모집을 마감한 매칭이라 새로 참가할 수 없어요.',
+    full: '정원이 다 찬 매칭이라 새로 참가할 수 없어요.',
 }
-export const INVITE_RETRY_TEXT = '지금은 참가하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+export const INVITE_RETRY_TEXT = '지금은 참가하지 못했어요. 잠시 후 다시 시도해 주세요.'
 
 /** 초대 링크로 참가하지 못한 로그인 회원이 돌아가는 곳 — 착지 라우트와 로그인·가입 직후의 착지가 같은 주소를 쓴다(12-16) */
 export const INVITE_JOIN_BLOCKED = 'blocked'

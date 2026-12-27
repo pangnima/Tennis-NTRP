@@ -23,9 +23,9 @@ export const NAME_MAX_LEN = 20
 export function validateName(value: string | null | undefined): string | null {
     const name = (value ?? '').trim()
     if (name.length === 0) return '이름을 입력해 주세요.'
-    if (name.length > NAME_MAX_LEN) return `이름은 ${NAME_MAX_LEN}자 이하여야 합니다.`
-    if (/[0-9]/.test(name)) return '이름에는 숫자를 넣을 수 없습니다.'
-    if (name === RESERVED_WITHDRAWN_NAME) return '사용할 수 없는 이름입니다.'
+    if (name.length > NAME_MAX_LEN) return `이름은 ${NAME_MAX_LEN}자 이하여야 해요.`
+    if (/[0-9]/.test(name)) return '이름에는 숫자를 넣을 수 없어요.'
+    if (name === RESERVED_WITHDRAWN_NAME) return '사용할 수 없는 이름이에요.'
     return null
 }
 

@@ -25,7 +25,7 @@ export default async function NotificationsPage() {
         <PageContainer>
             <PageHeader
                 title="알림"
-                description={`최근 ${LIST_LIMIT}건까지 보입니다. 읽은 알림은 30일 뒤 정리됩니다`}
+                description={`최근 ${LIST_LIMIT}건까지 보여요. 읽은 알림은 30일 뒤 정리돼요`}
                 actions={<MarkAllReadButton unreadCount={unreadCount} />}
             />
             <PushOffNotice deviceOn={pushDevice !== null} />

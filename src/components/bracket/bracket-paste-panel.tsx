@@ -17,7 +17,7 @@ import { notify } from '@/lib/feedback/notify'
 import { cn } from '@/lib/utils'
 
 const EXAMPLE = '홍길동 남 3.0\n김영희 여 2.5\n박철수, 이민수, 최지훈'
-const SKIP_TEXT: Record<NonNullable<RosterRow['skip']>, string> = { duplicate: '이미 있는 이름', over: `${BRACKET_MAX_PLAYERS}명을 넘어 넣지 않습니다` }
+const SKIP_TEXT: Record<NonNullable<RosterRow['skip']>, string> = { duplicate: '이미 있는 이름', over: `${BRACKET_MAX_PLAYERS}명을 넘어 넣지 않아요` }
 
 /**
  * 명단 붙여넣기 — 단톡방의 참석 명단을 통째로 붙이면 **넣기 전에 어떻게 읽혔는지** 보여 준다(`parseRoster`).
@@ -34,7 +34,7 @@ export function BracketPastePanel({ setup, sided, initialText = '', onClose }: {
 
     function add() {
         setDraft((prev) => addPlayers(prev, fresh, sided ? Number(side) : 0))
-        notify.success(`${fresh.length}명을 명단에 넣었습니다`)
+        notify.success(`${fresh.length}명을 명단에 넣었어요`)
         onClose()
     }
 
@@ -46,7 +46,7 @@ export function BracketPastePanel({ setup, sided, initialText = '', onClose }: {
                 value={text} onChange={(e) => setText(e.target.value)}
             />
             <p className={cn(TYPO.caption, 'break-keep')}>
-                한 줄에 한 명, 또는 쉼표로 여러 명. 이름 뒤에 성별(남 · 여)과 NTRP를 적으면 함께 읽습니다. 「1. 홍길동」의 번호는 걷어 냅니다.
+                한 줄에 한 명, 또는 쉼표로 여러 명. 이름 뒤에 성별(남 · 여)과 NTRP를 적으면 함께 읽어요. 「1. 홍길동」의 번호는 걷어 내요.
             </p>
             {rows.length > 0 && (
                 <ul aria-label="읽은 명단" className="relative max-h-56 divide-y divide-border overflow-y-auto rounded-md border border-border bg-card px-3">
@@ -55,7 +55,7 @@ export function BracketPastePanel({ setup, sided, initialText = '', onClose }: {
                             <span className={cn(row.skip ? TYPO.body2Muted : TYPO.body2Strong, 'min-w-0 break-keep wrap-anywhere')}>{row.name}</span>
                             <GenderChip gender={row.gender} />
                             {row.ntrp !== undefined && <span className={cn(TYPO.caption, 'tabular-nums')}>NTRP {ntrpText(row.ntrp)}</span>}
-                            {row.ntrpIgnored && <span className={TYPO.caption}>NTRP는 1.0~7.0만 읽습니다</span>}
+                            {row.ntrpIgnored && <span className={TYPO.caption}>NTRP는 1.0~7.0만 읽어요</span>}
                             {row.skip && <span className={cn(TYPO.caption, 'ml-auto')}>{SKIP_TEXT[row.skip]}</span>}
                         </li>
                     ))}

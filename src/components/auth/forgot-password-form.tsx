@@ -18,7 +18,7 @@ export function ForgotPasswordForm() {
         return (
             <div className="rounded-md border border-border bg-muted/40 px-4 py-5 space-y-3 break-keep">
                 <p className="text-body text-foreground">
-                    입력한 정보가 가입되어 있다면 가입한 이메일로 비밀번호 재설정 링크를 보냈습니다.
+                    입력한 정보가 가입되어 있다면 가입한 이메일로 비밀번호 재설정 링크를 보냈어요.
                     메일함을 확인해 주세요.
                 </p>
                 {/* 메일을 켠 뒤(12-11)의 마지막 길 — 운영자 문의 카드는 이 한 줄로 줄었다 */}

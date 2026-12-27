@@ -17,7 +17,7 @@ export async function MatchPushWarning() {
     if (await fetchHasPushDevice()) return null
     return (
         <Notice tone="spot" icon={<BellOff aria-hidden className="mt-0.5 size-4 shrink-0 text-spot" />}>
-            알림을 받는 기기가 없습니다. 매칭 변경 · 내일 매칭 · 경기 종료 소식을 놓치면 바뀐 일정을 모르거나, 틀린 스코어가 그대로 자동 확정될 수 있습니다.{' '}
+            알림을 받는 기기가 없어요. 매칭 변경 · 내일 매칭 · 경기 종료 소식을 놓치면 바뀐 일정을 모르거나, 틀린 스코어가 그대로 자동 확정될 수 있어요.{' '}
             <Link href="/profile/settings#push" className={NOTICE_LINK}>알림 켜기</Link>
         </Notice>
     )

@@ -61,7 +61,7 @@ export function buildInterclubBracket(setup: BracketSetup): BracketResult {
     const [teamA, teamB] = playersBySide(setup.players, 2).map((list) => toEnginePlayers(list, setup.event, setup.basis))
     const total = bracketGameCount(teamA.length + teamB.length, setup.perPlayer, setup.event)
     const courts = Math.max(1, Math.min(setup.courts, Math.floor(teamA.length / size), Math.floor(teamB.length / size)))
-    if (courts < setup.courts) warnings.push(`두 팀의 인원으로는 한 번에 ${courts}면만 돌릴 수 있습니다.`)
+    if (courts < setup.courts) warnings.push(`두 팀의 인원으로는 한 번에 ${courts}면만 돌릴 수 있어요.`)
 
     const state = createLineupState()
     const sides = createSideState()
@@ -82,7 +82,7 @@ export function buildInterclubBracket(setup: BracketSetup): BracketResult {
             }
         }
         if (!best) {
-            warnings.push(`${i + 1}번째 게임부터는 팀 구성으로 대진을 만들 수 없어 멈췄습니다.`)
+            warnings.push(`${i + 1}번째 게임부터는 팀 구성으로 대진을 만들 수 없어 멈췄어요.`)
             break
         }
         commit(best[0], best[1], state)
@@ -90,7 +90,7 @@ export function buildInterclubBracket(setup: BracketSetup): BracketResult {
         for (const p of [...best[0], ...best[1]]) used.add(p.key)
     }
     if (setup.event === 'mixed_doubles' && games.some((g) => mixedPenalty(g.team1) + mixedPenalty(g.team2) > 0)) {
-        warnings.push('인원 구성상 일부 짝은 1남 1녀로 맞추지 못했습니다.')
+        warnings.push('인원 구성상 일부 짝은 1남 1녀로 맞추지 못했어요.')
     }
     return { rounds: withResting(chunkGames(games, courts), setup.players.filter((p) => p.side < 2).map((p) => p.id)), warnings }
 }

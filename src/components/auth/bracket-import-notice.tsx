@@ -8,5 +8,5 @@ import { BRACKET_IMPORT_PATH } from '@/lib/bracket/handoff'
  */
 export function BracketImportNotice({ next }: { next: string | undefined }) {
     if (next !== BRACKET_IMPORT_PATH) return null
-    return <Notice variant="inline" tone="primary">로그인하면 지금 짠 명단과 대진을 그대로 매칭으로 가져옵니다.</Notice>
+    return <Notice variant="inline" tone="primary">로그인하면 지금 짠 명단과 대진을 그대로 매칭으로 가져와요.</Notice>
 }

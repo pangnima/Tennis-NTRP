@@ -18,7 +18,7 @@ type Input = { matchId: string; matchType: MatchType; games: Game[]; roster: Poo
 const without = (set: ReadonlySet<string>, key: string) => new Set([...set].filter((k) => k !== key))
 /** 모두 저장 — 줄 키와 겹치지 않는 이름 */
 const ALL = 'all'
-const STALE_ROW = '다른 참가자가 먼저 고쳐 최신 기록으로 바꿨습니다. 확인한 뒤 다시 입력해 주세요.'
+const STALE_ROW = '다른 참가자가 먼저 고쳐 최신 기록으로 바꿨어요. 확인한 뒤 다시 입력해 주세요.'
 
 /**
  * 게임 보드의 상태 — 읽어 온 기준(loaded)과 고치는 줄(rows)을 함께 들고, 저장할 때는 차이만 보낸다.

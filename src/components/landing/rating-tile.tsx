@@ -24,7 +24,7 @@ export function RatingTile({ enter, className }: Props) {
         <BentoTile enter={enter} className={cn('flex flex-col p-5 lg:p-6', className)}>
             <h2 className={TYPO.h4}>경기로 움직이는 NTRP</h2>
             <p className={cn(TYPO.body2Muted, 'mt-1.5 break-keep')}>
-                가입 때 고른 NTRP는 출발점입니다. 게임마다 상대의 NTRP와 결과에 맞춰 다시 매겨지고, 승률·강약점과 티어 순위로 정리됩니다.
+                가입 때 고른 NTRP는 출발점이에요. 게임마다 상대의 NTRP와 결과에 맞춰 다시 매겨지고, 승률·강약점과 티어 순위로 정리돼요.
             </p>
             <TileLinks links={[{ href: STATS_PATH, label: NAV_LABEL.stats }, { href: '/ranking', label: NAV_LABEL.ranking }]} className="mt-1" />
             <div className="mt-auto space-y-3 pt-6">

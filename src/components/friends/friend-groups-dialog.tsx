@@ -52,7 +52,7 @@ export function FriendGroupsDialog({ open, onOpenChange, friendId, name, groups,
         startTransition(async () => {
             const result = await reachable(() => setFriendGroupsAction(friendId, picked))
             if (result.error) return setError(result.error)
-            notify.success('그룹을 정했습니다')
+            notify.success('그룹을 정했어요')
             onOpenChange(false)
         })
     }
@@ -61,12 +61,12 @@ export function FriendGroupsDialog({ open, onOpenChange, friendId, name, groups,
     return (
         <AppDialog
             open={open} onOpenChange={onOpenChange} title="그룹 지정"
-            description={`${withHonorific(name)}이 들 그룹을 고릅니다. 그룹은 나만 보고, 친구에게 알리지 않습니다.`}
+            description={`${withHonorific(name)}이 들 그룹을 골라요. 그룹은 나만 보고, 친구에게 알리지 않아요.`}
             footer={!empty && <FormActions submitLabel="저장" onSubmit={save} onCancel={() => onOpenChange(false)} isPending={isPending} />}
         >
             {empty ? (
                 <div className="space-y-3">
-                    <p className={cn(TYPO.body2, 'break-keep')}>아직 그룹이 없습니다. 그룹을 먼저 만들어 주세요.</p>
+                    <p className={cn(TYPO.body2, 'break-keep')}>아직 그룹이 없어요. 그룹을 먼저 만들어 주세요.</p>
                     <ActionButton href={FRIEND_GROUPS_PATH} size="lg" variant="solid">그룹 관리</ActionButton>
                 </div>
             ) : (

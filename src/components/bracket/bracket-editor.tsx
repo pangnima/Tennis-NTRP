@@ -31,8 +31,8 @@ export function BracketEditor({ broken }: { broken: boolean }) {
             {/* 인쇄에는 대진표만 싣는다 — 설정 · 명단 · 유도 카드는 화면의 것이다 */}
             <div className="space-y-5 print:hidden">
                 {broken && (
-                    <Notice tone="spot" title="링크의 대진표를 읽지 못했습니다">
-                        링크가 잘렸을 수 있습니다. 보낸 분께 링크를 다시 받아 주세요. 아래에서 새 대진표를 만들 수 있습니다.
+                    <Notice tone="spot" title="링크의 대진표를 읽지 못했어요">
+                        링크가 잘렸을 수 있어요. 보낸 분께 링크를 다시 받아 주세요. 아래에서 새 대진표를 만들 수 있어요.
                         {/* 주소에 남은 꼬리를 걷는다 — 두지 않으면 새로 고쳐도 이 안내가 계속 선다 */}
                         <ActionButton size="sm" className="mt-2" onClick={clearHash}>닫기</ActionButton>
                     </Notice>
@@ -46,7 +46,7 @@ export function BracketEditor({ broken }: { broken: boolean }) {
                     대진표 만들기
                 </ActionButton>
                 <p className={cn(TYPO.caption, 'break-keep')}>
-                    명단은 이 기기에만 저장되고 서버로 보내지 않습니다. 링크를 만들면 명단이 링크에 담깁니다.
+                    명단은 이 기기에만 저장되고 서버로 보내지 않아요. 링크를 만들면 명단이 링크에 담겨요.
                 </p>
             </div>
             <div ref={resultRef} className="scroll-mt-4 space-y-5">

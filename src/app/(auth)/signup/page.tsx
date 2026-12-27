@@ -26,7 +26,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
     const query = safeNext ? `?next=${encodeURIComponent(safeNext)}` : ''
     const browser = await readRequestBrowser(`/signup${query}`)
     return (
-        <AuthShell photo="authSignup" width="md" caption={<>첫 게임부터<br />쌓입니다</>}>
+        <AuthShell photo="authSignup" width="md" caption={<>첫 게임부터<br />쌓여요</>}>
             <div className="mb-8">
                 <p className={TYPO.eyebrow}>1 / 2 계정</p>
                 <h1 className="mt-2 text-h2 font-bold text-foreground">계정 만들기</h1>

@@ -27,7 +27,7 @@ type Props = {
 export function InviteMemberBlocked({ token, reason, claimNames, claimDeadline }: Props) {
     return (
         <>
-            <Notice tone="spot" icon={<Info aria-hidden className="mt-0.5 size-4 shrink-0 text-spot" />} title="초대 링크로 참가하지 못했습니다">
+            <Notice tone="spot" icon={<Info aria-hidden className="mt-0.5 size-4 shrink-0 text-spot" />} title="초대 링크로 참가하지 못했어요">
                 {reason ? INVITE_BLOCKED_TEXT[reason] : INVITE_RETRY_TEXT}{' '}
                 {reason
                     ? <>아래에서 매칭 내용을 확인하고, 자리가 필요하면 호스트에게 알려 주세요. <Link href="/matches" className={NOTICE_LINK}>매칭 리스트로</Link></>

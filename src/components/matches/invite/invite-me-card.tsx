@@ -45,12 +45,12 @@ export function InviteMeCard({ token, me, confirmed, claimOpen, claimDeadline, c
         <section aria-label="내 참가" className={cn(claimOpen ? CARD_EMPHASIS : CARD_BASE, 'space-y-3 p-4')}>
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <p role="status" className={cn(TYPO.body2, 'min-w-0 break-keep wrap-anywhere')}>
-                    <span className="font-semibold">{withHonorific(me.name)}</span>으로 {me.owner ? '참가 중입니다' : '보고 있습니다'}. 아래에서 내 게임이 표시됩니다.
+                    <span className="font-semibold">{withHonorific(me.name)}</span>으로 {me.owner ? '참가 중이에요' : '보고 있어요'}. 아래에서 내 게임이 표시돼요.
                 </p>
                 {me.owner ? !confirmed && (
                     <ConfirmButton
                         size="sm" variant="danger" tone="destructive" title="참가를 취소할까요?" confirmLabel="참가 취소"
-                        description="참가자 명단에서 빠지고, 내가 든 예정 게임(스코어 없음)도 함께 지워집니다."
+                        description="참가자 명단에서 빠지고, 내가 든 예정 게임(스코어 없음)도 함께 지워져요."
                         onConfirm={() => run(() => leaveMatchAsGuestAction(token))}
                     >
                         참가 취소
@@ -68,12 +68,12 @@ export function InviteMeCard({ token, me, confirmed, claimOpen, claimDeadline, c
                         <ActionButton size="lg" variant="outline" href={`/login?next=${back}`}>로그인</ActionButton>
                     </div>
                     <p className={cn(TYPO.caption, 'break-keep')}>
-                        정원이 찬 매칭이어도 이 자리가 그대로 내 계정이 됩니다. {claimDeadline}
+                        정원이 찬 매칭이어도 이 자리가 그대로 내 계정이 돼요. {claimDeadline}
                     </p>
                 </div>
             ) : (
                 <p className={cn(TYPO.caption, 'break-keep')}>
-                    {claimClosedText(confirmed)} 회원으로 가입하면 앞으로의 경기가 내 전적과 통계로 쌓입니다.
+                    {claimClosedText(confirmed)} 회원으로 가입하면 앞으로의 경기가 내 전적과 통계로 쌓여요.
                     {' '}<Link href="/signup" className={UNDERLINE_LINK}>가입하기</Link>
                 </p>
             )}

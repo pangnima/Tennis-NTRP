@@ -51,14 +51,14 @@ export function ReportDialog({ kind, targetId, open, onOpenChange }: Target & { 
             close()
             setReason('')
             setNote('')
-            notify.success('신고했습니다. 운영자가 확인합니다')
+            notify.success('신고했어요. 운영자가 확인해요')
         })
     }
 
     return (
         <AppDialog
             open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())} title={`${what} 신고`}
-            description="운영자가 확인하고, 문제가 있으면 숨깁니다. 신고한 사람은 상대에게 알려지지 않습니다."
+            description="운영자가 확인하고, 문제가 있으면 숨겨요. 신고한 사람은 상대에게 알려지지 않아요."
         >
             <div className="space-y-4">
                 <Field label="사유" required>

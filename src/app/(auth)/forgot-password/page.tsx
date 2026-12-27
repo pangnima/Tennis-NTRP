@@ -23,7 +23,7 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
             <div className="mb-8">
                 <h1 className="text-h2 font-bold text-foreground">비밀번호 찾기</h1>
                 <p className="mt-1.5 text-body2 text-muted-foreground">
-                    아이디를 입력하면 가입한 이메일로 재설정 링크를 보내드립니다.
+                    아이디를 입력하면 가입한 이메일로 재설정 링크를 보내드려요.
                 </p>
             </div>
             <FormError className="mb-4">{notice}</FormError>

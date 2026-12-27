@@ -27,7 +27,7 @@ export function RacketLogList({ logs }: { logs: RacketLog[] }) {
                         {log.kind === 'lesson' && (
                             <ConfirmButton
                                 size="xs" variant="ghost" tone="destructive" ariaLabel={`${formatShortDate(log.occurredOn)} 레슨 삭제`}
-                                title="레슨 기록을 지울까요?" description={`더했던 ${log.gameDelta}게임이 빠집니다.`} confirmLabel="삭제"
+                                title="레슨 기록을 지울까요?" description={`더했던 ${log.gameDelta}게임이 빠져요.`} confirmLabel="삭제"
                                 onConfirm={async () => (await deleteRacketLogAction(log.id)).error}
                             >
                                 삭제

@@ -21,7 +21,7 @@ import { createClient } from '@/lib/supabase/server'
 export async function createPostAction(
     input: PostInput, imagePaths: string[], requestKey: string, clubId: string | null = null,
 ): Promise<ActionResult & { postId?: string }> {
-    if (clubId && !CLUBS_OPEN) return { error: '클럽은 아직 열리지 않았습니다.' }
+    if (clubId && !CLUBS_OPEN) return { error: '클럽은 아직 열리지 않았어요.' }
     const invalid = validatePost(input)
     if (invalid) return { error: invalid }
 
@@ -36,12 +36,12 @@ export async function createPostAction(
     const { data, error } = clubId
         ? await supabase.rpc('create_club_post_once', { ...text, p_club_id: clubId })
         : await supabase.rpc('create_post_once', { ...text, p_match_id: input.matchId, p_password: input.secret ? input.password : null })
-    if (error) return { error: gameErrorMessage(error.message, '글을 올리지 못했습니다.') }
+    if (error) return { error: gameErrorMessage(error.message, '글을 올리지 못했어요.') }
     if (imagePaths.length > 0) {
         const images = await supabase.rpc('set_post_images', { p_post_id: data, p_paths: imagePaths })
         if (images.error) {
             await supabase.rpc('delete_post', { p_post_id: data })
-            return { error: gameErrorMessage(images.error.message, '사진을 붙이지 못해 글을 올리지 못했습니다.') }
+            return { error: gameErrorMessage(images.error.message, '사진을 붙이지 못해 글을 올리지 못했어요.') }
         }
     }
     // 쓰고 나면 그 글로 간다 — 지금 화면만 다시 그린다(12-17 3단계)
@@ -72,10 +72,10 @@ export async function updatePostAction(postId: string, input: PostInput, wasSecr
         p_secret: input.secret,
         p_password: input.secret && input.password ? input.password : null,
     })
-    if (error) return { error: gameErrorMessage(error.message, '글을 고치지 못했습니다.') }
+    if (error) return { error: gameErrorMessage(error.message, '글을 고치지 못했어요.') }
     if (imagePaths) {
         const images = await supabase.rpc('set_post_images', { p_post_id: postId, p_paths: imagePaths })
-        if (images.error) return { error: gameErrorMessage(images.error.message, '글은 고쳤지만 사진을 바꾸지 못했습니다.') }
+        if (images.error) return { error: gameErrorMessage(images.error.message, '글은 고쳤지만 사진을 바꾸지 못했어요.') }
         await removeImageFiles(supabase, images.data ?? [])
     }
     refresh()
@@ -90,7 +90,7 @@ export async function deletePostAction(postId: string): Promise<ActionResult> {
 
     const { data: body } = await supabase.from('post_bodies').select('image_paths').eq('post_id', postId).maybeSingle()
     const { error } = await supabase.rpc('delete_post', { p_post_id: postId })
-    if (error) return { error: gameErrorMessage(error.message, '글을 지우지 못했습니다.') }
+    if (error) return { error: gameErrorMessage(error.message, '글을 지우지 못했어요.') }
     await removeImageFiles(supabase, body?.image_paths ?? [])
     refresh()
     return { error: null }
@@ -113,8 +113,8 @@ export async function unlockPostAction(postId: string, password: string): Promis
     if (!user) return { error: LOGIN_REQUIRED }
 
     const { data, error } = await supabase.rpc('unlock_post', { p_post_id: postId, p_password: password })
-    if (error) return { error: gameErrorMessage(error.message, '글을 열지 못했습니다.') }
-    if ((data as UnlockResult)?.status !== 'unlocked') return { error: '비밀번호가 맞지 않습니다.' }
+    if (error) return { error: gameErrorMessage(error.message, '글을 열지 못했어요.') }
+    if ((data as UnlockResult)?.status !== 'unlocked') return { error: '비밀번호가 맞지 않아요.' }
     refresh()
     return { error: null }
 }
@@ -122,16 +122,16 @@ export async function unlockPostAction(postId: string, password: string): Promis
 export async function addPostCommentAction(postId: string, body: string, requestKey: string): Promise<ActionResult> {
     const invalid = validateComment(body)
     if (invalid) return { error: invalid }
-    return callRpc((s) => s.rpc('add_post_comment_once', { p_request_key: requestKey, p_post_id: postId, p_body: body.trim() }), '댓글을 등록하지 못했습니다.')
+    return callRpc((s) => s.rpc('add_post_comment_once', { p_request_key: requestKey, p_post_id: postId, p_body: body.trim() }), '댓글을 등록하지 못했어요.')
 }
 
 /** 답글 — 원댓글에만 단다(한 단계, 0141). 원댓글을 볼 수 없으면 DB가 `comment_not_found`로 막는다 */
 export async function addPostReplyAction(parentId: string, body: string, requestKey: string): Promise<ActionResult> {
     const invalid = validateComment(body)
     if (invalid) return { error: invalid }
-    return callRpc((s) => s.rpc('add_post_reply_once', { p_request_key: requestKey, p_parent_id: parentId, p_body: body.trim() }), '답글을 등록하지 못했습니다.')
+    return callRpc((s) => s.rpc('add_post_reply_once', { p_request_key: requestKey, p_parent_id: parentId, p_body: body.trim() }), '답글을 등록하지 못했어요.')
 }
 
 export async function deletePostCommentAction(commentId: string): Promise<ActionResult> {
-    return callRpc((s) => s.rpc('delete_post_comment', { p_comment_id: commentId }), '댓글을 지우지 못했습니다.')
+    return callRpc((s) => s.rpc('delete_post_comment', { p_comment_id: commentId }), '댓글을 지우지 못했어요.')
 }

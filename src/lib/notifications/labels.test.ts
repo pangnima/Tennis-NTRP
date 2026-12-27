@@ -43,40 +43,40 @@ describe('NOTIFICATION_LABEL', () => {
 
     it('비회원이 명단에 오른 것도 「새 참가자」다(0108) — 타입을 늘리지 않고 payload로 가른다', () => {
         const body = (payload: NotificationPayload) => notificationLabel({ type: 'match_joined', payload }).body
-        expect(body({ actorName: '여자02' })).toBe('여자02님이 매칭에 참가했습니다.')
-        expect(body({ actorName: '여자02', guestName: '김손님' })).toBe('여자02님이 비회원 「김손님」님을 참가자로 추가했습니다.')
-        expect(body({ guestName: '김손님', viaLink: true })).toBe('비회원 「김손님」님이 초대 링크로 참가했습니다.')
-        expect(notificationLabel({ type: 'match_left', payload: { guestName: '김손님' } }).body).toBe('비회원 「김손님」님이 참가를 취소했습니다.')
+        expect(body({ actorName: '여자02' })).toBe('여자02님이 매칭에 참가했어요.')
+        expect(body({ actorName: '여자02', guestName: '김손님' })).toBe('여자02님이 비회원 「김손님」님을 참가자로 추가했어요.')
+        expect(body({ guestName: '김손님', viaLink: true })).toBe('비회원 「김손님」님이 초대 링크로 참가했어요.')
+        expect(notificationLabel({ type: 'match_left', payload: { guestName: '김손님' } }).body).toBe('비회원 「김손님」님이 참가를 취소했어요.')
     })
 
     it('비회원 자리를 이어받은 회원(0132 승계) — 호스트가 **어느 자리**인지 본다', () => {
         const label = notificationLabel({ type: 'match_joined', payload: { actorName: '남자01', claimedGuest: '게스트A' } })
         expect(label.title).toBe('새 참가자')
-        expect(label.body).toBe('남자01님이 비회원 「게스트A」 자리를 이어받았습니다. 그 이름의 대진·스코어가 이 회원의 기록이 됩니다.')
+        expect(label.body).toBe('남자01님이 비회원 「게스트A」 자리를 이어받았어요. 그 이름의 대진·스코어가 이 회원의 기록이 돼요.')
         // 승계가 아니면 지금까지의 한 줄 그대로
-        expect(notificationLabel({ type: 'match_joined', payload: { actorName: '남자01' } }).body).toBe('남자01님이 매칭에 참가했습니다.')
+        expect(notificationLabel({ type: 'match_joined', payload: { actorName: '남자01' } }).body).toBe('남자01님이 매칭에 참가했어요.')
     })
 
     it('경기 종료(0135·0137) — 스코어가 있으면 자동 확정 시각, 없으면 기록을 부탁한다', () => {
         // 12-05(토) 10:00 + 120분 = 12:00 종료 → 12-06(일) 12:00
         const label = notificationLabel({ type: 'match_ended', payload: { ...SNAPSHOT, hasScores: true } })
         expect(label.title).toBe('경기 종료')
-        expect(label.body).toBe('12월 6일 (일) 12:00에 자동으로 최종 확정됩니다. 그 뒤에는 누구도 스코어를 고칠 수 없으니 지금 확인해 주세요.')
+        expect(label.body).toBe('12월 6일 (일) 12:00에 자동으로 최종 확정돼요. 그 뒤에는 누구도 스코어를 고칠 수 없으니 지금 확인해 주세요.')
         // 스코어를 아무도 안 넣었다 — 자동 확정도 되지 않으니 입력을 부탁한다(0137)
         expect(notificationLabel({ type: 'match_ended', payload: { ...SNAPSHOT, hasScores: false } })).toEqual({
             title: '경기 종료',
-            body: '경기가 끝났습니다. 오늘 경기 기록을 입력해 주세요.',
+            body: '경기가 끝났어요. 오늘 경기 기록을 입력해 주세요.',
         })
         // 스냅샷이 없어도 문장이 선다
-        expect(notificationLabel({ type: 'match_ended', payload: {} }).body).toContain('경기가 끝나고 24시간 뒤 자동으로 최종 확정됩니다')
+        expect(notificationLabel({ type: 'match_ended', payload: {} }).body).toContain('경기가 끝나고 24시간 뒤 자동으로 최종 확정돼요')
     })
 
     it('매칭 변경(0135) — 무엇이 바뀌었는지만 말한다(바뀐 값은 매칭 한 줄)', () => {
         const body = (changed?: ('when' | 'court')[]) => notificationLabel({ type: 'match_updated', payload: { actorName: '남자02', changed } }).body
-        expect(body(['when'])).toBe('남자02님이 매칭의 일시를 바꿨습니다. 바뀐 내용을 확인해 주세요.')
-        expect(body(['court'])).toBe('남자02님이 매칭의 코트를 바꿨습니다. 바뀐 내용을 확인해 주세요.')
-        expect(body(['when', 'court'])).toBe('남자02님이 매칭의 일시와 코트를 바꿨습니다. 바뀐 내용을 확인해 주세요.')
-        expect(body()).toBe('남자02님이 매칭의 일정을 바꿨습니다. 바뀐 내용을 확인해 주세요.')
+        expect(body(['when'])).toBe('남자02님이 매칭의 일시를 바꿨어요. 바뀐 내용을 확인해 주세요.')
+        expect(body(['court'])).toBe('남자02님이 매칭의 코트를 바꿨어요. 바뀐 내용을 확인해 주세요.')
+        expect(body(['when', 'court'])).toBe('남자02님이 매칭의 일시와 코트를 바꿨어요. 바뀐 내용을 확인해 주세요.')
+        expect(body()).toBe('남자02님이 매칭의 일정을 바꿨어요. 바뀐 내용을 확인해 주세요.')
     })
 })
 
@@ -97,7 +97,7 @@ describe('링크와 매칭 한 줄', () => {
         expect(notificationHref({ matchId: null, type: 'friend_requested', payload: {}, actorUserId: 'u2' })).toBe('/profile/friends?tab=received')
         expect(notificationHref({ matchId: null, type: 'friend_accepted', payload: {}, actorUserId: 'u2' })).toBe('/profile/u2')
         expect(notificationHref({ matchId: null, type: 'friend_accepted', payload: {}, actorUserId: null })).toBe('/profile/friends')
-        expect(notificationTitleLine({ postTitle: '토요일 대타 구합니다' })).toBe('토요일 대타 구합니다')
+        expect(notificationTitleLine({ postTitle: '토요일 대타 구해요' })).toBe('토요일 대타 구해요')
     })
 
     it('클럽 알림(0151) — 신청은 회원 탭으로 · 자격은 클럽으로 · 공지는 그 글로 · 매칭은 그 매칭으로', () => {
@@ -115,15 +115,15 @@ describe('링크와 매칭 한 줄', () => {
 
     it('클럽 자격 알림은 사건 셋을 payload.role로 가른다 — 이어받은 클럽장에게는 누가 나갔는지 말하지 않는다', () => {
         const label = (payload: NotificationPayload) => notificationLabel({ type: 'club_role', payload })
-        expect(label({ clubName: '주말 테니스', role: 'member', actorName: '클럽지기' })).toEqual({ title: '클럽 가입 승인', body: '「주말 테니스」 가입이 승인됐습니다. 이제 클럽 회원입니다.' })
-        expect(label({ clubName: '주말 테니스', role: 'officer', actorName: '클럽지기' }).body).toContain('클럽지기님이 「주말 테니스」의 운영진으로 지정했습니다.')
-        expect(label({ clubName: '주말 테니스', role: 'owner', actorName: '클럽지기' }).body).toContain('클럽지기님이 「주말 테니스」의 클럽장을 넘겼습니다.')
+        expect(label({ clubName: '주말 테니스', role: 'member', actorName: '클럽지기' })).toEqual({ title: '클럽 가입 승인', body: '「주말 테니스」 가입이 승인됐어요. 이제 클럽 회원이에요.' })
+        expect(label({ clubName: '주말 테니스', role: 'officer', actorName: '클럽지기' }).body).toContain('클럽지기님이 「주말 테니스」의 운영진으로 지정했어요.')
+        expect(label({ clubName: '주말 테니스', role: 'owner', actorName: '클럽지기' }).body).toContain('클럽지기님이 「주말 테니스」의 클럽장을 넘겼어요.')
         const inherited = label({ clubName: '주말 테니스', role: 'owner' })
-        expect(inherited.title).toBe('클럽장이 됐습니다')
-        expect(inherited.body).toContain('「주말 테니스」의 클럽장을 이어받았습니다.')
+        expect(inherited.title).toBe('클럽장이 됐어요')
+        expect(inherited.body).toContain('「주말 테니스」의 클럽장을 이어받았어요.')
         expect(inherited.body).not.toContain('님이')
         // 이름 스냅샷이 없어도 문장이 선다
-        expect(notificationLabel({ type: 'club_applied', payload: { actorName: '공치는곰' } }).body).toBe('공치는곰님이 클럽 가입을 신청했습니다. 클럽 화면에서 승인하거나 거절해 주세요.')
+        expect(notificationLabel({ type: 'club_applied', payload: { actorName: '공치는곰' } }).body).toBe('공치는곰님이 클럽 가입을 신청했어요. 클럽 화면에서 승인하거나 거절해 주세요.')
         expect(notificationTitleLine({ clubName: '주말 테니스', postTitle: '12월 정모 안내' })).toBe('12월 정모 안내')
     })
 
