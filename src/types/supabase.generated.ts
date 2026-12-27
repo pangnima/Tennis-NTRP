@@ -153,7 +153,7 @@ export type Database = {
           {
             foreignKeyName: "club_recurring_templates_club_id_fkey"
             columns: ["club_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "clubs"
             referencedColumns: ["id"]
           },
@@ -1767,6 +1767,7 @@ export type Database = {
           personal_step: number | null
           phone: string | null
           profile_image: string | null
+          push_muted_groups: string[]
           racket_brand: string | null
           racket_model: string | null
           role: string
@@ -1791,6 +1792,7 @@ export type Database = {
           personal_step?: number | null
           phone?: string | null
           profile_image?: string | null
+          push_muted_groups?: string[]
           racket_brand?: string | null
           racket_model?: string | null
           role?: string
@@ -1814,6 +1816,7 @@ export type Database = {
           personal_step?: number | null
           phone?: string | null
           profile_image?: string | null
+          push_muted_groups?: string[]
           racket_brand?: string | null
           racket_model?: string | null
           role?: string
@@ -2182,6 +2185,10 @@ export type Database = {
           updated_at: string
         }[]
       }
+      get_my_push_muted_groups: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       get_push_jobs: {
         Args: { p_ids: string[] }
         Returns: {
@@ -2423,6 +2430,7 @@ export type Database = {
         Returns: Json
       }
       normalize_match_title: { Args: { p_title: string }; Returns: string }
+      notification_push_group: { Args: { p_type: string }; Returns: string }
       pay_link_provider: { Args: { p_link: string }; Returns: string }
       payout_account_key: { Args: Record<PropertyKey, never>; Returns: string }
       prune_push_subscriptions: {
@@ -2647,6 +2655,10 @@ export type Database = {
         Returns: string[]
       }
       set_primary_racket: { Args: { p_racket_id: string }; Returns: undefined }
+      set_push_group_muted: {
+        Args: { p_group: string; p_muted: boolean }
+        Returns: string[]
+      }
       set_user_block: {
         Args: { p_blocked: boolean; p_user_id: string }
         Returns: undefined
