@@ -2116,6 +2116,13 @@ export type Database = {
         Returns: Json
       }
       get_match_invite_token: { Args: { p_match_id: string }; Returns: string }
+      get_match_notes: {
+        Args: { p_match_ids: string[] }
+        Returns: {
+          match_id: string
+          notes: string
+        }[]
+      }
       get_match_pay_link: { Args: { p_match_id: string }; Returns: string }
       get_match_pay_provider: { Args: { p_match_id: string }; Returns: string }
       get_match_payout_account: {
