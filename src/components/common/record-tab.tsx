@@ -45,7 +45,7 @@ export function RecordTabButton({ label, liveMatch }: { label: string; liveMatch
                     <button
                         type="button"
                         aria-label={live ? '진행 중인 매칭 — 기록 메뉴' : undefined}
-                        className="group flex h-14 min-w-0 flex-col items-center justify-center gap-1 text-micro font-medium text-muted-foreground transition-colors"
+                        className="group flex h-14 min-w-0 flex-col items-center justify-center gap-1 text-caption font-medium text-muted-foreground transition-colors"
                     />
                 }
             >

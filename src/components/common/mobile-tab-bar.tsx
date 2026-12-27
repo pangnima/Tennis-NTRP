@@ -46,7 +46,7 @@ export function MobileTabBar({ userId, liveMatch }: { userId: string; liveMatch:
                         aria-current={active ? 'page' : undefined}
                         onClick={(event) => onTabClick(event, item, pathname)}
                         className={cn(
-                            PRESS_HEIGHT.xl, 'flex min-w-0 flex-col items-center justify-center gap-1 text-micro font-medium transition-colors',
+                            PRESS_HEIGHT.xl, 'flex min-w-0 flex-col items-center justify-center gap-1 text-caption font-medium transition-colors',
                             active ? 'text-foreground' : 'text-muted-foreground',
                         )}
                     >
